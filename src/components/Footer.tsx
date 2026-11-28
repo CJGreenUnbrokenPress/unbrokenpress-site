@@ -1,0 +1,289 @@
+import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { STUDIO_INFO, ViewId } from '../data/catalogData';
+import { BrandMark } from './BrandMark';
+
+interface FooterProps {
+  onNavigate: (view: ViewId) => void;
+  isLightTheme: boolean;
+}
+
+interface ImprintBrick {
+  view: ViewId;
+  href: string;
+  label: string;
+  spanClass: string;
+  darkClasses: string;
+  lightClasses: string;
+  accentDot: string;
+}
+
+const IMPRINT_BRICKS: ImprintBrick[] = [
+  {
+    view: 'fiction',
+    href: '#fiction',
+    label: 'Fiction & Worlds',
+    spanClass: 'lg:col-span-4',
+    darkClasses:
+      'bg-gradient-to-br from-[#3D2512] via-[#2B1A0D] to-[#1D120A] border-amber-500/80 text-amber-100 hover:border-amber-300 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-amber-50 to-amber-100/90 border-amber-600/70 text-amber-950 hover:border-amber-700',
+    accentDot: 'text-amber-400',
+  },
+  {
+    view: 'nonfiction',
+    href: '#nonfiction',
+    label: 'The Clanker Series',
+    spanClass: 'lg:col-span-4',
+    darkClasses:
+      'bg-gradient-to-br from-[#353013] via-[#25220F] to-[#19170B] border-yellow-400/80 text-yellow-100 hover:border-yellow-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-yellow-50 to-yellow-100/90 border-yellow-600/70 text-yellow-950 hover:border-yellow-700',
+    accentDot: 'text-yellow-300',
+  },
+  {
+    view: 'learning',
+    href: '#learning',
+    label: 'Unbroken Learning',
+    spanClass: 'lg:col-span-4',
+    darkClasses:
+      'bg-gradient-to-br from-[#142E4F] via-[#10223A] to-[#0B1728] border-sky-400/80 text-sky-100 hover:border-sky-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-sky-50 to-sky-100/90 border-sky-600/70 text-sky-950 hover:border-sky-700',
+    accentDot: 'text-sky-400',
+  },
+  {
+    view: 'speaking',
+    href: '#speaking',
+    label: 'Speaking & Keynotes',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#232D42] via-[#192336] to-[#0F172A] border-[#C99E4C]/85 text-amber-100 hover:border-[#E5C37C] hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-amber-50 to-slate-100 border-[#C99E4C] text-slate-900 hover:border-amber-700',
+    accentDot: 'text-[#C99E4C]',
+  },
+  {
+    view: 'comics',
+    href: '#comics',
+    label: 'Comics & Visuals',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#431D20] via-[#2F1417] to-[#200E10] border-orange-400/80 text-orange-100 hover:border-orange-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-orange-50 to-orange-100/90 border-orange-600/70 text-orange-950 hover:border-orange-700',
+    accentDot: 'text-orange-400',
+  },
+  {
+    view: 'games',
+    href: '#games',
+    label: 'Unbroken Interactive',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#123A2E] via-[#0E2920] to-[#091C16] border-emerald-400/80 text-emerald-100 hover:border-emerald-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-emerald-50 to-emerald-100/90 border-emerald-600/70 text-emerald-950 hover:border-emerald-700',
+    accentDot: 'text-emerald-400',
+  },
+  {
+    view: 'author-guidance',
+    href: '#author-guidance',
+    label: 'For Fellow Authors',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#1B263B] via-[#151F31] to-[#0F172A] border-[#C99E4C]/70 text-amber-100 hover:border-[#E5C37C] hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-amber-50/90 to-slate-100 border-[#C99E4C] text-slate-900 hover:border-amber-700',
+    accentDot: 'text-[#C99E4C]',
+  },
+  {
+    view: 'vault',
+    href: '#vault',
+    label: 'Free Vault & Friends',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#342312] via-[#24180D] to-[#171009] border-amber-400/80 text-amber-100 hover:border-amber-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-amber-50 to-orange-100/80 border-amber-500/75 text-amber-950 hover:border-amber-700',
+    accentDot: 'text-amber-300',
+  },
+  {
+    view: 'about',
+    href: '#about',
+    label: 'About & Wholesale',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#2C303A] via-[#1F222A] to-[#15171D] border-zinc-400/75 text-zinc-100 hover:border-zinc-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-slate-100 to-slate-200/90 border-slate-500/70 text-slate-900 hover:border-slate-700',
+    accentDot: 'text-zinc-300',
+  },
+];
+
+export const Footer: React.FC<FooterProps> = ({ onNavigate, isLightTheme }) => {
+  const linkClass = isLightTheme
+    ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
+    : 'text-sm text-zinc-400 hover:text-amber-300 transition-colors';
+
+  return (
+    <footer
+      className={`border-t transition-colors ${
+        isLightTheme
+          ? 'border-slate-200 bg-slate-50 text-slate-800'
+          : 'border-white/10 bg-[#090A0D] text-zinc-300'
+      }`}
+    >
+      <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-4">
+            <div className="flex items-center gap-2.5">
+              <BrandMark
+                className="h-7 w-7 shrink-0"
+                accentColor={isLightTheme ? '#047857' : '#E5A13B'}
+                isLightTheme={isLightTheme}
+              />
+              <span
+                className={`font-display text-lg font-semibold ${
+                  isLightTheme ? 'text-[#0F1E3A]' : 'text-white'
+                }`}
+              >
+                {STUDIO_INFO.companyName}
+              </span>
+            </div>
+            <p
+              className={`mt-3 max-w-md text-sm leading-relaxed ${
+                isLightTheme ? 'text-slate-700' : 'text-zinc-300'
+              }`}
+            >
+              {STUDIO_INFO.creed}
+            </p>
+            <p
+              className={`mt-2 max-w-md text-xs leading-relaxed ${
+                isLightTheme ? 'text-slate-600' : 'text-zinc-400'
+              }`}
+            >
+              {STUDIO_INFO.kintsugiPhilosophy}
+            </p>
+            <p
+              className={`mt-3 text-xs ${
+                isLightTheme ? 'text-slate-500' : 'text-zinc-500'
+              }`}
+            >
+              Official Bowker ISBNs ({STUDIO_INFO.bowkerPrefix}-xx-x) · Global bookstore and library ordering via Ingram Content Group / IngramSpark, Amazon, Audible, and Bookshop.org.
+            </p>
+          </div>
+
+          {/* Imprints Masonry Brick Wall Column */}
+          <div className="lg:col-span-5">
+            <h3
+              className={`text-xs font-semibold tracking-wide ${
+                isLightTheme ? 'text-[#0F1E3A]' : 'text-zinc-200'
+              }`}
+            >
+              House of Imprints
+            </h3>
+            <div
+              className={`mt-3.5 rounded-md border p-2.5 ${
+                isLightTheme
+                  ? 'border-slate-300 bg-slate-200/80 shadow-inner'
+                  : 'border-white/10 bg-[#040507] shadow-inner'
+              }`}
+            >
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
+                {IMPRINT_BRICKS.map((brick) => (
+                  <li key={brick.view} className={brick.spanClass}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(brick.view)}
+                      className={`group flex w-full items-center justify-between gap-2 rounded-[3px] border-2 px-3.5 py-2.5 text-left text-xs font-semibold tracking-tight transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                        isLightTheme
+                          ? `${brick.lightClasses} shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-2px_0_rgba(15,23,42,0.12),0_2px_4px_rgba(15,23,42,0.08)]`
+                          : `${brick.darkClasses} shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.5),0_3px_8px_rgba(0,0,0,0.45)]`
+                      }`}
+                    >
+                      <span className="truncate">{brick.label}</span>
+                      <ArrowUpRight
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                          isLightTheme ? 'opacity-70 group-hover:opacity-100' : brick.accentDot
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Direct Contact & Social */}
+          <div className="lg:col-span-3">
+            <h3
+              className={`text-xs font-semibold tracking-wide ${
+                isLightTheme ? 'text-[#0F1E3A]' : 'text-zinc-200'
+              }`}
+            >
+              Direct Desk &amp; Channels
+            </h3>
+            <ul className="mt-3.5 space-y-2.5">
+              <li>
+                <a href={`mailto:${STUDIO_INFO.email}`} className={linkClass}>
+                  {STUDIO_INFO.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={STUDIO_INFO.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  YouTube · {STUDIO_INFO.youtubeHandle}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={STUDIO_INFO.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  Facebook · {STUDIO_INFO.facebookHandle}
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('speaking')}
+                  className={`${linkClass} text-left cursor-pointer`}
+                >
+                  Speaking &amp; Keynotes
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('author-guidance')}
+                  className={`${linkClass} text-left cursor-pointer`}
+                >
+                  A Friendly Hand for New Authors
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          className={`mt-10 flex flex-col gap-2 border-t pt-6 text-xs sm:flex-row sm:items-center sm:justify-between ${
+            isLightTheme
+              ? 'border-slate-200 text-slate-500'
+              : 'border-white/10 text-zinc-500'
+          }`}
+        >
+          <p>© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.</p>
+          <p>Founded by CJ Green &amp; Sandra Green · unbrokenpress.com</p>
+        </div>
+      </div>
+    </footer>
+  );
+};

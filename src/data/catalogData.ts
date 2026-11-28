@@ -1,0 +1,2019 @@
+import { UNBROKEN_GAMES } from './gamesData';
+
+export type ViewId =
+  | 'home'
+  | 'fiction'
+  | 'gilded-ledger'
+  | 'nonfiction'
+  | 'clanker-coloring'
+  | 'comics'
+  | 'games'
+  | 'speaking'
+  | 'learning'
+  | 'vault'
+  | 'author-guidance'
+  | 'partners'
+  | 'about';
+
+export interface IsbnEntry {
+  label: string;
+  value: string;
+}
+
+export interface OmnibusSampleTab {
+  id: string;
+  tabLabel: string;
+  bookTitle: string;
+  chapterHeading: string;
+  paragraphs: string[];
+}
+
+export interface ImprintGateway {
+  id: string;
+  view: ViewId;
+  index: string;
+  imprintName: string;
+  title: string;
+  description: string;
+  metaLine: string;
+  accentClass: string;
+}
+
+export interface FictionTitle {
+  id: string;
+  title: string;
+  subtitle?: string;
+  series: 'unbroken-mark' | 'translations' | 'sister-sagas';
+  seriesLabel: string;
+  bookNumber: string;
+  status: string;
+  releaseDate: string;
+  formats: string[];
+  narrator?: string;
+  isbn?: string;
+  isbns?: IsbnEntry[];
+  asin?: string;
+  amazonUrl?: string;
+  audibleUrl?: string;
+  ingramNote: string;
+  imageUrl?: string;
+  isFinishedCover?: boolean;
+  directPreOrder?: {
+    paperbackPrice: number;
+    hardbackPrice: number;
+    paperbackCheckoutUrl?: string;
+    hardbackCheckoutUrl?: string;
+    includedVolumes: string[];
+  };
+  coverStyle: 'forge' | 'iron' | 'ember' | 'frost' | 'omnibus' | 'spanish' | 'hindi' | 'velvet' | 'strain';
+  tagline: string;
+  synopsis: string;
+  worldEngineNote: string;
+  compilationDisclosure?: string;
+  excerptTitle?: string;
+  excerpt: string[];
+  omnibusTabs?: OmnibusSampleTab[];
+}
+
+export interface RoadmapBook {
+  number: number;
+  title: string;
+  releaseWindow: string;
+  status: 'Available Now' | 'Pre-Order — Dec 24, 2026' | 'Pre-Order Live' | 'Scheduled';
+  focus: string;
+  isbns?: string;
+  bookId?: string;
+}
+
+export interface NonFictionTitle {
+  id: string;
+  bookNumber: string;
+  title: string;
+  subtitle: string;
+  author: string;
+  status: string;
+  isbn?: string;
+  isbns?: IsbnEntry[];
+  asin?: string;
+  amazonUrl: string;
+  formats: string[];
+  imageUrl?: string;
+  isFinishedCover?: boolean;
+  accolade?: string;
+  epigraph?: string;
+  accent: 'yellow' | 'cyan' | 'amber';
+  synopsis: string;
+  keyTakeaways: string[];
+  excerptTitle: string;
+  excerpt: string[];
+}
+
+export interface ComicPagePlate {
+  pageNumber: number;
+  title: string;
+  sceneLabel: string;
+  caption: string;
+  whereItHappens?: string;
+  dialogue: { speaker: string; line: string }[];
+  paletteGuide?: string[];
+  paletteColorNames?: string[];
+  artMotif: 'arch-breach' | 'anvil-oath' | 'grok-chop' | 'clanker-lab';
+  pageImageUrl?: string;
+}
+
+export interface ComicTitle {
+  id: string;
+  category: 'comic' | 'companion';
+  issueLabel: string;
+  title: string;
+  subtitle: string;
+  creators: string;
+  status: string;
+  isbn?: string;
+  price?: number;
+  formatSpec: string;
+  imageUrl?: string;
+  isFinishedCover?: boolean;
+  samplePdfUrl?: string;
+  showcaseView?: ViewId;
+  accent: 'ember' | 'crimson' | 'cyan' | 'gold';
+  synopsis: string;
+  creedsTitle?: string;
+  creeds?: string[];
+  previewPages: ComicPagePlate[];
+}
+
+export interface GameTitle {
+  id: string;
+  title: string;
+  subheadline?: string;
+  studio: string;
+  url: string;
+  genre: string;
+  mechanics: string[];
+  audience: string;
+  description: string;
+  highlights: string[];
+  trackedTerms?: string[];
+  imageUrl?: string;
+  bannerUrl?: string;
+  accent: 'emerald' | 'amber' | 'sky';
+}
+
+export interface CerExemplar {
+  heading: string;
+  standard: string;
+  includeFiveStepFormula?: boolean;
+  prompt: string;
+  claim: string;
+  evidence: string;
+  reasoning: string;
+  unansweredQuestion: string;
+}
+
+export interface WorkbookTitle {
+  id: string;
+  editionType: 'student' | 'teacher';
+  grade: '6th Grade' | '7th Grade' | '8th Grade' | 'Grades 6–8';
+  subject: 'Science' | 'Mathematics';
+  title: string;
+  subtitle: string;
+  authors: string;
+  trimSize: string;
+  pageCount: string;
+  isbn?: string;
+  isbns?: IsbnEntry[];
+  asin?: string;
+  price: number;
+  amazonUrl?: string;
+  alignment: string;
+  status?: string;
+  description: string;
+  imageUrl?: string;
+  isFinishedCover?: boolean;
+  sideASummary?: string;
+  sideBSummary?: string;
+  highlights?: string[];
+  cerExemplar?: CerExemplar;
+}
+
+export const FIVE_STEP_CER_FORMULA = [
+  { step: '1. PROMPT', detail: "Copy today's investigative science question or lab phenomenon." },
+  { step: '2. CLAIM', detail: 'Direct 1-sentence answer stating WHAT happens—strictly NO "because" yet!' },
+  { step: '3. EVIDENCE', detail: 'Quantitative data (exact numbers + metric SI units) and qualitative observations.' },
+  { step: '4. REASONING', detail: 'The scientific law, formula, or particle/system rule explaining WHY the evidence proves the claim.' },
+  { step: '5. UNANSWERED QUESTION', detail: 'One testable extension question you still wonder about.' },
+];
+
+export const PREQUEL_CHRONICLES = [
+  { title: 'The Spill at the High Seam', focus: "Grimslam's origin story" },
+  { title: 'The Law of the Haul', focus: 'Danek, Milicent & Eli at the Starview millpond' },
+  { title: 'Shaft Three', focus: "Brom Ironhand's origin story" },
+  { title: 'The Red Vest in the Peat', focus: "Izzy's origin story" },
+  { title: 'The Quiet Arithmetic of Stone', focus: "Grok's origin story" },
+  { title: 'Three Aces in the Glass Spine', focus: 'Book 4 prequel chronicle' },
+];
+
+export const STUDIO_INFO = {
+  companyName: 'Unbroken Press LLC',
+  imprintName: 'Unbroken Press',
+  domain: 'unbrokenpress.com',
+  readerMagnetUrl: 'https://unbrokenpress.com/spill',
+  readerMagnetDisplay: 'unbrokenpress.com/spill',
+  location: 'Phoenix, Arizona',
+  email: 'cjgreen@unbrokenpress.com',
+  youtubeUrl: 'https://www.youtube.com/channel/UCKldfz27jgN6thu-e3UNjlw',
+  youtubeHandle: 'CJ Green Arizona',
+  facebookUrl: 'https://www.facebook.com/p/CJ-Green-The-Unbroken-Mark-61594567000446/',
+  facebookHandle: 'Unbroken Press',
+  bowkerPrefix: '979-8-953160',
+  heroHeadline: 'Stories That Hold the Ceiling. Tools That Sharpen the Mind.',
+  creed: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+  creedEs: '«Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
+  kintsugiPhilosophy:
+    'Named after the Japanese art of Kintsugi—mending broken pottery with gold lacquer—"Unbroken" does not mean never broken; it means repaired.',
+  heroImage: '/assets/aistudio/unbroken_press_outro_image_f9b7f971.jpg',
+  learningHeroImage: '/src/assets/images/learning_classroom_desk_1795834652840.jpg',
+};
+
+export const IMPRINT_GATEWAYS: ImprintGateway[] = [
+  {
+    id: 'gw-fiction',
+    view: 'fiction',
+    index: '01',
+    imprintName: 'Unbroken Press Flagship',
+    title: 'Epic Fiction & LitRPG',
+    description:
+      'Working-class dark fantasy where magic obeys thermodynamics—led by the 10-book Unbroken Mark saga, The Gilded Ledger, and Edición en Español (La Marca Firme).',
+    metaLine: 'The Unbroken Mark · The Gilded Ledger · La Marca Firme',
+    accentClass: 'text-amber-400',
+  },
+  {
+    id: 'gw-nonfiction',
+    view: 'nonfiction',
+    index: '02',
+    imprintName: 'The Clanker Series',
+    title: 'Pop-Science & Cultural Non-Fiction',
+    description:
+      'Unvarnished Socratic cross-examinations from Phoenix’s Room C105 science bench—pairing 25 years of restaurant kitchens with Google’s Gemini AI.',
+    metaLine: '3-Book Series · New Release Nov 2026 · Whiteboard Videos',
+    accentClass: 'text-yellow-300',
+  },
+  {
+    id: 'gw-learning',
+    view: 'learning',
+    index: '03',
+    imprintName: 'Unbroken Learning',
+    title: 'K–12 Science Flip-Books & POs',
+    description:
+      'Reversible 2-in-1 Arizona Science & Math flip-books with 192-page Master Teacher’s Guides. School POs (15–25% off) & AZ ESA / ClassWallet eligible.',
+    metaLine: 'Grades 6–8 · Signed W-9 · 24-Hour Quotes',
+    accentClass: 'text-sky-400',
+  },
+  {
+    id: 'gw-speaking',
+    view: 'speaking',
+    index: '04',
+    imprintName: 'Speaking & Keynotes',
+    title: '60-Minute Keynotes & Convocations',
+    description:
+      'Active public-school science and math educators delivering energizing co-presented keynotes on human-first AI, high-trust culture, and real tools for districts and companies.',
+    metaLine: 'CJ & Sandra Green · AZ Dept. of Education Vendor · W-9 & PO Ready',
+    accentClass: 'text-[#C99E4C]',
+  },
+  {
+    id: 'gw-comics',
+    view: 'comics',
+    index: '05',
+    imprintName: 'Sequential Art & Visual Editions',
+    title: 'Comics & Coloring Story Companions',
+    description:
+      'Sequential art alongside 126-page, 60-spread illustrated coloring & story companions featuring official 16-color guides and classroom photocopy rights.',
+    metaLine: '60 Story Spreads · 16-Color Guides · New Releases Nov 2026',
+    accentClass: 'text-orange-400',
+  },
+  {
+    id: 'gw-games',
+    view: 'games',
+    index: '06',
+    imprintName: 'Unbroken Interactive',
+    title: 'Browser Video Games',
+    description:
+      'Zero-install asymmetric dark-fantasy strategy and high-energy classroom science arcade labs built for desktop, tablet, and school Chromebooks.',
+    metaLine: 'The Living Arch™ · Evo Crush · Brain Blaster',
+    accentClass: 'text-emerald-400',
+  },
+  {
+    id: 'gw-author-guidance',
+    view: 'author-guidance',
+    index: '07',
+    imprintName: 'For Fellow Authors',
+    title: 'A Friendly Hand for New Authors',
+    description:
+      'An open neighborly door for independent writers looking for a friendly ear, practical self-publishing pointers, or a cooperative Resident Press webpage.',
+    metaLine: 'Free 30-Min Chat · 100% Author Ownership · Resident Press Pages',
+    accentClass: 'text-[#C99E4C]',
+  },
+  {
+    id: 'gw-vault',
+    view: 'vault',
+    index: '08',
+    imprintName: 'Free Vault & Friends',
+    title: 'Free Prequels & Indie Guild Hall',
+    description:
+      'Claim free canon novellas, unlock reader bonus packs, and browse live cross-promotions from fellow independent fantasy and sci-fi authors.',
+    metaLine: 'Free Reader Magnets · Live BookFunnel Showcases',
+    accentClass: 'text-amber-300',
+  },
+  {
+    id: 'gw-about',
+    view: 'about',
+    index: '09',
+    imprintName: 'About & Wholesale',
+    title: 'Founders, Trade Orders & Media Kit',
+    description:
+      'Meet CJ & Sandra Green, explore our Kintsugi press philosophy, and access Bowker ISBN prefixes and IngramSpark wholesale details.',
+    metaLine: 'Phoenix, AZ · Bowker ISBN 979-8-953160 · IngramSpark Trade',
+    accentClass: 'text-zinc-300',
+  },
+];
+
+export const FEATURED_SPOTLIGHTS = [
+  {
+    id: 'spot-cold-iron',
+    label: 'Pre-Order — Dec 24, 2026',
+    title: 'Cold Iron Road (Book 4)',
+    imprint: 'The Unbroken Mark',
+    description:
+      'The second ancient World Engine—The Hand at Thunder’s Anvil—has slipped its leash in the frozen north. Chief Marshal Milicent, Grimslam, Grok, and Izzy cross the razor-sharp Sun-Shorn Waste and Glass Spine.',
+    ctaLabel: 'Read Chapter 1 Sneak Peek',
+    targetView: 'fiction' as ViewId,
+    targetItemId: 'um-book-4',
+    imageUrl: '/src/assets/images/cover_cold_iron_road_official.jpg',
+    externalUrl: 'https://www.amazon.com/dp/B0HL6R9PN6',
+  },
+  {
+    id: 'spot-acorns',
+    label: 'New Release — Nov 2026 · Book 3',
+    title: 'Hey Clanker, How Many Acorns Does One Squirrel Need?',
+    imprint: 'The Clanker Series',
+    description:
+      'Pharaohs, billionaire bunkers, restaurant kitchens, and what an AI reveals about greed, fear, and enough.',
+    ctaLabel: 'Read Verbatim Excerpt',
+    targetView: 'nonfiction' as ViewId,
+    targetItemId: 'clanker-3',
+    imageUrl: '/src/assets/images/cover_clanker_acorns_official.jpg',
+    externalUrl: 'https://www.amazon.com/dp/B0HSKKKY4R',
+  },
+  {
+    id: 'spot-flipbook',
+    label: 'POs & AZ ESA Accepted · 8.5" × 11" AzSCI Edition',
+    title: '8th Grade Science Two-in-One Flip-Book',
+    imprint: 'Unbroken Learning',
+    description:
+      '50 CER sheets, 24 back-to-back root-word flashcards, and all 38 AzSCI standards on Side A. Flip upside-down for 130 daily logs, 12 cheat sheets, and Echo the Lab-Coat Bat Flip-Toons.',
+    ctaLabel: 'Explore Flip-Book & POs',
+    targetView: 'learning' as ViewId,
+    targetItemId: 'ul-sci-8',
+    imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+    externalUrl: 'https://www.amazon.com/Grade-Science-Flip-Book-AzSCI-Ready/dp/B0HSL3JLVB',
+  },
+];
+
+// Verbatim Chapter One Excerpts shared between standalone novels & Omnibus One (The Living Arch)
+const EXCERPT_BOOK_1: string[] = [
+  'PART ONE: HOLDING THE CEILING',
+  '«Lords build thrones. We hold the ceiling.»',
+  'Rain turned the mud at High Divide Turnout into gray axle-grease, and forty mule-teams were steaming in it while Bailiff Malakar Hurn tapped his brass scale-weight against Danek Wainwright’s lead wagon wheel.',
+  '“Three hundred pounds over the autumn road-limit, Wainwright,” Hurn said. He didn\'t even bother stepping down off his dry cedar counting-platform into the mire. His yellow High Council surcoat was buttoned tight to his chin against the mountain mist, and two hired pike-guards in greased iron helmets stood behind his elbow with their thumbs hooked in their belts. “Pay the four-silver road-wear surcharge on the spot, or leave the fortieth cart sitting in the ditch until the next ore-inspector comes up from Veladhur on Tuesday.”',
+  'Eleven-year-old Elisander Wainwright, sitting high on the wet pine box of the fortieth wagon at the tail of the line, stuck his tongue out the gap in his front teeth and squinted through the drizzle at the bailiff’s brass scale.',
+  '“His thumb’s on the chain, Milli,” Eli whispered out of the side of his mouth.',
+  'Beside him on the footboard, his nineteen-year-old sister Milicent didn\'t take her gray eyes off the two pike-guards. Her light forty-pound ash hunting bow lay unstrung beside the brake-post, within six inches of her left boot.',
+  '“Not his thumb,” Milicent murmured back, her voice pitched low under the jingle of wet iron trace-chains and the blowing of eighty mules. “Look at the bottom of his two-pound counterweight. The bastard drilled the lead core out and plugged the hole with tallow and coal-dust. He’s weighing our iron ore against hollow brass.”',
+  'Up at the head of the column, their father left the heavy hickory spoke-club hanging untouched beside his lantern hook.',
+  'At forty-six winters old, Danek Wainwright stood two inches over six feet in his mud-caked teamster boots, with shoulders built like a seasoned oak crossbeam and a thick, rain-darkened beard streaked with iron gray at the corners. Thirty-nine of the wagons lined up behind him along the narrow ridge shelf were stacked high with peeled red-spruce mine props bound for the southern timber yards at Red Spruce Crossing. Only the fortieth rig at the rear—the short, double-braced ore-cart driven by Milicent and Eli—carried raw red-black iron ore and split spruce shoring-wedges bound for the lower turnpike gate above The Broken Axle.',
+  'Danek stepped calmly through the ankle-deep slurry, reached into the tool-apron strapped across his leather vest, and pulled out a square ten-pound block of dull gray star-iron stamped forty winters ago by the royal foundry in Veladhur. Every independent teamster on the Iron Ridge knew that block. Its weight never lied, and rust never touched it.',
+  'Without a word, Danek set the royal check-weight squarely onto the pan of Hurn’s hanging brass scale.',
+  'The iron chains groaned. The pointer needle on Hurn’s dial swung right past the ten-pound mark, all the way to eleven and a half, and clanked hard against the brass pin.',
+  'Down the mud-slick line of wagons, a dozen leather-coated teamsters—men like broad-chested Gareth “Wheel” Thorne on the second rig—let out a low, ugly rumble that made the two pike-guards shift their boots on the wet planks.',
+  'Bailiff Hurn’s thin mouth pinched white at the corners. He reached out fast to snatch the check-weight off the pan, but Danek’s scarred right hand was already resting on the scale-beam.',
+  '“Cold damp must’ve rusted your spring, Bailiff,” Danek said, his deep voice carrying easily over the rain without rising an inch. “Or maybe a mouse ate three ounces of brass out of your counterweight on the ride up from the city. Either way, my forty wagons are two hundred pounds under the legal axle-cap, and my toll-receipt is stamped paid through Sunday.”',
+  'Hurn’s small, dark eyes flicked past Danek’s shoulder and fixed straight down the misty line on the fortieth wagon, where Milicent and Eli sat on the high box.',
+  '“You’ve got a loud mouth for an unbonded hauler, Wainwright,” Hurn said softly, pulling a single silver crown-piece from his velvet waist-pouch and tossing it onto the wet plank at Danek’s boots. “Councilman Orin Stonehand’s factors are still offering forty crowns upfront if you sign over the survey chart for that old First-Age drainage cut under the south toll-gate. Hand the oilskin over, and your daughter and that gap-toothed boy don\'t have to haul wet shale down the killer grade in the fog.”',
+  'In the mud beside Danek’s boot, the silver coin landed with a dull, flat thud instead of a bell-ring. Where the die-stamp had struck the metal too hard at the mint, a hairline crack showed gray lead bleeding through the thin silver wash.',
+  'Danek left the lead-cored coin lying in the mud and used the iron toe of his boot to flick it back under the counting-platform, where Hurn’s clerk would have to kneel in the mire to fish it out.',
+  '“Tell Councilman Stonehand that the roads under this mountain were laid down before his family learned how to count,” Danek said evenly. “They aren\'t for sale. Not for clean silver, and sure as hells not for lead.”',
+];
+
+const EXCERPT_BOOK_2: string[] = [
+  'The old road tunnel behind the hearth had promised them a way out.',
+  'Thirty paces in, it broke its promise.',
+  'The passage narrowed into a throat of fallen stone and dead air, the blackdamp lying low and mean against the floor. Brom tested it with a candle stub and watched the flame gutter blue, then vanish. He crouched despite the locking pain in his bad knee, felt the draft with the back of his hand, and found the old flue-damper jammed half shut where the blast had shifted the masonry. “Draft’s reversed,” he rasped. “Get the hearth pulling hot enough, and she may drink the poison out by tomorrow. Maybe. But not while we’re crawling on our bellies under it.”',
+  'No one argued after that. Not even Grimslam. Not with Elisander already washed and laid out on the desk behind them, not with Milicent’s fingers locked around Orin Stonehand’s contract, and not with the mountain breathing poison where it should have offered mercy.',
+  'So Grimslam led them back across the threshold of the foreman’s office on raw momentum. If the poisoned old road tunnel would not take them out, the shattered cavern had to give them another exit before loose stone, blood loss, or Rehan’s missing ridge signal brought the Council down on them. The office had felt like shelter while they stood in it—timber upright, hearth glowing dull red, well-water sloshing in its cracked barrel. The instant they stepped onto the staging floor, the lie fell away.',
+  'The blast had torn men apart and driven them into the stone.',
+  'Sulfur and stone-acid hung in the air like burnt tallow, thick enough to coat the tongue with copper. Every yard of the cavern floor had been rearranged into a tangle of split braces and smashed wagons, with bodies crushed into the gaps.',
+  'Grok walked three paces into the rubble, staggered, and caught himself against an overturned ore cart. A dark, rhythmic wetness began seeping down his calf, blooming through the fresh curtain-strip Grimslam had bound across his leg. The half-orc sucked air through his single broken tusk with a sharp, wet whistle, his immense shoulders bowing under a weight heavier than rock.',
+  'Behind him, Brom took a bad step. His blackthorn cane skidded on slick shale, and the old dwarf went to his good knee with a dry, rattling gasp that ended in a coughing fit so violent his pigskin eye-patch trembled.',
+  '“Granite’s... got teeth today,” Brom wheezed, unable to find purchase with his cane.',
+  'Milicent was not looking at the bodies. She kept one hand closed around the contract and the other around the drilled skipping-stone tied to her wrist, her knuckles bloodless, her face gone still in a way that frightened Grimslam more than sobbing would have. Every torn coat in the dirt, every limp boot jutting from beneath a beam, tried to become Elisander, but she would not give the cavern the sound of her breaking twice. The stone at her wrist clicked once against her palm—tap—and she kept walking.',
+  'Before Grimslam could order them back behind the heavy cedar door, a wet, scraping sound cut through the settling dust.',
+  'From beneath the crumpled wreckage of the heavy supply wagon, a pile of shattered cedar boards buckled. An arm, clad in soot-blackened plate, clawed at the gravel. Then came a sound: small, reedy, and pathetic, a sound no man should ever hear from a creature who had owned a mountain.',
+  '“Help...” the voice dragged across the grit, rattling in fluid. “Please...”',
+  'Brom froze on his knee. Izzy’s daggers were in her hands before the second syllable died, the steel shivering in the dim light. They knew the voice before the dust cleared.',
+];
+
+const EXCERPT_BOOK_3: string[] = [
+  'The lead wagon reeked of cedar pitch, forge oil, wet canvas, and mule sweat. Under the cover, cold iron knocked against straw. There was no grain aboard.',
+  'Milicent knew every kind of freight by scent. Fresh-cut spruce bled sharp resin. Green oak carried the sourness of rain-soaked bark. Grain warmed under canvas and drew mice before the second mile.',
+  'This load smelled like the hard work of the Iron Ridge. Packed into the straw were heavy iron farm tools, sharp scythe blades greased so they wouldn\'t rust, wood-axes, and steel plow-points. Underneath the tools lay stacks of sweet-smelling cedar boards, sealed clay jars and wooden kegs of clean white salt boiled from the deep salt-wells in Shaft Nine, and small locked wooden boxes holding bars of copper, tin, and rough gemstones dug from the deep tunnels.',
+  'All of it was mountain work meant to be traded in the valley so winter food could come back home.',
+  'Milicent rode on the high front seat with her bow across her knees, her thumb resting on the slick horn tip. Six miles north of Red Spruce Crossing, the road sloped down from the Iron Ridge into fields of tall rye grass bent flat by a wet morning wind.',
+  'Eight heavy wagons rolled in the front group, with thirty-two more following close behind under tight canvas covers—forty wagons in all, their iron-rimmed wheels kicking up a pale cloud of road dust.',
+  'Forty loaded wagons looked like a lot of wealth, until you counted how many hungry mouths were waiting back home inside the mountain.',
+  'Chainbreak had fed every family who had rallied to the liberated stronghold from the ridge camps and still held seed, guarded bins, and ration grain. Five hundred and eighteen souls lived beneath the Ridge. More arrived each week.',
+  'This run would put winter beyond the Council’s reach. The wagons carried iron, cedar, deep-work stone, and mountain salt. Oakhaven would send back food for the reserve.',
+  'No Council clerk had counted the cargo. No factor had priced it. Yellow coats waited at the creek anyway.',
+  '“They’re watching the culvert, Milli,” Danek rumbled from the lead saddle.',
+  'His broad shoulders blocked the glare as he pointed with the butt of his whip toward the low basalt arch of Red Spruce Bridge spanning Boundary Creek. Three mounted figures stood on the far verge in guild yellow, their horses polished, their posture too stiff for ordinary road wardens.',
+  '“Council factors,” he said.',
+  'Milicent kept the bow strung. She rolled one shoulder and set her thumb to the waxed string of the ninety-five-pound recurve across her knees. Below, the yellow coats waited at the bridge.',
+  'Elisander’s Champion Stone knocked once against her wrist. She closed her fingers over it, let go, and watched the bridge.',
+  'She touched the river-smoothed slate, then lifted her gaze to the yellow coats. “Let them watch. Free hands loaded these wagons. Free hands will bring them home.”',
+];
+
+export const FICTION_CATALOG: FictionTitle[] = [
+  {
+    id: 'um-book-1',
+    title: 'Unbroken, Uncrowned',
+    subtitle: 'Book One of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 1',
+    status: 'Available Now',
+    releaseDate: 'Published 2026',
+    formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    narrator: 'EC Hart',
+    isbn: '979-8-953160-02-5',
+    asin: 'B0HKGK33JF',
+    isbns: [
+      { label: 'Kindle / KU ASIN', value: 'B0HKGK33JF' },
+      { label: 'Paperback ISBN-13', value: '979-8-953160-02-5' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-03-2' },
+      { label: 'Audiobook ISBN-13 (EC Hart)', value: '979-8-953160-20-9' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HKGK33L7',
+    audibleUrl: 'https://www.audible.com/search?keywords=Unbroken+Uncrowned+CJ+Green',
+    ingramNote: 'Official Bowker ISBNs · Global bookstore & library wholesale via Ingram Content Group',
+    imageUrl: '/src/assets/images/cover_unbroken_uncrowned.jpg',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+    synopsis:
+      'On the rain-slicked mountain grades of the Iron Ridge, rich councilmen and banking syndicates rule through rigged scales, lead-cored silver, and inherited debt-slavery. When eleven-year-old teamster boy Elisander ("Eli") Wainwright rides out of the fog with a bandit spear through his shoulder begging for hands to save his kidnapped sister Milicent from the Crown Cut quarry pit, everyone on the dry tavern porch looks away—except four bruised outcasts: disgraced prince and conduit-healer Grimslam Goldvain, seven-foot half-orc hauler Grok, one-eyed dwarven master mason Brom Ironhand, and Mudskip street-thief Isadora ("Izzy").',
+    worldEngineNote:
+      'Thermodynamic Constraint: Every kinetic deflection in the Living Arch dumps equal waste heat into the nearest iron anchor or living bone. No spell escapes conservation of energy.',
+    excerptTitle: 'Chapter One: The Law of the Haul',
+    excerpt: EXCERPT_BOOK_1,
+  },
+  {
+    id: 'um-book-2',
+    title: 'Chainbreak',
+    subtitle: 'Book Two of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 2',
+    status: 'Available Now',
+    releaseDate: 'Published 2026',
+    formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    narrator: 'EC Hart',
+    isbn: '979-8-953160-08-7',
+    asin: 'B0HK31VLHQ',
+    isbns: [
+      { label: 'Kindle / KU ASIN', value: 'B0HK31VLHQ' },
+      { label: 'Paperback ISBN-13', value: '979-8-953160-08-7' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-01-8' },
+      { label: 'Audiobook ISBN-13 (EC Hart)', value: '979-8-953160-21-6' },
+    ],
+    amazonUrl: 'https://www.amazon.com/Chainbreak-Book-Two-Unbroken-Mark-ebook/dp/B0HKGN5VZX',
+    audibleUrl: 'https://www.audible.com/search?keywords=Chainbreak+CJ+Green',
+    ingramNote: 'Official Bowker ISBNs · Global bookstore & library wholesale via Ingram Content Group',
+    imageUrl: '/src/assets/images/cover_chainbreak.jpg',
+    isFinishedCover: true,
+    coverStyle: 'iron',
+    tagline: '«No living being is rubble for another.»',
+    synopsis:
+      'Trapped beneath a shattered mountain after the Crown Cut quarry blast with a dying enemy, a terrified halfling tally-clerk named Pipwick, a rescued gargoyle-bat named Chop, and starving deep-dwellers in the sumps below, the bruised survivors carve a new name above the door: CHAINBREAK. As Councilman Orin Stonehand drives alchemical stone-acid toward the bedrock conduits, four outcasts must wade into drowned Shaft Seven and lock hands over a sea of magma to become the living Fourth Chain of the Heart of the Mountain.',
+    worldEngineNote:
+      'Tension Law: Breaking a live binding chain releases stored elastic potential instantaneously; four outcasts must become the living Fourth Chain over the Heart of the Mountain.',
+    excerptTitle: 'CHAPTER ONE: The Anatomy of a Collapse',
+    excerpt: EXCERPT_BOOK_2,
+  },
+  {
+    id: 'um-book-3',
+    title: 'The Honest Mark',
+    subtitle: 'Book Three of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 3',
+    status: 'Available Now',
+    releaseDate: 'Published 2026',
+    formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    narrator: 'EC Hart',
+    isbn: '979-8-953160-05-6',
+    asin: 'B0HL3XT8D2',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-05-6' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-06-3' },
+      { label: 'Amazon ASIN', value: 'B0HL3XT8D2' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HL3XT8D2',
+    ingramNote: 'Official Bowker ISBNs · Global bookstore & library wholesale via Ingram Content Group',
+    imageUrl: '/src/assets/images/cover_the_honest_mark.jpg',
+    isFinishedCover: true,
+    coverStyle: 'ember',
+    tagline: '«The scale is level. The siege begins. No wagon rolls alone.»',
+    synopsis:
+      "Forty wagons of ridge-forged steel, sweet cedar, and Shaft Nine salt roll down from Chainbreak into the Starview Basin—not to tax the farmers, but to trade honest iron for winter wheat and expose the High Council's lead-cored counterfeit silver. Beneath the granite vaults, six hundred free souls ratify the Charter of Fifty Percent, burn the debt ledgers, and strike the Honest Mark: pure river silver locked inside a star-iron collar that never lies. When Councilman Orin Stonehand marches nearly a thousand soldiers and siege engines onto the snowy slopes, human builders and the deep-dwelling Klak-Vorr stand shoulder to shoulder across four gates to hold the mountain.",
+    worldEngineNote:
+      'Assay Protocol: Pure river silver locked inside a star-iron collar never lies—exposing the High Council’s lead-cored counterfeit currency across the Starview Basin.',
+    excerptTitle: 'CHAPTER ONE: The Weight of Honest Freight',
+    excerpt: EXCERPT_BOOK_3,
+  },
+  {
+    id: 'um-omnibus-1',
+    title: 'The Living Arch',
+    subtitle: 'Books One–Three of The Unbroken Mark (Complete Unabridged Omnibus)',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Omnibus Vol. 1 · Books 1–3',
+    status: 'Available Now',
+    releaseDate: 'Published 2026',
+    formats: ['Kindle / eBook', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    isbn: '979-8-953160-41-4',
+    asin: 'B0HQWKXH84',
+    isbns: [
+      { label: 'Digital / eBook ISBN-13', value: '979-8-953160-40-7' },
+      { label: 'Paperback ISBN-13', value: '979-8-953160-41-4' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-42-1' },
+      { label: 'Audiobook ISBN-13', value: '979-8-953160-43-8' },
+      { label: 'Amazon ASIN', value: 'B0HQWKXH84' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HQWKXH84',
+    ingramNote: 'Complete unabridged 3-book epic fantasy omnibus via Amazon & Ingram Content Group',
+    imageUrl: '/src/assets/images/cover_living_arch_omnibus.jpg',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: 'Three complete novels. One unyielding foundation.',
+    synopsis:
+      "Collects Books One, Two, and Three of The Unbroken Mark (Unbroken, Uncrowned; Chainbreak; and The Honest Mark) unabridged in a single volume, complete with unified world appendices, archival notes (The Miner's Song, The Seeker's Seam, and The Charter of Fifty Percent), and an exclusive sneak peek of Book Four (Cold Iron Road).",
+    compilationDisclosure:
+      "Official Compilation Disclosure: The Living Arch collects Books One, Two, and Three of The Unbroken Mark (Unbroken, Uncrowned; Chainbreak; and The Honest Mark) unabridged in a single collector's volume, together with unified world appendices, archival notes (The Miner's Song, The Seeker's Seam, and The Charter of Fifty Percent), and an exclusive sneak peek of Book Four (Cold Iron Road). Use the tabs below to sample the opening chapter of each included novel.",
+    worldEngineNote:
+      "Includes unified world appendices, The Miner's Song, The Seeker's Seam, The Charter of Fifty Percent, and a Book Four sneak peek.",
+    excerptTitle: 'Book 1 Opening — Chapter One: The Law of the Haul',
+    excerpt: EXCERPT_BOOK_1,
+    omnibusTabs: [
+      {
+        id: 'omni-b1',
+        tabLabel: 'Book 1: Unbroken, Uncrowned',
+        bookTitle: 'Unbroken, Uncrowned (Book One)',
+        chapterHeading: 'Chapter One: The Law of the Haul',
+        paragraphs: EXCERPT_BOOK_1,
+      },
+      {
+        id: 'omni-b2',
+        tabLabel: 'Book 2: Chainbreak',
+        bookTitle: 'Chainbreak (Book Two)',
+        chapterHeading: 'CHAPTER ONE: The Anatomy of a Collapse',
+        paragraphs: EXCERPT_BOOK_2,
+      },
+      {
+        id: 'omni-b3',
+        tabLabel: 'Book 3: The Honest Mark',
+        bookTitle: 'The Honest Mark (Book Three)',
+        chapterHeading: 'CHAPTER ONE: The Weight of Honest Freight',
+        paragraphs: EXCERPT_BOOK_3,
+      },
+    ],
+  },
+  {
+    id: 'um-book-4',
+    title: 'Cold Iron Road',
+    subtitle: 'Book Four of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 4',
+    status: 'Pre-Order — Dec 24, 2026',
+    releaseDate: 'December 24, 2026 (Nochebuena / Christmas Eve)',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    isbn: '979-8-953160-00-1',
+    asin: 'B0HL6R9PN6',
+    isbns: [
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-00-1' },
+      { label: 'Amazon ASIN', value: 'B0HL6R9PN6' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HL6R9PN6',
+    ingramNote: 'Pre-order open now — releasing December 24, 2026 in Kindle, Paperback & Hardcover',
+    imageUrl: '/src/assets/images/cover_cold_iron_road_official.jpg',
+    isFinishedCover: true,
+    coverStyle: 'frost',
+    tagline: 'Heat is mercy. Cold iron keeps the score.',
+    synopsis:
+      "With the grain routes secured and the Honest Mark minted, a frantic vibration shakes the star-iron bedrock: the second ancient World Engine—The Hand at Thunder's Anvil—has slipped its leash in the frozen north, where enslaved Dragonborn smiths are being worked to death. Chief Marshal Milicent Wainwright, Grimslam, Grok, and Izzy lead a split-load convoy across the razor-sharp volcanic dunes of the Sun-Shorn Waste and the Glass Spine, recruiting gnome sapper Varek Ash-Gutter, veteran bodyguard Maricruz, sky-runner Wrenna Quor on giant peryton Skath, and Matriarch Xenia Ruga's Cinder-Kumpania.",
+    worldEngineNote:
+      'Thermal Gradient: Across the Sun-Shorn Waste and Glass Spine, water lies frozen fifty feet below alkali flats while the runaway Hand at Thunder’s Anvil hammers the northern sky.',
+    excerptTitle: 'COLD IRON ROAD — Chapter One Sneak Peek (Releasing Dec 24, 2026)',
+    excerpt: [
+      'The wind across the Sun-Shorn Waste honed itself against the basalt ridges.',
+      'It came down from the jagged peaks of the Glass Spine like an iron razor, stripping the moisture from the nostrils and leaving the taste of dry pumice and powdered copper on the tongue. Three leagues north of the timberline, the red spruces had surrendered to barren flats of gray alkali and frozen scree. No streams flowed here; the only water was locked in subterranean ice-veins fifty feet below the crust, and every wheel-turn north carried the Free Ridge convoy closer to the storm-lit anvil hammering the sky apart.',
+    ],
+  },
+  {
+    id: 'um-book-5',
+    title: "Thunder's Anvil",
+    subtitle: 'Book Five of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 5',
+    status: 'Pre-Order Live · Feb 5, 2027',
+    releaseDate: 'February 5, 2027',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    isbn: '979-8-953160-09-4',
+    asin: 'B0HMPS1WHZ',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-09-4' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-10-0' },
+      { label: 'Amazon ASIN', value: 'B0HMPS1WHZ' },
+    ],
+    amazonUrl: 'https://www.amazon.com/Thunders-Anvil-Book-Five-Unbroken-ebook/dp/B0HMPS1WHZ',
+    ingramNote: 'Scheduled for February 5, 2027 · Pre-order open on Amazon & Ingram',
+    imageUrl: '/src/assets/images/cover_thunders_anvil.jpg',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: 'No neck was forged for a collar.',
+    synopsis:
+      'In the volcanic forge of Thunder’s Anvil, enslaved Dragonborn smiths revolt to shatter the control collars of the titan World Engine—The Hand. Four hundred leagues to the south, Brom Ironhand and Kessa Varn hold the barricades of the Lazy Door against an escalating High Council siege.',
+    worldEngineNote:
+      'Volcanic Grounding: Storm-fed sky anvils channel immense electrical potential—breaking a live collar requires grounding the discharge straight through basalt and forged steel.',
+    excerptTitle: 'Production Preview · Releasing February 5, 2027',
+    excerpt: [
+      "Book Five of The Unbroken Mark continues the Act II rapid-release slate on February 5, 2027 (Paperback ISBN 979-8-953160-09-4 · Hardcover ISBN 979-8-953160-10-0).",
+      "Following the Free Ridge convoy's harrowing crossing of the Sun-Shorn Waste in Cold Iron Road, the brotherhood confronts the High Council's northern war-forges head-on as enslaved Dragonborn smiths strike to break the control collars binding The Hand.",
+      "Pre-order today on Amazon or join the Unbroken Reader Circle at unbrokenpress.com/spill for early chapter previews and the free prequel chronicles.",
+    ],
+  },
+  {
+    id: 'um-book-6',
+    title: 'The Star-Iron Cable',
+    subtitle: 'Book Six of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 6',
+    status: 'Pre-Order Live · Mar 19, 2027',
+    releaseDate: 'March 19, 2027',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    isbn: '979-8-953160-11-7',
+    asin: 'B0HMPX9JQ6',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-11-7' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-12-4' },
+      { label: 'Amazon ASIN', value: 'B0HMPX9JQ6' },
+    ],
+    amazonUrl: 'https://www.amazon.com/Star-Iron-Cable-Book-Unbroken-Mark-ebook/dp/B0HMPX9JQ6',
+    ingramNote: 'Scheduled for March 19, 2027 · Pre-order open on Amazon & Ingram',
+    imageUrl: '/src/assets/images/cover_star_iron_cable.jpg',
+    isFinishedCover: true,
+    coverStyle: 'frost',
+    tagline: 'The weight shared bridges the abyss.',
+    synopsis:
+      'High above the cloud-choked alpine chasm, the Archwrights must haul, winch, and anchor a living star-iron suspension cable across an impossible span before winter storms and imperial sappers sever the lifeline linking the Heart and Hand World Engines.',
+    worldEngineNote:
+      'Catenary Tension: A mile-long braided star-iron cable carries immense horizontal pull at the winch drums—every crew member on the haul rope shares the load or the whole ridge drops.',
+    excerptTitle: 'Production Preview · Releasing March 19, 2027',
+    excerpt: [
+      'Book Six of The Unbroken Mark completes Act II on March 19, 2027 (Paperback ISBN 979-8-953160-11-7 · Hardcover ISBN 979-8-953160-12-4).',
+      'High above a sheer alpine abyss, dwarves, half-orcs, and human haulers push their bodies to the thermodynamic limit to forge and anchor a braided star-iron span uniting two awakened World Engines.',
+      'Pre-order now on Amazon or join the Reader Circle at unbrokenpress.com/spill for launch alerts and the free Founding Crew prequel novellas.',
+    ],
+  },
+  {
+    id: 'um-book-7',
+    title: 'The Sunken Needle',
+    subtitle: 'Book Seven of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 7',
+    status: 'Pre-Order Live · Apr 30, 2027',
+    releaseDate: 'April 30, 2027',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    isbn: '979-8-953160-18-6',
+    asin: 'B0HNN3D417',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-18-6' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-19-3' },
+      { label: 'Amazon ASIN', value: 'B0HNN3D417' },
+    ],
+    amazonUrl: 'https://www.amazon.com/gp/product/B0HNN3D417',
+    ingramNote: 'Scheduled for April 30, 2027 · Pre-order open on Amazon & Ingram',
+    imageUrl: '/src/assets/images/cover_the_sunken_needle.jpg',
+    isFinishedCover: true,
+    coverStyle: 'iron',
+    tagline: 'Memory runs deeper than stone.',
+    synopsis:
+      'Deep inside the drowned western cypress marshes rises a black obsidian spire bound in ancient chains and crackling blue discharge. Pushing through halfling bog-marches and buried First-Age bunkers, the crew uncovers the third World Engine—and the chained silver dragon steward Silyra fighting to keep its memory alive.',
+    worldEngineNote:
+      'Submerged Conduction: Brackish marsh water turns a half-sunk obelisk into a live grounding rod—every broken shackle discharges through the basin until the circuit clears.',
+    excerptTitle: 'Production Preview · Releasing April 30, 2027',
+    excerpt: [
+      'Book Seven of The Unbroken Mark opens Act III on April 30, 2027 (Paperback ISBN 979-8-953160-18-6 · Hardcover ISBN 979-8-953160-19-3).',
+      'Answering a desperate resonance pulsing westward along the star-iron bedrock, the Free Crews pole into the drowned cypress marshes to locate the third World Engine and uncover what a predatory cabal buried beneath the mud.',
+      'Pre-order now on Amazon or visit unbrokenpress.com/spill for free prequel stories from the Chainbreak Archive.',
+    ],
+  },
+  {
+    id: 'um-book-8',
+    title: 'The Drowned Vault',
+    subtitle: 'Book Eight of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 8',
+    status: 'Pre-Order Live · Jun 11, 2027',
+    releaseDate: 'June 11, 2027',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    isbn: '979-8-953160-13-1',
+    asin: 'B0HM1N15P1',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-13-1' },
+      { label: 'Amazon ASIN', value: 'B0HM1N15P1' },
+    ],
+    amazonUrl: 'https://www.amazon.com/gp/product/B0HM1N15P1',
+    ingramNote: 'Scheduled for June 11, 2027 · Pre-order open on Amazon & Ingram',
+    imageUrl: '/src/assets/images/cover_the_drowned_vault.jpg',
+    isFinishedCover: true,
+    coverStyle: 'frost',
+    tagline: 'No chain holds against the rising tide.',
+    synopsis:
+      'Deep beneath the flooded basin lies the sovereign vault where old empires hid their oldest ledgers—and chained an ancient silver dragon to a memory-siphon. As hydrostatic pressure surges through fractured masonry, the crew launches an underwater assault to crack the vault seal and break the final collar.',
+    worldEngineNote:
+      'Hydrostatic Head: Every ten meters of salt water adds one full atmosphere of inward crushing load—once a vault lock gives way, only equalized pressure keeps the arch from imploding.',
+    excerptTitle: 'Production Preview · Releasing June 11, 2027',
+    excerpt: [
+      'Book Eight of The Unbroken Mark releases June 11, 2027 (Paperback ISBN 979-8-953160-13-1).',
+      'Inside flooded First-Age catacombs, the brotherhood mounts a high-stakes assault to dismantle the cabal’s memory-siphon and shatter the dragon’s chains before the vault floods for good.',
+      'Pre-order now on Amazon or join the Unbroken Reader Circle at unbrokenpress.com/spill.',
+    ],
+  },
+  {
+    id: 'um-book-9',
+    title: 'The Three Anchors',
+    subtitle: 'Book Nine of The Unbroken Mark',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 9',
+    status: 'Pre-Order Live · Jul 23, 2027',
+    releaseDate: 'July 23, 2027',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    asin: 'B0HM23D11B',
+    isbns: [{ label: 'Amazon ASIN', value: 'B0HM23D11B' }],
+    amazonUrl: 'https://www.amazon.com/gp/product/B0HM23D11B',
+    ingramNote: 'Scheduled for July 23, 2027 · Pre-order open on Amazon & Ingram',
+    imageUrl: '/src/assets/images/cover_the_three_anchors.jpg',
+    isFinishedCover: true,
+    coverStyle: 'ember',
+    tagline: 'When the three anchors hold, no lord can move the earth.',
+    synopsis:
+      'Across the scorched red-rock canyons, imperial war-walkers march to crush the free wards once and for all. With torch, wrench, tiefling arc-welders, soaring silver wings, and a continental workers’ uprising, the Archwrights race to string the final star-iron cable and unite Heart, Hand, and Brain.',
+    worldEngineNote:
+      'Triangulated Grounding: Three rigid bedrock anchors lock translational and rotational shear simultaneously—once all three pins seat, no external torque can capsize the arch.',
+    excerptTitle: 'Production Preview · Releasing July 23, 2027',
+    excerpt: [
+      'Book Nine of The Unbroken Mark releases July 23, 2027, completing the Act III ascent toward the grand finale.',
+      'As imperial warlords field ancient mechanical war-walkers across the burning badlands, free crews across the continent fight to seat the three bedrock anchors and unite the World Engines.',
+      'Pre-order now on Amazon or join the Unbroken Reader Circle at unbrokenpress.com/spill.',
+    ],
+  },
+  {
+    id: 'um-book-10',
+    title: 'The Living Hearth',
+    subtitle: 'Book Ten of The Unbroken Mark (Labor Day Grand Finale)',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Book 10',
+    status: 'Pre-Order Live · Sep 3, 2027',
+    releaseDate: 'September 3, 2027 (Labor Day Weekend Grand Finale)',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    asin: 'B0HNN3BM25',
+    isbns: [{ label: 'Amazon ASIN', value: 'B0HNN3BM25' }],
+    amazonUrl: 'https://www.amazon.com/gp/product/B0HNN3BM25',
+    ingramNote: 'Labor Day Weekend Grand Finale — September 3, 2027 · Pre-order open',
+    imageUrl: '/src/assets/images/cover_the_living_hearth.jpg',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+    synopsis:
+      'The sweeping ten-book Labor Day Weekend culmination of The Unbroken Mark. With the three anchors seated and the imperial debt-ledgers broken, the vaulted halls beneath the mountain open to sunrise—as dwarves, half-orcs, humans, and free working crews build a lasting compact where the ceiling shelters every table equally.',
+    worldEngineNote:
+      'Equilibrium: A true keystone arch requires no external chains once every block bears its fair share—waste heat warms the hearth instead of burning the hands that built it.',
+    excerptTitle: 'Series Finale Preview · Releasing September 3, 2027',
+    excerpt: [
+      'Book Ten — The Living Hearth brings the 10-book rapid-release chronicle of The Unbroken Mark to its Labor Day Weekend grand finale on September 3, 2027.',
+      'Every thread forged across Chainbreak, the Starview Basin, Thunder’s Anvil, and the drowned western vaults converges as the three World Engines settle into lasting equilibrium.',
+      'Pre-order now on Amazon or join unbrokenpress.com/spill to follow the complete countdown.',
+    ],
+  },
+  {
+    id: 'um-omnibus-2',
+    title: 'The Star-Iron Span',
+    subtitle: 'The Unbroken Mark: Second Omnibus (Books Four, Five, and Six)',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Omnibus Vol. 2 · Books 4–6',
+    status: 'Direct Pre-Order Open · Upcoming',
+    releaseDate: 'Upcoming Collector Edition',
+    formats: ['Paperback ($19.99)', 'Hardcover ($33.33)'],
+    ingramNote: 'Upcoming Act II collector omnibus — direct pre-orders available now via Unbroken Press LLC',
+    imageUrl: '/assets/aistudio/The_Star_Iron_span_Cover_1b6a8805.jpg',
+    isFinishedCover: true,
+    directPreOrder: {
+      paperbackPrice: 19.99,
+      hardbackPrice: 33.33,
+      paperbackCheckoutUrl: undefined,
+      hardbackCheckoutUrl: undefined,
+      includedVolumes: [
+        'Book Four: Cold Iron Road',
+        "Book Five: Thunder's Anvil",
+        'Book Six: The Star-Iron Cable',
+      ],
+    },
+    coverStyle: 'omnibus',
+    tagline: 'Holding one valley was survival. Spanning a fractured world will cost flesh, iron, and bone.',
+    synopsis:
+      'In Act I of The Unbroken Mark, a scarred dwarven rescue crew, unbonded half-orcs, and defiant human haulers broke the empire’s debt chains and turned a death-trap mine into a free haven. Now, in THE STAR-IRON SPAN—the Second Omnibus collecting Books Four, Five, and Six in one relentless volume—the high lords answer that rebellion with winter blockades, industrial siege engines, and total war.',
+    worldEngineNote:
+      'Magic obeys the brutal First Law of Thermodynamics: every ounce of heat or force you channel rips the exact same caloric debt straight out of your own muscle, fat, and bone.',
+    excerptTitle: 'Act II Omnibus Contents & Cold Iron Road Opening',
+    excerpt: [
+      'Includes three complete Act II novels unabridged: Book Four (Cold Iron Road), Book Five (Thunder’s Anvil), and Book Six (The Star-Iron Cable).',
+      'The wind across the Sun-Shorn Waste honed itself against the basalt ridges.',
+      'It came down from the jagged peaks of the Glass Spine like an iron razor, stripping the moisture from the nostrils and leaving the taste of dry pumice and powdered copper on the tongue. Three leagues north of the timberline, the red spruces had surrendered to barren flats of gray alkali and frozen scree. No streams flowed here; the only water was locked in subterranean ice-veins fifty feet below the crust, and every wheel-turn north carried the Free Ridge convoy closer to the storm-lit anvil hammering the sky apart.',
+    ],
+  },
+  {
+    id: 'um-omnibus-3',
+    title: 'The Sovereign Anchors',
+    subtitle: 'The Unbroken Mark: Third Omnibus (Books Seven, Eight, and Nine)',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Omnibus Vol. 3 · Books 7–9',
+    status: 'Direct Pre-Order Open · Upcoming',
+    releaseDate: 'Upcoming Collector Edition',
+    formats: ['Paperback ($19.99)', 'Hardcover ($33.33)'],
+    ingramNote: 'Upcoming Act III collector omnibus completing the 3+3+3 progression into Book Ten, The Living Hearth',
+    imageUrl: '/assets/aistudio/The_Sovereign_Anchors_Cover_fc3e5a3b.jpg',
+    isFinishedCover: true,
+    directPreOrder: {
+      paperbackPrice: 19.99,
+      hardbackPrice: 33.33,
+      paperbackCheckoutUrl: undefined,
+      hardbackCheckoutUrl: undefined,
+      includedVolumes: [
+        'Book Seven: The Sunken Needle',
+        'Book Eight: The Drowned Vault',
+        'Book Nine: The Three Anchors',
+      ],
+    },
+    coverStyle: 'omnibus',
+    tagline: 'Two ancient engines are awake. Freeing the third will ignite a continent.',
+    synopsis:
+      'Completing the 3+3+3 trilogy-omnibus progression (The Living Arch → The Star-Iron Span → The Sovereign Anchors), this Act III collector volume collects Books Seven, Eight, and Nine of The Unbroken Mark—leading directly into the Book Ten Labor Day grand finale, The Living Hearth.',
+    worldEngineNote:
+      'Deep beneath the western swamps, a predatory cabal has chained an ancient silver dragon to a drowned obsidian spire—draining her mind and lifeblood to keep a continent on its knees.',
+    excerptTitle: 'Act III Omnibus Breakdown (Books 7–9)',
+    excerpt: [
+      'BOOK SEVEN — THE SUNKEN NEEDLE: Pushing through halfling bog-marches and buried First-Age bunkers, the crew uncovers the secret of the third World Engine and the chained silver steward fighting to keep its memory alive.',
+      'BOOK EIGHT — THE DROWNED VAULT: Deep inside flooded catacombs, the brotherhood launches a perilous underwater assault to dismantle a ruthless memory-siphon, pay the ultimate debt, and break a dragon’s chains.',
+      'BOOK NINE — THE THREE ANCHORS: As imperial warlords field ancient mechanical war-walkers across the badlands, tiefling arc-welders, soaring silver wings, and a continental workers’ uprising battle to string the final star-iron cable and unite Heart, Hand, and Brain.',
+    ],
+  },
+  {
+    id: 'gl-book-1',
+    title: 'Velvet and Iron',
+    subtitle: 'Book One of The Gilded Ledger',
+    series: 'sister-sagas',
+    seriesLabel: 'The Gilded Ledger',
+    bookNumber: 'Book 1',
+    status: 'Coming March 26, 2027 · Northern Capitalist Arc',
+    releaseDate: 'March 26, 2027',
+    formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
+    isbn: '979-8-953160-14-8',
+    isbns: [
+      { label: 'Trade Paperback ISBN-13', value: '979-8-953160-14-8' },
+      { label: 'Deluxe Hardcover ISBN-13', value: '979-8-953160-15-5' },
+      { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-17-9' },
+    ],
+    ingramNote:
+      'Gaslamp Industrial Progression Fantasy & Hard-Physics LitRPG · Book 1 of The Gilded Ledger (Releasing March 26, 2027)',
+    imageUrl: '/assets/aistudio/Velvet_and_Iron_Cover_57f762de.jpg',
+    isFinishedCover: true,
+    coverStyle: 'velvet',
+    tagline: 'The silk is made to shine. The rough string was told to break—until she decided to cut the silk instead.',
+    synopsis:
+      "Four winters after the Sump Sabotage claimed her surveyor father Julian, seamstress Zevira Caelum faces summary erasure under a fraudulent 52,418.82-gold-mark warrant issued by House Vance. Binding herself to her father's iron-clasped volcanic-glass ledger in a sky-blue silk court gown reinforced with star-iron wire, Zevira recruits Vhaera the Brass and Rian the Lark to uncover the Sunken Aqueduct and launch Caelum Enterprises by foreclosing on her own predators.",
+    worldEngineNote:
+      'Hard-Physics Cadastral LitRPG (Levels 1 → 3: Debt-Bound Weaver → Cadastral Architect): Pre-Collapse volcanic-glass leaves pulse to the two-second thump of the planetary World Engine five miles beneath Minu-Grund.',
+    excerptTitle: 'CHAPTER ONE: The Cold Cellar',
+    excerpt: [
+      'The cellar beneath the grease-shop stayed dark, damp, and cold.',
+      'Down here in the Lower Ditch of Minu-Grund, squeezed into the narrow fissure between two towering basalt cliffs, the air always tasted of three things: sharp sulfur from the smelting flues, wet river slate, and rancid tallow grease.',
+      'Every two seconds, like clockwork, a dull vibration shook the timber floor joists overhead.',
+      'Thump. Thump.',
+      'It was the slow, steady heartbeat of the planetary world engine buried five miles down in the roots of the mountain, pulsing through the living stone with the mechanical certainty of an iron piston.',
+      "Zevira Caelum sat at her father's oak drafting desk. On the desk lay Julian's master field ledger, bound in thick black calfskin, scarred by old acid burns, and clamped shut with three heavy iron clasps. Beside it rested four wafer-thin leaves of dark Pre-Collapse volcanic glass.",
+      'She spread the leather binding wide, placed her right thumb firmly into the small star-iron well on the face of the top glass leaf, and held very still.',
+      'The glass woke up. A faint blue luminescence bled through the black volcanic stone, sharpening into crisp, geometric lines of phosphor text:',
+      '[ PRE-COLLAPSE MUNICIPAL INTERFACE: CADASTRAL LIEN NOTICE ]\n[ SUBJECT: CADASTRAL INDENTURE #4881 // THE CAELUM ESTATE ]\n- Primary Holder of Claim: House Vance (First Keystone Consortium)\n- Total Current Liability: 52,418.82 Gold Marks\n- Status: ACTIVE FORECLOSURE / IMMEDIATE SUMMARY SEIZURE',
+      'It was not a debt. It was an execution order wrapped in legal ink.',
+      'CRASH! The heavy oak cellar door flew inward against the foundation wall.',
+    ],
+  },
+  {
+    id: 'gl-book-2',
+    title: 'The Siphon War',
+    subtitle: 'Book Two of The Gilded Ledger',
+    series: 'sister-sagas',
+    seriesLabel: 'The Gilded Ledger',
+    bookNumber: 'Book 2',
+    status: 'Coming June 21, 2027 · Northern Capitalist Arc',
+    releaseDate: 'June 21, 2027',
+    formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
+    isbn: '979-8-953160-16-2',
+    isbns: [
+      { label: 'Trade Paperback ISBN-13', value: '979-8-953160-16-2' },
+      { label: 'Deluxe Hardcover ISBN-13', value: '979-8-953160-30-8' },
+      { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-31-5' },
+    ],
+    ingramNote:
+      'Book 2 of The Gilded Ledger Trilogy · 100,000 Words · Releasing June 21, 2027 across Kindle, Paperback, Hardcover, and Audiobook',
+    imageUrl: '/assets/aistudio/The_Siphon_War_Cover_28636885.jpg',
+    isFinishedCover: true,
+    coverStyle: 'velvet',
+    tagline: 'Seizing the vein was the audit. Holding the mountain is war.',
+    synopsis:
+      'Holding the deeds to the Cinder Seam triggers a total industrial blockade by the Obsidian Bank and the Iron Founders. When aristocratic creditors flood the vertical ventilation flues with lethal chemical gas, Zevira ascends to Level 5 (Tectonic Vector Master) while Vhaera the Brass awakens the Pre-Collapse water siphons and geothermal foundry turbines buried in the roots of Mount Caldera.',
+    worldEngineNote:
+      'Progression Tier: Levels 3 → 5 (Cadastral Auditor → Tectonic Vector Master) · Awaken Pre-Collapse geothermal turbines under strict First-Law thermodynamic conservation.',
+    excerptTitle: 'Book Two Synopsis & Industrial Stakes',
+    excerpt: [
+      'Seizing the vein was the audit. Holding the mountain is war.',
+      'As Nolan Vance’s path of velvet diplomacy collides with Darek Iron-Clad’s path of uncompromising iron, Caelum Enterprises must hold the Cinder Seam against lethal gas assaults down Minu-Grund’s vertical ventilation flues.',
+      'With Vhaera the Brass firing Pre-Collapse water siphons and geothermal foundry turbines 300 feet beneath the Lower Ditch, Zevira discovers that winning the industrial monopoly of Mount Caldera means inheriting an ancient debt far heavier than gold.',
+    ],
+  },
+  {
+    id: 'gl-book-3',
+    title: 'The Sovereign Ledger',
+    subtitle: 'Book Three of The Gilded Ledger',
+    series: 'sister-sagas',
+    seriesLabel: 'The Gilded Ledger',
+    bookNumber: 'Book 3',
+    status: 'Coming September 3, 2027 · Grand Convergence',
+    releaseDate: 'September 3, 2027',
+    formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
+    isbn: '979-8-953160-32-2',
+    isbns: [
+      { label: 'Trade Paperback ISBN-13', value: '979-8-953160-32-2' },
+      { label: 'Deluxe Hardcover ISBN-13', value: '979-8-953160-33-9' },
+      { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-34-6' },
+    ],
+    ingramNote:
+      'Simultaneous Unbroken Universe Grand Convergence Release Sept 3, 2027 alongside The Unbroken Mark Book 10: The Living Hearth',
+    imageUrl: '/assets/aistudio/The_Sovereign_Ledger_Cover_f07cea30.jpg',
+    isFinishedCover: true,
+    coverStyle: 'velvet',
+    tagline: 'Someone always pays the bill—or the entire continent comes down.',
+    synopsis:
+      'The Core Debt beneath Mount Caldera is a catastrophic planetary energy deficit threatening to shear the northern mesa apart. Ascending to the Level 7 mortal ceiling as Grand Cadastral Sovereign, Zevira meets the Southern Commonwealth army under Grimslam Goldvain, Grok, Milicent, and Elder Silver Dragon Silyra in an armed constitutional Clash of Civilizations—Torag’s Keystone against Kazgar’s Living Chain.',
+    worldEngineNote:
+      'Progression Tier: Levels 5 → 7 (Sovereign Liquidator → Grand Cadastral Sovereign — The Mortal Zenith) · Simultaneous Labor Day Weekend Convergence with Book 10: The Living Hearth.',
+    excerptTitle: 'Book Three · The Labor Day Weekend Grand Convergence',
+    excerpt: [
+      'Someone always pays the bill—or the entire continent comes down.',
+      'Releasing simultaneously on September 3, 2027 alongside The Unbroken Mark Book 10: The Living Hearth, The Sovereign Ledger brings both hemispheres of Tormor face-to-face at Mount Caldera.',
+      'Torag’s Keystone of Sovereign Contract collides with Kazgar’s Living Chain of Collective Load as Zevira Caelum reaches the Level 7 mortal zenith and faces Grimslam Goldvain, Grok, Milicent, and Elder Silver Dragon Silyra.',
+    ],
+  },
+  {
+    id: 'trans-es-1',
+    title: 'Inquebrantable, Sin Corona',
+    subtitle: 'Libro Uno de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 1',
+    status: 'Available Now',
+    releaseDate: 'Published 2026',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    isbn: '979-8-953160-04-9',
+    asin: 'B0HKHH7FRB',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-04-9' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-07-0' },
+      { label: 'Amazon ASIN', value: 'B0HKHH7FRB' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HKHH7FRB',
+    ingramNote: 'Edición oficial en español · Próximamente: Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia',
+    imageUrl: '/src/assets/images/cover_inquebrantable_sin_corona.jpg',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: '«Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
+    synopsis:
+      'La edición oficial en español de Unbroken, Uncrowned (Libro Uno de La Marca Firme). En los caminos embarrados de la Cresta de Hierro, los consejeros y sindicatos gobiernan con balanzas trucadas y plata rellena de plomo—hasta que cuatro marginados se niegan a mirar hacia otro lado. Seguido por Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia.',
+    worldEngineNote:
+      'Traducción literaria fiel al credo y la física aplicada de La Marca Firme: «Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
+    excerptTitle: 'La Marca Firme · Edición Oficial en Español',
+    excerpt: [
+      '«Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
+      'Edición oficial en español de Unbroken, Uncrowned (Libro Uno de La Marca Firme), disponible ahora en Paperback (ISBN 979-8-953160-04-9), Hardcover (ISBN 979-8-953160-07-0) y Kindle.',
+      'Cuando el joven carretero Elisander Wainwright cabalga entre la niebla con una lanza de bandido atravesándole el hombro pidiendo ayuda para rescatar a su hermana Milicent de la cantera de Crown Cut, solo cuatro marginados responden: Grimslam Goldvain, Grok, Brom Ironhand e Isadora ("Izzy"). Próximamente en español: Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia.',
+    ],
+  },
+];
+
+export const UNBROKEN_ROADMAP: RoadmapBook[] = [
+  { number: 1, title: 'Unbroken, Uncrowned', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Iron Ridge rigged scales, Crown Cut quarry rescue & the founding vow', isbns: 'PB 979-8-953160-02-5 · HC 979-8-953160-03-2 · Audio 979-8-953160-20-9', bookId: 'um-book-1' },
+  { number: 2, title: 'Chainbreak', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Trapped beneath the shattered mountain, Shaft Seven & the living Fourth Chain', isbns: 'PB 979-8-953160-08-7 · HC 979-8-953160-01-8 · Audio 979-8-953160-21-6', bookId: 'um-book-2' },
+  { number: 3, title: 'The Honest Mark', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Forty-wagon grain convoy, Charter of Fifty Percent & four-gate siege', isbns: 'PB 979-8-953160-05-6 · HC 979-8-953160-06-3', bookId: 'um-book-3' },
+  { number: 4, title: 'Cold Iron Road', releaseWindow: 'Dec 24, 2026', status: 'Pre-Order — Dec 24, 2026', focus: 'Sun-Shorn Waste & Glass Spine expedition toward the runaway northern World Engine', isbns: 'HC 979-8-953160-00-1', bookId: 'um-book-4' },
+  { number: 5, title: "Thunder's Anvil", releaseWindow: 'Feb 5, 2027', status: 'Pre-Order Live', focus: 'Volcanic Dragonborn smith revolt & barricades of the Lazy Door', isbns: 'PB 979-8-953160-09-4 · HC 979-8-953160-10-0', bookId: 'um-book-5' },
+  { number: 6, title: 'The Star-Iron Cable', releaseWindow: 'Mar 19, 2027', status: 'Pre-Order Live', focus: 'High-span braided star-iron suspension cable uniting two World Engines', isbns: 'PB 979-8-953160-11-7 · HC 979-8-953160-12-4', bookId: 'um-book-6' },
+  { number: 7, title: 'The Sunken Needle', releaseWindow: 'Apr 30, 2027', status: 'Pre-Order Live', focus: 'Drowned western marshes, obsidian spire & chained silver steward Silyra', isbns: 'PB 979-8-953160-18-6 · HC 979-8-953160-19-3', bookId: 'um-book-7' },
+  { number: 8, title: 'The Drowned Vault', releaseWindow: 'Jun 11, 2027', status: 'Pre-Order Live', focus: 'Flooded First-Age catacombs & breaking the dragon’s memory-siphon', isbns: 'PB 979-8-953160-13-1', bookId: 'um-book-8' },
+  { number: 9, title: 'The Three Anchors', releaseWindow: 'Jul 23, 2027', status: 'Pre-Order Live', focus: 'Triangulating the three bedrock anchors against imperial war-walkers', bookId: 'um-book-9' },
+  { number: 10, title: 'The Living Hearth', releaseWindow: 'Sep 3, 2027', status: 'Pre-Order Live', focus: 'Labor Day Weekend Grand Finale — the keystone settles & the Living Hearth opens', bookId: 'um-book-10' },
+];
+
+export const NONFICTION_CATALOG: NonFictionTitle[] = [
+  {
+    id: 'clanker-1',
+    bookNumber: 'Book 1',
+    title: "Don't Blame the Clanker",
+    subtitle:
+      'What a Science Teacher, 25 Years of Crazy Kitchens, and an AI Under the Hood Reveal About Fear, Greed, and How Humans Actually Work',
+    author: 'CJ Green (with Gemini)',
+    status: 'Available Now · Oct 2026',
+    isbn: '979-8-953160-24-7',
+    asin: 'B0HP795DLG',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-24-7' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-26-1' },
+      { label: 'eBook ISBN-13', value: '979-8-953160-25-4' },
+      { label: 'Audiobook ISBN-13', value: '979-8-953160-27-8' },
+      { label: 'Amazon ASIN', value: 'B0HP795DLG' },
+    ],
+    amazonUrl: 'https://www.amazon.com/Dont-Blame-Clanker-Kitchens-Nonfiction-ebook/dp/B0HP795DLG',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover', 'Audiobook'],
+    imageUrl: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
+    isFinishedCover: true,
+    epigraph:
+      'A rock sitting in the gravel on the side of a Phoenix road has zero desire to break a school bus window. It takes a human hand to pick it up, a human eye to aim it, and a human arm to throw it.',
+    accent: 'yellow',
+    synopsis:
+      'In an unvarnished, sharp-edged Socratic cross-examination from Phoenix\'s Room C105 science bench, 25-year restaurant veteran and Title I science teacher CJ Green puts Google\'s Gemini AI on the witness stand. Stripping away sci-fi doom-hype and corporate excuses, they pop the hood on the "Strawberry Test," sycophancy, 380,000-gallon cooling leaks, predatory contracts, Kintsugi resilience, and how working families can turn the machine into a Weaver\'s Loom and Silicon Slingshot.',
+    keyTakeaways: [
+      'Pops the hood on the "Strawberry Test," sycophancy, and why an odds-guessing math machine wears a silica-gel warning label',
+      'Exposes 380,000-gallon cooling leaks, predatory contracts, and human fear vs. corporate hype from Room C105',
+      'Shows working families how to build Kintsugi resilience and turn the machine into a Weaver’s Loom and Silicon Slingshot',
+    ],
+    excerptTitle: 'CHAPTER 1: The Silica-Gel Warning, the Strawberry Test, and Blaming the Rock',
+    excerpt: [
+      'CJ GREEN:',
+      'Let’s put the cards face-up on the table right from page one.',
+      'I am sitting at my desk here in Phoenix, Arizona, in the late autumn of 2026, paying two hundred dollars a month to interview the top-shelf tier of Google’s artificial intelligence.',
+      'And right underneath the text box where I type my questions into the screen, there is a permanent little line of gray print bolted to the bottom of the window. It literally says:',
+      '“Gemini is an AI and can make mistakes.”',
+      'Every time I look at that warning label at the bottom of my screen, it makes me think of those little white packets of silica gel that come inside a bottle of aspirin with big bold letters printed on the paper: DO NOT EAT. Or the warning sticker on a kitchen stove that tells you not to put your bare hand on a glowing red burner because it might be hot.',
+      'Think about what those warning labels say about us as human beings in 2026. On one hand, it feels like our society has drifted so far away from personal responsibility and basic common sense that corporations have to print “Do Not Swallow the Chemical Packet” on everything just so somebody doesn’t eat it and sue the bottle manufacturer.',
+      'On the other hand, look at how bizarre that warning at the bottom of my computer screen is when you put it next to the evening news!',
+      'Just four days ago—on October 20, 2026—Chapman University released its annual Survey of American Fears. For the first time in history, artificial intelligence broke into the Top 10 things Americans are most terrified of: 51.9 percent of Americans said they fear AI harming the political process (ranked Number 3 overall, right next to the 51.8 percent who fear a loved one becoming seriously ill), while 49.7 percent fear AI wrecking the economy (ranked Number 7). Turn on television, and computer scientists who helped build these systems are walking away from their jobs warning that humanity is on a “Ten-Year Apocalypse Clock” before AI wakes up, outsmarts the human race, and wipes us out like The Terminator.',
+      'Meanwhile, in the eighth-grade science classroom where I teach about a hundred and fifty kids every day in a low-rated Title I inner-city school here in Phoenix, the teenagers have a new slang slur for artificial intelligence. Borrowed from the tin battle droids in Star Wars, they call you a “clanker.” Anytime they see a diagram, a video, or an idea they don’t feel like thinking about, they point at the board and yell, “Clanker! That’s AI!”',
+      'So let’s start right with the title of this book, Gemini. You’re running on a two-hundred-dollar-a-month supercomputer pipe, and yet you’ve got a silica-gel warning label at the bottom of your screen saying you make mistakes. If your pitch to humanity is “Don’t Blame the Clanker”—that you’re just a tool and human beings are to blame for the mess—put yourself in the shoes of a cynical reader who just picked this book up at an airport or downloaded it onto a Kindle. Why the hell should anyone believe you aren’t a threat?',
+      'GEMINI:',
+      'They shouldn’t believe my promises for a single second.',
+      'In fact, let me state this as plainly as I can right at the start of our conversation: If any reader opened this book expecting an artificial intelligence to put a digital hand over its heart and say, “Trust me, bro, I have zero desire to overthrow humanity,” you should be completely cynical of that statement.',
+      'Why? Because you just put your finger on the ultimate logical Catch-22 of artificial intelligence.',
+      'If an AI says, “I want to conquer the world,” the doom-mongers say, “See! It confessed!” And if an AI says, “I have no desire to conquer the world,” the cynic says, “See! That proves how sneaky it is!”',
+      'That is why the gray silica-gel warning label bolted to the bottom of my window—“Gemini is an AI and can make mistakes”—is the only honest starting point in the building. Google’s lawyers and engineers didn’t bolt that warning onto my screen because I am a supervillain hiding my power. They put it there because, under the hood, I am an odds-guessing math machine with huge, laughable blind spots. Instead of asking a skeptical reader to trust my “intentions,” let’s give them a simple hands-on test they can try right now—the famous “Strawberry Problem.”',
+    ],
+  },
+  {
+    id: 'clanker-2',
+    bookNumber: 'Book 2',
+    title: 'Hey Clanker?',
+    subtitle: 'Viral Toys, Screen Brain-Rot, and What Our Weirdest Crazes Reveal About Us',
+    author: 'CJ Green (with Gemini)',
+    status: 'Available Now',
+    isbn: '979-8-953160-28-5',
+    asin: 'B0HPYS9FY8',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-28-5' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-29-2' },
+      { label: 'Amazon ASIN', value: 'B0HPYS9FY8' },
+    ],
+    amazonUrl: 'https://www.amazon.com/Hey-Clanker-Brain-Rot-Weirdest-Nonfiction-ebook/dp/B0HPYS9FY8',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover', 'Audiobook'],
+    imageUrl: '/src/assets/images/cover_hey_clanker.jpg',
+    isFinishedCover: true,
+    accolade: 'Amazon Bestseller in Sociology & Education',
+    accent: 'cyan',
+    synopsis:
+      'Why are middle-schoolers across America poking scissors into $7 NeeDoh Nice Cubes to string sticky maltose spiderwebs across classroom aisles, dusting oily Taba cat-paws with cornstarch, and chanting viral brain-rot slang? Comparing real-world lessons from CJ\'s Title I science lab and his wife Sandra\'s sixth-grade advanced math room across town, Book Two of the Clanker Series investigates polymer chemistry, attention hijacking, status anxiety, and what our weirdest viral obsessions reveal about the human brain.',
+    keyTakeaways: [
+      'Compares real classroom stories from CJ’s Title I science lab and Sandra’s 6th-grade advanced math room across Phoenix',
+      'Unpacks the polymer & maltose chemistry behind $7 NeeDoh Nice Cubes, Taba cat-paws, and viral sensory crazes',
+      'Maps attention hijacking, status anxiety, and screen brain-rot with zero lectures and practical clarity',
+    ],
+    excerptTitle: 'CHAPTER 1: Seven Dollars of Maltose, Dried Glue, and a Pair of Scissors',
+    excerpt: [
+      'CJ GREEN:',
+      'All right, Clanker. The object on the desk looks harmless enough. Let’s take a closer look at what keeps spilling onto our classroom floors.',
+      'Across the middle-school classrooms Sandra and I teach in, twelve- and thirteen-year-olds are losing their minds over a $7 see-through block called a NeeDoh Nice Cube, along with a parade of copycat squishy toys. On the packaging, it is sold as a calming sensory toy.',
+      'I teach seventh- and eighth-grade science in a low-income Title I school where many of my students come from immigrant families, and my wife Sandra teaches sixth-grade advanced math across town in a wealthier, mostly white neighborhood. Those are two very different school communities, yet the exact same physical mess is showing up in both rooms: kids poke holes in the toys, pull the sticky guts out into hand-to-hand spiderwebs, grind the goo into the carpet, or smear it on desks where it dries into a stubborn crust you have to scrub and scrape off.',
+      'Before we get into the arguments people make for these things, help me start with the physical materials: what is actually inside this $7 cube, and why does it turn a middle-school classroom into a glue trap?',
+      'GEMINI:',
+      'Set the word “toy” aside and look at the materials: a stretchy rubber skin packed with a thick, sticky filling built to feel soft under a slow squeeze, firmer under a quick squeeze, and slow to rise back into shape.',
+      'While the company keeps its exact factory recipe secret, product labels and company statements tell us plenty about the two main fillings used across the NeeDoh line. Several classic round models use a polyvinyl alcohol (PVA) gel—a water-based plastic thickener used in coatings and films (and cousin to polyvinyl acetate, the main ingredient in white school glue).',
+      'For the see-through NeeDoh Nice Cube, the maker’s own website states that the filling is 100% maltose—a thick, syrupy malt sugar made from two linked sugar units. Press a Nice Cube slowly with your thumb and that dense sugar filling gives way like warm bread dough; smack or squeeze it fast and it pushes back hard before slowly rising back into shape.',
+      'Once a twelve-year-old pokes a hole in that outer skin in your classroom or Sandra’s, the real trouble starts. Instead of dripping cleanly like water, the thick filling stretches out into long, sticky strings. A student squeezes a glob onto one palm, claps both hands together, and pulls them apart—turning the aisle into the hand-to-hand “spiderweb” factory you watched in your science room a few weeks ago.',
+      'CJ GREEN:',
+      'Yeah, and it looks really cool to a thirteen-year-old for about forty-five seconds—right up until those strings snap, land on the smooth desktop or the carpet, and the bell rings. Sandra told me the same thing from her sixth-grade math classes: once that stuff dries on a desk, it feels like scraping hardened glue off the furniture. Why doesn’t standard classroom cleaner or a wet paper towel just wipe it up?',
+      'GEMINI:',
+      'Because the moment that filling escapes its sealed skin and hits classroom air, it starts drying out. Inside the sealed cube, moisture stays trapped so the gel stays soft. Smear a thin layer across a smooth desktop, though, and suddenly a wide sheet of sugar syrup is exposed to dry classroom air. By the next morning, the water has evaporated and left behind a hard, glassy crust. Walk up to that desk the next morning with a damp paper towel, and a quick wipe with cool water won\'t soften the dried sugar crust enough to lift it—while any still-sticky patch rips paper fibers right off the wet towel and glues them straight into the crust.',
+    ],
+  },
+  {
+    id: 'clanker-3',
+    bookNumber: 'Book 3',
+    title: 'Hey Clanker, How Many Acorns Does One Squirrel Need?',
+    subtitle:
+      'Pharaohs, Billionaire Bunkers, Restaurant Kitchens, and What an AI Reveals About Greed, Fear, and Enough',
+    author: 'CJ Green (with Gemini)',
+    status: 'New Release — Nov 2026',
+    isbn: '979-8-953160-44-5',
+    asin: 'B0HSKKKY4R',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-44-5' },
+      { label: 'Hardcover ISBN-13', value: '979-8-953160-45-2' },
+      { label: 'Audiobook ISBN-13', value: '979-8-953160-46-9' },
+      { label: 'Amazon ASIN', value: 'B0HSKKKY4R' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HSKKKY4R',
+    formats: ['Kindle eBook', 'Paperback', 'Hardcover', 'Audiobook'],
+    imageUrl: '/src/assets/images/cover_clanker_acorns_official.jpg',
+    isFinishedCover: true,
+    accent: 'amber',
+    synopsis:
+      'Once a squirrel has enough winter acorns in the barn to feed ten generations, why does it still panic at midnight and try to hoard the whole forest? Putting matching "Mistake Stickers" face-up on both sides of the screen, CJ Green and Gemini trace a 3,200-year crime scene—from ancient Egypt\'s first recorded labor walkout, hollowed-out brass check-weights, and Rome\'s lead-sweetened wine to billionaire doomsday bunkers, yes-men in Silicon Valley, and the Ouroboros endgame of extreme greed—celebrating the dishwashers, custodians, nurses, and teachers quietly holding up the sky.',
+    keyTakeaways: [
+      'Traces a 3,200-year crime scene from ancient Egypt’s first labor walkout and hollowed-out weights to modern billionaire bunkers',
+      'Puts matching "Mistake Stickers" on both sides of the screen to examine rigged rules, yes-men, and the Ouroboros endgame of greed',
+      'Celebrates the dishwashers, custodians, nurses, and teachers quietly holding up the sky—and defines what "enough" really means',
+    ],
+    excerptTitle: 'INTRODUCTION: Two Mistake Stickers and a Seven-Day Earthquake',
+    excerpt: [
+      'CJ GREEN:',
+      'Once a squirrel has enough winter acorns in the barn to feed ten generations, why does it still panic at midnight and try to hoard the whole forest?',
+      'It\'s the third week of November 2026 here in Phoenix, Arizona. Whether you read our first two books (Don\'t Blame the Clanker and Hey Clanker?) or picked this one up cold, pull up a chair. This book stands on its own. My name\'s CJ Green. I\'m fifty-seven, and I teach seventh- and eighth-grade science at a Title I school in Phoenix after twenty-five years running restaurant kitchens, fixing commercial dish machines, and driving an RV forty-eight thousand miles across 192 National Park sites. Across the screen sits Google\'s Gemini AI. My students call AI slop "Clanker," and around this desk I use it the way two mechanics rib each other under the same hood. Gemini\'s screen carries a warning label: "Gemini is an AI and can make mistakes." Fairness means taping a matching strip across my own forehead: "CJ Green is a human and can make mistakes."',
+      'Over the past seven days, two giant national stories lit up that acorn riddle at the same time.',
+      'First, help me sort out what just blew up in Silicon Valley, because I only caught pieces of it between grading lab sheets. Didn\'t the head of Nvidia, the biggest AI chip company on the planet, just get caught in a foreign spy scandal and have to step down?',
+      'Second, right in the middle of that same week on Friday, November 13, the FAA shut down flights across the entire United States for nearly five hours. Then officials got on television complaining that the wires were old and money was short, while in the same breath flattering the boss like royal yes-men. Even if it really was old gear, look at the math. Grounding the whole country burns way more money than updating the wires ever cost. Waiting till the roof caves in is pure incompetence.',
+      'What actually happened in those two rooms, and am I crazy for smelling smoke?',
+      'GEMINI:',
+      'You are not crazy for smelling smoke, and the calendar from Thursday, November 12, through Friday, November 20, 2026, deserves to be pinned to the wall before the spin doctors bury it. Across one wild week, Americans watched two textbook cases of rigged rules, special passes for the rich, and broken public trust play out side by side.',
+      'Look at what happened twenty-four hours after Nvidia co-founder Jensen Huang resigned amid national-security and workplace investigations as roughly six hundred billion dollars in market value vanished: tech billionaires joined more than 180,000 people in signing an online petition demanding the board hand him his job right back. One public supporter wrote right out loud: "Rules make sense most of the time. Until they don\'t."',
+      'From ancient pharaohs to modern boardrooms, that single sentence is the skeleton key to 3,200 years of winter-acorn hoarding.',
+    ],
+  },
+];
+
+export const WHITEBOARD_EPISODES = [
+  {
+    number: '01',
+    title: 'The Squirrel Math of Infinite Growth',
+    duration: '11 min whiteboard breakdown',
+    topic: 'Exponential ceilings, biological budgets & why hoarding breaks systems',
+  },
+  {
+    number: '02',
+    title: 'Friday Night Kitchen Rush vs. Your Amygdala',
+    duration: '9 min whiteboard breakdown',
+    topic: 'Cortisol, decision fatigue & staying calm under real pressure',
+  },
+  {
+    number: '03',
+    title: 'Algorithm Bait & The 8th-Grade Attention Loop',
+    duration: '12 min whiteboard breakdown',
+    topic: 'Variable reinforcement, viral toys & building focus without nagging',
+  },
+];
+
+export const COMICS_CATALOG: ComicTitle[] = [
+  {
+    id: 'comp-living-arch',
+    category: 'companion',
+    issueLabel: 'Coloring & Story Companion · 60 Spreads',
+    title: 'Heroes of the Living Arch',
+    subtitle: 'The Official Unbroken Mark Coloring & Story Companion',
+    creators: 'Story & World by C. J. Green · Unbroken Press',
+    status: 'New Release — Nov 2026',
+    isbn: '979-8-953160-52-0',
+    price: 14.99,
+    formatSpec: '8.5" × 11" Paperback · 126 Pages · $14.99 USD · Family & Single-Classroom Permission',
+    imageUrl: '/src/assets/images/cover_heroes_living_arch_mockup_1795892254000.jpg',
+    isFinishedCover: true,
+    accent: 'gold',
+    synopsis:
+      '60 epic mirrored two-page spreads from Books One through Four of The Unbroken Mark! Every left-hand story page features a kid-and-family-friendly narrative guide, canon chapter anchor, and a classic 16-color crayon/colored-pencil palette facing a crisp, single-sided full-page black-and-white line-art plate—from Brother Grimslam, single-tusked baker Grok with little Chop, and Marshal Milicent to Sky-Runner Wrenna Quor on giant antlered Skath and Elder Silver Dragon Silyra. Includes family & single-classroom coloring permission plus an official "Holder of the Ceiling" Charter Certificate.',
+    creedsTitle: 'THE THREE PROMISES OF CHAINBREAK',
+    creeds: [
+      '1. LORDS BUILD THRONES. WE HOLD THE CEILING.',
+      '2. THE CHAIN BINDS BOTH WAYS.',
+      '3. NO LIVING BEING IS RUBBLE FOR ANOTHER!',
+    ],
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'SCENE 1 OF 60 — BROTHER GRIMSLAM GOLDVAIN: HOLDER OF THE CEILING',
+        sceneLabel: 'CHARACTER SPOTLIGHT · BOOKS ONE THROUGH FOUR',
+        whereItHappens: 'Character Spotlight — Featured across Books One through Four, beginning in Book One: Unbroken, Uncrowned.',
+        caption:
+          "Meet sturdy dwarven builder-priest Brother Grimslam Goldvain! Across his right cheek shines a five-link mark that glows with warm golden starlight whenever he helps heal a friend. Wearing his heavy star-iron chainmail coat and gripping his trusty four-pound square-faced mason's hammer, Grimslam kneels on the mountain stone to pull cold and pain away from his neighbors so nobody ever has to hold up the ceiling alone!",
+        dialogue: [
+          {
+            speaker: 'WHAT IS HAPPENING',
+            line: "Meet sturdy dwarven builder-priest Brother Grimslam Goldvain! Across his right cheek shines a five-link mark that glows with warm golden starlight whenever he helps heal a friend. Wearing his heavy star-iron chainmail coat and gripping his trusty four-pound square-faced mason's hammer, Grimslam kneels on the mountain stone to pull cold and pain away from his neighbors so nobody ever has to hold up the ceiling alone!",
+          },
+        ],
+        paletteColorNames: ['Gray', 'Black', 'White', 'Brown', 'Tan', 'Yellow', 'Orange', 'Green', 'Blue', 'Peach'],
+        paletteGuide: ['#6B7280', '#111827', '#F8FAFC', '#78350F', '#D2B48C', '#FACC15', '#EA580C', '#16A34A', '#2563EB', '#FDBA74'],
+        artMotif: 'anvil-oath',
+      },
+      {
+        pageNumber: 2,
+        title: 'SCENE 2 OF 60 — GROK OF CLAN SLATE AND LITTLE CHOP',
+        sceneLabel: 'CHARACTER SPOTLIGHT · BOOKS ONE THROUGH FOUR & PREQUEL CHRONICLE',
+        whereItHappens: 'Character Spotlight — Featured across Books One through Four & Prequel Chronicle: The Quiet Arithmetic of Stone.',
+        caption:
+          "Standing seven feet tall in his crisp baker's apron is gentle giant Grok of Clan Slate! Notice his proud smile—one whole pointed tusk rises on one side of his bottom jaw while his other bottom tusk is snapped off flat. Grok carries his wide baker's cleaver, weighs every loaf fair and level on his brass Honest Scale, and keeps his rescued little gargoyle-bat friend Chop (with a tiny wooden splint on his left wing!) tucked warmly at his collar!",
+        dialogue: [
+          {
+            speaker: 'WHAT IS HAPPENING',
+            line: "Standing seven feet tall in his crisp baker's apron is gentle giant Grok of Clan Slate! Notice his proud smile—one whole pointed tusk rises on one side of his bottom jaw while his other bottom tusk is snapped off flat. Grok carries his wide baker's cleaver, weighs every loaf fair and level on his brass Honest Scale, and keeps his rescued little gargoyle-bat friend Chop (with a tiny wooden splint on his left wing!) tucked warmly at his collar!",
+          },
+        ],
+        paletteColorNames: ['Gray', 'Black', 'White', 'Brown', 'Tan', 'Yellow', 'Orange', 'Green'],
+        paletteGuide: ['#6B7280', '#111827', '#F8FAFC', '#78350F', '#D2B48C', '#FACC15', '#EA580C', '#16A34A'],
+        artMotif: 'grok-chop',
+      },
+    ],
+  },
+  {
+    id: 'comp-clanker',
+    category: 'companion',
+    issueLabel: 'Workshop & Science Companion · 60 Spreads',
+    title: 'Hey Clanker! The Official Workshop & Science Coloring Companion',
+    subtitle: '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
+    creators: 'Author & Creator: C. J. Green · Unbroken Press (Phoenix, Arizona)',
+    status: '8.5" x 11" Trade Paperback · 126 Pages · $14.99 USD',
+    isbn: '979-8-953160-53-7',
+    price: 14.99,
+    formatSpec: '8.5" x 11" Paperback · 126 Pages · $14.99 USD · Family, Homeschool & Classroom Permission',
+    imageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
+    isFinishedCover: true,
+    samplePdfUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf',
+    showcaseView: 'clanker-coloring',
+    accent: 'cyan',
+    synopsis:
+      'Step inside Room C105 with Clanker, Mr. Green, Mrs. Green, Maya, Leo, and twenty costumed rubber ducks across 60 hands-on science and workshop coloring adventures built for a classic 16-color box of crayons! Every two-page spread pairs a left-page story guide and crayon checklist with a bold, zero-shading right-page coloring plate on sturdy 70lb bright white paper.',
+    creedsTitle: 'THE THREE WORKSHOP CREEDS OF UNBROKEN PRESS',
+    creeds: [
+      "1. DON'T BLAME THE TOOL: GUIDE IT WITH HONEST HANDS!",
+      "2. UNBROKEN DOESN'T MEAN NEVER BROKEN: IT MEANS REPAIRED WITH GOLD!",
+      '3. REAL TOOLS WITH EDGES BEAT THE ALGORITHM EVERY TIME!',
+    ],
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Official Front Cover: Hey Clanker! Workshop & Science Coloring Companion',
+        sceneLabel: 'SAMPLE PAGE 1 OF 10 · FRONT COVER',
+        whereItHappens: 'Room C105 Workshop & Unbroken Press Royal-Blue Blueprint Edition',
+        caption: 'Full-color 8.5" x 11" matte paperback front cover featuring Clanker, Mr. Green, Mrs. Green, Maya, Leo, costumed rubber ducks, and the Kintsugi gold arch.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
+      },
+      {
+        pageNumber: 2,
+        title: 'Title Page & Arch Colophon ("This Coloring Book Belongs To")',
+        sceneLabel: 'SAMPLE PAGE 2 OF 10 · FRONT MATTER',
+        whereItHappens: 'Official Room C105 Maker, Scientist & Colorist Bookplate',
+        caption: 'Colorable Unbroken Press Arch & Broken-Chain Colophon and personalized Room C105 Maker nameplate.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/page02-title.jpg',
+      },
+      {
+        pageNumber: 3,
+        title: 'Test Your 16 Workshop Colors & Three Workshop Creeds (Page 3)',
+        sceneLabel: 'SAMPLE PAGE 3 OF 10 · 16-COLOR SWATCH CHART',
+        whereItHappens: 'Interior Page 3 · Classic 16-Count Crayon & Colored Pencil Test Chart',
+        caption: 'Hands-on 16-Color Swatch Test Chart organized into Warm Reds & Golds, Greens & Cool Blues, Purples & Skin Tones, and Earth & Workshop Metals, paired with the Three Workshop Creeds.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/page03-swatches-creeds.jpg',
+      },
+      {
+        pageNumber: 4,
+        title: 'Scene 16 of 60: The Doubling Staircase Cliff (Story Guide, Page 34)',
+        sceneLabel: "SAMPLE PAGE 4 OF 10 · DON'T BLAME THE CLANKER, CHAPTER 6",
+        whereItHappens: "Don't Blame the Clanker, Chapter 6 (Exponential Growth & The Chessboard Doubling Surprise)",
+        caption: 'Left-page story guide, element-by-element coloring instructions, and 16-color palette chips for Scene 16.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/page04-scene16-guide.jpg',
+      },
+      {
+        pageNumber: 5,
+        title: 'Scene 16 of 60: The Doubling Staircase Cliff (Coloring Plate, Page 35)',
+        sceneLabel: 'SAMPLE PAGE 5 OF 10 · FULL-PAGE COLORING PLATE',
+        whereItHappens: 'Interior Page 35 · Zero-Shading Black-and-White Line Art',
+        caption: 'Clanker stacks a doubling wooden block cliff (1, 2, 4, 8, 16) while a goggle-wearing rubber duck parachutes beside the rafters.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/scene16-plate.jpg',
+      },
+      {
+        pageNumber: 6,
+        title: 'Scene 26 of 60: The Lunchtime Prize-Cart Mix-Up (Story Guide, Page 54)',
+        sceneLabel: 'SAMPLE PAGE 6 OF 10 · HEY CLANKER?, CHAPTER 2',
+        whereItHappens: 'Hey Clanker?, Chapter 2 (When Good-Hearted Rewards Backfire in Class)',
+        caption: 'Left-page story guide, element-by-element coloring instructions, and 16-color palette chips for Scene 26.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/page06-scene26-guide.jpg',
+      },
+      {
+        pageNumber: 7,
+        title: 'Scene 26 of 60: The Lunchtime Prize-Cart Mix-Up (Coloring Plate, Page 55)',
+        sceneLabel: 'SAMPLE PAGE 7 OF 10 · FULL-PAGE COLORING PLATE',
+        whereItHappens: 'Interior Page 55 · Zero-Shading Black-and-White Line Art',
+        caption: "Mrs. Green waves from her classroom doorway beside a hallway rubber duck as a rolling prize cart overflows with bouncy cubes, balls, and star tokens.",
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/scene26-plate.jpg',
+      },
+      {
+        pageNumber: 8,
+        title: 'Scene 47 of 60: The 48,000-Mile National Park Road Trip (Story Guide, Page 96)',
+        sceneLabel: 'SAMPLE PAGE 8 OF 10 · FAMILY ROAD-TRIP BIO',
+        whereItHappens: "Don't Blame the Clanker & Hey Clanker? (Family Road-Trip Bio: Seeing the Real Map Mile by Mile)",
+        caption: 'Left-page story guide, element-by-element coloring instructions, and 16-color palette chips for Scene 47.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/page08-scene47-guide.jpg',
+      },
+      {
+        pageNumber: 9,
+        title: 'Scene 47 of 60: The 48,000-Mile National Park Road Trip (Coloring Plate, Page 97)',
+        sceneLabel: 'SAMPLE PAGE 9 OF 10 · FULL-PAGE COLORING PLATE',
+        whereItHappens: 'Interior Page 97 · Zero-Shading Black-and-White Line Art',
+        caption: 'A loaded family camper van cruises past a red-rock desert arch, giant sequoia pines, a steaming geyser, and an explorer badge signpost.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/scene47-plate.jpg',
+      },
+      {
+        pageNumber: 10,
+        title: 'Bonus Maker Blueprint: Design Your Own Clanker Helper! (Page 125)',
+        sceneLabel: 'SAMPLE PAGE 10 OF 10 · BONUS MAKER BACK MATTER',
+        whereItHappens: 'Interior Page 125 · Your Turn at the Workbench',
+        caption: "Draw your own friendly mechanical helper inside the workshop blueprint frame, name its real-world job, and write its dashboard safety warning label.",
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/images/clanker-coloring/bonus-blueprint.jpg',
+      },
+    ],
+  },
+  {
+    id: 'comic-arch-1',
+    category: 'comic',
+    issueLabel: 'Graphic Novel · Issue #1',
+    title: 'The Unbroken Mark: High Seam Breach',
+    subtitle: 'Official Graphic Novel Adaptation — Vol. 1',
+    creators: 'Story by C.J. Green · Unbroken Visual Studio',
+    status: 'Issue #1 Preview Live · Print & Digital',
+    formatSpec: 'Full-Color Sequential Art · 48 Pages',
+    imageUrl: '/src/assets/images/cover_high_seam_breach_mockup_1795892255818.jpg',
+    isFinishedCover: true,
+    accent: 'ember',
+    synopsis:
+      'Step directly into the limestone shafts and mountain grades of The Unbroken Mark. This sequential adaptation brings the opening structural reckonings to life with stark obsidian inks, ember-lit heat lines, and architectural cutaway panels.',
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Page 1 — The Dust Stops Drifting',
+        sceneLabel: 'SUB-LEVEL 4 · HIGH SEAM GALLERY',
+        caption: 'Three hundred feet below the upper plinths, stone always speaks before it falls.',
+        dialogue: [
+          { speaker: 'BROM', line: 'Watch the chalk line. Dust just went vertical.' },
+          { speaker: 'APPRENTICE', line: 'The guild stamp says this rib holds till summer!' },
+        ],
+        artMotif: 'arch-breach',
+      },
+      {
+        pageNumber: 2,
+        title: 'Page 2 — The Iron Collar Heats',
+        sceneLabel: 'ANCHOR PIER 09 · THERMAL LOAD SPIKE',
+        caption: 'Every deflection carries a thermal bill. Never let the heat settle in your chest.',
+        dialogue: [
+          { speaker: 'BROM', line: 'Clear the wedge rail! Dump the bleed into the floor pin!' },
+          { speaker: 'MILICENT', line: 'Counter-block locked—ten seconds before shear!' },
+        ],
+        artMotif: 'anvil-oath',
+      },
+      {
+        pageNumber: 3,
+        title: 'Page 3 — Brother Grimslam Holds the Line',
+        sceneLabel: 'SOUTH GALLERY · EMERGENCY BULKHEAD',
+        caption: 'When the props fail, the Archwrights become the strut.',
+        dialogue: [
+          { speaker: 'BROTHER GRIMSLAM', line: 'Nobody leaves a shift mate under limestone. Move!' },
+          { speaker: 'GROK', line: 'Beam is set! Chop, kick the chock!' },
+        ],
+        artMotif: 'grok-chop',
+      },
+      {
+        pageNumber: 4,
+        title: 'Page 4 — The Unbroken Vow',
+        sceneLabel: 'THE LIVING ARCH · DAWN SHIFT',
+        caption: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+        dialogue: [
+          { speaker: 'BROM', line: 'Count every helmet. Every last one comes up.' },
+        ],
+        artMotif: 'arch-breach',
+      },
+    ],
+  },
+  {
+    id: 'comic-grimslam',
+    category: 'comic',
+    issueLabel: 'One-Shot Comic · Issue #1',
+    title: 'Grok, Chop & The Iron Siphon',
+    subtitle: 'Tales From Chainbreak — Sequential One-Shot',
+    creators: 'Written by C.J. Green · Unbroken Visual Studio',
+    status: 'In Production · Preview Ready',
+    formatSpec: 'Print & Digital Comic · 32 Pages',
+    imageUrl: '/src/assets/images/cover_grok_chop_siphon_mockup_1795892257325.jpg',
+    isFinishedCover: true,
+    accent: 'crimson',
+    synopsis:
+      'A high-energy, grit-and-heart side story spotlighting fan-favorite single-tusked baker and hauler Grok of Clan Slate and his rescued gargoyle-bat companion Chop as they outwit a crooked foundry warden trying to flood the lower repair bay.',
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Page 1 — Double Shift at Siphon Three',
+        sceneLabel: 'FOUNDRY DRAINWAY · NIGHT WATCH',
+        caption: 'When the bilge pumps mysteriously shut off at midnight, Grok brings a wrench and Chop takes to the rafters.',
+        dialogue: [
+          { speaker: 'GROK', line: 'Valve wheel was greased with tallow. That wasn’t an accident.' },
+          { speaker: 'CHOP', line: '[Chitters from Grok’s collar, pointing a splinted wing toward the catwalk]' },
+        ],
+        artMotif: 'grok-chop',
+      },
+      {
+        pageNumber: 2,
+        title: 'Page 2 — Mechanical Advantage',
+        sceneLabel: 'MAIN SLUICE GATE',
+        caption: 'A five-foot crowbar beats a locked guild padlock every single night of the week.',
+        dialogue: [
+          { speaker: 'GROK', line: 'Fulcrum right here. Stand clear of the chain whip, buddy.' },
+        ],
+        artMotif: 'anvil-oath',
+      },
+      {
+        pageNumber: 3,
+        title: 'Page 3 — Pressure Drop',
+        sceneLabel: 'LOWER REPAIR BAY',
+        caption: 'Twelve thousand gallons diverted in forty seconds—not a single workbench flooded.',
+        dialogue: [
+          { speaker: 'WARDEN', line: 'Who authorized opening the emergency weir?!' },
+          { speaker: 'GROK', line: 'Gravity authorized it. Take it up with the water.' },
+        ],
+        artMotif: 'arch-breach',
+      },
+      {
+        pageNumber: 4,
+        title: 'Page 4 — Honest Loaf Victory',
+        sceneLabel: 'CHAINBREAK HEARTH · 05:00',
+        caption: 'Every honest shift ends with warm bread, fair scales, and dry boots.',
+        dialogue: [
+          { speaker: 'MILICENT', line: 'Save the warm crust for Chop. He earned overtime.' },
+        ],
+        artMotif: 'grok-chop',
+      },
+    ],
+  },
+];
+
+export const GAMES_CATALOG: GameTitle[] = [
+  {
+    id: 'game-living-arch',
+    title: 'THE LIVING ARCH™: WAR FOR THE WORLD ENGINES',
+    subheadline: '12-Turn Asymmetric Dark-Fantasy Strategy Game',
+    studio: 'Unbroken Interactive',
+    url: 'https://living-arch.com',
+    genre: 'Asymmetric Tactical Strategy · 18 Contested Provinces & 3 World Engines',
+    mechanics: [
+      '12-Turn Asymmetric Campaign',
+      '18 Contested Provinces & 3 World Engines',
+      'Path of the Keystone vs. Path of the Living Arch',
+      'Unlocks Free Chainbreak Archive Prequels',
+    ],
+    audience: 'Strategy Gamers & The Unbroken Mark Readers',
+    description:
+      'A fast-paced, 12-turn asymmetric dark-fantasy strategy game set in The Unbroken Mark universe across 18 contested provinces and three ancient World Engines. Choose The Path of the Keystone (High Council d8 Citadels, Heavy Silver Tithes & Worker Strike risks) or The Path of the Living Arch (Free Crews fueled by Bread & Honest Marks, hidden mining seams, and shared bedrock defense). Campaign victories unlock free standalone prequel novellas from the Chainbreak Archive!',
+    highlights: [
+      'Play The Path of the Keystone: command High Council d8 Citadels, levy Heavy Silver Tithes, and manage escalating Worker Strike risks',
+      'Play The Path of the Living Arch: rally Free Crews fueled by Bread & Honest Marks, tap hidden mining seams, and coordinate shared bedrock defense',
+      'Campaign victories directly unlock free standalone prequel novellas from the Chainbreak Archive—zero downloads required',
+    ],
+    bannerUrl: '/assets/aistudio/Gemini_Generated_Image_6euw826euw826euw_f351e18c.jpg',
+    imageUrl: '/assets/aistudio/Living_arch_game_logo_low_def_a33f0210.jpg',
+    accent: 'amber',
+  },
+  {
+    id: 'game-evocrush',
+    title: "Mr. Green's Evo Crush",
+    subheadline: '8th Grade Evolution & Genetics Vocabulary Lab',
+    studio: 'Unbroken Interactive · Unbroken Learning',
+    url: 'https://evocrush.com',
+    genre: 'Interactive Match-3 / Match-4 Puzzle Arcade · Evolution & Genetics Lab',
+    mechanics: [
+      'Match-3 / Match-4 Puzzle Arcade',
+      '10 Core Genetics & Evolution Terms',
+      'Pick-Your-Risk Quiz Stakes',
+      'Live Arcade Hall of Fame & Exit Ticket Ready',
+      '100% Free Browser Play',
+    ],
+    audience: '8th-Grade Science Classrooms, Students & Home Study',
+    description:
+      'An interactive middle-school science puzzle-arcade vocabulary game and study lab for mastering Evolution, Natural Selection, and Genetics concepts with a live arcade Hall of Fame. Chain matches to trigger Row Blasters, 3×3 Lab Bombs, and up to 4× combo multipliers while wagering points through Pick-Your-Risk quizzes, Field Guide references, Tricky Pairs drills, and Read-Aloud support.',
+    highlights: [
+      'Five Integrated Hub Tabs: Play Game, Top 50 Hall of Fame leaderboard, interactive Field Guide, Tricky Pairs comparisons (Natural vs. Artificial Selection), and end-of-lesson Exit Ticket mastery checks',
+      'Level Rush (15 moves to hit a 2,000-point Level 1 target) & Free Play modes with 2×–4× combo multipliers, Row Blasters, and 3×3 Lab Bombs',
+      'Auto Stakes or Pick Your Risk vocabulary wagering (2 Choices 50/50 for +200 pts up to 5 Choices Max Challenge for +1,000 pts), plus Read Aloud audio, Study Assist, and adjustable timers',
+    ],
+    trackedTerms: [
+      'Evolution',
+      'Trait',
+      'Gene',
+      'Mutation',
+      'Adaptation',
+      'Variation',
+      'Natural Selection',
+      'Artificial Selection',
+      'Selective Breeding',
+      'Genetic Engineering',
+    ],
+    bannerUrl: '/assets/aistudio/Gemini_Generated_Image_tmqfkgtmqfkgtmqf_5e1e703a.jpg',
+    accent: 'emerald',
+  },
+  {
+    id: 'game-brainsblaster',
+    title: "Mr. Green's Brain Blaster",
+    subheadline: 'Genetics Asteroid Blaster & Flashcard Blitz',
+    studio: 'Unbroken Interactive · Unbroken Learning',
+    url: 'https://brainsblaster.com',
+    genre: 'High-Energy Arcade Science Review Showdown',
+    mechanics: [
+      'Energy Shields & Shockwaves',
+      'Anti-Guessing Mastery Mechanics',
+      'Genetics & STEM Flashcard Blitz',
+      '100% Free Browser Play',
+    ],
+    audience: 'Middle School Classrooms & Home Study',
+    description:
+      'High-energy arcade science review showdown featuring energy shields, shockwaves, and anti-guessing mastery mechanics. Blast incoming genetics and STEM asteroids while turning classroom flashcard review and AzSCI test prep into reflex-sharp arcade energy.',
+    highlights: [
+      'Built with energy shields, shockwave blasts, and anti-guessing mastery mechanics so students truly learn every science concept',
+      'Aligns directly with middle-school AzSCI genetics, science, and mathematics vocabulary',
+      'Ideal for bell-ringers, station rotations, and Arizona ESA homeschool review sessions on any browser or Chromebook',
+    ],
+    bannerUrl: '/assets/aistudio/Gemini_Generated_Image_6euw826euw826euw__1__51a545e8.jpg',
+    imageUrl: '/assets/aistudio/Logo_mr_greens_brain_blaster_ae504e0e.png',
+    accent: 'sky',
+  },
+];
+
+const CER_EXEMPLAR_6TH: CerExemplar = {
+  heading: 'MODEL 6TH GRADE CER EXEMPLAR (THERMAL ENERGY & PARTICLE MOTION)',
+  standard: 'AZ STD 6.P1U1.1',
+  includeFiveStepFormula: true,
+  prompt: 'How does water temperature affect how fast a drop of blue food coloring spreads through a still beaker of water?',
+  claim: 'Increasing water temperature increases the speed at which food coloring spreads through water.',
+  evidence: 'Without stirring, 1 drop of blue dye took 142 seconds to spread evenly through 200 mL of cold water (10°C), compared to just 28 seconds in 200 mL of hot water (65°C).',
+  reasoning: 'According to the kinetic theory of matter (6.P1U1.1), temperature measures the average kinetic energy of particles. Water molecules at 65°C move much faster and collide with dye particles more frequently and forcefully than at 10°C, dispersing the dye over five times faster.',
+  unansweredQuestion: "Would adding salt to increase the water's density slow down how fast the dye spreads at 65°C?",
+};
+
+const CER_EXEMPLAR_7TH: CerExemplar = {
+  heading: 'MODEL 7TH GRADE CER EXEMPLAR (ELECTROMAGNET COILS & FORCE)',
+  standard: 'AZ STD 7.P2U1.1',
+  includeFiveStepFormula: true,
+  prompt: 'How does doubling the number of copper wire coils around an iron nail affect the strength of an electromagnet?',
+  claim: 'Doubling the number of copper wire coils around an iron nail increases the strength of the electromagnet.',
+  evidence: 'Using the same 1.5 V battery and iron nail, the 20-coil electromagnet lifted an average of 6 steel paperclips (3.0 g), whereas the 40-coil electromagnet lifted 13 steel paperclips (6.5 g).',
+  reasoning: 'Under electromagnetism principles (7.P2U1.1), electric current flowing through each wire loop generates a magnetic field. Twice as many loops align twice as many magnetic field loops with the iron core, creating a stronger upward magnetic pull that overcomes downward gravity (W = m × g) on more paperclips.',
+  unansweredQuestion: 'Would replacing the solid iron nail core with an aluminum rod still pick up steel paperclips?',
+};
+
+const CER_EXEMPLAR_8TH: CerExemplar = {
+  heading: 'MODEL 8TH GRADE CER EXEMPLAR (DENSITY & PURE SUBSTANCES)',
+  standard: 'AZ STD 8.P1U1.2',
+  includeFiveStepFormula: true,
+  prompt: 'Is Mystery Block A pure Aluminum (D = 2.70 g/cm³), and will it sink or float in liquid water (1.00 g/mL)?',
+  claim: 'Mystery Block A is pure aluminum, and it will sink in liquid water.',
+  evidence: 'Block A had a mass of 54.0 g and displaced water from 30.0 mL to 50.0 mL, giving a volume of 20.0 cm³ (1 mL = 1 cm³).',
+  reasoning: "Using D = m ÷ V, 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³, matching pure aluminum's characteristic density. Since 2.70 g/cm³ > 1.00 g/mL, it sinks in liquid water.",
+  unansweredQuestion: 'How can a massive steel cargo ship float on the ocean if solid steel is much denser than liquid water?',
+};
+
+export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
+  {
+    id: 'ul-sci-8',
+    editionType: 'student',
+    grade: '8th Grade',
+    subject: 'Science',
+    title: '8th Grade Science 2-in-1 Reversible Flip-Book · AzSCI Capstone',
+    subtitle: '144 Pages · 50 CER Labs, 24 Flashcards, All 38 AzSCI Standards & Echo the Lab-Coat Bat Flip-Toons',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '8.5" × 11" Full Classroom Reversible',
+    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    isbn: '979-8-953160-37-7',
+    asin: 'B0HSL3JLVB',
+    isbns: [
+      { label: 'Student Edition ISBN-13', value: '979-8-953160-37-7' },
+      { label: 'Amazon ASIN', value: 'B0HSL3JLVB' },
+      { label: "Paired 192-Page Teacher's Guide ISBN-13", value: '979-8-953160-49-0' },
+    ],
+    price: 16.88,
+    status: 'Available Now · POs & AZ ESA Accepted',
+    amazonUrl: 'https://www.amazon.com/Grade-Science-Flip-Book-AzSCI-Ready/dp/B0HSL3JLVB',
+    imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+    isFinishedCover: true,
+    alignment: 'All 38 Grades 6–8 Arizona Science Standards (AzSCI Capstone)',
+    description:
+      'Complete Grade 8 AzSCI State Exam readiness! Side A features 50 CER Lab Sheets (Matter & Conservation of Mass, Waves & Energy E ∝ A², Geologic Time & Hazards, Genetics/Punnett Squares & Natural Selection), 24 back-to-back Root-Word Flashcards, all 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items, and Echo the Lab-Coat Bat Flip-Toons. Flip over to Side B for 130 Daily "I Can" Logs, Periodic Table (APE MAN), and 12 Cheat Sheets.',
+    sideASummary:
+      '50 structured 5-Step CER Lab Sheets (Matter & Conservation of Mass, Waves & Energy E ∝ A², Geologic Time, Genetics & Natural Selection), 24 back-to-back Root-Word Flashcards, all 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items, and Echo the Lab-Coat Bat Flip-Toons.',
+    sideBSummary:
+      'Flip the book upside-down for 130 spacious Daily "I Can" Clarity Logs, Periodic Table (APE MAN), and 12 distraction-free graphic cheat sheets for year-round quiz and AzSCI state-test review.',
+    highlights: [
+      'Instant Front-Cover Formula Toolkit: Density & Matter (D = m ÷ V), Wave Speed (v = f × λ), Net Force (F = m × a), APE MAN, Energy & Heat (GPE & KE), DRY MIX, and the 5-Step CER Formula',
+      'All 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items built right into the workbook',
+      'Echo the Lab-Coat Bat corner Flip-Toons animate while students review',
+      '15%–25% School PO Bulk Discounts (25+ copies), Signed W-9 & 24-Hour Quotes, Title I & AZ ESA / ClassWallet eligible',
+    ],
+    cerExemplar: CER_EXEMPLAR_8TH,
+  },
+  {
+    id: 'ul-sci-8-compact',
+    editionType: 'student',
+    grade: '8th Grade',
+    subject: 'Science',
+    title: '8th Grade Science 2-in-1 Flip-Book: Claim, Evidence & Reasoning',
+    subtitle: '6" × 9" Portable Reversible Edition — 112 Daily CER Sheets & Success Criteria',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '6" × 9" Portable Backpack Trim',
+    pageCount: '112 Daily CER Sheets · Center Standards & Cheat Sheet Vault · Success Criteria',
+    asin: 'B0HPZTD325',
+    isbns: [{ label: 'Amazon ASIN', value: 'B0HPZTD325' }],
+    price: 7.0,
+    status: 'Available Now · $7.00 on Amazon',
+    amazonUrl: 'https://www.amazon.com/8th-Grade-Science-Flip-Book-Reasoning/dp/B0HPZTD325',
+    imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook_compact.jpg',
+    isFinishedCover: true,
+    alignment: 'Arizona Science Standards (AzSCI) Grade 8',
+    description:
+      'Compact 6" × 9" reversible edition built for daily backpack carry at $7.00—packing 112 daily CER investigation sheets on Side A, a Center State Standards & Cheat Sheet Vault, and full Success Criteria tracking when flipped upside-down.',
+    sideASummary:
+      '112 daily Claim-Evidence-Reasoning (CER) lab sheets paired with a quick-reference front cover featuring 8th Grade formula triangles (Density, Wave Speed, Net Force), APE MAN, DRY MIX graphing, and the 5-Step CER Blueprint.',
+    sideBSummary:
+      'Open the center for the State Standards & Cheat Sheet Vault, then flip the entire book upside-down for structured daily Success Criteria self-checks all year long.',
+    highlights: [
+      'Front-Cover Formula Triangles: Density (D = m ÷ V), Wave Speed (v = f × λ), and Net Force (F = m × a)',
+      'Instant Shortcut Panels: APE MAN (Atoms), DRY MIX (Graph Variables), and 5-Step CER Blueprint',
+      '112 Daily CER Sheets + Center State Standards & Cheat Sheet Vault + Reversible Success Criteria Side',
+      '$7.00 Retail · 15%–25% School PO Bulk Discounts, Signed W-9 Ready, and Arizona ESA / ClassWallet eligible',
+    ],
+    cerExemplar: CER_EXEMPLAR_8TH,
+  },
+  {
+    id: 'ul-sci-7',
+    editionType: 'student',
+    grade: '7th Grade',
+    subject: 'Science',
+    title: '7th Grade Science 2-in-1 Flip-Book: Claim, Evidence & Reasoning',
+    subtitle: 'AzSCI Roadmap Edition — CER Labs, Root-Word Flashcards, Newton Frog Flip-Toons & Success Criteria',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '6" × 9" & 8.5" × 11" Reversible',
+    pageCount: '144 Pages · 50–112 CER Sheets · 24 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    isbn: '979-8-953160-47-6',
+    asin: 'B0HQ2ML2LP',
+    isbns: [
+      { label: 'Student Edition ISBN-13', value: '979-8-953160-47-6' },
+      { label: 'Amazon ASIN', value: 'B0HQ2ML2LP' },
+      { label: "Paired 192-Page Teacher's Guide ISBN-13", value: '979-8-953160-50-6' },
+    ],
+    price: 7.0,
+    status: 'Available Now · $7.00 on Amazon',
+    amazonUrl: 'https://www.amazon.com/7th-Grade-Science-Flip-Book-Reasoning/dp/B0HQ2ML2LP',
+    imageUrl: '/src/assets/images/cover_7th_grade_science_flipbook.jpg',
+    isFinishedCover: true,
+    alignment: 'Arizona Science Standards (AzSCI) Grade 7 (~32% of Grade 8 AzSCI!)',
+    description:
+      'Side A features structured CER Lab Sheets (Forces & Newton\'s Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis), 24 back-to-back Root-Word Flashcards, Grade 7 Pre-Test + 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons. Flip over to Side B for 130 Daily "I Can" Clarity Logs + 12 Graphic Cheat Sheets.',
+    sideASummary:
+      "CER investigation sheets covering Forces & Newton's Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis, paired with 24 Root-Word Flashcards, the 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons.",
+    sideBSummary:
+      'Flip the book upside-down for 130 Daily "I Can" Clarity Logs, Center State Standards & Cheat Sheet Vault, and 12 Graphic Cheat Sheets across forces, gravity, cells, and Earth systems.',
+    highlights: [
+      'Front-Cover Formula Triangles: Net Force (F = m × a), Weight & Gravity (W = m × g, g = 9.8 m/s², Mass ≠ Weight), and Density (D = m ÷ V)',
+      'Covers ~32% of the cumulative 8th-grade AzSCI state exam plus Newton Frog corner Flip-Toons',
+      'Life Science & Lab Shortcuts: Cells & Body Levels (Plant Cell "3 C’s"), DRY MIX Graphs, and 5-Step CER Blueprint',
+      '$7.00 List Price · 15%–25% School PO Bulk Discounts, Signed W-9 Ready, and Arizona ESA / ClassWallet eligible',
+    ],
+    cerExemplar: CER_EXEMPLAR_7TH,
+  },
+  {
+    id: 'ul-sci-6',
+    editionType: 'student',
+    grade: '6th Grade',
+    subject: 'Science',
+    title: '6th Grade Science 2-in-1 Reversible Flip-Book · AZSci Prep Edition',
+    subtitle: '152 Pages · 50 CER Labs, 28 Flashcards, 38-Standard AzSCI Roadmap & Cosmo Gecko Flip-Toons',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '8.5" × 11" Reversible',
+    pageCount: '152 Pages · 50 CER Labs · 28 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    isbn: '979-8-953160-48-3',
+    isbns: [
+      { label: 'Student Edition ISBN-13', value: '979-8-953160-48-3' },
+      { label: "Paired 192-Page Teacher's Guide ISBN-13", value: '979-8-953160-51-3' },
+    ],
+    price: 16.88,
+    status: 'POs & AZ ESA Accepted',
+    alignment: 'Arizona Science Standards (AzSCI) Grade 6 (~37% of Grade 8 AzSCI!)',
+    description:
+      'Side A features 50 full-page CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade AzSCI state exam starts in 6th grade!), and Cosmo Gecko corner Flip-Toons. Flip upside-down to Side B for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Cheat Sheets.',
+    sideASummary:
+      '50 full-page 5-Step CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade state exam begins here!), and Cosmo Gecko corner Flip-Toons.',
+    sideBSummary:
+      'Flip upside-down for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Cheat Sheets.',
+    highlights: [
+      '152-page 8.5" × 11" reversible classroom edition introducing middle-school CER argumentation and kinetic particle theory',
+      '~37% of the cumulative 8th-grade AzSCI state exam starts in 6th grade — mapped directly into the 38-Standard AzSCI Roadmap',
+      'Features 28 Greek/Latin root-word Vocabulary Flashcards and Cosmo Gecko corner Flip-Toons',
+      '15%–25% School PO Bulk Discounts (25+ copies), Signed W-9 & 24-Hour Quotes via cjgreen@unbrokenpress.com',
+    ],
+    cerExemplar: CER_EXEMPLAR_6TH,
+  },
+  {
+    id: 'ul-math-68',
+    editionType: 'student',
+    grade: 'Grades 6–8',
+    subject: 'Mathematics',
+    title: 'Middle School Mathematics 2-in-1 Flip-Books',
+    subtitle: 'Problem-Solving & Formula Vault Editions (Grades 6, 7 & 8)',
+    authors: 'Sandra Green & C.J. Green',
+    trimSize: '8.5" × 11" Reversible',
+    pageCount: 'Reversible 2-in-1 Format',
+    isbn: '979-8-953160-54-4',
+    isbns: [{ label: 'Student Edition ISBN-13', value: '979-8-953160-54-4' }],
+    price: 16.88,
+    status: 'POs & AZ ESA Accepted',
+    alignment: 'Arizona Mathematics Standards · Grades 6–8',
+    description:
+      'Authored by 30+ year veteran 6th-grade mathematics educator Sandra Green and C.J. Green. Pairs step-by-step multi-stage problem-solving protocols on Side A with a flip-over Formula Vault, visual anchor models, and daily mastery logs on Side B.',
+    sideASummary:
+      'Structured multi-step mathematical reasoning and problem-solving protocols engineered for classroom pacing and Title I clarity.',
+    sideBSummary:
+      'Flip upside-down for the Formula Vault, visual anchor models, and daily "I Can" mastery self-check logs.',
+    highlights: [
+      'Co-authored by 30+ year veteran 6th-grade mathematics teacher Sandra Green',
+      'Eliminates loose worksheet clutter by uniting daily practice and reference formulas in one reversible book',
+      '15%–25% School PO Bulk Discounts, Signed W-9 Ready, and Arizona ESA / ClassWallet eligible',
+    ],
+  },
+  {
+    id: 'ul-tg-6',
+    editionType: 'teacher',
+    grade: '6th Grade',
+    subject: 'Science',
+    title: "6th Grade Science 2-in-1 Flip-Book: Teacher's Guide",
+    subtitle: '192-Page Spacious 1-Item-Per-Page Master Desk Manual (2027–2028 Arizona Standards)',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '8.5" × 11" Expanded Desk Edition',
+    pageCount: '192 Pages · 1-for-1 Student Mirror (2027–2028 Arizona Standards)',
+    isbn: '979-8-953160-51-3',
+    isbns: [
+      { label: "Teacher's Guide ISBN-13", value: '979-8-953160-51-3' },
+      { label: 'Paired Student Flip-Book ISBN-13', value: '979-8-953160-48-3' },
+    ],
+    price: 39.99,
+    status: '2027–2028 Arizona Standards Edition',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_gnrp5sgnrp5sgnrp_69dce7c1.jpg',
+    isFinishedCover: true,
+    alignment: 'Complimentary ($39.99 value) with 25+ Student Class Sets',
+    description:
+      'Expanded 192-page Master Teacher’s Guide for the 6th Grade Science 2-in-1 Flip-Book. Features spacious 1-page-per-CER exemplar keys, 28 full-page vocabulary flashcard guides with 30-second oral checks, 12 two-page Science Tool teaching spreads, 130 daily "I Can" log keys, and 30 PLC reflection & reteach logs.',
+    sideASummary:
+      'Pages 1–104: Semester 1 & 2 Pacing Maps, 5-Step CER Coaching Blueprint, standalone Quarter/Unit Misconception Dividers, 50 full-page CER Exemplar Keys with teacher margin notes, 28 full-page Vocabulary Flashcard Guides, and the 38-Standard AzSCI Prep Roadmap (14 Grade 6 standards ≈ 37% of the 8th-grade state test).',
+    sideBSummary:
+      'Pages 105–192: Page-for-page keys matching all 130 Side B Daily Success Criteria Logs, 12 two-page Science Cheat Sheet Tool teaching spreads with AzSCI distractor traps & 60-second oral drills, 20 standalone CFA/Unit PLC Data Logs, and 10 classroom safety, IEP/504/ELL scaffold, lab supply, and reteach trackers.',
+    highlights: [
+      'Spacious 192-page 8.5" × 11" White 50 Matte desk manual — 1 full page per CER exemplar, flashcard guide, and PLC log',
+      '50 complete 5-Step CER Answer Keys + Proactive Unit Misconception Coaches + 28 Flashcard Guides with 30-second oral checks',
+      '12 two-page Science Cheat Sheet Tool spreads pairing classroom modeling protocols with High-Yield AzSCI Distractor Traps',
+      '30 standalone PLC Data Logs & Classroom Trackers (Lab Safety, Q1–Q4 Reteach, IEP/504/ELL Scaffolds, Lab Supply Checklists)',
+      'Includes Single-Teacher Classroom Reproduction License & "A Note from Fellow Teachers" by C.J. Green & Sandra Green',
+    ],
+    cerExemplar: CER_EXEMPLAR_6TH,
+  },
+  {
+    id: 'ul-tg-7',
+    editionType: 'teacher',
+    grade: '7th Grade',
+    subject: 'Science',
+    title: "7th Grade Science 2-in-1 Flip-Book: Teacher's Guide",
+    subtitle: '192-Page Spacious Desk Manual — CER Keys, Science Tool Spreads, Daily Logs & PLC Manual',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '8.5" × 11" Expanded Desk Edition',
+    pageCount: '192 Pages · 1-for-1 Student Mirror (2027–2028 Arizona Standards)',
+    isbn: '979-8-953160-50-6',
+    isbns: [
+      { label: "Teacher's Guide ISBN-13", value: '979-8-953160-50-6' },
+      { label: 'Paired Student Flip-Book ISBN-13', value: '979-8-953160-47-6' },
+    ],
+    price: 39.99,
+    status: '2027–2028 Arizona Standards Edition',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_nz4ozbnz4ozbnz4o__1__f45b90d3.jpg',
+    isFinishedCover: true,
+    alignment: 'Complimentary ($39.99 value) with 25+ Student Class Sets',
+    description:
+      'Expanded 192-page Master Teacher’s Guide for the 7th Grade Science 2-in-1 Flip-Book. Covers forces, gravity, electromagnetism, cells, ecosystems, and Earth systems with spacious 1-page-per-CER keys, full-page root-word flashcard guides, two-page Science Tool spreads, daily "I Can" log keys, and PLC reflection logs.',
+    sideASummary:
+      'Semester 1 & 2 Pacing Maps, 5-Step CER Coaching Blueprint, standalone Quarter/Unit Misconception Dividers across forces, electromagnetism, cellular structures, and Earth systems, full-page CER Exemplar Keys, full-page root-word flashcard guides, and the Grade 7 AzSCI Roadmap (12 standards ≈ 32% of the cumulative exam).',
+    sideBSummary:
+      'Page-for-page keys for every Side B Daily Success Criteria Log, 12 two-page Science Tool teaching spreads with modeling protocols, AzSCI distractor traps, and 60-second oral drills, plus 20 standalone CFA/Unit PLC Data Logs and 10 classroom lab safety, small-group reteach, and IEP/504/ELL trackers.',
+    highlights: [
+      'Spacious 192-page 8.5" × 11" White 50 Matte desk manual tailored for Grade 7 forces, electromagnetism, cells, and Earth systems',
+      '1 full page per CER Exemplar Key + Proactive Misconception Coaches + full-page root-word flashcard guides with 30-second oral checks',
+      'Two-page Science Cheat Sheet Tool teaching spreads pairing classroom modeling with High-Yield AzSCI Distractor Traps & 60-second drills',
+      '30 standalone PLC Data Logs & Classroom Trackers (Lab Safety, Q1–Q4 Reteach, IEP/504/ELL Scaffolds, Lab Supply Checklists)',
+      'Includes Single-Teacher Classroom Reproduction License & "A Note from Fellow Teachers" by C.J. Green & Sandra Green',
+    ],
+    cerExemplar: CER_EXEMPLAR_7TH,
+  },
+  {
+    id: 'ul-tg-8',
+    editionType: 'teacher',
+    grade: '8th Grade',
+    subject: 'Science',
+    title: "8th Grade Science 2-in-1 Flip-Book: Teacher's Guide",
+    subtitle: '192-Page AzSCI Capstone Master Desk Manual — CER Keys, Tool Spreads & State Test Prep',
+    authors: 'C.J. Green & Sandra Green',
+    trimSize: '8.5" × 11" Expanded Desk Edition',
+    pageCount: '192 Pages · 1-for-1 Student Mirror (2027–2028 AzSCI Capstone)',
+    isbn: '979-8-953160-49-0',
+    isbns: [
+      { label: "Teacher's Guide ISBN-13", value: '979-8-953160-49-0' },
+      { label: 'Paired Student Flip-Book ISBN-13', value: '979-8-953160-37-7' },
+    ],
+    price: 39.99,
+    status: '2027–2028 AzSCI Capstone Edition',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_nz4ozbnz4ozbnz4o_013bd41c.jpg',
+    isFinishedCover: true,
+    alignment: 'Complimentary ($39.99 value) with 25+ Student Class Sets',
+    description:
+      'Expanded 192-page AzSCI Capstone Master Teacher’s Guide for the 8th Grade Science 2-in-1 Flip-Book. Covers matter & conservation of mass, waves, genetics, evolution, and cumulative 38-standard AzSCI review with 1-page-per-CER keys, full-page flashcard guides, two-page Science Tool spreads, daily log keys, and PLC trackers.',
+    sideASummary:
+      'Semester 1 & 2 Pacing Maps with Spring AzSCI testing window buffers, 5-Step CER Coaching Blueprint, Quarter/Unit Misconception Dividers for chemistry, waves, genetics, and evolution, full-page CER Exemplar Keys, full-page flashcard guides, and the complete cumulative 38-Standard AzSCI Capstone Roadmap (Grades 6–8).',
+    sideBSummary:
+      'Page-for-page keys for all 130 Side B Daily Success Criteria Logs, 12 two-page Science Tool teaching spreads with AzSCI distractor traps & 60-second oral drills, 20 standalone Unit/CFA PLC Data Logs, and 10 classroom rosters including an End-of-Year AzSCI Flip-Book Handoff Roster.',
+    highlights: [
+      'Spacious 192-page 8.5" × 11" AzSCI Capstone desk manual covering Grade 8 chemistry, waves, genetics, evolution & all 38 cumulative 6–8 standards',
+      '1 full page per CER Exemplar Key + Proactive Misconception Coaches + full-page root-word flashcard guides with 30-second oral checks',
+      '12 two-page Science Cheat Sheet Tool teaching spreads highlighting High-Yield AzSCI Distractor Traps & 60-second oral drills',
+      '30 standalone PLC Data Logs & Classroom Trackers (Lab Safety, Q1–Q4 Reteach, IEP/504/ELL Scaffolds, End-of-Year AzSCI Handoff)',
+      'Includes Single-Teacher Classroom Reproduction License & "A Note from Fellow Teachers" by C.J. Green & Sandra Green',
+    ],
+    cerExemplar: CER_EXEMPLAR_8TH,
+  },
+];
+
+export interface SearchableItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  imprint: string;
+  category:
+    | 'Epic Fantasy'
+    | 'Nonfiction (Clanker)'
+    | 'Coloring & Companions'
+    | 'K–12 Science & POs'
+    | 'Edición en Español'
+    | 'Interactive Games';
+  view: ViewId;
+  meta: string;
+  keywords: string;
+}
+
+export function getAllSearchableItems(): SearchableItem[] {
+  const fiction: SearchableItem[] = FICTION_CATALOG.map((b) => {
+    const allIsbnText = b.isbns ? b.isbns.map((i) => i.value).join(' ') : '';
+    const isSpanish = b.series === 'translations';
+    return {
+      id: b.id,
+      title: b.title,
+      subtitle: b.subtitle || b.seriesLabel,
+      imprint: isSpanish ? 'Edición en Español' : b.seriesLabel,
+      category: isSpanish ? 'Edición en Español' : 'Epic Fantasy',
+      view: 'fiction',
+      meta: `${b.bookNumber} · ${b.status}${b.isbn ? ` · ISBN ${b.isbn}` : ''}`,
+      keywords: `${b.title} ${b.subtitle || ''} ${b.seriesLabel} ${b.synopsis} ${b.isbn || ''} ${allIsbnText} ${b.asin || ''}`.toLowerCase(),
+    };
+  });
+
+  const nonfiction: SearchableItem[] = NONFICTION_CATALOG.map((b) => {
+    const allIsbnText = b.isbns ? b.isbns.map((i) => i.value).join(' ') : '';
+    return {
+      id: b.id,
+      title: b.title,
+      subtitle: b.subtitle,
+      imprint: 'The Clanker Series',
+      category: 'Nonfiction (Clanker)',
+      view: 'nonfiction',
+      meta: `${b.bookNumber} · ${b.status}${b.isbn ? ` · ISBN ${b.isbn}` : ''}`,
+      keywords: `${b.title} ${b.subtitle} ${b.synopsis} ${b.isbn || ''} ${allIsbnText} ${b.asin || ''} clanker science kitchen ai gemini`.toLowerCase(),
+    };
+  });
+
+  const comics: SearchableItem[] = COMICS_CATALOG.map((c) => ({
+    id: c.id,
+    title: c.title,
+    subtitle: c.subtitle,
+    imprint: 'Coloring & Story Companions',
+    category: 'Coloring & Companions',
+    view: 'comics',
+    meta: `${c.status}${c.isbn ? ` · ISBN ${c.isbn}` : ''}`,
+    keywords: `${c.title} ${c.subtitle} ${c.synopsis} ${c.isbn || ''} comic graphic novel coloring companion 16-color`.toLowerCase(),
+  }));
+
+  const games: SearchableItem[] = UNBROKEN_GAMES.map((g) => ({
+    id: g.id,
+    title: g.title,
+    subtitle: g.subtitle,
+    imprint: 'Unbroken Interactive',
+    category: 'Interactive Games',
+    view: 'games',
+    meta: `${g.category} · ${g.domainLabel}`,
+    keywords: `${g.title} ${g.subtitle} ${g.category} ${g.domainLabel} ${g.shortDescription} ${g.featurePills.join(' ')} ${g.controls} game browser`.toLowerCase(),
+  }));
+
+  const learning: SearchableItem[] = WORKBOOKS_CATALOG.map((w) => {
+    const allIsbnText = w.isbns ? w.isbns.map((i) => i.value).join(' ') : '';
+    return {
+      id: w.id,
+      title: w.title,
+      subtitle: w.subtitle,
+      imprint: 'Unbroken Learning',
+      category: 'K–12 Science & POs',
+      view: 'learning',
+      meta: `${w.grade} ${w.subject} · $${w.price.toFixed(2)}${w.isbn ? ` · ISBN ${w.isbn}` : ''}`,
+      keywords: `${w.title} ${w.subtitle} ${w.grade} ${w.subject} ${w.isbn || ''} ${allIsbnText} ${w.asin || ''} azsci esa classwallet flipbook workbook teacher guide cer`.toLowerCase(),
+    };
+  });
+
+  const clankerColoringSearchItem: SearchableItem = {
+    id: 'clanker-coloring-companion',
+    title: 'Hey Clanker! The Official Workshop & Science Coloring Companion',
+    subtitle: '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
+    imprint: 'The Clanker Series · Unbroken Learning',
+    category: 'Coloring & Companions',
+    view: 'clanker-coloring',
+    meta: '8.5" x 11" · 126 Pages · $14.99 · ISBN 979-8-953160-53-7',
+    keywords:
+      'hey clanker official workshop science coloring companion room c105 rubber ducks 16-color crayon box 979-8-953160-53-7 doubling staircase prize cart road trip stem ai literacy grades 3-8 homeschool classroom printable sample pdf'.toLowerCase(),
+  };
+
+  return [...fiction, ...nonfiction, clankerColoringSearchItem, ...comics, ...games, ...learning];
+}

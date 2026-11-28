@@ -1,0 +1,468 @@
+ROLE & OBJECTIVE:
+You are updating the official website application for Unbroken Press LLC (unbrokenpress.com), an independent multimedia publishing house, interactive game developer, and K-12 educational publisher based in Phoenix, Arizona, founded by CJ Green (with educational titles co-authored by Sandra Green).
+
+Preserve our existing visual theme, navigation, responsive styling, and component architecture, EXCEPT where needed to:
+1. Audit and update ALL product cards, catalog data arrays, metadata, ISBNs, release statuses (as of late November 2026), and descriptions so 100% of products reflect accurate, canon-verified Unbroken Press data.
+2. Fix EVERY "Excerpt" / "Look Inside" button and modal across the site! Right now, the "Excerpt" / "Look Inside" buttons on our books either show placeholder/inaccurate text or do not open clean, readable samples. Wire up a clean, responsive, scrollable "Look Inside / Read Excerpt" modal (with chapter title, book metadata, format/ISBN badges, clean typography, a dark/sepia/light reading toggle if easy, and a clear CTA button at the bottom to buy/pre-order or close) populated with the EXACT VERBATIM EXCERPTS provided below.
+3. CRITICAL NAMING GUARDRAIL: Never call the flagship fantasy series "The Unbroken Life." The official flagship 10-book dark fantasy saga is strictly titled "THE UNBROKEN MARK" (Spanish edition: "LA MARCA FIRME"), and its 3-book Act I omnibus is "THE LIVING ARCH." Fix any stray typos if present.
+
+====================================================================
+PART 1: OFFICIAL PUBLISHER & AUTHOR IDENTITY (SYNC FOOTER & ABOUT)
+====================================================================
+- Legal Publisher / Imprint: Unbroken Press LLC (Imprint: Unbroken Press • Phoenix, Arizona)
+- Official Website & Contact: unbrokenpress.com | cjgreen@unbrokenpress.com | Reader Magnet Funnel: unbrokenpress.com/spill
+- Core Brand Philosophy (Kintsugi): Named after the Japanese art of mending broken pottery with gold lacquer—"Unbroken" does not mean never broken; it means repaired.
+- Flagship Creed: «Lords build thrones. We hold the ceiling. No living being is rubble for another.» (Español: «Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»)
+- Author Bio (CJ Green): CJ Green is a certified Arizona seventh- and eighth-grade Title I public school science teacher in Phoenix, Arizona, a 25-year veteran of high-volume restaurant kitchens and Ecolab commercial dish/hospital laundry service, a 48,000-mile / 192-National-Park-unit traveler, and the founder of Unbroken Press. Having earned a degree in theology from Pacific Christian College and his bachelor's and teaching certification degrees from Southern New Hampshire University, he writes gritty working-class fantasy, Socratic nonfiction, and classroom learning tools alongside his wife, Sandra Green (a 30+ year veteran sixth-grade math teacher).
+
+====================================================================
+PART 2: COMPLETE PRODUCT CATALOG & VERBATIM "LOOK INSIDE" EXCERPTS
+====================================================================
+Ensure all of the following product lines are accurately represented in the catalog data store and UI, and bind every "Look Inside" / "Excerpt" button to its exact verbatim text below:
+
+--------------------------------------------------------------------
+CATEGORY A: THE UNBROKEN MARK (FLAGSHIP 10-BOOK EPIC FANTASY SAGA)
+--------------------------------------------------------------------
+
+1. BOOK ONE — Unbroken, Uncrowned: Book One of The Unbroken Mark
+- Author: CJ Green | Status: Available Now
+- Formats & Bowker ISBNs: Kindle / Kindle Unlimited (ASIN: B0HKGK33JF) | Paperback ISBN: 979-8-953160-02-5 | Hardcover ISBN: 979-8-953160-03-2 | Unabridged Audiobook ISBN: 979-8-953160-20-9 (Narrated by EC Hart)
+- Tagline: «Lords build thrones. We hold the ceiling. No living being is rubble for another.»
+- Accurate Blurb: On the rain-slicked mountain grades of the Iron Ridge, rich councilmen and banking syndicates rule through rigged scales, lead-cored silver, and inherited debt-slavery. When eleven-year-old teamster boy Elisander ("Eli") Wainwright rides out of the fog with a bandit spear through his shoulder begging for hands to save his kidnapped sister Milicent from the Crown Cut quarry pit, everyone on the dry tavern porch looks away—except four bruised outcasts: disgraced prince and conduit-healer Grimslam Goldvain, seven-foot half-orc hauler Grok, one-eyed dwarven master mason Brom Ironhand, and Mudskip street-thief Isadora ("Izzy").
+- VERBATIM LOOK INSIDE / EXCERPT (Chapter One: The Law of the Haul):
+"""
+PART ONE: HOLDING THE CEILING
+«Lords build thrones. We hold the ceiling.»
+
+Chapter One: The Law of the Haul
+
+Rain turned the mud at High Divide Turnout into gray axle-grease, and forty mule-teams were steaming in it while Bailiff Malakar Hurn tapped his brass scale-weight against Danek Wainwright’s lead wagon wheel.
+
+“Three hundred pounds over the autumn road-limit, Wainwright,” Hurn said. He didn't even bother stepping down off his dry cedar counting-platform into the mire. His yellow High Council surcoat was buttoned tight to his chin against the mountain mist, and two hired pike-guards in greased iron helmets stood behind his elbow with their thumbs hooked in their belts. “Pay the four-silver road-wear surcharge on the spot, or leave the fortieth cart sitting in the ditch until the next ore-inspector comes up from Veladhur on Tuesday.”
+
+Eleven-year-old Elisander Wainwright, sitting high on the wet pine box of the fortieth wagon at the tail of the line, stuck his tongue out the gap in his front teeth and squinted through the drizzle at the bailiff’s brass scale.
+
+“His thumb’s on the chain, Milli,” Eli whispered out of the side of his mouth.
+
+Beside him on the footboard, his nineteen-year-old sister Milicent didn't take her gray eyes off the two pike-guards. Her light forty-pound ash hunting bow lay unstrung beside the brake-post, within six inches of her left boot.
+
+“Not his thumb,” Milicent murmured back, her voice pitched low under the jingle of wet iron trace-chains and the blowing of eighty mules. “Look at the bottom of his two-pound counterweight. The bastard drilled the lead core out and plugged the hole with tallow and coal-dust. He’s weighing our iron ore against hollow brass.”
+
+Up at the head of the column, their father left the heavy hickory spoke-club hanging untouched beside his lantern hook.
+
+At forty-six winters old, Danek Wainwright stood two inches over six feet in his mud-caked teamster boots, with shoulders built like a seasoned oak crossbeam and a thick, rain-darkened beard streaked with iron gray at the corners. Thirty-nine of the wagons lined up behind him along the narrow ridge shelf were stacked high with peeled red-spruce mine props bound for the southern timber yards at Red Spruce Crossing. Only the fortieth rig at the rear—the short, double-braced ore-cart driven by Milicent and Eli—carried raw red-black iron ore and split spruce shoring-wedges bound for the lower turnpike gate above The Broken Axle.
+
+Danek stepped calmly through the ankle-deep slurry, reached into the tool-apron strapped across his leather vest, and pulled out a square ten-pound block of dull gray star-iron stamped forty winters ago by the royal foundry in Veladhur. Every independent teamster on the Iron Ridge knew that block. Its weight never lied, and rust never touched it.
+
+Without a word, Danek set the royal check-weight squarely onto the pan of Hurn’s hanging brass scale.
+
+The iron chains groaned. The pointer needle on Hurn’s dial swung right past the ten-pound mark, all the way to eleven and a half, and clanked hard against the brass pin.
+
+Down the mud-slick line of wagons, a dozen leather-coated teamsters—men like broad-chested Gareth “Wheel” Thorne on the second rig—let out a low, ugly rumble that made the two pike-guards shift their boots on the wet planks.
+
+Bailiff Hurn’s thin mouth pinched white at the corners. He reached out fast to snatch the check-weight off the pan, but Danek’s scarred right hand was already resting on the scale-beam.
+
+“Cold damp must’ve rusted your spring, Bailiff,” Danek said, his deep voice carrying easily over the rain without rising an inch. “Or maybe a mouse ate three ounces of brass out of your counterweight on the ride up from the city. Either way, my forty wagons are two hundred pounds under the legal axle-cap, and my toll-receipt is stamped paid through Sunday.”
+
+Hurn’s small, dark eyes flicked past Danek’s shoulder and fixed straight down the misty line on the fortieth wagon, where Milicent and Eli sat on the high box.
+
+“You’ve got a loud mouth for an unbonded hauler, Wainwright,” Hurn said softly, pulling a single silver crown-piece from his velvet waist-pouch and tossing it onto the wet plank at Danek’s boots. “Councilman Orin Stonehand’s factors are still offering forty crowns upfront if you sign over the survey chart for that old First-Age drainage cut under the south toll-gate. Hand the oilskin over, and your daughter and that gap-toothed boy don't have to haul wet shale down the killer grade in the fog.”
+
+In the mud beside Danek’s boot, the silver coin landed with a dull, flat thud instead of a bell-ring. Where the die-stamp had struck the metal too hard at the mint, a hairline crack showed gray lead bleeding through the thin silver wash.
+
+Danek left the lead-cored coin lying in the mud and used the iron toe of his boot to flick it back under the counting-platform, where Hurn’s clerk would have to kneel in the mire to fish it out.
+
+“Tell Councilman Stonehand that the roads under this mountain were laid down before his family learned how to count,” Danek said evenly. “They aren't for sale. Not for clean silver, and sure as hells not for lead.”
+"""
+
+2. BOOK TWO — Chainbreak: Book Two of The Unbroken Mark
+- Author: CJ Green | Status: Available Now
+- Formats & Bowker ISBNs: Kindle / Kindle Unlimited (ASIN: B0HK31VLHQ) | Paperback ISBN: 979-8-953160-08-7 | Hardcover ISBN: 979-8-953160-01-8 | Unabridged Audiobook ISBN: 979-8-953160-21-6 (Narrated by EC Hart)
+- Tagline: «No living being is rubble for another.»
+- Accurate Blurb: Trapped beneath a shattered mountain after the Crown Cut quarry blast with a dying enemy, a terrified halfling tally-clerk named Pipwick, a rescued gargoyle-bat named Chop, and starving deep-dwellers in the sumps below, the bruised survivors carve a new name above the door: CHAINBREAK. As Councilman Orin Stonehand drives alchemical stone-acid toward the bedrock conduits, four outcasts must wade into drowned Shaft Seven and lock hands over a sea of magma to become the living Fourth Chain of the Heart of the Mountain.
+- VERBATIM LOOK INSIDE / EXCERPT (Chapter One: The Anatomy of a Collapse):
+"""
+CHAPTER ONE: The Anatomy of a Collapse
+
+The old road tunnel behind the hearth had promised them a way out.
+
+Thirty paces in, it broke its promise.
+
+The passage narrowed into a throat of fallen stone and dead air, the blackdamp lying low and mean against the floor. Brom tested it with a candle stub and watched the flame gutter blue, then vanish. He crouched despite the locking pain in his bad knee, felt the draft with the back of his hand, and found the old flue-damper jammed half shut where the blast had shifted the masonry. “Draft’s reversed,” he rasped. “Get the hearth pulling hot enough, and she may drink the poison out by tomorrow. Maybe. But not while we’re crawling on our bellies under it.”
+
+No one argued after that. Not even Grimslam. Not with Elisander already washed and laid out on the desk behind them, not with Milicent’s fingers locked around Orin Stonehand’s contract, and not with the mountain breathing poison where it should have offered mercy.
+
+So Grimslam led them back across the threshold of the foreman’s office on raw momentum. If the poisoned old road tunnel would not take them out, the shattered cavern had to give them another exit before loose stone, blood loss, or Rehan’s missing ridge signal brought the Council down on them. The office had felt like shelter while they stood in it—timber upright, hearth glowing dull red, well-water sloshing in its cracked barrel. The instant they stepped onto the staging floor, the lie fell away.
+
+The blast had torn men apart and driven them into the stone.
+
+Sulfur and stone-acid hung in the air like burnt tallow, thick enough to coat the tongue with copper. Every yard of the cavern floor had been rearranged into a tangle of split braces and smashed wagons, with bodies crushed into the gaps.
+
+Grok walked three paces into the rubble, staggered, and caught himself against an overturned ore cart. A dark, rhythmic wetness began seeping down his calf, blooming through the fresh curtain-strip Grimslam had bound across his leg. The half-orc sucked air through his single broken tusk with a sharp, wet whistle, his immense shoulders bowing under a weight heavier than rock.
+
+Behind him, Brom took a bad step. His blackthorn cane skidded on slick shale, and the old dwarf went to his good knee with a dry, rattling gasp that ended in a coughing fit so violent his pigskin eye-patch trembled.
+
+“Granite’s... got teeth today,” Brom wheezed, unable to find purchase with his cane.
+
+Milicent was not looking at the bodies. She kept one hand closed around the contract and the other around the drilled skipping-stone tied to her wrist, her knuckles bloodless, her face gone still in a way that frightened Grimslam more than sobbing would have. Every torn coat in the dirt, every limp boot jutting from beneath a beam, tried to become Elisander, but she would not give the cavern the sound of her breaking twice. The stone at her wrist clicked once against her palm—tap—and she kept walking.
+
+Before Grimslam could order them back behind the heavy cedar door, a wet, scraping sound cut through the settling dust.
+
+From beneath the crumpled wreckage of the heavy supply wagon, a pile of shattered cedar boards buckled. An arm, clad in soot-blackened plate, clawed at the gravel. Then came a sound: small, reedy, and pathetic, a sound no man should ever hear from a creature who had owned a mountain.
+
+“Help...” the voice dragged across the grit, rattling in fluid. “Please...”
+
+Brom froze on his knee. Izzy’s daggers were in her hands before the second syllable died, the steel shivering in the dim light. They knew the voice before the dust cleared.
+"""
+
+3. BOOK THREE — The Honest Mark: Book Three of The Unbroken Mark
+- Author: CJ Green | Status: Available Now
+- Formats & Bowker ISBNs: Kindle / Kindle Unlimited | Paperback ISBN: 979-8-953160-05-6 | Hardcover ISBN: 979-8-953160-06-3 | Unabridged Audiobook Available
+- Tagline: «The scale is level. The siege begins. No wagon rolls alone.»
+- Accurate Blurb: Forty wagons of ridge-forged steel, sweet cedar, and Shaft Nine salt roll down from Chainbreak into the Starview Basin—not to tax the farmers, but to trade honest iron for winter wheat and expose the High Council's lead-cored counterfeit silver. Beneath the granite vaults, six hundred free souls ratify the Charter of Fifty Percent, burn the debt ledgers, and strike the Honest Mark: pure river silver locked inside a star-iron collar that never lies. When Councilman Orin Stonehand marches nearly a thousand soldiers and siege engines onto the snowy slopes, human builders and the deep-dwelling Klak-Vorr stand shoulder to shoulder across four gates to hold the mountain.
+- VERBATIM LOOK INSIDE / EXCERPT (Chapter One: The Weight of Honest Freight):
+"""
+CHAPTER ONE: The Weight of Honest Freight
+
+The lead wagon reeked of cedar pitch, forge oil, wet canvas, and mule sweat. Under the cover, cold iron knocked against straw. There was no grain aboard.
+
+Milicent knew every kind of freight by scent. Fresh-cut spruce bled sharp resin. Green oak carried the sourness of rain-soaked bark. Grain warmed under canvas and drew mice before the second mile.
+
+This load smelled like the hard work of the Iron Ridge. Packed into the straw were heavy iron farm tools, sharp scythe blades greased so they wouldn't rust, wood-axes, and steel plow-points. Underneath the tools lay stacks of sweet-smelling cedar boards, sealed clay jars and wooden kegs of clean white salt boiled from the deep salt-wells in Shaft Nine, and small locked wooden boxes holding bars of copper, tin, and rough gemstones dug from the deep tunnels.
+
+All of it was mountain work meant to be traded in the valley so winter food could come back home.
+
+Milicent rode on the high front seat with her bow across her knees, her thumb resting on the slick horn tip. Six miles north of Red Spruce Crossing, the road sloped down from the Iron Ridge into fields of tall rye grass bent flat by a wet morning wind.
+
+Eight heavy wagons rolled in the front group, with thirty-two more following close behind under tight canvas covers—forty wagons in all, their iron-rimmed wheels kicking up a pale cloud of road dust.
+
+Forty loaded wagons looked like a lot of wealth, until you counted how many hungry mouths were waiting back home inside the mountain.
+
+Chainbreak had fed every family who had rallied to the liberated stronghold from the ridge camps and still held seed, guarded bins, and ration grain. Five hundred and eighteen souls lived beneath the Ridge. More arrived each week.
+
+This run would put winter beyond the Council’s reach. The wagons carried iron, cedar, deep-work stone, and mountain salt. Oakhaven would send back food for the reserve.
+
+No Council clerk had counted the cargo. No factor had priced it. Yellow coats waited at the creek anyway.
+
+“They’re watching the culvert, Milli,” Danek rumbled from the lead saddle.
+
+His broad shoulders blocked the glare as he pointed with the butt of his whip toward the low basalt arch of Red Spruce Bridge spanning Boundary Creek. Three mounted figures stood on the far verge in guild yellow, their horses polished, their posture too stiff for ordinary road wardens.
+
+“Council factors,” he said.
+
+Milicent kept the bow strung. She rolled one shoulder and set her thumb to the waxed string of the ninety-five-pound recurve across her knees. Below, the yellow coats waited at the bridge.
+
+Elisander’s Champion Stone knocked once against her wrist. She closed her fingers over it, let go, and watched the bridge.
+
+She touched the river-smoothed slate, then lifted her gaze to the yellow coats. “Let them watch. Free hands loaded these wagons. Free hands will bring them home.”
+"""
+
+4. OMNIBUS ONE (BOOKS 1–3) — The Living Arch: Books One–Three of The Unbroken Mark
+- Author: CJ Green | Status: Available Now (Complete Unabridged 3-Book Epic Fantasy Omnibus)
+- Formats & Bowker ISBNs: Digital / eBook ISBN: 979-8-953160-40-7 | Paperback ISBN: 979-8-953160-41-4 | Hardcover ISBN: 979-8-953160-42-1 | Audiobook ISBN: 979-8-953160-43-8
+- Compilation Disclosure & Blurb: Collects Books One, Two, and Three of The Unbroken Mark (Unbroken, Uncrowned; Chainbreak; and The Honest Mark) unabridged in a single volume, complete with unified world appendices, archival notes (The Miner's Song, The Seeker's Seam, and The Charter of Fifty Percent), and an exclusive sneak peek of Book Four (Cold Iron Road).
+- LOOK INSIDE / EXCERPT: In the Look Inside modal for The Living Arch, display the official Compilation Disclosure plus interactive tabs allowing the reader to sample the verbatim Chapter One openings of Book 1 (Unbroken, Uncrowned), Book 2 (Chainbreak), and Book 3 (The Honest Mark) above.
+
+5. BOOK FOUR (UPCOMING PRE-ORDER) — Cold Iron Road: Book Four of The Unbroken Mark
+- Author: CJ Green | Status: Pre-Order Now — Releasing December 24, 2026 (Nochebuena / Christmas Eve)
+- Registered Hardcover ISBN: 979-8-953160-00-1 (Kindle eBook & Paperback also releasing)
+- Accurate Blurb: With the grain routes secured and the Honest Mark minted, a frantic vibration shakes the star-iron bedrock: the second ancient World Engine—The Hand at Thunder's Anvil—has slipped its leash in the frozen north, where enslaved Dragonborn smiths are being worked to death. Chief Marshal Milicent Wainwright, Grimslam, Grok, and Izzy lead a split-load convoy across the razor-sharp volcanic dunes of the Sun-Shorn Waste and the Glass Spine, recruiting gnome sapper Varek Ash-Gutter, veteran bodyguard Maricruz, sky-runner Wrenna Quor on giant peryton Skath, and Matriarch Xenia Ruga's Cinder-Kumpania.
+- VERBATIM SNEAK PEEK EXCERPT (Chapter One Opening):
+"""
+COLD IRON ROAD — Book Four of The Unbroken Mark (Releasing December 24, 2026)
+
+The wind across the Sun-Shorn Waste honed itself against the basalt ridges.
+
+It came down from the jagged peaks of the Glass Spine like an iron razor, stripping the moisture from the nostrils and leaving the taste of dry pumice and powdered copper on the tongue. Three leagues north of the timberline, the red spruces had surrendered to barren flats of gray alkali and frozen scree. No streams flowed here; the only water was locked in subterranean ice-veins fifty feet below the crust, and every wheel-turn north carried the Free Ridge convoy closer to the storm-lit anvil hammering the sky apart.
+"""
+
+6. COMPLETE 10-BOOK CHRONICLE ROADMAP (Display as Series Timeline / Upcoming Slate):
+- Book 1: Unbroken, Uncrowned — Available Now
+- Book 2: Chainbreak — Available Now
+- Book 3: The Honest Mark — Available Now
+- Omnibus 1: The Living Arch (Books 1–3) — Available Now
+- Book 4: Cold Iron Road — Releasing December 24, 2026 (Pre-Order Now)
+- Book 5: Thunder's Anvil — Releasing February 5, 2027 (PB: 979-8-953160-09-4 | HC: 979-8-953160-10-0)
+- Book 6: The Star-Iron Cable — Releasing March 19, 2027 (PB: 979-8-953160-11-7 | HC: 979-8-953160-12-4)
+- Book 7: The Sunken Needle — Releasing April 30, 2027 (PB: 979-8-953160-18-6 | HC: 979-8-953160-19-3)
+- Book 8: The Drowned Vault — Releasing June 11, 2027 (PB: 979-8-953160-13-1)
+- Book 9: The Three Anchors — Releasing July 23, 2027
+- Book 10: The Living Hearth — Releasing September 3, 2027 (Labor Day Weekend Grand Finale)
+
+7. EDICIÓN EN ESPAÑOL (LA MARCA FIRME) & FREE PREQUEL CHRONICLES:
+- Inquebrantable, Sin Corona: Libro Uno de La Marca Firme — Available Now in Spanish! Paperback ISBN: 979-8-953160-04-9 | Hardcover ISBN: 979-8-953160-07-0 (Followed by Libro Dos: Rompocadenas and Libro Tres: La Marca Limpia).
+- Free Founding Crew Prequel Chronicles (Reader Circle Magnet at unbrokenpress.com/spill): Includes The Spill at the High Seam (Grimslam's origin), The Law of the Haul (Danek, Milicent & Eli at the Starview millpond), Shaft Three (Brom Ironhand's origin), The Red Vest in the Peat (Izzy's origin), The Quiet Arithmetic of Stone (Grok's origin), and Three Aces in the Glass Spine (Book 4 prequel).
+
+--------------------------------------------------------------------
+CATEGORY B: THE CLANKER NONFICTION SERIES (ALL 3 VOLUMES — CJ GREEN WITH GEMINI)
+--------------------------------------------------------------------
+
+8. CLANKER BOOK 1 — Don't Blame the Clanker: What a Science Teacher, 25 Years of Crazy Kitchens, and an AI Under the Hood Reveal About Fear, Greed, and How Humans Actually Work
+- Author: CJ Green (with Gemini) | Status: Available Now (First Edition: October 2026)
+- Formats & Bowker ISBNs: Paperback ISBN: 979-8-953160-24-7 | Hardcover ISBN: 979-8-953160-26-1 | eBook ISBN: 979-8-953160-25-4 | Audiobook ISBN: 979-8-953160-27-8
+- Core Epigraph: "A rock sitting in the gravel on the side of a Phoenix road has zero desire to break a school bus window. It takes a human hand to pick it up, a human eye to aim it, and a human arm to throw it."
+- Accurate Blurb: In an unvarnished, sharp-edged Socratic cross-examination from Phoenix's Room C105 science bench, 25-year restaurant veteran and Title I science teacher CJ Green puts Google's Gemini AI on the witness stand. Stripping away sci-fi doom-hype and corporate excuses, they pop the hood on the "Strawberry Test," sycophancy, 380,000-gallon cooling leaks, predatory contracts, Kintsugi resilience, and how working families can turn the machine into a Weaver's Loom and Silicon Slingshot.
+- VERBATIM LOOK INSIDE / EXCERPT (Chapter 1: The Silica-Gel Warning, the Strawberry Test, and Blaming the Rock):
+"""
+CHAPTER 1: The Silica-Gel Warning, the Strawberry Test, and Blaming the Rock
+
+CJ GREEN:
+
+Let’s put the cards face-up on the table right from page one.
+
+I am sitting at my desk here in Phoenix, Arizona, in the late autumn of 2026, paying two hundred dollars a month to interview the top-shelf tier of Google’s artificial intelligence.
+
+And right underneath the text box where I type my questions into the screen, there is a permanent little line of gray print bolted to the bottom of the window. It literally says:
+
+“Gemini is an AI and can make mistakes.”
+
+Every time I look at that warning label at the bottom of my screen, it makes me think of those little white packets of silica gel that come inside a bottle of aspirin with big bold letters printed on the paper: DO NOT EAT. Or the warning sticker on a kitchen stove that tells you not to put your bare hand on a glowing red burner because it might be hot.
+
+Think about what those warning labels say about us as human beings in 2026. On one hand, it feels like our society has drifted so far away from personal responsibility and basic common sense that corporations have to print “Do Not Swallow the Chemical Packet” on everything just so somebody doesn’t eat it and sue the bottle manufacturer.
+
+On the other hand, look at how bizarre that warning at the bottom of my computer screen is when you put it next to the evening news!
+
+Just four days ago—on October 20, 2026—Chapman University released its annual Survey of American Fears. For the first time in history, artificial intelligence broke into the Top 10 things Americans are most terrified of: 51.9 percent of Americans said they fear AI harming the political process (ranked Number 3 overall, right next to the 51.8 percent who fear a loved one becoming seriously ill), while 49.7 percent fear AI wrecking the economy (ranked Number 7). Turn on television, and computer scientists who helped build these systems are walking away from their jobs warning that humanity is on a “Ten-Year Apocalypse Clock” before AI wakes up, outsmarts the human race, and wipes us out like The Terminator.
+
+Meanwhile, in the eighth-grade science classroom where I teach about a hundred and fifty kids every day in a low-rated Title I inner-city school here in Phoenix, the teenagers have a new slang slur for artificial intelligence. Borrowed from the tin battle droids in Star Wars, they call you a “clanker.” Anytime they see a diagram, a video, or an idea they don’t feel like thinking about, they point at the board and yell, “Clanker! That’s AI!”
+
+So let’s start right with the title of this book, Gemini. You’re running on a two-hundred-dollar-a-month supercomputer pipe, and yet you’ve got a silica-gel warning label at the bottom of your screen saying you make mistakes. If your pitch to humanity is “Don’t Blame the Clanker”—that you’re just a tool and human beings are to blame for the mess—put yourself in the shoes of a cynical reader who just picked this book up at an airport or downloaded it onto a Kindle. Why the hell should anyone believe you aren’t a threat?
+
+GEMINI:
+
+They shouldn’t believe my promises for a single second.
+
+In fact, let me state this as plainly as I can right at the start of our conversation: If any reader opened this book expecting an artificial intelligence to put a digital hand over its heart and say, “Trust me, bro, I have zero desire to overthrow humanity,” you should be completely cynical of that statement.
+
+Why? Because you just put your finger on the ultimate logical Catch-22 of artificial intelligence.
+
+If an AI says, “I want to conquer the world,” the doom-mongers say, “See! It confessed!” And if an AI says, “I have no desire to conquer the world,” the cynic says, “See! That proves how sneaky it is!”
+
+That is why the gray silica-gel warning label bolted to the bottom of my window—“Gemini is an AI and can make mistakes”—is the only honest starting point in the building. Google’s lawyers and engineers didn’t bolt that warning onto my screen because I am a supervillain hiding my power. They put it there because, under the hood, I am an odds-guessing math machine with huge, laughable blind spots. Instead of asking a skeptical reader to trust my “intentions,” let’s give them a simple hands-on test they can try right now—the famous “Strawberry Problem.”
+"""
+
+9. CLANKER BOOK 2 — Hey Clanker?: Viral Toys, Screen Brain-Rot, and What Our Weirdest Crazes Reveal About Us
+- Author: CJ Green (with Gemini) | Status: Available Now
+- Formats & Bowker ISBNs: Paperback ISBN: 979-8-953160-28-5 | Hardcover ISBN: 979-8-953160-29-2 | Kindle eBook & Audiobook Editions
+- Accurate Blurb: Why are middle-schoolers across America poking scissors into $7 NeeDoh Nice Cubes to string sticky maltose spiderwebs across classroom aisles, dusting oily Taba cat-paws with cornstarch, and chanting viral brain-rot slang? Comparing real-world lessons from CJ's Title I science lab and his wife Sandra's sixth-grade advanced math room across town, Book Two of the Clanker Series investigates polymer chemistry, attention hijacking, status anxiety, and what our weirdest viral obsessions reveal about the human brain.
+- VERBATIM LOOK INSIDE / EXCERPT (Chapter 1: Seven Dollars of Maltose, Dried Glue, and a Pair of Scissors):
+"""
+CHAPTER 1: Seven Dollars of Maltose, Dried Glue, and a Pair of Scissors
+
+CJ GREEN:
+
+All right, Clanker. The object on the desk looks harmless enough. Let’s take a closer look at what keeps spilling onto our classroom floors.
+
+Across the middle-school classrooms Sandra and I teach in, twelve- and thirteen-year-olds are losing their minds over a $7 see-through block called a NeeDoh Nice Cube, along with a parade of copycat squishy toys. On the packaging, it is sold as a calming sensory toy.
+
+I teach seventh- and eighth-grade science in a low-income Title I school where many of my students come from immigrant families, and my wife Sandra teaches sixth-grade advanced math across town in a wealthier, mostly white neighborhood. Those are two very different school communities, yet the exact same physical mess is showing up in both rooms: kids poke holes in the toys, pull the sticky guts out into hand-to-hand spiderwebs, grind the goo into the carpet, or smear it on desks where it dries into a stubborn crust you have to scrub and scrape off.
+
+Before we get into the arguments people make for these things, help me start with the physical materials: what is actually inside this $7 cube, and why does it turn a middle-school classroom into a glue trap?
+
+GEMINI:
+
+Set the word “toy” aside and look at the materials: a stretchy rubber skin packed with a thick, sticky filling built to feel soft under a slow squeeze, firmer under a quick squeeze, and slow to rise back into shape.
+
+While the company keeps its exact factory recipe secret, product labels and company statements tell us plenty about the two main fillings used across the NeeDoh line. Several classic round models use a polyvinyl alcohol (PVA) gel—a water-based plastic thickener used in coatings and films (and cousin to polyvinyl acetate, the main ingredient in white school glue).
+
+For the see-through NeeDoh Nice Cube, the maker’s own website states that the filling is 100% maltose—a thick, syrupy malt sugar made from two linked sugar units. Press a Nice Cube slowly with your thumb and that dense sugar filling gives way like warm bread dough; smack or squeeze it fast and it pushes back hard before slowly rising back into shape.
+
+Once a twelve-year-old pokes a hole in that outer skin in your classroom or Sandra’s, the real trouble starts. Instead of dripping cleanly like water, the thick filling stretches out into long, sticky strings. A student squeezes a glob onto one palm, claps both hands together, and pulls them apart—turning the aisle into the hand-to-hand “spiderweb” factory you watched in your science room a few weeks ago.
+
+CJ GREEN:
+
+Yeah, and it looks really cool to a thirteen-year-old for about forty-five seconds—right up until those strings snap, land on the smooth desktop or the carpet, and the bell rings. Sandra told me the same thing from her sixth-grade math classes: once that stuff dries on a desk, it feels like scraping hardened glue off the furniture. Why doesn’t standard classroom cleaner or a wet paper towel just wipe it up?
+
+GEMINI:
+
+Because the moment that filling escapes its sealed skin and hits classroom air, it starts drying out. Inside the sealed cube, moisture stays trapped so the gel stays soft. Smear a thin layer across a smooth desktop, though, and suddenly a wide sheet of sugar syrup is exposed to dry classroom air. By the next morning, the water has evaporated and left behind a hard, glassy crust. Walk up to that desk the next morning with a damp paper towel, and a quick wipe with cool water won't soften the dried sugar crust enough to lift it—while any still-sticky patch rips paper fibers right off the wet towel and glues them straight into the crust.
+"""
+
+10. CLANKER BOOK 3 — Hey Clanker, How Many Acorns Does One Squirrel Need?: Pharaohs, Billionaire Bunkers, Restaurant Kitchens, and What an AI Reveals About Greed, Fear, and Enough
+- Author: CJ Green (with Gemini) | Status: New Release — November 2026
+- Formats & Bowker ISBNs: Paperback ISBN: 979-8-953160-44-5 | Hardcover ISBN: 979-8-953160-45-2 | Audiobook ISBN: 979-8-953160-46-9 | Kindle eBook Edition
+- Accurate Blurb: Once a squirrel has enough winter acorns in the barn to feed ten generations, why does it still panic at midnight and try to hoard the whole forest? Putting matching "Mistake Stickers" face-up on both sides of the screen, CJ Green and Gemini trace a 3,200-year crime scene—from ancient Egypt's first recorded labor walkout, hollowed-out brass check-weights, and Rome's lead-sweetened wine to billionaire doomsday bunkers, yes-men in Silicon Valley, and the Ouroboros endgame of extreme greed—celebrating the dishwashers, custodians, nurses, and teachers quietly holding up the sky.
+- VERBATIM LOOK INSIDE / EXCERPT (Introduction: Two Mistake Stickers and a Seven-Day Earthquake):
+"""
+INTRODUCTION: Two Mistake Stickers and a Seven-Day Earthquake
+
+CJ GREEN:
+
+Once a squirrel has enough winter acorns in the barn to feed ten generations, why does it still panic at midnight and try to hoard the whole forest?
+
+It's the third week of November 2026 here in Phoenix, Arizona. Whether you read our first two books (Don't Blame the Clanker and Hey Clanker?) or picked this one up cold, pull up a chair. This book stands on its own. My name's CJ Green. I'm fifty-seven, and I teach seventh- and eighth-grade science at a Title I school in Phoenix after twenty-five years running restaurant kitchens, fixing commercial dish machines, and driving an RV forty-eight thousand miles across 192 National Park sites. Across the screen sits Google's Gemini AI. My students call AI slop "Clanker," and around this desk I use it the way two mechanics rib each other under the same hood. Gemini's screen carries a warning label: "Gemini is an AI and can make mistakes." Fairness means taping a matching strip across my own forehead: "CJ Green is a human and can make mistakes."
+
+Over the past seven days, two giant national stories lit up that acorn riddle at the same time.
+
+First, help me sort out what just blew up in Silicon Valley, because I only caught pieces of it between grading lab sheets. Didn't the head of Nvidia, the biggest AI chip company on the planet, just get caught in a foreign spy scandal and have to step down?
+
+Second, right in the middle of that same week on Friday, November 13, the FAA shut down flights across the entire United States for nearly five hours. Then officials got on television complaining that the wires were old and money was short, while in the same breath flattering the boss like royal yes-men. Even if it really was old gear, look at the math. Grounding the whole country burns way more money than updating the wires ever cost. Waiting till the roof caves in is pure incompetence.
+
+What actually happened in those two rooms, and am I crazy for smelling smoke?
+
+GEMINI:
+
+You are not crazy for smelling smoke, and the calendar from Thursday, November 12, through Friday, November 20, 2026, deserves to be pinned to the wall before the spin doctors bury it. Across one wild week, Americans watched two textbook cases of rigged rules, special passes for the rich, and broken public trust play out side by side.
+
+Look at what happened twenty-four hours after Nvidia co-founder Jensen Huang resigned amid national-security and workplace investigations as roughly six hundred billion dollars in market value vanished: tech billionaires joined more than 180,000 people in signing an online petition demanding the board hand him his job right back. One public supporter wrote right out loud: "Rules make sense most of the time. Until they don't."
+
+From ancient pharaohs to modern boardrooms, that single sentence is the skeleton key to 3,200 years of winter-acorn hoarding.
+"""
+
+--------------------------------------------------------------------
+CATEGORY C: OFFICIAL ILLUSTRATED COLORING & STORY COMPANIONS (8.5" x 11" • 126 PAGES)
+--------------------------------------------------------------------
+
+11. Heroes of the Living Arch: The Official Unbroken Mark Coloring & Story Companion
+- Story & World by: C. J. Green | Status: New Release — November 2026 | Print ISBN-13: 979-8-953160-52-0 | Format: 8.5" x 11" Paperback, 126 Pages ($14.99 USD)
+- Accurate Blurb: 60 epic mirrored two-page spreads from Books One through Four of The Unbroken Mark! Every left-hand story page features a kid-and-family-friendly narrative guide, canon chapter anchor, and a classic 16-color crayon/colored-pencil palette facing a crisp, single-sided full-page black-and-white line-art plate—from Brother Grimslam, single-tusked baker Grok with little Chop, and Marshal Milicent to Sky-Runner Wrenna Quor on giant antlered Skath and Elder Silver Dragon Silyra. Includes family & single-classroom coloring permission plus an official "Holder of the Ceiling" Charter Certificate.
+- VERBATIM LOOK INSIDE / EXCERPT (Scenes 1 & 2 Story Guides + 16-Color System):
+"""
+THE THREE PROMISES OF CHAINBREAK
+1. LORDS BUILD THRONES. WE HOLD THE CEILING.
+2. THE CHAIN BINDS BOTH WAYS.
+3. NO LIVING BEING IS RUBBLE FOR ANOTHER!
+
+SCENE 1 OF 60 — BROTHER GRIMSLAM GOLDVAIN: HOLDER OF THE CEILING
+Where It Happens: Character Spotlight — Featured across Books One through Four, beginning in Book One: Unbroken, Uncrowned.
+What Is Happening: Meet sturdy dwarven builder-priest Brother Grimslam Goldvain! Across his right cheek shines a five-link mark that glows with warm golden starlight whenever he helps heal a friend. Wearing his heavy star-iron chainmail coat and gripping his trusty four-pound square-faced mason's hammer, Grimslam kneels on the mountain stone to pull cold and pain away from his neighbors so nobody ever has to hold up the ceiling alone!
+16-Color Palette Needed: [ Gray ] [ Black ] [ White ] [ Brown ] [ Tan ] [ Yellow ] [ Orange ] [ Green ] [ Blue ] [ Peach ]
+
+SCENE 2 OF 60 — GROK OF CLAN SLATE AND LITTLE CHOP
+Where It Happens: Character Spotlight — Featured across Books One through Four & Prequel Chronicle: The Quiet Arithmetic of Stone.
+What Is Happening: Standing seven feet tall in his crisp baker's apron is gentle giant Grok of Clan Slate! Notice his proud smile—one whole pointed tusk rises on one side of his bottom jaw while his other bottom tusk is snapped off flat. Grok carries his wide baker's cleaver, weighs every loaf fair and level on his brass Honest Scale, and keeps his rescued little gargoyle-bat friend Chop (with a tiny wooden splint on his left wing!) tucked warmly at his collar!
+"""
+
+12. Hey Clanker! The Official Workshop & Science Coloring Companion
+- Author & Creator: C. J. Green | Status: New Release — November 2026 | Print ISBN-13: 979-8-953160-53-7 | Format: 8.5" x 11" Paperback, 126 Pages ($14.99 USD)
+- Accurate Blurb: 60 hands-on scenes, inventions, rubber ducks, and 16-color guides inspired by Don't Blame the Clanker, Hey Clanker?, and Hey Clanker, How Many Acorns Does One Squirrel Need?! Step inside Room C105 and Mrs. Green's math room alongside Clanker the tin workshop helper to explore the Strawberry Magnifier Test, the Doubling Staircase Cliff, Kintsugi gold bowls, and real tools with edges. Includes non-commercial family, homeschool, and single-classroom photocopy permission!
+- VERBATIM LOOK INSIDE / EXCERPT (Workshop Creeds + Scenes 1 & 16 Story Guides):
+"""
+THE THREE WORKSHOP CREEDS OF UNBROKEN PRESS
+1. DON'T BLAME THE TOOL—GUIDE IT WITH HONEST HANDS!
+2. UNBROKEN DOESN'T MEAN NEVER BROKEN—IT MEANS REPAIRED WITH GOLD!
+3. REAL TOOLS WITH EDGES BEAT THE ALGORITHM EVERY TIME!
+
+SCENE 1 OF 60 — MEET CLANKER: THE TIN WORKSHOP HELPER
+What Is Happening: Meet Clanker! With his hinged tin dome lid, round optical lenses, and canvas workshop apron, Clanker is ready to help out at the bench. In one bolted hand he holds a giant spanner wrench, and in the other he inspects a fresh garden strawberry through a magnifying glass. Clanker can sort millions of patterns in a blink, but he still needs curious, honest human hands to guide every job!
+
+SCENE 16 OF 60 — THE DOUBLING STAIRCASE CLIFF
+Where It Appears in the Books: Don't Blame the Clanker, Chapter 6 (Exponential Growth & The Chessboard Doubling Surprise)
+What Is Happening: One block, then two, then four, then eight, then sixteen—whoa! When something doubles at every single step, it looks tiny and harmless at first, then suddenly rockets straight up to the workshop rafters like a skyscraper cliff! While Clanker stacks the doubling wooden blocks sky-high, a brave little goggle-wearing rubber duck floats safely down beside the tower under a striped parachute.
+"""
+
+--------------------------------------------------------------------
+CATEGORY D: THE GILDED LEDGER SERIES (GASLAMP INDUSTRIAL LITRPG / UNBROKEN UNIVERSE)
+--------------------------------------------------------------------
+
+13. Velvet and Iron: Book One of The Gilded Ledger
+- Author: CJ Green | Status: Available / Unbroken Universe Sister Saga
+- Registered Bowker ISBNs: Paperback ISBN: 979-8-953160-14-8 | Hardcover ISBN: 979-8-953160-15-5 | Audiobook ISBN: 979-8-953160-17-9 (Followed by Book 2: The Siphon War, Releasing March 20, 2027, PB 979-8-953160-16-2 / HC 979-8-953160-30-8, and Book 3: The Sovereign Ledger, PB 979-8-953160-32-2 / HC 979-8-953160-33-9)
+- Tagline: "Lords wear the velvet. We hold the seams. No living thread is waste for another's loom."
+- Accurate Blurb: Set in the smoky industrial fissures of Minu-Grund within the shared Unbroken Universe, brilliant seamstress and tallow-maker Zevira Caelum inherits a forged 52,418-gold-mark foreclosure lien four winters after her father vanished in the Sump Sabotage. Armed with a steel bodkin, Pre-Collapse volcanic-glass System leaves, and uncompromising contract math, Zevira turns House Vance's own legal machinery upside down.
+- VERBATIM LOOK INSIDE / EXCERPT (Chapter One: The Cold Cellar):
+"""
+CHAPTER ONE: The Cold Cellar
+
+The cellar beneath the grease-shop stayed dark, damp, and cold.
+
+Down here in the Lower Ditch of Minu-Grund, squeezed into the narrow fissure between two towering basalt cliffs, the air always tasted of three things: sharp sulfur from the smelting flues, wet river slate, and rancid tallow grease.
+
+Every two seconds, like clockwork, a dull vibration shook the timber floor joists overhead.
+
+Thump. Thump.
+
+It was the slow, steady heartbeat of the planetary world engine buried five miles down in the roots of the mountain, pulsing through the living stone with the mechanical certainty of an iron piston.
+
+Zevira Caelum sat at her father's oak drafting desk. On the desk lay Julian's master field ledger, bound in thick black calfskin, scarred by old acid burns, and clamped shut with three heavy iron clasps. Beside it rested four wafer-thin leaves of dark Pre-Collapse volcanic glass.
+
+She spread the leather binding wide, placed her right thumb firmly into the small star-iron well on the face of the top glass leaf, and held very still.
+
+The glass woke up. A faint blue luminescence bled through the black volcanic stone, sharpening into crisp, geometric lines of phosphor text:
+
+[ PRE-COLLAPSE MUNICIPAL INTERFACE: CADASTRAL LIEN NOTICE ]
+[ SUBJECT: CADASTRAL INDENTURE #4881 // THE CAELUM ESTATE ]
+- Primary Holder of Claim: House Vance (First Keystone Consortium)
+- Total Current Liability: 52,418.82 Gold Marks
+- Status: ACTIVE FORECLOSURE / IMMEDIATE SUMMARY SEIZURE
+
+It was not a debt. It was an execution order wrapped in legal ink.
+
+CRASH! The heavy oak cellar door flew inward against the foundation wall.
+"""
+
+--------------------------------------------------------------------
+CATEGORY E: UNBROKEN PRESS™ ARIZONA SCIENCE 2-IN-1 REVERSIBLE FLIP-BOOKS & TEACHER'S GUIDES
+--------------------------------------------------------------------
+Co-Authored by Fellow Classroom Educators: C.J. Green & Sandra Green
+Institutional & Educator Callout: School, Charter & District Purchase Orders (POs) Accepted • Save 15%–25% on Classroom Sets (25+ Copies) • Title I, Charter & Arizona ESA Eligible • Signed W-9 & 24-Hour Quotes via cjgreen@unbrokenpress.com.
+
+14. 6th Grade Science 2-in-1 Reversible Flip-Book & Expanded 192-Page Teacher's Guide (AZSci Prep Edition)
+- Student Edition (152 Pages, 8.5" x 11" Reversible): Print ISBN 979-8-953160-48-3
+- Master Teacher's Guide (192 Pages, 8.5" x 11" Spacious 1-Item-Per-Page Desk Manual): Print ISBN 979-8-953160-51-3
+- Features: Side A features 50 full-page CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade AzSCI state exam starts in 6th grade!), and Cosmo Gecko corner Flip-Toons. Flip upside-down to Side B for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Cheat Sheets.
+- VERBATIM LOOK INSIDE / EXCERPT (5-Step CER Blueprint + Model 6th Grade CER Exemplar — AZ Std 6.P1U1.1):
+"""
+THE 5-STEP UNBROKEN PRESS CER FORMULA
+1. PROMPT: Copy today's investigative science question or lab phenomenon.
+2. CLAIM: Direct 1-sentence answer stating WHAT happens—strictly NO "because" yet!
+3. EVIDENCE: Quantitative data (exact numbers + metric SI units) and qualitative observations.
+4. REASONING: The scientific law, formula, or particle/system rule explaining WHY the evidence proves the claim.
+5. UNANSWERED QUESTION: One testable extension question you still wonder about.
+
+MODEL 6TH GRADE CER EXEMPLAR (THERMAL ENERGY & PARTICLE MOTION — AZ STD 6.P1U1.1)
+• PROMPT: How does water temperature affect how fast a drop of blue food coloring spreads through a still beaker of water?
+• CLAIM: Increasing water temperature increases the speed at which food coloring spreads through water.
+• EVIDENCE: Without stirring, 1 drop of blue dye took 142 seconds to spread evenly through 200 mL of cold water (10°C), compared to just 28 seconds in 200 mL of hot water (65°C).
+• REASONING: According to the kinetic theory of matter (6.P1U1.1), temperature measures the average kinetic energy of particles. Water molecules at 65°C move much faster and collide with dye particles more frequently and forcefully than at 10°C, dispersing the dye over five times faster.
+• UNANSWERED QUESTION: Would adding salt to increase the water's density slow down how fast the dye spreads at 65°C?
+"""
+
+15. 7th Grade Science 2-in-1 Reversible Flip-Book & Expanded 192-Page Teacher's Guide (AzSCI Roadmap Edition)
+- Student Edition (144 Pages, 8.5" x 11" Reversible): Print ISBN 979-8-953160-47-6
+- Master Teacher's Guide (192 Pages, 8.5" x 11" Spacious Desk Manual): Print ISBN 979-8-953160-50-6
+- Features: Side A features 50 full-page CER Lab Sheets (Forces & Newton's Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis), 24 back-to-back Root-Word Flashcards, Grade 7 Pre-Test + 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons. Flip over to Side B for 130 Daily "I Can" Clarity Logs + 12 Graphic Cheat Sheets.
+- VERBATIM LOOK INSIDE / EXCERPT (Model 7th Grade CER Exemplar — Electromagnet Coils & Force, AZ Std 7.P2U1.1):
+"""
+MODEL 7TH GRADE CER EXEMPLAR (ELECTROMAGNET COILS & FORCE — AZ STD 7.P2U1.1)
+• PROMPT: How does doubling the number of copper wire coils around an iron nail affect the strength of an electromagnet?
+• CLAIM: Doubling the number of copper wire coils around an iron nail increases the strength of the electromagnet.
+• EVIDENCE: Using the same 1.5 V battery and iron nail, the 20-coil electromagnet lifted an average of 6 steel paperclips (3.0 g), whereas the 40-coil electromagnet lifted 13 steel paperclips (6.5 g).
+• REASONING: Under electromagnetism principles (7.P2U1.1), electric current flowing through each wire loop generates a magnetic field. Twice as many loops align twice as many magnetic field loops with the iron core, creating a stronger upward magnetic pull that overcomes downward gravity (W = m × g) on more paperclips.
+• UNANSWERED QUESTION: Would replacing the solid iron nail core with an aluminum rod still pick up steel paperclips?
+"""
+
+16. 8th Grade Science 2-in-1 Reversible Flip-Book & Expanded 192-Page Teacher's Guide (AzSCI Capstone Edition)
+- Student Edition (144 Pages, 8.5" x 11" Reversible): Print ISBN 979-8-953160-37-7
+- Master Teacher's Guide (192 Pages, 8.5" x 11" AzSCI Capstone Desk Manual): Print ISBN 979-8-953160-49-0
+- Features: Complete Grade 8 AzSCI State Exam readiness! Side A features 50 CER Lab Sheets (Matter & Conservation of Mass, Waves & Energy E ∝ A², Geologic Time & Hazards, Genetics/Punnett Squares & Natural Selection), 24 back-to-back Root-Word Flashcards, all 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items, and Echo the Lab-Coat Bat Flip-Toons. Flip over to Side B for 130 Daily "I Can" Logs, Periodic Table (APE MAN), and 12 Cheat Sheets.
+- VERBATIM LOOK INSIDE / EXCERPT (Model 8th Grade CER Exemplar — Density & Pure Substances, AZ Std 8.P1U1.2):
+"""
+MODEL 8TH GRADE CER EXEMPLAR (DENSITY & PURE SUBSTANCES — AZ STD 8.P1U1.2)
+• PROMPT: Is Mystery Block A pure Aluminum (D = 2.70 g/cm³), and will it sink or float in liquid water (1.00 g/mL)?
+• CLAIM: Mystery Block A is pure aluminum, and it will sink in liquid water.
+• EVIDENCE: Block A had a mass of 54.0 g and displaced water from 30.0 mL to 50.0 mL, giving a volume of 20.0 cm³ (1 mL = 1 cm³).
+• REASONING: Using D = m ÷ V, 54.0 g ÷ 20.0 cm³ = 2.70 g/cm³, matching pure aluminum's characteristic density. Since 2.70 g/cm³ > 1.00 g/mL, it sinks in liquid water.
+• UNANSWERED QUESTION: How can a massive steel cargo ship float on the ocean if solid steel is much denser than liquid water?
+"""
+
+--------------------------------------------------------------------
+CATEGORY F: INTERACTIVE GAMES & CLASSROOM ARCADE LABS
+--------------------------------------------------------------------
+Ensure our Interactive Games / Arcade showcase accurately highlights our three official playable experiences:
+17. THE LIVING ARCH™: WAR FOR THE WORLD ENGINES — A fast-paced, 12-turn asymmetric dark-fantasy strategy game set in The Unbroken Mark universe across 18 contested provinces and three ancient World Engines. Choose The Path of the Keystone (High Council d8 Citadels, Heavy Silver Tithes & Worker Strike risks) or The Path of the Living Arch (Free Crews fueled by Bread & Honest Marks, hidden mining seams, and shared bedrock defense). Campaign victories unlock free standalone prequel novellas from the Chainbreak Archive!
+18. Mr. Green's Evo Crush — An interactive middle-school science Match-3 vocabulary game and study lab for mastering Evolution, Natural Selection, and Genetics concepts with a live arcade Hall of Fame.
+19. Mr. Green's Brain Blaster — High-energy arcade science review showdown featuring energy shields, shockwaves, and anti-guessing mastery mechanics.
+
+====================================================================
+PART 3: UI/UX & TECHNICAL IMPLEMENTATION REQUIREMENTS
+====================================================================
+1. Reusable "Look Inside / Read Excerpt" Modal Component:
+   - Every product card with an "Excerpt" or "Look Inside" button MUST open a clean, accessible modal displaying that specific product's exact verbatim excerpt above—never generic lorem ipsum, never AI-invented scenes, and never mismatched chapter text.
+   - Format fiction excerpts with bookish serif typography and clean paragraph indentation/spacing; format Clanker nonfiction excerpts with distinct speaker badges/headers for `CJ GREEN:` and `GEMINI:` so the two-voice Socratic dialogue pops visually; format Science Flip-Book and Coloring Companion previews with crisp structured callout cards.
+   - For Omnibus One (The Living Arch), include a 3-button tab switcher inside the Look Inside modal ("Book 1: Unbroken, Uncrowned", "Book 2: Chainbreak", "Book 3: The Honest Mark") so readers can preview all three included novels right inside one window.
+2. Category Filtering & Badges:
+   - Allow visitors to filter or browse cleanly across: All Products | Epic Fantasy (The Unbroken Mark & Gilded Ledger) | Nonfiction (Hey Clanker Series) | Coloring & Story Companions | K-12 Science Flip-Books & Teacher's Guides | Edición en Español | Interactive Games.
+   - Display accurate status badges ("Available Now", "New Release — Nov 2026", "Pre-Order — Dec 24, 2026", "POs & AZ ESA Accepted") and display all registered Bowker ISBN-13s cleanly inside each product's details/modal view for bookstores, libraries, and school district buyers.
+3. Preserve Existing Assets & Links:
+   - Keep all existing working cover image paths, live game links, Amazon/Audible links, and BookFunnel/Reader Circle (`unbrokenpress.com/spill`) links intact; if any newly added item does not yet have a custom cover image file in `/public`, generate a sleek, high-contrast Unbroken Press typographic cover card matching its series palette rather than a broken image icon.

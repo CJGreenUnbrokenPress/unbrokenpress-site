@@ -1,0 +1,167 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Search, X } from 'lucide-react';
+import { getAllSearchableItems, SearchableItem, ViewId } from '../data/catalogData';
+
+interface GlobalSearchModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectResult: (view: ViewId, itemId: string) => void;
+}
+
+const CATEGORY_FILTERS = [
+  'All Products',
+  'Epic Fantasy',
+  'Nonfiction (Clanker)',
+  'Coloring & Companions',
+  'K–12 Science & POs',
+  'Edición en Español',
+  'Interactive Games',
+] as const;
+
+export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
+  isOpen,
+  onClose,
+  onSelectResult,
+}) => {
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All Products');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const allItems = useMemo(() => getAllSearchableItems(), []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 40);
+    } else {
+      setQuery('');
+      setSelectedCategory('All Products');
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allItems.filter((item) => {
+      const matchesCategory =
+        selectedCategory === 'All Products' || item.category === selectedCategory;
+      const matchesQuery = !q || item.keywords.includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  }, [allItems, query, selectedCategory]);
+
+  if (!isOpen) return null;
+
+  const handleChoose = (item: SearchableItem) => {
+    onSelectResult(item.view, item.id);
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-14 pb-8 backdrop-blur-sm sm:pt-20"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search Unbroken Press catalog"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl overflow-hidden rounded-lg border border-white/15 bg-[#12141A] text-zinc-100 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Search Input Header */}
+        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
+          <Search className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search books, ISBNs, AzSCI grade levels, comics, or games..."
+            className="w-full bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-white/10 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Category Filter Bar */}
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-white/10 bg-[#0E1015] px-4 py-2.5">
+          {CATEGORY_FILTERS.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-amber-500 text-zinc-950'
+                    : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Results */}
+        <div className="max-h-[55vh] overflow-y-auto divide-y divide-white/8">
+          {results.length === 0 ? (
+            <div className="px-6 py-12 text-center">
+              <p className="text-sm font-medium text-zinc-200">
+                No titles match "{query}".
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                Try searching by series name, grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.
+              </p>
+            </div>
+          ) : (
+            results.map((item) => (
+              <button
+                key={`${item.view}-${item.id}`}
+                type="button"
+                onClick={() => handleChoose(item)}
+                className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-white/5 cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-amber-400">
+                    <span>{item.imprint}</span>
+                    <span aria-hidden="true" className="text-zinc-600">·</span>
+                    <span className="font-mono text-zinc-400">{item.meta}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-white">
+                    {item.title}
+                  </p>
+                  <p className="truncate text-xs text-zinc-400">{item.subtitle}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
+              </button>
+            ))
+          )}
+        </div>
+
+        {/* Footer Count */}
+        <div className="flex items-center justify-between border-t border-white/10 bg-[#0E1015] px-4 py-2.5 text-xs text-zinc-500">
+          <span className="tabular-nums">
+            Showing {results.length} of {allItems.length} catalog releases
+          </span>
+          <span>Press Esc to close</span>
+        </div>
+      </div>
+    </div>
+  );
+};

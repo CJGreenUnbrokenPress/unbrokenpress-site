@@ -1,0 +1,8 @@
+{
+  "name": "Unbroken Press LLC",
+  "description": "Independent multimedia publishing house, graphic novel studio, interactive game developer, and K-12 educational publisher in Phoenix, Arizona.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
