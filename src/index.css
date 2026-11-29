@@ -70,13 +70,14 @@
 }
 
 /* ============================================================================
-   6-MODE COLOR & INTERACTIVE THEME SYSTEM
+   7-MODE COLOR & INTERACTIVE THEME SYSTEM
    1. dark (default)     — Signature Obsidian & Burnished Gold
    2. light              — Archivist Editorial Paper (preserves true-color media)
    3. synthwave          — Midnight Indigo, Electric Cyan & Neon Magenta
    4. psychedelic        — Animated Liquid Rainbow Prism & Chromatic Aura
    5. silly              — Squeaky Toybox, Bouncy Cards & Silly Click Reactions
    6. dust               — Phoenix Sonoran Breeze, Sand-Shifting Words & Piling Dunes
+   7. unbroken           — Underground Working Mine, Pickaxe Cursor & Passing Lamp
    ============================================================================ */
 
 /* --- MODE 2: ARCHIVIST LIGHT ---
@@ -378,6 +379,67 @@ html[data-color-mode="dust"] main li {
   filter: blur(calc(var(--dust-blur, 0px) * 0.45));
   text-shadow: calc(var(--dust-shift-x, 0px) * 0.75) 0 calc(var(--dust-blur, 0px) * 2.5)
     rgba(232, 168, 85, 0.28);
+}
+
+/* --- MODE 7: UNBROKEN MODE (Underground Working Mine + Pickaxe Cursor) --- */
+html[data-color-mode="unbroken"],
+html[data-color-mode="unbroken"] body {
+  background-color: #090a0c !important;
+  color: #efe9dc !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 4C11.5 2.5 19 4.5 24 10L20.5 13C16.5 9.2 11.2 7.8 6.5 8.5L5 4Z' fill='%23CBD5E1' stroke='%23090A0C' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M5 4L8.5 8.2L5.2 12.8L3.4 10.6C4 8.2 4.3 6 5 4Z' fill='%2394A3B8' stroke='%23090A0C' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M13.2 10.8L27.8 25.4C28.6 26.2 28.6 27.4 27.8 28.2C27 29 25.8 29 25 28.2L10.4 13.6L13.2 10.8Z' fill='%23B4692C' stroke='%23090A0C' stroke-width='1.8' stroke-linejoin='round'/%3E%3Crect x='10.2' y='8.2' width='5.2' height='5.2' rx='1' transform='rotate(45 12.8 10.8)' fill='%23E5A13B' stroke='%23090A0C' stroke-width='1.4'/%3E%3C/svg%3E") 5 4, auto;
+}
+
+html[data-color-mode="unbroken"] a,
+html[data-color-mode="unbroken"] button,
+html[data-color-mode="unbroken"] [role="button"],
+html[data-color-mode="unbroken"] [role="option"],
+html[data-color-mode="unbroken"] [role="radio"],
+html[data-color-mode="unbroken"] label,
+html[data-color-mode="unbroken"] select {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3C11 1.5 19 3.8 24.5 9.8L20.8 13.2C16.6 9.2 11 7.6 6 8.4L4 3Z' fill='%23FDE68A' stroke='%23090A0C' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M4 3L8 7.8L4.6 12.8L2.8 10.4C3.4 7.8 3.6 5.4 4 3Z' fill='%23F59E0B' stroke='%23090A0C' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M13.2 10.8L28 25.6C28.8 26.4 28.8 27.6 28 28.4C27.2 29.2 26 29.2 25.2 28.4L10.4 13.6L13.2 10.8Z' fill='%23D97706' stroke='%23090A0C' stroke-width='1.8' stroke-linejoin='round'/%3E%3Crect x='10.2' y='8.2' width='5.2' height='5.2' rx='1' transform='rotate(45 12.8 10.8)' fill='%23FEF08A' stroke='%23090A0C' stroke-width='1.4'/%3E%3C/svg%3E") 4 3, pointer !important;
+}
+
+html[data-color-mode="unbroken"] main[data-native-light="false"] > div {
+  background-color: #090a0c;
+  background-image:
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(245, 184, 65, 0.11), transparent 65%),
+    radial-gradient(ellipse 65% 55% at 0% 50%, rgba(120, 80, 42, 0.14), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 100% 50%, rgba(84, 62, 42, 0.14), transparent 62%),
+    repeating-linear-gradient(
+      -24deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 2px,
+      transparent 2px,
+      transparent 22px
+    );
+}
+
+html[data-color-mode="unbroken"] main[data-native-light="false"] > div > section {
+  background-color: rgba(13, 15, 18, 0.84);
+  border-color: rgba(180, 130, 68, 0.28);
+}
+
+html[data-color-mode="unbroken"] main[data-native-light="false"] article {
+  border-color: rgba(196, 144, 72, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 142, 0.08),
+    inset 0 -14px 26px rgba(0, 0, 0, 0.48),
+    0 12px 26px rgba(0, 0, 0, 0.55);
+}
+
+html[data-color-mode="unbroken"] main[data-native-light="false"] h1,
+html[data-color-mode="unbroken"] main[data-native-light="false"] h2 {
+  text-shadow: 0 2px 18px rgba(245, 184, 65, 0.24), 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Convert natively light Learning storefront cleanly into deep lantern-lit cavern stone */
+html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section {
+  filter: invert(0.93) sepia(0.24) hue-rotate(-10deg) contrast(1.06) brightness(0.92);
+}
+
+html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section img,
+html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section iframe {
+  filter: invert(1) sepia(0.05) hue-rotate(10deg) brightness(1.05);
 }
 
 @media (prefers-reduced-motion: reduce) {

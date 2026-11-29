@@ -12,7 +12,8 @@ export type ColorMode =
   | 'synthwave'
   | 'psychedelic'
   | 'silly'
-  | 'dust';
+  | 'dust'
+  | 'unbroken';
 
 export const COOKIE_NAMES = {
   consent: 'up_cookie_consent',
@@ -370,7 +371,8 @@ export function loadColorMode(): ColorMode {
     raw === 'synthwave' ||
     raw === 'psychedelic' ||
     raw === 'silly' ||
-    raw === 'dust'
+    raw === 'dust' ||
+    raw === 'unbroken'
   ) {
     return raw;
   }

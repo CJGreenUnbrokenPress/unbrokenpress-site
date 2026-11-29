@@ -18,6 +18,7 @@ import { PreOrderModal } from './components/PreOrderModal';
 import { CookieConsent } from './components/CookieConsent';
 import { SillyModeOverlay } from './components/SillyModeOverlay';
 import { DustWindOverlay } from './components/DustWindOverlay';
+import { UnbrokenMineOverlay } from './components/UnbrokenMineOverlay';
 import {
   COOKIE_CHANGE_EVENT,
   ColorMode,
@@ -192,7 +193,10 @@ export default function App() {
     document.documentElement.dataset.colorMode = colorMode;
     document.documentElement.classList.toggle('dark', !isLightTheme);
 
-    if (colorMode === 'silly') {
+    if (colorMode === 'unbroken') {
+      document.body.style.backgroundColor = '#090A0C';
+      document.body.style.color = '#EFE9DC';
+    } else if (colorMode === 'silly') {
       document.body.style.backgroundColor = '#162244';
       document.body.style.color = '#FEFCE8';
     } else if (colorMode === 'dust') {
@@ -278,17 +282,19 @@ export default function App() {
   }, []);
 
   const rootShellClass =
-    colorMode === 'silly'
-      ? 'bg-[#162244] text-yellow-50'
-      : colorMode === 'dust'
-        ? 'bg-[#1B110B] text-amber-50'
-        : colorMode === 'psychedelic'
-          ? 'bg-[#130524] text-fuchsia-50'
-          : colorMode === 'synthwave'
-            ? 'bg-[#07081A] text-cyan-50'
-            : isLightTheme
-              ? 'bg-[#F8FAFC] text-slate-900'
-              : 'bg-[#0C0D10] text-zinc-100';
+    colorMode === 'unbroken'
+      ? 'bg-[#090A0C] text-[#EFE9DC]'
+      : colorMode === 'silly'
+        ? 'bg-[#162244] text-yellow-50'
+        : colorMode === 'dust'
+          ? 'bg-[#1B110B] text-amber-50'
+          : colorMode === 'psychedelic'
+            ? 'bg-[#130524] text-fuchsia-50'
+            : colorMode === 'synthwave'
+              ? 'bg-[#07081A] text-cyan-50'
+              : isLightTheme
+                ? 'bg-[#F8FAFC] text-slate-900'
+                : 'bg-[#0C0D10] text-zinc-100';
 
   return (
     <div
@@ -391,6 +397,10 @@ export default function App() {
       <DustWindOverlay
         active={colorMode === 'dust'}
         onExitDust={() => handleChangeColorMode('dark')}
+      />
+      <UnbrokenMineOverlay
+        active={colorMode === 'unbroken'}
+        onExitUnbroken={() => handleChangeColorMode('dark')}
       />
     </div>
   );

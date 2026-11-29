@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
+  Flame,
   Moon,
   Palette,
   Smile,
@@ -76,6 +77,15 @@ export const COLOR_MODE_OPTIONS: ThemeOption[] = [
       background: 'linear-gradient(135deg, #2A1910 35%, #D98A43 70%, #F7D394 100%)',
     },
   },
+  {
+    id: 'unbroken',
+    label: 'Unbroken Mode',
+    shortLabel: 'Unbroken',
+    description: 'Underground mine, cave sounds, passing lamp & pickaxe',
+    swatchStyle: {
+      background: 'linear-gradient(135deg, #0D0F12 45%, #78502A 72%, #F5B841 100%)',
+    },
+  },
 ];
 
 function ModeIcon({ mode, className = 'h-3.5 w-3.5' }: { mode: ColorMode; className?: string }) {
@@ -90,6 +100,8 @@ function ModeIcon({ mode, className = 'h-3.5 w-3.5' }: { mode: ColorMode; classN
       return <Smile className={className} aria-hidden="true" />;
     case 'dust':
       return <Wind className={className} aria-hidden="true" />;
+    case 'unbroken':
+      return <Flame className={className} aria-hidden="true" />;
     default:
       return <Moon className={className} aria-hidden="true" />;
   }
@@ -186,17 +198,19 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
         aria-expanded={open}
         aria-label={`Color mode: ${activeOption.label}. Switch color mode`}
         className={`inline-flex h-9 items-center gap-2 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
-          colorMode === 'psychedelic'
-            ? 'border-fuchsia-400/70 bg-fuchsia-950/60 text-white hover:border-cyan-300'
-            : colorMode === 'synthwave'
-              ? 'border-cyan-400/50 bg-[#101436] text-cyan-100 hover:border-fuchsia-400 hover:text-white'
-              : colorMode === 'silly'
-                ? 'border-slate-950 bg-yellow-300 text-slate-950 font-bold hover:bg-yellow-200'
-                : colorMode === 'dust'
-                  ? 'border-amber-400/60 bg-[#2C1A0F] text-amber-100 hover:border-amber-300 hover:text-white'
-                  : isLightHeader
-                    ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                    : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50 hover:text-white'
+          colorMode === 'unbroken'
+            ? 'border-amber-400/65 bg-[#141518] text-amber-200 hover:border-amber-300 hover:text-white'
+            : colorMode === 'psychedelic'
+              ? 'border-fuchsia-400/70 bg-fuchsia-950/60 text-white hover:border-cyan-300'
+              : colorMode === 'synthwave'
+                ? 'border-cyan-400/50 bg-[#101436] text-cyan-100 hover:border-fuchsia-400 hover:text-white'
+                : colorMode === 'silly'
+                  ? 'border-slate-950 bg-yellow-300 text-slate-950 font-bold hover:bg-yellow-200'
+                  : colorMode === 'dust'
+                    ? 'border-amber-400/60 bg-[#2C1A0F] text-amber-100 hover:border-amber-300 hover:text-white'
+                    : isLightHeader
+                      ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                      : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50 hover:text-white'
         }`}
       >
         <span
@@ -220,15 +234,17 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
           className={`absolute right-0 mt-2 w-80 overflow-hidden rounded-lg border shadow-2xl z-50 ${
             isLightHeader
               ? 'border-slate-200 bg-white text-slate-900'
-              : colorMode === 'synthwave'
-                ? 'border-cyan-400/45 bg-[#0D102A] text-cyan-50'
-                : colorMode === 'psychedelic'
-                  ? 'border-fuchsia-400/60 bg-[#140726] text-white'
-                  : colorMode === 'silly'
-                    ? 'border-2 border-yellow-300 bg-[#182747] text-yellow-50'
-                    : colorMode === 'dust'
-                      ? 'border-amber-400/45 bg-[#23150C] text-amber-50'
-                      : 'border-white/15 bg-[#12151E] text-zinc-100'
+              : colorMode === 'unbroken'
+                ? 'border-amber-500/45 bg-[#101215] text-amber-50'
+                : colorMode === 'synthwave'
+                  ? 'border-cyan-400/45 bg-[#0D102A] text-cyan-50'
+                  : colorMode === 'psychedelic'
+                    ? 'border-fuchsia-400/60 bg-[#140726] text-white'
+                    : colorMode === 'silly'
+                      ? 'border-2 border-yellow-300 bg-[#182747] text-yellow-50'
+                      : colorMode === 'dust'
+                        ? 'border-amber-400/45 bg-[#23150C] text-amber-50'
+                        : 'border-white/15 bg-[#12151E] text-zinc-100'
           }`}
         >
           <div
@@ -242,7 +258,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
               <Palette className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Color &amp; Fun Modes</span>
             </span>
-            <span>6 Modes</span>
+            <span>7 Modes</span>
           </div>
 
           <div className="p-1.5 space-y-1">
