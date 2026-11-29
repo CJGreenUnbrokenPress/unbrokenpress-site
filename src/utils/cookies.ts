@@ -6,8 +6,17 @@
 
 export type CookieConsentMode = 'unset' | 'accepted' | 'essential';
 
+export type ColorMode =
+  | 'dark'
+  | 'light'
+  | 'synthwave'
+  | 'psychedelic'
+  | 'silly'
+  | 'dust';
+
 export const COOKIE_NAMES = {
   consent: 'up_cookie_consent',
+  colorMode: 'up_color_mode',
   gameProfile: 'up_game_profile',
   gameStats: 'up_game_stats',
   gamesFilter: 'up_games_filter',
@@ -20,6 +29,7 @@ export const COOKIE_NAMES = {
 } as const;
 
 export const OPTIONAL_COOKIE_KEYS: string[] = [
+  COOKIE_NAMES.colorMode,
   COOKIE_NAMES.gameProfile,
   COOKIE_NAMES.gameStats,
   COOKIE_NAMES.gamesFilter,
@@ -353,6 +363,25 @@ export function saveGamePersonalBest(
   return next;
 }
 
+export function loadColorMode(): ColorMode {
+  const raw = getStringCookie(COOKIE_NAMES.colorMode, 'dark');
+  if (
+    raw === 'light' ||
+    raw === 'synthwave' ||
+    raw === 'psychedelic' ||
+    raw === 'silly' ||
+    raw === 'dust'
+  ) {
+    return raw;
+  }
+  return 'dark';
+}
+
+export function saveColorMode(mode: ColorMode): void {
+  setStringCookie(COOKIE_NAMES.colorMode, mode, 365);
+  notifyCookieStateChange();
+}
+
 export function getActiveCookieSummary(): {
   hasGameData: boolean;
   hasReaderData: boolean;
@@ -368,7 +397,8 @@ export function getActiveCookieSummary(): {
     getRawCookie(COOKIE_NAMES.coloringState) || getRawCookie(COOKIE_NAMES.comicProgress)
   );
   const hasSitePrefs = Boolean(
-    getRawCookie(COOKIE_NAMES.learningQuote) ||
+    getRawCookie(COOKIE_NAMES.colorMode) ||
+      getRawCookie(COOKIE_NAMES.learningQuote) ||
       getRawCookie(COOKIE_NAMES.vaultPrefs) ||
       getRawCookie(COOKIE_NAMES.fictionPrefs) ||
       getRawCookie(COOKIE_NAMES.recentSearches)

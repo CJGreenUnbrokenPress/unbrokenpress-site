@@ -16,6 +16,14 @@ import { ComicReaderModal } from './components/ComicReaderModal';
 import { GameLaunchModal } from './components/GameLaunchModal';
 import { PreOrderModal } from './components/PreOrderModal';
 import { CookieConsent } from './components/CookieConsent';
+import { SillyModeOverlay } from './components/SillyModeOverlay';
+import { DustWindOverlay } from './components/DustWindOverlay';
+import {
+  COOKIE_CHANGE_EVENT,
+  ColorMode,
+  loadColorMode,
+  saveColorMode,
+} from './utils/cookies';
 import { HomeView } from './views/HomeView';
 import { FictionView } from './views/FictionView';
 import { GildedLedgerView } from './views/GildedLedgerView';
@@ -144,8 +152,24 @@ export default function App() {
   const [activeComic, setActiveComic] = useState<ComicTitle | null>(null);
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
   const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
+  const [colorMode, setColorMode] = useState<ColorMode>(() => loadColorMode());
 
-  const isLightTheme = activeView === 'learning';
+  const isNativeLightView = activeView === 'learning';
+  const isLightTheme =
+    colorMode === 'light' || (colorMode === 'dark' && isNativeLightView);
+
+  const handleChangeColorMode = useCallback((nextMode: ColorMode) => {
+    setColorMode(nextMode);
+    saveColorMode(nextMode);
+  }, []);
+
+  useEffect(() => {
+    const syncColorMode = () => {
+      setColorMode(loadColorMode());
+    };
+    window.addEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
+    return () => window.removeEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
+  }, []);
 
   // Keep hash routing & document title synchronized for direct marketing links (/#learning, /#vault, /#spill, /#gilded-ledger, /#author-guidance, /#partners/:slug, etc.)
   useEffect(() => {
@@ -165,9 +189,29 @@ export default function App() {
 
   useEffect(() => {
     document.title = VIEW_TITLES[activeView];
-    document.body.style.backgroundColor = isLightTheme ? '#F8FAFC' : '#0C0D10';
-    document.body.style.color = isLightTheme ? '#0F172A' : '#F4F4F5';
-  }, [activeView, isLightTheme]);
+    document.documentElement.dataset.colorMode = colorMode;
+    document.documentElement.classList.toggle('dark', !isLightTheme);
+
+    if (colorMode === 'silly') {
+      document.body.style.backgroundColor = '#162244';
+      document.body.style.color = '#FEFCE8';
+    } else if (colorMode === 'dust') {
+      document.body.style.backgroundColor = '#1B110B';
+      document.body.style.color = '#FEF3E2';
+    } else if (colorMode === 'psychedelic') {
+      document.body.style.backgroundColor = '#130524';
+      document.body.style.color = '#FDF4FF';
+    } else if (colorMode === 'synthwave') {
+      document.body.style.backgroundColor = '#07081A';
+      document.body.style.color = '#E6F7FF';
+    } else if (isLightTheme) {
+      document.body.style.backgroundColor = '#F8FAFC';
+      document.body.style.color = '#0F172A';
+    } else {
+      document.body.style.backgroundColor = '#0C0D10';
+      document.body.style.color = '#F4F4F5';
+    }
+  }, [activeView, colorMode, isLightTheme]);
 
   // Keyboard shortcut Cmd/Ctrl + K for global catalog search
   useEffect(() => {
@@ -233,20 +277,33 @@ export default function App() {
     }
   }, []);
 
+  const rootShellClass =
+    colorMode === 'silly'
+      ? 'bg-[#162244] text-yellow-50'
+      : colorMode === 'dust'
+        ? 'bg-[#1B110B] text-amber-50'
+        : colorMode === 'psychedelic'
+          ? 'bg-[#130524] text-fuchsia-50'
+          : colorMode === 'synthwave'
+            ? 'bg-[#07081A] text-cyan-50'
+            : isLightTheme
+              ? 'bg-[#F8FAFC] text-slate-900'
+              : 'bg-[#0C0D10] text-zinc-100';
+
   return (
     <div
-      className={`min-h-screen flex flex-col transition-colors duration-200 ${
-        isLightTheme ? 'bg-[#F8FAFC] text-slate-900' : 'bg-[#0C0D10] text-zinc-100'
-      }`}
+      className={`min-h-screen flex flex-col transition-colors duration-200 ${rootShellClass}`}
     >
       <TopNav
         activeView={activeView}
         onNavigate={(view) => navigateTo(view)}
         onOpenSearch={() => setSearchOpen(true)}
         isLightTheme={isLightTheme}
+        colorMode={colorMode}
+        onChangeColorMode={handleChangeColorMode}
       />
 
-      <main className="flex-1">
+      <main className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
         {activeView === 'home' && <HomeView onNavigate={navigateTo} />}
         {activeView === 'fiction' && (
           <FictionView
@@ -296,6 +353,7 @@ export default function App() {
         onNavigate={(v) => navigateTo(v)}
         onOpenCookiePrefs={() => setCookiePrefsOpen(true)}
         isLightTheme={isLightTheme}
+        colorMode={colorMode}
       />
 
       {/* Interactive Modals & Drawers */}
@@ -325,6 +383,14 @@ export default function App() {
         isLightTheme={isLightTheme}
         modalOpen={cookiePrefsOpen}
         onCloseModal={() => setCookiePrefsOpen(false)}
+      />
+      <SillyModeOverlay
+        active={colorMode === 'silly'}
+        onExitSilly={() => handleChangeColorMode('dark')}
+      />
+      <DustWindOverlay
+        active={colorMode === 'dust'}
+        onExitDust={() => handleChangeColorMode('dark')}
       />
     </div>
   );

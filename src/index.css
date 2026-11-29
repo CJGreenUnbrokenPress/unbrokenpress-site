@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Fraunces", Georgia, serif;
@@ -68,11 +69,332 @@
   animation-play-state: paused;
 }
 
+/* ============================================================================
+   6-MODE COLOR & INTERACTIVE THEME SYSTEM
+   1. dark (default)     — Signature Obsidian & Burnished Gold
+   2. light              — Archivist Editorial Paper (preserves true-color media)
+   3. synthwave          — Midnight Indigo, Electric Cyan & Neon Magenta
+   4. psychedelic        — Animated Liquid Rainbow Prism & Chromatic Aura
+   5. silly              — Squeaky Toybox, Bouncy Cards & Silly Click Reactions
+   6. dust               — Phoenix Sonoran Breeze, Sand-Shifting Words & Piling Dunes
+   ============================================================================ */
+
+/* --- MODE 2: ARCHIVIST LIGHT ---
+   Applied per-section (never on <main> or [role="dialog"]) so fixed modals
+   stay viewport-anchored and book covers / game iframes keep 100% true colors. */
+html[data-color-mode="light"] main[data-native-light="false"] > div > section,
+html[data-color-mode="light"] main[data-native-light="false"] > div > div:not([role="dialog"]) {
+  filter: invert(0.925) hue-rotate(180deg) saturate(1.06);
+}
+
+html[data-color-mode="light"] main[data-native-light="false"] > div > section img,
+html[data-color-mode="light"] main[data-native-light="false"] > div > section video,
+html[data-color-mode="light"] main[data-native-light="false"] > div > section iframe,
+html[data-color-mode="light"] main[data-native-light="false"] > div > section canvas,
+html[data-color-mode="light"] main[data-native-light="false"] > div > div:not([role="dialog"]) img,
+html[data-color-mode="light"] main[data-native-light="false"] > div > div:not([role="dialog"]) iframe {
+  filter: invert(1) hue-rotate(180deg) contrast(1.04);
+}
+
+/* --- MODE 3: SYNTHWAVE NEON --- */
+html[data-color-mode="synthwave"] body {
+  background-color: #07081a !important;
+  color: #e6f7ff !important;
+}
+
+html[data-color-mode="synthwave"] main[data-native-light="false"] > div {
+  background-color: #07081a;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 15% 0%, rgba(255, 46, 147, 0.16), transparent 65%),
+    radial-gradient(ellipse 75% 45% at 85% 15%, rgba(0, 240, 255, 0.16), transparent 65%),
+    linear-gradient(to right, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 46, 147, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+html[data-color-mode="synthwave"] main[data-native-light="false"] > div > section {
+  background-color: rgba(10, 12, 34, 0.72);
+  border-color: rgba(0, 240, 255, 0.24);
+}
+
+html[data-color-mode="synthwave"] main[data-native-light="false"] article {
+  border-color: rgba(0, 240, 255, 0.34);
+  box-shadow: 0 0 26px rgba(0, 240, 255, 0.08), inset 0 0 0 1px rgba(255, 46, 147, 0.14);
+}
+
+html[data-color-mode="synthwave"] main[data-native-light="false"] h1,
+html[data-color-mode="synthwave"] main[data-native-light="false"] h2 {
+  text-shadow: 0 0 22px rgba(0, 240, 255, 0.28), 0 0 6px rgba(255, 46, 147, 0.22);
+}
+
+/* Convert natively light Learning storefront cleanly into Synthwave Neon */
+html[data-color-mode="synthwave"] main[data-native-light="true"] > div > section {
+  filter: invert(0.93) hue-rotate(190deg) saturate(1.35) contrast(1.04);
+}
+
+html[data-color-mode="synthwave"] main[data-native-light="true"] > div > section img,
+html[data-color-mode="synthwave"] main[data-native-light="true"] > div > section iframe {
+  filter: invert(1) hue-rotate(170deg) saturate(0.8);
+}
+
+/* --- MODE 4: PSYCHEDELIC PRISM --- */
+@keyframes psychedelic-canvas-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes psychedelic-border-cycle {
+  0% {
+    border-color: rgba(255, 0, 153, 0.72);
+    box-shadow: 0 0 24px rgba(255, 0, 153, 0.22), 0 0 42px rgba(0, 245, 255, 0.1);
+  }
+  25% {
+    border-color: rgba(0, 245, 255, 0.75);
+    box-shadow: 0 0 24px rgba(0, 245, 255, 0.24), 0 0 42px rgba(178, 255, 0, 0.12);
+  }
+  50% {
+    border-color: rgba(178, 255, 0, 0.75);
+    box-shadow: 0 0 24px rgba(178, 255, 0, 0.22), 0 0 42px rgba(255, 174, 0, 0.14);
+  }
+  75% {
+    border-color: rgba(196, 68, 255, 0.78);
+    box-shadow: 0 0 24px rgba(196, 68, 255, 0.26), 0 0 42px rgba(255, 0, 153, 0.14);
+  }
+  100% {
+    border-color: rgba(255, 0, 153, 0.72);
+    box-shadow: 0 0 24px rgba(255, 0, 153, 0.22), 0 0 42px rgba(0, 245, 255, 0.1);
+  }
+}
+
+@keyframes psychedelic-heading-glow {
+  0% {
+    text-shadow: 0 0 18px rgba(255, 0, 153, 0.6), 2px 0 10px rgba(0, 245, 255, 0.45);
+  }
+  33% {
+    text-shadow: 0 0 18px rgba(0, 245, 255, 0.6), 2px 0 10px rgba(178, 255, 0, 0.45);
+  }
+  66% {
+    text-shadow: 0 0 18px rgba(255, 196, 0, 0.6), 2px 0 10px rgba(196, 68, 255, 0.5);
+  }
+  100% {
+    text-shadow: 0 0 18px rgba(255, 0, 153, 0.6), 2px 0 10px rgba(0, 245, 255, 0.45);
+  }
+}
+
+html[data-color-mode="psychedelic"] body {
+  background-color: #130524 !important;
+  color: #fdf4ff !important;
+}
+
+html[data-color-mode="psychedelic"] main > div {
+  background-color: #130524;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 0, 144, 0.28), transparent 40%),
+    radial-gradient(circle at 86% 14%, rgba(0, 245, 255, 0.26), transparent 42%),
+    radial-gradient(circle at 52% 58%, rgba(162, 0, 255, 0.24), transparent 46%),
+    radial-gradient(circle at 20% 85%, rgba(168, 255, 0, 0.2), transparent 42%),
+    linear-gradient(125deg, #1b0536 0%, #091d3a 28%, #2a0638 56%, #0a2a2a 82%, #240736 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 300% 300%;
+  animation: psychedelic-canvas-shift 14s ease-in-out infinite;
+}
+
+html[data-color-mode="psychedelic"] main[data-native-light="false"] > div > section {
+  background-color: rgba(18, 6, 36, 0.68);
+  border-color: rgba(232, 121, 249, 0.35);
+}
+
+html[data-color-mode="psychedelic"] main[data-native-light="true"] > div > section {
+  filter: invert(0.92) hue-rotate(255deg) saturate(1.65) contrast(1.05);
+}
+
+html[data-color-mode="psychedelic"] main[data-native-light="true"] > div > section img,
+html[data-color-mode="psychedelic"] main[data-native-light="true"] > div > section iframe {
+  filter: invert(1) hue-rotate(105deg) saturate(0.75);
+}
+
+html[data-color-mode="psychedelic"] main article {
+  animation: psychedelic-border-cycle 9s linear infinite;
+}
+
+html[data-color-mode="psychedelic"] main h1,
+html[data-color-mode="psychedelic"] main h2 {
+  animation: psychedelic-heading-glow 7s ease-in-out infinite;
+}
+
+.psychedelic-bar-glow {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 0, 144, 0.22),
+    rgba(168, 0, 255, 0.24),
+    rgba(0, 245, 255, 0.22),
+    rgba(168, 255, 0, 0.18),
+    rgba(255, 0, 144, 0.22)
+  );
+  background-size: 260% 100%;
+  animation: psychedelic-canvas-shift 10s linear infinite;
+}
+
+/* --- MODE 5: SILLY MODE (Squeaky Toys & Playful Bounces) --- */
+@keyframes silly-reaction-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) rotate(var(--silly-tilt, 0deg)) scale(0.65);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -85%) rotate(var(--silly-tilt, 0deg)) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -210%) rotate(var(--silly-tilt, 0deg)) scale(0.92);
+  }
+}
+
+.silly-reaction-pop {
+  animation: silly-reaction-float 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+html[data-color-mode="silly"] body {
+  background-color: #162244 !important;
+  color: #fefce8 !important;
+}
+
+html[data-color-mode="silly"] main[data-native-light="false"] > div {
+  background-color: #162244;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(250, 204, 21, 0.2), transparent 36%),
+    radial-gradient(circle at 86% 18%, rgba(251, 113, 133, 0.18), transparent 38%),
+    radial-gradient(circle at 74% 78%, rgba(56, 189, 248, 0.18), transparent 40%),
+    radial-gradient(rgba(250, 204, 21, 0.085) 2px, transparent 2px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px;
+}
+
+html[data-color-mode="silly"] main[data-native-light="false"] > div > section {
+  background-color: rgba(24, 39, 75, 0.78);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+html[data-color-mode="silly"] main[data-native-light="false"] article {
+  border-color: rgba(250, 204, 21, 0.62);
+  box-shadow: 0 6px 0 rgba(15, 23, 42, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.22);
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease;
+}
+
+html[data-color-mode="silly"] main[data-native-light="false"] article:hover {
+  transform: translateY(-4px) rotate(-0.75deg) scale(1.012);
+  border-color: rgba(251, 113, 133, 0.88);
+}
+
+html[data-color-mode="silly"] main button,
+html[data-color-mode="silly"] main a {
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html[data-color-mode="silly"] main button:hover {
+  transform: translateY(-2px) rotate(-1deg) scale(1.03);
+}
+
+html[data-color-mode="silly"] main button:active {
+  transform: scale(0.95) rotate(1.5deg);
+}
+
+html[data-color-mode="silly"] main[data-native-light="false"] h1,
+html[data-color-mode="silly"] main[data-native-light="false"] h2 {
+  text-shadow: 2px 3px 0 rgba(15, 23, 42, 0.85), 0 0 18px rgba(250, 204, 21, 0.3);
+}
+
+/* Give natively light Learning storefront a cheerful toybox border accent */
+html[data-color-mode="silly"] main[data-native-light="true"] article {
+  border-color: rgba(245, 158, 11, 0.72);
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.14);
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html[data-color-mode="silly"] main[data-native-light="true"] article:hover {
+  transform: translateY(-3px) rotate(-0.6deg) scale(1.01);
+}
+
+/* --- MODE 6: DESERT WIND & DUST (Blowing Breeze, Sand-Shifting Words & Piling Dunes) --- */
+html[data-color-mode="dust"] body {
+  background-color: #1b110b !important;
+  color: #fef3e2 !important;
+}
+
+html[data-color-mode="dust"] main {
+  overflow-x: clip;
+}
+
+html[data-color-mode="dust"] main[data-native-light="false"] > div {
+  background-color: #1b110b;
+  background-image:
+    radial-gradient(ellipse 85% 42% at 20% 0%, rgba(232, 168, 85, 0.22), transparent 62%),
+    radial-gradient(ellipse 75% 48% at 88% 22%, rgba(196, 108, 48, 0.2), transparent 60%),
+    linear-gradient(180deg, rgba(44, 26, 15, 0.72) 0%, rgba(27, 17, 11, 0.94) 100%);
+}
+
+html[data-color-mode="dust"] main[data-native-light="false"] > div > section {
+  background-color: rgba(34, 21, 13, 0.74);
+  border-color: rgba(232, 168, 85, 0.3);
+}
+
+html[data-color-mode="dust"] main[data-native-light="false"] article {
+  border-color: rgba(232, 168, 85, 0.36);
+  box-shadow: inset 0 -10px 22px rgba(214, 145, 76, 0.08), 0 10px 24px rgba(10, 5, 2, 0.4);
+}
+
+/* Convert natively light Learning storefront cleanly into warm Sonoran sandstone */
+html[data-color-mode="dust"] main[data-native-light="true"] > div > section {
+  filter: invert(0.9) sepia(0.45) hue-rotate(-14deg) saturate(1.18) contrast(0.98);
+}
+
+html[data-color-mode="dust"] main[data-native-light="true"] > div > section img,
+html[data-color-mode="dust"] main[data-native-light="true"] > div > section iframe {
+  filter: invert(1) sepia(0.08) hue-rotate(14deg) saturate(0.95);
+}
+
+/* Wind-blown sand shift on page typography (driven by DustWindOverlay CSS custom props) */
+html[data-color-mode="dust"] main h1,
+html[data-color-mode="dust"] main h2,
+html[data-color-mode="dust"] main h3 {
+  transform: translate3d(var(--dust-shift-x, 0px), 0, 0) skewX(var(--dust-skew, 0deg));
+  text-shadow:
+    calc(var(--dust-shift-x, 0px) * 1.45) 1px calc(var(--dust-blur, 0px) * 4.5) rgba(244, 198, 132, 0.45),
+    calc(var(--dust-shift-x, 0px) * 2.4) 2px calc(var(--dust-blur, 0px) * 7) rgba(214, 145, 76, 0.28);
+  will-change: transform;
+}
+
+html[data-color-mode="dust"] main p,
+html[data-color-mode="dust"] main li {
+  transform: translate3d(calc(var(--dust-shift-x, 0px) * 0.42), 0, 0)
+    skewX(calc(var(--dust-skew, 0deg) * 0.42));
+  filter: blur(calc(var(--dust-blur, 0px) * 0.45));
+  text-shadow: calc(var(--dust-shift-x, 0px) * 0.75) 0 calc(var(--dust-blur, 0px) * 2.5)
+    rgba(232, 168, 85, 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  html[data-color-mode="dust"] main h1,
+  html[data-color-mode="dust"] main h2,
+  html[data-color-mode="dust"] main h3,
+  html[data-color-mode="dust"] main p,
+  html[data-color-mode="dust"] main li {
+    transform: none !important;
+    filter: none !important;
+    text-shadow: none !important;
   }
 }

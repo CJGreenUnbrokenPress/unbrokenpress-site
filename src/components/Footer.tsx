@@ -1,12 +1,14 @@
 import React from 'react';
 import { ArrowUpRight, Cookie } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
+import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
 
 interface FooterProps {
   onNavigate: (view: ViewId) => void;
   onOpenCookiePrefs?: () => void;
   isLightTheme: boolean;
+  colorMode?: ColorMode;
 }
 
 interface ImprintBrick {
@@ -125,19 +127,48 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onOpenCookiePrefs,
   isLightTheme,
+  colorMode = 'dark',
 }) => {
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
-    : 'text-sm text-zinc-400 hover:text-amber-300 transition-colors';
+    : colorMode === 'silly'
+      ? 'text-sm text-yellow-100/85 hover:text-yellow-300 transition-colors'
+      : colorMode === 'dust'
+        ? 'text-sm text-amber-200/80 hover:text-amber-300 transition-colors'
+        : colorMode === 'synthwave'
+          ? 'text-sm text-cyan-200/80 hover:text-cyan-300 transition-colors'
+          : colorMode === 'psychedelic'
+            ? 'text-sm text-fuchsia-200/85 hover:text-lime-300 transition-colors'
+            : 'text-sm text-zinc-400 hover:text-amber-300 transition-colors';
+
+  const footerSurfaceClass =
+    colorMode === 'silly'
+      ? 'border-yellow-300/70 bg-[#14203E] text-yellow-50'
+      : colorMode === 'dust'
+        ? 'border-amber-400/35 bg-[#190F09] text-amber-100'
+        : colorMode === 'psychedelic'
+          ? 'border-fuchsia-400/45 bg-[#120522] psychedelic-bar-glow text-fuchsia-50'
+          : colorMode === 'synthwave'
+            ? 'border-cyan-400/35 bg-[#07081B] text-cyan-100'
+            : isLightTheme
+              ? 'border-slate-200 bg-slate-50 text-slate-800'
+              : 'border-white/10 bg-[#090A0D] text-zinc-300';
+
+  const footerAccentColor =
+    colorMode === 'silly'
+      ? '#FACC15'
+      : colorMode === 'dust'
+        ? '#E8A855'
+        : colorMode === 'psychedelic'
+          ? '#F472B6'
+          : colorMode === 'synthwave'
+            ? '#22D3EE'
+            : isLightTheme
+              ? '#047857'
+              : '#E5A13B';
 
   return (
-    <footer
-      className={`border-t transition-colors ${
-        isLightTheme
-          ? 'border-slate-200 bg-slate-50 text-slate-800'
-          : 'border-white/10 bg-[#090A0D] text-zinc-300'
-      }`}
-    >
+    <footer className={`border-t transition-colors ${footerSurfaceClass}`}>
       <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Brand Column */}
@@ -145,7 +176,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="flex items-center gap-2.5">
               <BrandMark
                 className="h-7 w-7 shrink-0"
-                accentColor={isLightTheme ? '#047857' : '#E5A13B'}
+                accentColor={footerAccentColor}
                 isLightTheme={isLightTheme}
               />
               <span

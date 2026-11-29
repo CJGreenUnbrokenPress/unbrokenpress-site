@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
+import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface TopNavProps {
   activeView: ViewId;
   onNavigate: (view: ViewId) => void;
   onOpenSearch: () => void;
   isLightTheme: boolean;
+  colorMode: ColorMode;
+  onChangeColorMode: (mode: ColorMode) => void;
 }
 
 const NAV_ITEMS: { id: ViewId; label: string; badge?: string }[] = [
@@ -28,6 +32,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   onNavigate,
   onOpenSearch,
   isLightTheme,
+  colorMode,
+  onChangeColorMode,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -36,13 +42,35 @@ export const TopNav: React.FC<TopNavProps> = ({
     setMobileOpen(false);
   };
 
+  const headerThemeClass =
+    colorMode === 'silly'
+      ? 'bg-[#182747]/95 border-yellow-300/75 text-yellow-50 backdrop-blur-md'
+      : colorMode === 'dust'
+        ? 'bg-[#20140C]/95 border-amber-400/40 text-amber-50 backdrop-blur-md'
+        : colorMode === 'psychedelic'
+          ? 'bg-[#140626]/92 psychedelic-bar-glow border-fuchsia-400/45 text-white backdrop-blur-md'
+          : colorMode === 'synthwave'
+            ? 'bg-[#080A20]/95 border-cyan-400/35 text-cyan-50 backdrop-blur-md'
+            : isLightTheme
+              ? 'bg-white/95 border-slate-200 text-slate-900 backdrop-blur-md'
+              : 'bg-[#0C0D10]/95 border-white/10 text-zinc-100 backdrop-blur-md';
+
+  const brandAccentColor =
+    colorMode === 'silly'
+      ? '#FACC15'
+      : colorMode === 'dust'
+        ? '#E8A855'
+        : colorMode === 'psychedelic'
+          ? '#F472B6'
+          : colorMode === 'synthwave'
+            ? '#22D3EE'
+            : isLightTheme
+              ? '#047857'
+              : '#E5A13B';
+
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
-        isLightTheme
-          ? 'bg-white/95 border-slate-200 text-slate-900 backdrop-blur-md'
-          : 'bg-[#0C0D10]/95 border-white/10 text-zinc-100 backdrop-blur-md'
-      }`}
+      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${headerThemeClass}`}
     >
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
@@ -56,7 +84,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         >
           <BrandMark
             className="h-8 w-8 shrink-0"
-            accentColor={isLightTheme ? '#047857' : '#E5A13B'}
+            accentColor={brandAccentColor}
             isLightTheme={isLightTheme}
           />
           <span
@@ -122,19 +150,34 @@ export const TopNav: React.FC<TopNavProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Theme Switcher + Search + Mobile Drawer Toggle */}
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeSwitcher
+            colorMode={colorMode}
+            onChange={onChangeColorMode}
+            isLightHeader={isLightTheme}
+          />
+
           <button
             type="button"
             onClick={onOpenSearch}
-            className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
-              isLightTheme
-                ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50 hover:text-white'
+            className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+              colorMode === 'silly'
+                ? 'border-yellow-300/70 bg-yellow-300/15 text-yellow-100 hover:border-rose-300 hover:bg-yellow-300/25'
+                : colorMode === 'dust'
+                  ? 'border-amber-400/45 bg-[#2A1B10] text-amber-100 hover:border-amber-300 hover:text-white'
+                  : colorMode === 'psychedelic'
+                    ? 'border-cyan-300/50 bg-white/10 text-white hover:border-fuchsia-300'
+                    : colorMode === 'synthwave'
+                      ? 'border-cyan-400/40 bg-[#101436] text-cyan-100 hover:border-fuchsia-400 hover:text-white'
+                      : isLightTheme
+                        ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                        : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50 hover:text-white'
             }`}
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Search Catalog</span>
+            <span className="hidden sm:inline">Search</span>
+            <span className="hidden 2xl:inline">Catalog</span>
           </button>
 
           <button
@@ -142,7 +185,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-md border xl:hidden cursor-pointer ${
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-md border xl:hidden cursor-pointer ${
               isLightTheme
                 ? 'border-slate-300 text-slate-800 hover:bg-slate-100'
                 : 'border-white/15 text-zinc-200 hover:bg-white/10'
@@ -208,6 +251,22 @@ export const TopNav: React.FC<TopNavProps> = ({
                 );
               })}
             </ul>
+
+            <div
+              className={`mt-4 border-t pt-4 ${
+                isLightTheme ? 'border-slate-200' : 'border-white/10'
+              }`}
+            >
+              <ThemeSwitcher
+                colorMode={colorMode}
+                onChange={(mode) => {
+                  onChangeColorMode(mode);
+                  setMobileOpen(false);
+                }}
+                isLightHeader={isLightTheme}
+                variant="grid"
+              />
+            </div>
           </nav>
         </div>
       )}
