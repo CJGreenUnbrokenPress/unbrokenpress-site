@@ -8,6 +8,7 @@ import {
   ViewId,
 } from './data/catalogData';
 import { UNBROKEN_GAMES, UnbrokenGame } from './data/gamesData';
+import { ROUTE_SEO_MAP, SITE_ORIGIN } from './data/routeMeta';
 import { TopNav } from './components/TopNav';
 import { Footer } from './components/Footer';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
@@ -55,98 +56,229 @@ const VALID_VIEWS: ViewId[] = [
   'about',
 ];
 
-const VIEW_TITLES: Record<ViewId, string> = {
-  home: 'Unbroken Press LLC — Stories That Hold the Ceiling',
-  fiction: 'Fiction & Worlds · The Unbroken Mark | Unbroken Press LLC',
-  'gilded-ledger': 'The Gilded Ledger Trilogy · Gaslamp Industrial LitRPG | Unbroken Press LLC',
-  nonfiction: 'The Clanker Series · Pop-Science Non-Fiction | Unbroken Press LLC',
-  'clanker-coloring': 'Hey Clanker! Official Workshop & Science Coloring Companion | Unbroken Press LLC',
-  comics: 'Comics, Graphic Novels & Companions | Unbroken Press LLC',
-  games: 'Unbroken Interactive · Browser Video Games | Unbroken Press LLC',
-  speaking: 'Speaking & Keynotes · CJ & Sandra Green | Unbroken Press LLC',
-  learning: 'Unbroken Learning · K–12 Flip-Books & School POs | Unbroken Press LLC',
-  vault: 'Free Vault & Friends · Reader Magnets & Indie Guild Hall | Unbroken Press LLC',
-  'author-guidance': 'A Friendly Hand for New Authors · Fellow Author Collaboration | Unbroken Press LLC',
-  partners: 'Resident Independent Partner Press | Unbroken Press LLC',
-  about: 'About, Wholesale & Media Kit | Unbroken Press LLC',
-};
-
 const GILDED_BOOK_ANCHORS = new Set([
   'velvet-and-iron',
   'the-siphon-war',
   'the-sovereign-ledger',
 ]);
 
-function parseHashState(): {
+interface ParsedRouteState {
   view: ViewId;
   code: string;
   sectionId: string;
   partnerSlug: string;
-} {
-  const rawHash = window.location.hash.replace(/^#\/?/, '');
-  const [routePart, queryPart] = rawHash.split('?');
-  const trimmedRoute = (routePart || '').replace(/\/+$/, '');
+  canonicalPath: string;
+  fromLegacyHash: boolean;
+}
+
+function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): string {
+  if (view === 'home') return '/';
+  if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
+    return `/${sectionId}`;
+  }
+  if (view === 'partners' && partnerSlug) {
+    return `/partners/${encodeURIComponent(partnerSlug)}`;
+  }
+  return `/${view}`;
+}
+
+function resolveRouteString(
+  rawRoute: string,
+  code: string,
+  fromLegacyHash: boolean
+): ParsedRouteState {
+  const trimmedRoute = rawRoute.replace(/^\/+|\/+$/g, '');
   const normalizedRoute = trimmedRoute.toLowerCase();
 
-  let code = '';
-  if (queryPart) {
-    const hashParams = new URLSearchParams(queryPart);
-    code = hashParams.get('code') || '';
-  }
-  if (!code && window.location.search) {
-    const searchParams = new URLSearchParams(window.location.search);
-    code = searchParams.get('code') || '';
+  if (!normalizedRoute || normalizedRoute === 'index.html' || normalizedRoute === 'home') {
+    return {
+      view: 'home',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/',
+      fromLegacyHash,
+    };
   }
 
-  // Alias /#spill -> Free Vault & Friends for print-book QR / shortlink visitors
+  // Alias /spill or /#spill -> Free Vault & Friends for print-book QR / shortlink visitors
   if (normalizedRoute === 'spill' || normalizedRoute === 'vault') {
-    return { view: 'vault', code, sectionId: '', partnerSlug: '' };
+    return {
+      view: 'vault',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/vault',
+      fromLegacyHash,
+    };
   }
 
   // Dedicated Series Showcase routes for The Gilded Ledger & individual book anchors
   if (normalizedRoute === 'gilded-ledger' || normalizedRoute === 'the-gilded-ledger') {
-    return { view: 'gilded-ledger', code, sectionId: '', partnerSlug: '' };
+    return {
+      view: 'gilded-ledger',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/gilded-ledger',
+      fromLegacyHash,
+    };
   }
   if (GILDED_BOOK_ANCHORS.has(normalizedRoute)) {
-    return { view: 'gilded-ledger', code, sectionId: normalizedRoute, partnerSlug: '' };
+    return {
+      view: 'gilded-ledger',
+      code,
+      sectionId: normalizedRoute,
+      partnerSlug: '',
+      canonicalPath: `/${normalizedRoute}`,
+      fromLegacyHash,
+    };
   }
   if (normalizedRoute === 'the-unbroken-mark' || normalizedRoute === 'books') {
-    return { view: 'fiction', code, sectionId: '', partnerSlug: '' };
+    return {
+      view: 'fiction',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/fiction',
+      fromLegacyHash,
+    };
   }
   if (normalizedRoute === 'clanker-coloring') {
-    return { view: 'clanker-coloring', code, sectionId: '', partnerSlug: '' };
+    return {
+      view: 'clanker-coloring',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/clanker-coloring',
+      fromLegacyHash,
+    };
   }
   if (normalizedRoute === 'speaking' || normalizedRoute === 'keynotes') {
-    return { view: 'speaking', code, sectionId: '', partnerSlug: '' };
+    return {
+      view: 'speaking',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/speaking',
+      fromLegacyHash,
+    };
   }
   if (normalizedRoute === 'author-guidance' || normalizedRoute === 'for-fellow-authors') {
-    return { view: 'author-guidance', code, sectionId: '', partnerSlug: '' };
+    return {
+      view: 'author-guidance',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/author-guidance',
+      fromLegacyHash,
+    };
   }
   if (normalizedRoute === 'partners' || normalizedRoute.startsWith('partners/')) {
     const slugPart = trimmedRoute.slice('partners'.length).replace(/^\/+/, '');
+    const decodedSlug = decodeURIComponent(slugPart || '');
     return {
       view: 'partners',
       code,
       sectionId: '',
-      partnerSlug: decodeURIComponent(slugPart || ''),
+      partnerSlug: decodedSlug,
+      canonicalPath: buildCanonicalPath('partners', '', decodedSlug),
+      fromLegacyHash,
     };
   }
 
   const candidate = normalizedRoute as ViewId;
+  if (VALID_VIEWS.includes(candidate)) {
+    return {
+      view: candidate,
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: buildCanonicalPath(candidate),
+      fromLegacyHash,
+    };
+  }
+
   return {
-    view: VALID_VIEWS.includes(candidate) ? candidate : 'home',
+    view: 'home',
     code,
     sectionId: '',
     partnerSlug: '',
+    canonicalPath: '/',
+    fromLegacyHash: false,
   };
 }
 
+function parseLocationState(): ParsedRouteState {
+  let code = '';
+  if (window.location.search) {
+    const searchParams = new URLSearchParams(window.location.search);
+    code = searchParams.get('code') || '';
+  }
+
+  const cleanPathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  if (cleanPathname && cleanPathname.toLowerCase() !== 'index.html') {
+    return resolveRouteString(cleanPathname, code, false);
+  }
+
+  // Backward compatibility for existing QR codes, emails & bookmarks using /#learning, /#vault, /#spill, etc.
+  const rawHash = window.location.hash.replace(/^#\/?/, '');
+  if (rawHash) {
+    const [routePart, queryPart] = rawHash.split('?');
+    if (!code && queryPart) {
+      const hashParams = new URLSearchParams(queryPart);
+      code = hashParams.get('code') || '';
+    }
+    const resolved = resolveRouteString(routePart || '', code, true);
+    if (resolved.view !== 'home' || (routePart || '').toLowerCase() === 'home') {
+      return resolved;
+    }
+  }
+
+  return {
+    view: 'home',
+    code,
+    sectionId: '',
+    partnerSlug: '',
+    canonicalPath: '/',
+    fromLegacyHash: false,
+  };
+}
+
+function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
+  const entry = ROUTE_SEO_MAP[view] || ROUTE_SEO_MAP.home;
+  const canonicalPath =
+    view === 'partners' && partnerSlug
+      ? `/partners/${encodeURIComponent(partnerSlug)}`
+      : entry.path;
+  const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+
+  document.title = entry.title;
+
+  const setMetaContent = (selector: string, content: string) => {
+    const el = document.querySelector<HTMLMetaElement>(selector);
+    if (el) el.setAttribute('content', content);
+  };
+
+  setMetaContent('meta[name="description"]', entry.description);
+  setMetaContent('meta[property="og:title"]', entry.title);
+  setMetaContent('meta[property="og:description"]', entry.description);
+  setMetaContent('meta[property="og:url"]', canonicalUrl);
+  setMetaContent('meta[name="twitter:title"]', entry.title);
+  setMetaContent('meta[name="twitter:description"]', entry.description);
+
+  const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonicalLink) {
+    canonicalLink.setAttribute('href', canonicalUrl);
+  }
+}
+
 export default function App() {
-  const initialHash = parseHashState();
-  const [activeView, setActiveView] = useState<ViewId>(initialHash.view);
-  const [vaultCode, setVaultCode] = useState<string>(initialHash.code);
-  const [gildedSection, setGildedSection] = useState<string>(initialHash.sectionId);
-  const [partnerSlug, setPartnerSlug] = useState<string>(initialHash.partnerSlug);
+  const initialRoute = parseLocationState();
+  const [activeView, setActiveView] = useState<ViewId>(initialRoute.view);
+  const [vaultCode, setVaultCode] = useState<string>(initialRoute.code);
+  const [gildedSection, setGildedSection] = useState<string>(initialRoute.sectionId);
+  const [partnerSlug, setPartnerSlug] = useState<string>(initialRoute.partnerSlug);
   const [searchOpen, setSearchOpen] = useState(false);
   const [inspectedBook, setInspectedBook] = useState<InspectableBook | null>(null);
   const [preOrderBook, setPreOrderBook] = useState<FictionTitle | null>(null);
@@ -172,10 +304,23 @@ export default function App() {
     return () => window.removeEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
   }, []);
 
-  // Keep hash routing & document title synchronized for direct marketing links (/#learning, /#vault, /#spill, /#gilded-ledger, /#author-guidance, /#partners/:slug, etc.)
+  // Upgrade any incoming legacy /#wing link (from old QR codes/emails) to its clean /wing path
   useEffect(() => {
-    const handleHashChange = () => {
-      const parsed = parseHashState();
+    const parsed = parseLocationState();
+    if (parsed.fromLegacyHash) {
+      const querySuffix = parsed.code ? `?code=${encodeURIComponent(parsed.code)}` : '';
+      window.history.replaceState(null, '', `${parsed.canonicalPath}${querySuffix}`);
+    }
+  }, []);
+
+  // Keep browser history (Back/Forward) and legacy hash links synchronized with active view
+  useEffect(() => {
+    const handleLocationChange = () => {
+      const parsed = parseLocationState();
+      if (parsed.fromLegacyHash) {
+        const querySuffix = parsed.code ? `?code=${encodeURIComponent(parsed.code)}` : '';
+        window.history.replaceState(null, '', `${parsed.canonicalPath}${querySuffix}`);
+      }
       setActiveView(parsed.view);
       setGildedSection(parsed.sectionId);
       setPartnerSlug(parsed.partnerSlug);
@@ -184,12 +329,16 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
   }, []);
 
   useEffect(() => {
-    document.title = VIEW_TITLES[activeView];
+    syncHeadSeoMeta(activeView, partnerSlug);
     document.documentElement.dataset.colorMode = colorMode;
     document.documentElement.classList.toggle('dark', !isLightTheme);
 
@@ -215,7 +364,7 @@ export default function App() {
       document.body.style.backgroundColor = '#0C0D10';
       document.body.style.color = '#F4F4F5';
     }
-  }, [activeView, colorMode, isLightTheme]);
+  }, [activeView, partnerSlug, colorMode, isLightTheme]);
 
   // Keyboard shortcut Cmd/Ctrl + K for global catalog search
   useEffect(() => {
@@ -234,9 +383,10 @@ export default function App() {
     if (view === 'gilded-ledger') {
       const anchor = itemId && GILDED_BOOK_ANCHORS.has(itemId) ? itemId : '';
       setGildedSection(anchor);
-      const targetHash = anchor ? `#${anchor}` : '#gilded-ledger';
-      if (window.location.hash !== targetHash) {
-        window.history.pushState(null, '', targetHash);
+      setPartnerSlug('');
+      const targetPath = buildCanonicalPath('gilded-ledger', anchor);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, '', targetPath);
       }
       if (!anchor) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -248,9 +398,9 @@ export default function App() {
       const slug = (itemId || '').replace(/^\/+|\/+$/g, '');
       setGildedSection('');
       setPartnerSlug(slug);
-      const targetHash = slug ? `#partners/${encodeURIComponent(slug)}` : '#partners';
-      if (window.location.hash !== targetHash) {
-        window.history.pushState(null, '', targetHash);
+      const targetPath = buildCanonicalPath('partners', '', slug);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, '', targetPath);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -258,9 +408,9 @@ export default function App() {
 
     setGildedSection('');
     setPartnerSlug('');
-    const targetHash = view === 'home' ? '#home' : `#${view}`;
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
+    const targetPath = buildCanonicalPath(view);
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 

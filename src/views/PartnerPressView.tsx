@@ -192,7 +192,7 @@ export const PartnerPressView: React.FC<PartnerPressViewProps> = ({
 
           <div className="mt-10 max-w-3xl">
             <p className="font-mono text-xs text-slate-400">
-              unbrokenpress.com/#partners/{displaySlug}
+              unbrokenpress.com/partners/{displaySlug}
             </p>
             <h1 className="mt-3 font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-tight text-[#F8FAFC] text-balance">
               {previewPressName}

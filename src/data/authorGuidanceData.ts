@@ -44,7 +44,7 @@ export const COLLABORATION_WAYS: CollaborationWay[] = [
     rateLine:
       '$300 one-time setup · $0 going forward (includes up to 4 edits per year; $50 per extra edit)',
     description:
-      'Many new independent authors want a clean, professional home page for their books and their own press name without getting stuck paying $250+ every year for website subscriptions and tech upkeep. In a friendly cooperative spirit, we can build and host a dedicated full-page showcase for your own independent press or author catalog right here under unbrokenpress.com (for example, unbrokenpress.com/#partners/your-press-name), plus share a partner link from our site to yours.',
+      'Many new independent authors want a clean, professional home page for their books and their own press name without getting stuck paying $250+ every year for website subscriptions and tech upkeep. In a friendly cooperative spirit, we can build and host a dedicated full-page showcase for your own independent press or author catalog right here under unbrokenpress.com (for example, unbrokenpress.com/partners/your-press-name), plus share a partner link from our site to yours.',
     groundRules: [
       '$300 one-time build fee for your custom full-page press showcase, and $0 recurring annual hosting fees going forward for as long as unbrokenpress.com operates (with family-friendly/community content standards).',
       'Includes up to 4 updates or edits per calendar year at no charge (such as adding a new release, swapping a cover, or updating blurbs and links; annual edits reset each year).',
@@ -131,9 +131,9 @@ export const TIMEFRAME_OPTIONS: string[] = [
 ];
 
 /* ============================================================================
-   RESIDENT PARTNER PRESS REGISTRY (/#partners/:slug)
+   RESIDENT PARTNER PRESS REGISTRY (/partners/:slug)
    Add future cooperative author/press pages here so each partner gets a full
-   standalone showcase at unbrokenpress.com/#partners/<slug>.
+   standalone showcase at unbrokenpress.com/partners/<slug>.
 ============================================================================ */
 
 export interface PartnerPressBook {

@@ -509,7 +509,7 @@ export const AuthorGuidanceView: React.FC<AuthorGuidanceViewProps> = ({
                           onClick={() => onNavigate('partners', way.examplePartnerSlug)}
                           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C99E4C] underline underline-offset-4 hover:text-[#E5C37C] cursor-pointer"
                         >
-                          <span>See example Resident Press URL: unbrokenpress.com/#partners/your-press-name</span>
+                          <span>See example Resident Press URL: unbrokenpress.com/partners/your-press-name</span>
                           <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </button>
                       </div>

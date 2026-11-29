@@ -79,8 +79,9 @@ export const TopNav: React.FC<TopNavProps> = ({
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
-          href="#home"
+          href="/"
           onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
             handleSelect('home');
           }}
@@ -114,8 +115,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             return (
               <a
                 key={item.id}
-                href={`#${item.id}`}
+                href={item.id === 'home' ? '/' : `/${item.id}`}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   handleSelect(item.id);
                 }}
@@ -222,8 +224,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                 return (
                   <li key={item.id}>
                     <a
-                      href={`#${item.id}`}
+                      href={item.id === 'home' ? '/' : `/${item.id}`}
                       onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                         e.preventDefault();
                         handleSelect(item.id);
                       }}

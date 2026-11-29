@@ -567,7 +567,7 @@ export const partnerSpotlights: PartnerSpotlight[] = [
       'Swap in a favorite independent novel or novella from a trusted fellow author here, set active: true, and paste their cover URL and Amazon or BookFunnel link.',
     imageUrl: '',
     ctaLabel: 'Explore on Amazon',
-    targetUrl: 'https://unbrokenpress.com/#vault',
+    targetUrl: 'https://unbrokenpress.com/vault',
     active: false,
   },
   {
@@ -580,7 +580,7 @@ export const partnerSpotlights: PartnerSpotlight[] = [
       'Reserved for cross-promotion partner swaps with human-first indie authors and small presses. Flip active: true to publish immediately.',
     imageUrl: '',
     ctaLabel: 'Claim Partner Book',
-    targetUrl: 'https://unbrokenpress.com/#vault',
+    targetUrl: 'https://unbrokenpress.com/vault',
     active: false,
   },
   {
@@ -593,7 +593,7 @@ export const partnerSpotlights: PartnerSpotlight[] = [
       'Transparently labeled FTC-compliant sponsored book spotlight slot on unbrokenpress.com. Flip active: true and add cover art + retail URL to go live.',
     imageUrl: '',
     ctaLabel: 'Check Out Featured Book',
-    targetUrl: 'https://unbrokenpress.com/#vault',
+    targetUrl: 'https://unbrokenpress.com/vault',
     active: false,
   },
 ];

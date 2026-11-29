@@ -39,7 +39,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
           <div className="text-center">
             <h1 className="w-full text-center font-display text-[clamp(2.35rem,6.3vw,5.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white">
-              <span className="block">Stories That Hold the Ceiling.</span>
+              <span className="block">Stories That Hold the Ceiling.</span>{' '}
               <span className="block text-amber-400">Tools That Sharpen the Mind.</span>
             </h1>
 
@@ -49,8 +49,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
 
             {/* Studio Creed */}
             <blockquote className="mx-auto mt-6 max-w-2xl rounded-md border border-amber-500/25 bg-[#13151B] px-6 py-5 text-center font-display text-base italic leading-relaxed text-amber-100 sm:text-lg">
-              <span className="block">“Lords build thrones. We hold the ceiling.</span>
-              <span className="mt-1 block">No living being is rubble for another.”</span>
+              <p>“Lords build thrones. We hold the ceiling.</p>{' '}
+              <p className="mt-1">No living being is rubble for another.”</p>
             </blockquote>
           </div>
         </div>

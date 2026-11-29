@@ -3,6 +3,61 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {
+  EXTRA_STATIC_REDIRECT_PATHS,
+  ROUTE_SEO_MAP,
+  SITE_ORIGIN,
+} from './src/data/routeMeta';
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function buildRouteHtml(
+  templateHtml: string,
+  title: string,
+  description: string,
+  canonicalUrl: string
+): string {
+  const safeTitle = escapeHtmlAttr(title);
+  const safeDesc = escapeHtmlAttr(description);
+  const safeUrl = escapeHtmlAttr(canonicalUrl);
+
+  return templateHtml
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
+    .replace(
+      /<meta\s+name="description"[\s\S]*?\/>/i,
+      `<meta name="description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<link\s+rel="canonical"[\s\S]*?\/>/i,
+      `<link rel="canonical" href="${safeUrl}" />`
+    )
+    .replace(
+      /<meta\s+property="og:title"[\s\S]*?\/>/i,
+      `<meta property="og:title" content="${safeTitle}" />`
+    )
+    .replace(
+      /<meta\s+property="og:description"[\s\S]*?\/>/i,
+      `<meta property="og:description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<meta\s+property="og:url"[\s\S]*?\/>/i,
+      `<meta property="og:url" content="${safeUrl}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:title"[\s\S]*?\/>/i,
+      `<meta name="twitter:title" content="${safeTitle}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
+      `<meta name="twitter:description" content="${safeDesc}" />`
+    );
+}
 
 export default defineConfig(() => {
   return {
@@ -28,6 +83,45 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          // Emit per-wing static HTML entry points + 404.html so GitHub Pages
+          // returns HTTP 200 with page-specific SEO tags for every clean path.
+          const indexPath = path.join(distDir, 'index.html');
+          if (fs.existsSync(indexPath)) {
+            const baseHtml = fs.readFileSync(indexPath, 'utf-8');
+
+            for (const entry of Object.values(ROUTE_SEO_MAP)) {
+              const slug = entry.path.replace(/^\/+|\/+$/g, '');
+              if (!slug) continue;
+              const routeDir = path.join(distDir, slug);
+              fs.mkdirSync(routeDir, {recursive: true});
+              const routeHtml = buildRouteHtml(
+                baseHtml,
+                entry.title,
+                entry.description,
+                `${SITE_ORIGIN}${entry.path}`
+              );
+              fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
+            }
+
+            for (const alias of EXTRA_STATIC_REDIRECT_PATHS) {
+              const target = ROUTE_SEO_MAP[alias.targetKey] || ROUTE_SEO_MAP.home;
+              const slug = alias.path.replace(/^\/+|\/+$/g, '');
+              if (!slug) continue;
+              const routeDir = path.join(distDir, slug);
+              fs.mkdirSync(routeDir, {recursive: true});
+              const routeHtml = buildRouteHtml(
+                baseHtml,
+                target.title,
+                target.description,
+                `${SITE_ORIGIN}${target.path}`
+              );
+              fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
+            }
+
+            // SPA fallback for dynamic sub-paths (e.g. /partners/:slug) on GitHub Pages
+            fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf-8');
           }
         },
       },

@@ -24,7 +24,7 @@ interface ImprintBrick {
 const IMPRINT_BRICKS: ImprintBrick[] = [
   {
     view: 'fiction',
-    href: '#fiction',
+    href: '/fiction',
     label: 'Fiction & Worlds',
     spanClass: 'lg:col-span-4',
     darkClasses:
@@ -35,7 +35,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'nonfiction',
-    href: '#nonfiction',
+    href: '/nonfiction',
     label: 'The Clanker Series',
     spanClass: 'lg:col-span-4',
     darkClasses:
@@ -46,7 +46,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'learning',
-    href: '#learning',
+    href: '/learning',
     label: 'Unbroken Learning',
     spanClass: 'lg:col-span-4',
     darkClasses:
@@ -57,7 +57,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'speaking',
-    href: '#speaking',
+    href: '/speaking',
     label: 'Speaking & Keynotes',
     spanClass: 'lg:col-span-6',
     darkClasses:
@@ -68,7 +68,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'comics',
-    href: '#comics',
+    href: '/comics',
     label: 'Comics & Visuals',
     spanClass: 'lg:col-span-6',
     darkClasses:
@@ -79,7 +79,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'games',
-    href: '#games',
+    href: '/games',
     label: 'Unbroken Interactive',
     spanClass: 'lg:col-span-6',
     darkClasses:
@@ -90,7 +90,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'author-guidance',
-    href: '#author-guidance',
+    href: '/author-guidance',
     label: 'For Fellow Authors',
     spanClass: 'lg:col-span-6',
     darkClasses:
@@ -101,7 +101,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'vault',
-    href: '#vault',
+    href: '/vault',
     label: 'Free Vault & Friends',
     spanClass: 'lg:col-span-6',
     darkClasses:
@@ -112,7 +112,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
   {
     view: 'about',
-    href: '#about',
+    href: '/about',
     label: 'About & Wholesale',
     spanClass: 'lg:col-span-6',
     darkClasses:
@@ -235,9 +235,13 @@ export const Footer: React.FC<FooterProps> = ({
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
                 {IMPRINT_BRICKS.map((brick) => (
                   <li key={brick.view} className={brick.spanClass}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(brick.view)}
+                    <a
+                      href={brick.href}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onNavigate(brick.view);
+                      }}
                       className={`group flex w-full items-center justify-between gap-2 rounded-[3px] border-2 px-3.5 py-2.5 text-left text-xs font-semibold tracking-tight transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
                         isLightTheme
                           ? `${brick.lightClasses} shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-2px_0_rgba(15,23,42,0.12),0_2px_4px_rgba(15,23,42,0.08)]`
@@ -251,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({
                         }`}
                         aria-hidden="true"
                       />
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -294,22 +298,30 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('speaking')}
-                  className={`${linkClass} text-left cursor-pointer`}
+                <a
+                  href="/speaking"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('speaking');
+                  }}
+                  className={`${linkClass} inline-block text-left cursor-pointer`}
                 >
                   Speaking &amp; Keynotes
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('author-guidance')}
-                  className={`${linkClass} text-left cursor-pointer`}
+                <a
+                  href="/author-guidance"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('author-guidance');
+                  }}
+                  className={`${linkClass} inline-block text-left cursor-pointer`}
                 >
                   A Friendly Hand for New Authors
-                </button>
+                </a>
               </li>
             </ul>
           </div>
