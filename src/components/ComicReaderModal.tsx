@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ComicPagePlate, ComicTitle } from '../data/catalogData';
+import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+
+interface SavedComicProgress {
+  pages: Record<string, number>;
+  zoomed?: boolean;
+}
 
 interface ComicReaderModalProps {
   comic: ComicTitle | null;
@@ -236,24 +242,75 @@ export const ComicReaderModal: React.FC<ComicReaderModalProps> = ({ comic, onClo
   const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
-    setPageIndex(0);
-    setZoomed(false);
+    if (!comic) return;
+    const saved = getJsonCookie<SavedComicProgress>(COOKIE_NAMES.comicProgress, {
+      pages: {},
+      zoomed: false,
+    });
+    const savedPage = saved.pages?.[comic.id];
+    const safePage =
+      typeof savedPage === 'number' &&
+      savedPage >= 0 &&
+      savedPage < comic.previewPages.length
+        ? savedPage
+        : 0;
+    setPageIndex(safePage);
+    setZoomed(Boolean(saved.zoomed));
   }, [comic]);
+
+  const updatePage = (nextIdx: number) => {
+    if (!comic) return;
+    const clamped = Math.max(0, Math.min(comic.previewPages.length - 1, nextIdx));
+    setPageIndex(clamped);
+    const saved = getJsonCookie<SavedComicProgress>(COOKIE_NAMES.comicProgress, {
+      pages: {},
+      zoomed,
+    });
+    setJsonCookie(
+      COOKIE_NAMES.comicProgress,
+      {
+        pages: { ...(saved.pages || {}), [comic.id]: clamped },
+        zoomed,
+      },
+      90
+    );
+  };
+
+  const toggleZoom = () => {
+    setZoomed((prev) => {
+      const nextZoom = !prev;
+      const saved = getJsonCookie<SavedComicProgress>(COOKIE_NAMES.comicProgress, {
+        pages: {},
+      });
+      setJsonCookie(
+        COOKIE_NAMES.comicProgress,
+        {
+          pages: {
+            ...(saved.pages || {}),
+            ...(comic ? { [comic.id]: pageIndex } : {}),
+          },
+          zoomed: nextZoom,
+        },
+        90
+      );
+      return nextZoom;
+    });
+  };
 
   useEffect(() => {
     if (!comic) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') {
-        setPageIndex((prev) => Math.min(comic.previewPages.length - 1, prev + 1));
+        updatePage(pageIndex + 1);
       }
       if (e.key === 'ArrowLeft') {
-        setPageIndex((prev) => Math.max(0, prev - 1));
+        updatePage(pageIndex - 1);
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [comic, onClose]);
+  }, [comic, onClose, pageIndex, zoomed]);
 
   if (!comic) return null;
 
@@ -304,7 +361,7 @@ export const ComicReaderModal: React.FC<ComicReaderModalProps> = ({ comic, onClo
           )}
           <button
             type="button"
-            onClick={() => setZoomed((z) => !z)}
+            onClick={toggleZoom}
             aria-label={zoomed ? 'Fit page to screen' : 'Zoom in page'}
             className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/15 px-3 text-xs font-medium text-zinc-200 hover:bg-white/10 cursor-pointer"
           >
@@ -353,7 +410,7 @@ export const ComicReaderModal: React.FC<ComicReaderModalProps> = ({ comic, onClo
           <button
             type="button"
             disabled={pageIndex === 0}
-            onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+            onClick={() => updatePage(pageIndex - 1)}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3.5 py-2 text-xs font-medium text-zinc-100 disabled:opacity-35 hover:bg-white/10 cursor-pointer disabled:cursor-not-allowed"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -365,7 +422,7 @@ export const ComicReaderModal: React.FC<ComicReaderModalProps> = ({ comic, onClo
               <button
                 key={p.pageNumber}
                 type="button"
-                onClick={() => setPageIndex(idx)}
+                onClick={() => updatePage(idx)}
                 className={`h-8 min-w-[32px] rounded-md px-2 font-mono text-xs tabular-nums transition-colors cursor-pointer ${
                   idx === pageIndex
                     ? 'bg-amber-500 font-semibold text-zinc-950'
@@ -380,7 +437,7 @@ export const ComicReaderModal: React.FC<ComicReaderModalProps> = ({ comic, onClo
           <button
             type="button"
             disabled={pageIndex === comic.previewPages.length - 1}
-            onClick={() => setPageIndex((p) => Math.min(comic.previewPages.length - 1, p + 1))}
+            onClick={() => updatePage(pageIndex + 1)}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3.5 py-2 text-xs font-medium text-zinc-100 disabled:opacity-35 hover:bg-white/10 cursor-pointer disabled:cursor-not-allowed"
           >
             <span>Next</span>

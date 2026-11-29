@@ -28,6 +28,12 @@ import {
   PartnerInquiryModal,
   PartnerInquiryType,
 } from '../components/PartnerInquiryModal';
+import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+
+interface SavedVaultPrefs {
+  activeTab?: PromoFilterTab;
+  recentCodes?: string[];
+}
 
 interface VaultViewProps {
   initialCode?: string;
@@ -67,14 +73,40 @@ function getPartnerBadgeClasses(badge: PartnerBadgeType): string {
 }
 
 export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
+  const savedVaultPrefs = getJsonCookie<SavedVaultPrefs>(COOKIE_NAMES.vaultPrefs, {});
   const [rawCode, setRawCode] = useState(initialCode);
   const [codeError, setCodeError] = useState('');
-  const [activeTab, setActiveTab] = useState<PromoFilterTab>('All Live Bundles');
+  const [activeTab, setActiveTab] = useState<PromoFilterTab>(
+    savedVaultPrefs.activeTab || 'All Live Bundles'
+  );
+  const [recentCodes, setRecentCodes] = useState<string[]>(
+    Array.isArray(savedVaultPrefs.recentCodes) ? savedVaultPrefs.recentCodes.slice(0, 3) : []
+  );
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryDefaultType, setInquiryDefaultType] = useState<PartnerInquiryType>(
     'Newsletter / Website Swap'
   );
   const [highlightedBoardId, setHighlightedBoardId] = useState<string | null>(null);
+
+  const persistVaultPrefs = (nextTab: PromoFilterTab, nextCodes: string[]) => {
+    setJsonCookie(
+      COOKIE_NAMES.vaultPrefs,
+      { activeTab: nextTab, recentCodes: nextCodes.slice(0, 3) },
+      90
+    );
+  };
+
+  const handleSelectVaultTab = (nextTab: PromoFilterTab) => {
+    setActiveTab(nextTab);
+    persistVaultPrefs(nextTab, recentCodes);
+  };
+
+  const rememberCode = (code: string) => {
+    if (!code) return;
+    const updated = [code, ...recentCodes.filter((c) => c !== code)].slice(0, 3);
+    setRecentCodes(updated);
+    persistVaultPrefs(activeTab, updated);
+  };
 
   const openPartnerInquiry = (type: PartnerInquiryType) => {
     setInquiryDefaultType(type);
@@ -172,6 +204,7 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
       return;
     }
     setCodeError('');
+    rememberCode(cleanCode);
     // Trigger safe external navigation via anchor click (avoids window.open popup blocking)
     const link = document.createElement('a');
     link.href = `https://dl.bookfunnel.com/${encodeURIComponent(cleanCode)}`;
@@ -358,6 +391,7 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
                         href={`https://dl.bookfunnel.com/${encodeURIComponent(cleanCode)}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => rememberCode(cleanCode)}
                         className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-400"
                       >
                         <span>Redeem Free Book</span>
@@ -385,6 +419,25 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
                       Try Prequel Code
                     </button>
                   </div>
+
+                  {recentCodes.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] text-zinc-400">
+                      <span>Recent:</span>
+                      {recentCodes.map((code) => (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => {
+                            setRawCode(code);
+                            setCodeError('');
+                          }}
+                          className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-amber-200 hover:border-amber-400/50 hover:text-white cursor-pointer"
+                        >
+                          {code}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </form>
               </div>
 
@@ -491,7 +544,7 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleSelectVaultTab(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
                     isActive
                       ? 'border-amber-400 bg-amber-500 text-zinc-950'
@@ -520,7 +573,7 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
                     No active bundles in this category right now—check{' '}
                     <button
                       type="button"
-                      onClick={() => setActiveTab('Opening Soon (Dec / Jan)')}
+                      onClick={() => handleSelectVaultTab('Opening Soon (Dec / Jan)')}
                       className="font-semibold text-amber-400 underline cursor-pointer"
                     >
                       Opening Soon (Dec / Jan)

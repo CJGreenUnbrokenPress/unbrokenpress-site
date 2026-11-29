@@ -28,6 +28,22 @@ import {
   THREE_WORKSHOP_CREEDS,
 } from '../data/clankerColoringData';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
+import {
+  COOKIE_CHANGE_EVENT,
+  COOKIE_NAMES,
+  getJsonCookie,
+  setJsonCookie,
+} from '../utils/cookies';
+
+interface SavedColoringState {
+  activeSpreadId?: 'scene-16' | 'scene-26' | 'scene-47';
+  selectedCrayon?: string | null;
+  checkedChips?: Record<string, boolean>;
+}
+
+function loadSavedColoringState(): SavedColoringState {
+  return getJsonCookie<SavedColoringState>(COOKIE_NAMES.coloringState, {});
+}
 
 interface ClankerColoringViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
@@ -36,12 +52,39 @@ interface ClankerColoringViewProps {
 export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
   onNavigate,
 }) => {
+  const initialSavedColoring = loadSavedColoringState();
   const [activeSpreadId, setActiveSpreadId] = useState<'scene-16' | 'scene-26' | 'scene-47'>(
-    'scene-16'
+    initialSavedColoring.activeSpreadId === 'scene-26' ||
+      initialSavedColoring.activeSpreadId === 'scene-47'
+      ? initialSavedColoring.activeSpreadId
+      : 'scene-16'
   );
-  const [selectedCrayon, setSelectedCrayon] = useState<string | null>(null);
-  const [checkedChips, setCheckedChips] = useState<Record<string, boolean>>({});
+  const [selectedCrayon, setSelectedCrayon] = useState<string | null>(
+    typeof initialSavedColoring.selectedCrayon === 'string'
+      ? initialSavedColoring.selectedCrayon
+      : null
+  );
+  const [checkedChips, setCheckedChips] = useState<Record<string, boolean>>(
+    initialSavedColoring.checkedChips &&
+      typeof initialSavedColoring.checkedChips === 'object'
+      ? initialSavedColoring.checkedChips
+      : {}
+  );
   const [copiedIsbn, setCopiedIsbn] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const saved = loadSavedColoringState();
+      if (!saved.checkedChips) setCheckedChips({});
+      if (!saved.selectedCrayon) setSelectedCrayon(null);
+    };
+    window.addEventListener(COOKIE_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(COOKIE_CHANGE_EVENT, sync);
+  }, []);
+
+  const persistColoring = (next: SavedColoringState) => {
+    setJsonCookie(COOKIE_NAMES.coloringState, next, 180);
+  };
   const [zoomImage, setZoomImage] = useState<{
     src: string;
     alt: string;
@@ -107,7 +150,23 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
 
   const handleToggleChip = (spreadId: string, chip: string) => {
     const key = `${spreadId}:${chip}`;
-    setCheckedChips((prev) => ({ ...prev, [key]: !prev[key] }));
+    setCheckedChips((prev) => {
+      const nextChips = { ...prev, [key]: !prev[key] };
+      if (!nextChips[key]) delete nextChips[key];
+      persistColoring({ activeSpreadId, selectedCrayon, checkedChips: nextChips });
+      return nextChips;
+    });
+  };
+
+  const handleClearSpreadChips = (spreadId: string) => {
+    setCheckedChips((prev) => {
+      const nextChips: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        if (!k.startsWith(`${spreadId}:`) && v) nextChips[k] = true;
+      }
+      persistColoring({ activeSpreadId, selectedCrayon, checkedChips: nextChips });
+      return nextChips;
+    });
   };
 
   const scrollToPeek = () => {
@@ -460,7 +519,14 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
               {selectedCrayon && (
                 <button
                   type="button"
-                  onClick={() => setSelectedCrayon(null)}
+                  onClick={() => {
+                    setSelectedCrayon(null);
+                    persistColoring({
+                      activeSpreadId,
+                      selectedCrayon: null,
+                      checkedChips,
+                    });
+                  }}
                   className="self-start text-xs font-semibold text-[#FCC224] underline hover:text-white cursor-pointer sm:self-auto"
                 >
                   Clear highlight ({selectedCrayon})
@@ -478,11 +544,15 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                   <button
                     key={crayon.id}
                     type="button"
-                    onClick={() =>
-                      setSelectedCrayon((prev) =>
-                        prev === crayon.name ? null : crayon.name
-                      )
-                    }
+                    onClick={() => {
+                      const nextCrayon = selectedCrayon === crayon.name ? null : crayon.name;
+                      setSelectedCrayon(nextCrayon);
+                      persistColoring({
+                        activeSpreadId,
+                        selectedCrayon: nextCrayon,
+                        checkedChips,
+                      });
+                    }}
                     className={`flex flex-col items-start rounded-sm border p-2.5 text-left transition-all cursor-pointer ${
                       isSelected
                         ? 'border-[#FCC224] bg-[#1E427E] ring-2 ring-[#FCC224]/45'
@@ -524,7 +594,14 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setActiveSpreadId(spread.id)}
+                      onClick={() => {
+                        setActiveSpreadId(spread.id);
+                        persistColoring({
+                          activeSpreadId: spread.id,
+                          selectedCrayon,
+                          checkedChips,
+                        });
+                      }}
                       className={`rounded-sm px-4 py-2.5 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#FCC224] text-[#0E224A]'
@@ -606,6 +683,17 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                       <p className="font-mono text-[11px] font-bold tracking-wider text-[#0E224A]">
                         16-COLOR PALETTE CHIPS FOR THIS SPREAD (CLICK TO CHECK OFF):
                       </p>
+                      {activeSpread.paletteChips.some(
+                        (c) => checkedChips[`${activeSpread.id}:${c}`]
+                      ) && (
+                        <button
+                          type="button"
+                          onClick={() => handleClearSpreadChips(activeSpread.id)}
+                          className="text-[11px] font-semibold text-[#1E427E] underline hover:text-[#0E224A] cursor-pointer"
+                        >
+                          Reset checks
+                        </button>
+                      )}
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {activeSpread.paletteChips.map((chip) => {

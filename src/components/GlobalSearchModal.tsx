@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { ArrowRight, Clock, Search, X } from 'lucide-react';
 import { getAllSearchableItems, SearchableItem, ViewId } from '../data/catalogData';
+import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -25,12 +26,15 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All Products');
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const allItems = useMemo(() => getAllSearchableItems(), []);
 
   useEffect(() => {
     if (isOpen) {
+      const saved = getJsonCookie<{ items?: string[] }>(COOKIE_NAMES.recentSearches, {});
+      setRecentQueries(Array.isArray(saved.items) ? saved.items.slice(0, 4) : []);
       setTimeout(() => inputRef.current?.focus(), 40);
     } else {
       setQuery('');
@@ -60,6 +64,15 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   if (!isOpen) return null;
 
   const handleChoose = (item: SearchableItem) => {
+    const term = query.trim();
+    if (term.length >= 2) {
+      const next = [term, ...recentQueries.filter((q) => q.toLowerCase() !== term.toLowerCase())].slice(
+        0,
+        4
+      );
+      setRecentQueries(next);
+      setJsonCookie(COOKIE_NAMES.recentSearches, { items: next }, 60);
+    }
     onSelectResult(item.view, item.id);
     onClose();
   };
@@ -117,6 +130,26 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             );
           })}
         </div>
+
+        {/* Recent Searches (Cookie-Backed) */}
+        {!query.trim() && recentQueries.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-[#101219] px-4 py-2 text-xs">
+            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+              <Clock className="h-3 w-3" aria-hidden="true" />
+              <span>Recent:</span>
+            </span>
+            {recentQueries.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => setQuery(term)}
+                className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-amber-200 hover:border-amber-400/50 hover:text-white cursor-pointer"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Results */}
         <div className="max-h-[55vh] overflow-y-auto divide-y divide-white/8">

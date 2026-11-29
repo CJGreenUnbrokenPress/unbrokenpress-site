@@ -1,10 +1,11 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Cookie } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { BrandMark } from './BrandMark';
 
 interface FooterProps {
   onNavigate: (view: ViewId) => void;
+  onOpenCookiePrefs?: () => void;
   isLightTheme: boolean;
 }
 
@@ -120,7 +121,11 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
   },
 ];
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, isLightTheme }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onNavigate,
+  onOpenCookiePrefs,
+  isLightTheme,
+}) => {
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
     : 'text-sm text-zinc-400 hover:text-amber-300 transition-colors';
@@ -281,7 +286,26 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, isLightTheme }) => {
           }`}
         >
           <p>© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.</p>
-          <p>Founded by CJ Green &amp; Sandra Green · unbrokenpress.com</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>Founded by CJ Green &amp; Sandra Green · unbrokenpress.com</span>
+            {onOpenCookiePrefs && (
+              <>
+                <span aria-hidden="true" className="opacity-40">·</span>
+                <button
+                  type="button"
+                  onClick={onOpenCookiePrefs}
+                  className={`inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline cursor-pointer ${
+                    isLightTheme
+                      ? 'text-slate-600 hover:text-[#0F1E3A]'
+                      : 'text-zinc-400 hover:text-amber-300'
+                  }`}
+                >
+                  <Cookie className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Cookie Preferences</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </footer>

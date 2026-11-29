@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -23,6 +23,15 @@ import {
 } from '../data/clankerColoringData';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
+import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+
+interface SavedLearningQuote {
+  flipSide?: 'A' | 'B';
+  counts?: Partial<QuoteGradeSelection>;
+  buyerName?: string;
+  schoolName?: string;
+  purchaseType?: 'school-po' | 'esa-classwallet';
+}
 
 interface LearningViewProps {
   onNavigate?: (view: ViewId, itemId?: string) => void;
@@ -45,22 +54,51 @@ const QUOTE_ITEMS = [
 ] as const;
 
 export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
+  const savedQuote = getJsonCookie<SavedLearningQuote>(COOKIE_NAMES.learningQuote, {});
+
   // Interactive Reversible Flip-Book Simulator State
-  const [flipSide, setFlipSide] = useState<'A' | 'B'>('A');
+  const [flipSide, setFlipSide] = useState<'A' | 'B'>(
+    savedQuote.flipSide === 'B' ? 'B' : 'A'
+  );
   const [inspectedWorkbook, setInspectedWorkbook] = useState<WorkbookTitle | null>(null);
 
   // Instant Classroom Quote & PO Request Generator State
   const [counts, setCounts] = useState<QuoteGradeSelection>({
-    sci6: 0,
-    sci7: 0,
-    sci8: 60,
-    sci8cer: 0,
-    math68: 0,
+    sci6: typeof savedQuote.counts?.sci6 === 'number' ? savedQuote.counts.sci6 : 0,
+    sci7: typeof savedQuote.counts?.sci7 === 'number' ? savedQuote.counts.sci7 : 0,
+    sci8: typeof savedQuote.counts?.sci8 === 'number' ? savedQuote.counts.sci8 : 60,
+    sci8cer: typeof savedQuote.counts?.sci8cer === 'number' ? savedQuote.counts.sci8cer : 0,
+    math68: typeof savedQuote.counts?.math68 === 'number' ? savedQuote.counts.math68 : 0,
   });
-  const [buyerName, setBuyerName] = useState('');
-  const [schoolName, setSchoolName] = useState('');
-  const [purchaseType, setPurchaseType] = useState<'school-po' | 'esa-classwallet'>('school-po');
+  const [buyerName, setBuyerName] = useState(
+    typeof savedQuote.buyerName === 'string' ? savedQuote.buyerName : ''
+  );
+  const [schoolName, setSchoolName] = useState(
+    typeof savedQuote.schoolName === 'string' ? savedQuote.schoolName : ''
+  );
+  const [purchaseType, setPurchaseType] = useState<'school-po' | 'esa-classwallet'>(
+    savedQuote.purchaseType === 'esa-classwallet' ? 'esa-classwallet' : 'school-po'
+  );
   const [copiedQuote, setCopiedQuote] = useState(false);
+  const hasMountedQuoteRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasMountedQuoteRef.current) {
+      hasMountedQuoteRef.current = true;
+      return;
+    }
+    setJsonCookie(
+      COOKIE_NAMES.learningQuote,
+      {
+        flipSide,
+        counts,
+        buyerName: buyerName.slice(0, 80),
+        schoolName: schoolName.slice(0, 100),
+        purchaseType,
+      },
+      90
+    );
+  }, [flipSide, counts, buyerName, schoolName, purchaseType]);
 
   const studentEditions = useMemo(
     () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'student'),

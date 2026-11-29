@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, CreditCard, ExternalLink, Headphones } from 'lucide-react';
 import {
   FICTION_CATALOG,
@@ -10,6 +10,12 @@ import {
 } from '../data/catalogData';
 import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
 import { BookCoverArt } from '../components/BookCoverArt';
+import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+
+interface SavedFictionPrefs {
+  seriesFilter?: SeriesFilter;
+  selectedRoadmapNum?: number;
+}
 
 interface FictionViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
@@ -31,8 +37,34 @@ export const FictionView: React.FC<FictionViewProps> = ({
   onInspectBook,
   onPreOrderBook,
 }) => {
-  const [seriesFilter, setSeriesFilter] = useState<SeriesFilter>('all');
-  const [selectedRoadmapNum, setSelectedRoadmapNum] = useState<number>(4);
+  const savedFiction = getJsonCookie<SavedFictionPrefs>(COOKIE_NAMES.fictionPrefs, {});
+  const [seriesFilter, setSeriesFilter] = useState<SeriesFilter>(
+    savedFiction.seriesFilter === 'unbroken-mark' ||
+      savedFiction.seriesFilter === 'sister-sagas' ||
+      savedFiction.seriesFilter === 'translations'
+      ? savedFiction.seriesFilter
+      : 'all'
+  );
+  const [selectedRoadmapNum, setSelectedRoadmapNum] = useState<number>(
+    typeof savedFiction.selectedRoadmapNum === 'number' &&
+      savedFiction.selectedRoadmapNum >= 1 &&
+      savedFiction.selectedRoadmapNum <= UNBROKEN_ROADMAP.length
+      ? savedFiction.selectedRoadmapNum
+      : 4
+  );
+  const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    setJsonCookie(
+      COOKIE_NAMES.fictionPrefs,
+      { seriesFilter, selectedRoadmapNum },
+      90
+    );
+  }, [seriesFilter, selectedRoadmapNum]);
 
   const filteredBooks = useMemo(() => {
     if (seriesFilter === 'all') return FICTION_CATALOG;

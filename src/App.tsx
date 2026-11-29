@@ -15,6 +15,7 @@ import { BookDetailModal, InspectableBook } from './components/BookDetailModal';
 import { ComicReaderModal } from './components/ComicReaderModal';
 import { GameLaunchModal } from './components/GameLaunchModal';
 import { PreOrderModal } from './components/PreOrderModal';
+import { CookieConsent } from './components/CookieConsent';
 import { HomeView } from './views/HomeView';
 import { FictionView } from './views/FictionView';
 import { GildedLedgerView } from './views/GildedLedgerView';
@@ -142,6 +143,7 @@ export default function App() {
   const [preOrderBook, setPreOrderBook] = useState<FictionTitle | null>(null);
   const [activeComic, setActiveComic] = useState<ComicTitle | null>(null);
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
+  const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
 
   const isLightTheme = activeView === 'learning';
 
@@ -290,7 +292,11 @@ export default function App() {
         {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
       </main>
 
-      <Footer onNavigate={(v) => navigateTo(v)} isLightTheme={isLightTheme} />
+      <Footer
+        onNavigate={(v) => navigateTo(v)}
+        onOpenCookiePrefs={() => setCookiePrefsOpen(true)}
+        isLightTheme={isLightTheme}
+      />
 
       {/* Interactive Modals & Drawers */}
       <GlobalSearchModal
@@ -314,6 +320,11 @@ export default function App() {
       <GameLaunchModal
         game={activeGameModal}
         onClose={() => setActiveGameModal(null)}
+      />
+      <CookieConsent
+        isLightTheme={isLightTheme}
+        modalOpen={cookiePrefsOpen}
+        onCloseModal={() => setCookiePrefsOpen(false)}
       />
     </div>
   );
