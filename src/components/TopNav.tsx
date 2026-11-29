@@ -111,7 +111,11 @@ export const TopNav: React.FC<TopNavProps> = ({
               activeView === item.id ||
               (item.id === 'fiction' && activeView === 'gilded-ledger') ||
               (item.id === 'nonfiction' && activeView === 'clanker-coloring') ||
-              (item.id === 'author-guidance' && activeView === 'partners');
+              (item.id === 'author-guidance' && activeView === 'partners') ||
+              (item.id === 'vault' &&
+                (activeView === 'chamber-heart' ||
+                  activeView === 'chamber-hand' ||
+                  activeView === 'chamber-brain'));
             return (
               <a
                 key={item.id}
@@ -220,7 +224,11 @@ export const TopNav: React.FC<TopNavProps> = ({
                   activeView === item.id ||
                   (item.id === 'fiction' && activeView === 'gilded-ledger') ||
                   (item.id === 'nonfiction' && activeView === 'clanker-coloring') ||
-                  (item.id === 'author-guidance' && activeView === 'partners');
+                  (item.id === 'author-guidance' && activeView === 'partners') ||
+                  (item.id === 'vault' &&
+                    (activeView === 'chamber-heart' ||
+                      activeView === 'chamber-hand' ||
+                      activeView === 'chamber-brain'));
                 return (
                   <li key={item.id}>
                     <a

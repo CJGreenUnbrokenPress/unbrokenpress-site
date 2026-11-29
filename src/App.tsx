@@ -35,10 +35,15 @@ import { ComicsView } from './views/ComicsView';
 import { GamesView } from './views/GamesView';
 import { LearningView } from './views/LearningView';
 import { VaultView } from './views/VaultView';
+import { ChamberView } from './views/ChamberView';
 import { AboutView } from './views/AboutView';
 import { AuthorGuidanceView } from './views/AuthorGuidanceView';
 import { PartnerPressView } from './views/PartnerPressView';
 import { SpeakingView } from './views/SpeakingView';
+import {
+  resolveInternalChamberView,
+  verifyUnbrokenPhrase,
+} from './data/unbrokenHuntConfig';
 
 const VALID_VIEWS: ViewId[] = [
   'home',
@@ -51,6 +56,9 @@ const VALID_VIEWS: ViewId[] = [
   'speaking',
   'learning',
   'vault',
+  'chamber-heart',
+  'chamber-hand',
+  'chamber-brain',
   'author-guidance',
   'partners',
   'about',
@@ -101,7 +109,7 @@ function resolveRouteString(
     };
   }
 
-  // Alias /spill or /#spill -> Free Vault & Friends for print-book QR / shortlink visitors
+  // Alias /spill, /three-doors, or /#spill -> Free Vault & Friends
   if (normalizedRoute === 'spill' || normalizedRoute === 'vault') {
     return {
       view: 'vault',
@@ -109,6 +117,16 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/vault',
+      fromLegacyHash,
+    };
+  }
+  if (normalizedRoute === 'three-doors' || normalizedRoute === 'unbroken-key-portal') {
+    return {
+      view: 'vault',
+      code,
+      sectionId: 'unbroken-key-portal',
+      partnerSlug: '',
+      canonicalPath: '/three-doors',
       fromLegacyHash,
     };
   }
@@ -278,6 +296,10 @@ export default function App() {
   const [activeView, setActiveView] = useState<ViewId>(initialRoute.view);
   const [vaultCode, setVaultCode] = useState<string>(initialRoute.code);
   const [gildedSection, setGildedSection] = useState<string>(initialRoute.sectionId);
+  const [vaultScrollToPortal, setVaultScrollToPortal] = useState<boolean>(
+    initialRoute.sectionId === 'unbroken-key-portal'
+  );
+  const [portalFeedback, setPortalFeedback] = useState<string>('');
   const [partnerSlug, setPartnerSlug] = useState<string>(initialRoute.partnerSlug);
   const [searchOpen, setSearchOpen] = useState(false);
   const [inspectedBook, setInspectedBook] = useState<InspectableBook | null>(null);
@@ -311,18 +333,50 @@ export default function App() {
     return () => window.removeEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
   }, [activeView]);
 
+  // Optional direct-link support: unbrokenpress.com/#key=your-phrase (or ?key=your-phrase)
+  const handleDirectHuntKey = useCallback((): boolean => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#\/?/, ''));
+    const searchParams = new URLSearchParams(window.location.search);
+    const directKey = hashParams.get('key') || searchParams.get('key');
+    if (!directKey) return false;
+
+    const autoResult = verifyUnbrokenPhrase(directKey, null);
+    if (autoResult.valid && autoResult.url) {
+      const internalChamber = resolveInternalChamberView(autoResult.url);
+      if (internalChamber) {
+        setActiveView(internalChamber);
+        setVaultScrollToPortal(false);
+        setPortalFeedback('');
+        window.history.replaceState(null, '', `/${internalChamber}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        window.location.assign(autoResult.url);
+      }
+      return true;
+    }
+
+    // Invalid direct key: land reader at the Three Doors portal with mismatch feedback
+    setActiveView('vault');
+    setVaultScrollToPortal(true);
+    setPortalFeedback('That phrase did not match. Check spacing and spelling and try again.');
+    window.history.replaceState(null, '', '/three-doors');
+    return true;
+  }, []);
+
   // Upgrade any incoming legacy /#wing link (from old QR codes/emails) to its clean /wing path
   useEffect(() => {
+    if (handleDirectHuntKey()) return;
     const parsed = parseLocationState();
     if (parsed.fromLegacyHash) {
       const querySuffix = parsed.code ? `?code=${encodeURIComponent(parsed.code)}` : '';
       window.history.replaceState(null, '', `${parsed.canonicalPath}${querySuffix}`);
     }
-  }, []);
+  }, [handleDirectHuntKey]);
 
   // Keep browser history (Back/Forward) and legacy hash links synchronized with active view
   useEffect(() => {
     const handleLocationChange = () => {
+      if (handleDirectHuntKey()) return;
       const parsed = parseLocationState();
       if (parsed.fromLegacyHash) {
         const querySuffix = parsed.code ? `?code=${encodeURIComponent(parsed.code)}` : '';
@@ -330,6 +384,7 @@ export default function App() {
       }
       setActiveView(parsed.view);
       setGildedSection(parsed.sectionId);
+      setVaultScrollToPortal(parsed.sectionId === 'unbroken-key-portal');
       setPartnerSlug(parsed.partnerSlug);
       if (parsed.code) setVaultCode(parsed.code);
       if (!parsed.sectionId) {
@@ -342,7 +397,7 @@ export default function App() {
       window.removeEventListener('popstate', handleLocationChange);
       window.removeEventListener('hashchange', handleLocationChange);
     };
-  }, []);
+  }, [handleDirectHuntKey]);
 
   useEffect(() => {
     syncHeadSeoMeta(activeView, partnerSlug);
@@ -414,6 +469,8 @@ export default function App() {
     }
 
     setGildedSection('');
+    setVaultScrollToPortal(false);
+    setPortalFeedback('');
     setPartnerSlug('');
     const targetPath = buildCanonicalPath(view);
     if (window.location.pathname !== targetPath || window.location.hash) {
@@ -502,7 +559,23 @@ export default function App() {
         )}
         {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
         {activeView === 'learning' && <LearningView onNavigate={navigateTo} />}
-        {activeView === 'vault' && <VaultView initialCode={vaultCode} />}
+        {activeView === 'vault' && (
+          <VaultView
+            initialCode={vaultCode}
+            onNavigate={navigateTo}
+            scrollToKeyPortal={vaultScrollToPortal}
+            initialPortalFeedback={portalFeedback}
+          />
+        )}
+        {activeView === 'chamber-heart' && (
+          <ChamberView engineId="heart" onNavigate={navigateTo} />
+        )}
+        {activeView === 'chamber-hand' && (
+          <ChamberView engineId="hand" onNavigate={navigateTo} />
+        )}
+        {activeView === 'chamber-brain' && (
+          <ChamberView engineId="brain" onNavigate={navigateTo} />
+        )}
         {activeView === 'author-guidance' && (
           <AuthorGuidanceView onNavigate={navigateTo} />
         )}

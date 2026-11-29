@@ -28,6 +28,8 @@ import {
   PartnerInquiryModal,
   PartnerInquiryType,
 } from '../components/PartnerInquiryModal';
+import { ThreeDoorsHuntSection } from '../components/ThreeDoorsHuntSection';
+import { ViewId } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 
 interface SavedVaultPrefs {
@@ -37,6 +39,9 @@ interface SavedVaultPrefs {
 
 interface VaultViewProps {
   initialCode?: string;
+  onNavigate?: (view: ViewId) => void;
+  scrollToKeyPortal?: boolean;
+  initialPortalFeedback?: string;
 }
 
 type PromoFilterTab =
@@ -72,7 +77,12 @@ function getPartnerBadgeClasses(badge: PartnerBadgeType): string {
   }
 }
 
-export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
+export const VaultView: React.FC<VaultViewProps> = ({
+  initialCode = '',
+  onNavigate,
+  scrollToKeyPortal = false,
+  initialPortalFeedback = '',
+}) => {
   const savedVaultPrefs = getJsonCookie<SavedVaultPrefs>(COOKIE_NAMES.vaultPrefs, {});
   const [rawCode, setRawCode] = useState(initialCode);
   const [codeError, setCodeError] = useState('');
@@ -119,6 +129,17 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
       setCodeError('');
     }
   }, [initialCode]);
+
+  useEffect(() => {
+    if (!scrollToKeyPortal) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('unbroken-key-portal');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [scrollToKeyPortal]);
 
   // Live 1-second ticking stats, deduplicated book counts & countdown engine
   const vaultStats = useLiveVaultStats();
@@ -510,6 +531,12 @@ export const VaultView: React.FC<VaultViewProps> = ({ initialCode = '' }) => {
           </div>
         </div>
       </section>
+
+      {/* 2B. THREE DOORS KEY PHRASE PORTAL (ENGINE I HEART · ENGINE II HAND · ENGINE III BRAIN) */}
+      <ThreeDoorsHuntSection
+        onNavigate={onNavigate}
+        initialFeedback={initialPortalFeedback}
+      />
 
       {/* 3. LIVE MULTI-AUTHOR BOOKFUNNEL GIVEAWAYS (AUTO-FILTERED & AUTO-EXPIRED) */}
       <section className="border-b border-white/10 py-14 sm:py-16">

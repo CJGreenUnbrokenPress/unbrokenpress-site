@@ -78,6 +78,27 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Unlock free bonus chapters, reader magnets, printable guides, and indie author spotlights in the Unbroken Press Free Vault.',
     indexable: true,
   },
+  'chamber-heart': {
+    path: '/chamber-heart',
+    title: 'Engine I • Heart Chamber | Unbroken Press',
+    description:
+      'Chamber I of the Three Doors World Engine Hunt on unbrokenpress.com — Engine I • Heart.',
+    indexable: false,
+  },
+  'chamber-hand': {
+    path: '/chamber-hand',
+    title: 'Engine II • Hand Chamber | Unbroken Press',
+    description:
+      'Chamber II of the Three Doors World Engine Hunt on unbrokenpress.com — Engine II • Hand.',
+    indexable: false,
+  },
+  'chamber-brain': {
+    path: '/chamber-brain',
+    title: 'Engine III • Brain Chamber | Unbroken Press',
+    description:
+      'Chamber III of the Three Doors World Engine Hunt on unbrokenpress.com — Engine III • Brain.',
+    indexable: false,
+  },
   'author-guidance': {
     path: '/author-guidance',
     title: 'A Friendly Hand for New Authors · Indie Publishing Guidance | Unbroken Press',
@@ -103,6 +124,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
 
 export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] = [
   { path: '/spill', targetKey: 'vault' },
+  { path: '/three-doors', targetKey: 'vault' },
   { path: '/books', targetKey: 'fiction' },
   { path: '/keynotes', targetKey: 'speaking' },
   { path: '/the-unbroken-mark', targetKey: 'fiction' },

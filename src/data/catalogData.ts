@@ -11,6 +11,9 @@ export type ViewId =
   | 'speaking'
   | 'learning'
   | 'vault'
+  | 'chamber-heart'
+  | 'chamber-hand'
+  | 'chamber-brain'
   | 'author-guidance'
   | 'partners'
   | 'about';
