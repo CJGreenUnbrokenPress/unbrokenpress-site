@@ -127,7 +127,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onOpenCookiePrefs,
   isLightTheme,
-  colorMode = 'dark',
+  colorMode = 'unbroken',
 }) => {
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'

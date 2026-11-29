@@ -50,7 +50,8 @@ interface LampPassState {
   startTime: number;
   duration: number;
   direction: 1 | -1; // 1 = left-to-right, -1 = right-to-left
-  yNorm: number; // Vertical corridor band (0.28..0.62)
+  yNorm: number; // Restricted to bottom one-third corridor band (0.79..0.88)
+  wanderPhase: number;
 }
 
 interface CreepyEyesState {
@@ -87,9 +88,10 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
   const lampPassRef = useRef<LampPassState>({
     active: false,
     startTime: 0,
-    duration: 4600,
+    duration: 7400,
     direction: 1,
-    yNorm: 0.42,
+    yNorm: 0.83,
+    wanderPhase: 0,
   });
 
   const dropsRef = useRef<WaterDropVisual[]>([]);
@@ -107,9 +109,10 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
     lampPassRef.current = {
       active: true,
       startTime: performance.now(),
-      duration: 4200 + Math.random() * 1400,
+      duration: 6800 + Math.random() * 2400, // Slow, deliberate underground walk
       direction: dir,
-      yNorm: 0.3 + Math.random() * 0.28,
+      yNorm: 0.79 + Math.random() * 0.09, // Lower third of the viewport
+      wanderPhase: Math.random() * Math.PI * 2,
     };
     setStatusLabel('Miner lamp passing…');
   }, []);
@@ -342,7 +345,8 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
       ctx.clearRect(0, 0, width, height);
       drawCavernVignette(flicker);
 
-      // Passing Miner Headlamp / Carbide Lantern Sweep & Flash
+      // Passing Miner Headlamp — restricted to the bottom one-third of the screen,
+      // slowly walking while wandering between illuminating the back wall and briefly flashing at the viewer
       let lampX = -9999;
       let lampY = -9999;
       let lampStrength = 0;
@@ -353,69 +357,136 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
         if (progress >= 1) {
           pass.active = false;
         } else {
+          const bandTop = height * (2 / 3);
+          const bandHeight = height - bandTop;
           const travel = pass.direction === 1 ? progress : 1 - progress;
-          // Smooth walk across screen with realistic footstep bobbing
-          const footstepBob = Math.abs(Math.sin(progress * Math.PI * 10)) * 26;
-          lampX = -width * 0.18 + travel * (width * 1.36);
-          lampY = height * pass.yNorm - footstepBob;
 
-          // Gentle fade-in / fade-out envelope + brief bright glance flash near mid-tunnel
-          const envelope = Math.sin(progress * Math.PI);
-          const glanceFlash = Math.exp(-Math.pow((progress - 0.48) / 0.085, 2)) * 0.65;
-          lampStrength = Math.min(1.25, envelope * 0.85 + glanceFlash);
-
-          const beamRadius = Math.max(width, height) * (0.42 + glanceFlash * 0.28);
-
-          // Wide volumetric headlamp beam illumination
-          const beamGrad = ctx.createRadialGradient(
-            lampX,
-            lampY,
-            10,
-            lampX,
-            lampY,
-            beamRadius
+          // Slow deliberate footsteps + subtle vertical wander inside the lower third
+          const footstepBob = Math.abs(Math.sin(progress * Math.PI * 14)) * 11;
+          const wanderY = Math.sin(progress * Math.PI * 4.4 + pass.wanderPhase) * 12;
+          lampX = -width * 0.14 + travel * (width * 1.28);
+          lampY = Math.max(
+            bandTop + bandHeight * 0.28,
+            Math.min(height - 26, height * pass.yNorm - footstepBob + wanderY)
           );
-          beamGrad.addColorStop(0, `rgba(255, 244, 210, ${(0.34 * lampStrength).toFixed(3)})`);
-          beamGrad.addColorStop(0.24, `rgba(255, 206, 112, ${(0.21 * lampStrength).toFixed(3)})`);
-          beamGrad.addColorStop(0.58, `rgba(218, 138, 46, ${(0.085 * lampStrength).toFixed(3)})`);
-          beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+          const envelope = Math.sin(progress * Math.PI);
+
+          // Alternate gaze between looking back at the cavern wall and briefly flashing toward the user
+          const glanceCenters = [0.27, 0.56, 0.8];
+          let userFlash = 0;
+          for (let g = 0; g < glanceCenters.length; g++) {
+            const peak = Math.exp(-Math.pow((progress - glanceCenters[g]) / 0.042, 2));
+            if (peak > userFlash) userFlash = peak;
+          }
+          userFlash *= envelope;
+
+          // Wandering head-turn wave for back-wall sweeping light when not looking directly at the viewer
+          const headSweep = Math.sin(progress * Math.PI * 5.6 + pass.wanderPhase);
+          const wallGaze = envelope * (1 - userFlash * 0.55);
+          lampStrength = Math.min(1.25, wallGaze * 0.72 + userFlash * 0.95);
 
           ctx.save();
+          // Strictly confine all lamp light to the bottom one-third of the viewport
+          ctx.beginPath();
+          ctx.rect(0, bandTop, width, bandHeight);
+          ctx.clip();
           ctx.globalCompositeOperation = 'screen';
-          ctx.fillStyle = beamGrad;
-          ctx.fillRect(0, 0, width, height);
 
-          // Directional angled cone streaking ahead of the walking miner
-          const coneLen = Math.min(width * 0.55, 580);
-          const coneEndX = lampX + pass.direction * coneLen;
-          const coneGrad = ctx.createLinearGradient(lampX, lampY, coneEndX, lampY + 40);
-          coneGrad.addColorStop(0, `rgba(255, 232, 168, ${(0.22 * lampStrength).toFixed(3)})`);
-          coneGrad.addColorStop(0.65, `rgba(245, 178, 72, ${(0.07 * lampStrength).toFixed(3)})`);
-          coneGrad.addColorStop(1, 'rgba(245, 178, 72, 0)');
+          // 1. Wandering Back-Wall Wash (shifts ahead/behind the walker as they inspect the tunnel wall)
+          const wallTargetX =
+            lampX + pass.direction * (95 + headSweep * 125) + headSweep * 40;
+          const wallTargetY = Math.max(
+            bandTop + bandHeight * 0.34,
+            Math.min(height - 14, lampY + Math.cos(progress * Math.PI * 6.2 + pass.wanderPhase) * 26)
+          );
+          const wallRadius = Math.min(bandHeight * 0.92, Math.max(150, width * 0.26));
+
+          const wallGrad = ctx.createRadialGradient(
+            wallTargetX,
+            wallTargetY,
+            12,
+            wallTargetX,
+            wallTargetY,
+            wallRadius
+          );
+          wallGrad.addColorStop(0, `rgba(255, 212, 128, ${(0.24 * wallGaze).toFixed(3)})`);
+          wallGrad.addColorStop(0.45, `rgba(224, 146, 54, ${(0.13 * wallGaze).toFixed(3)})`);
+          wallGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(0, bandTop, width, bandHeight);
+
+          // Wandering directional beam cone along the lower stone wall
+          const coneSpan = Math.min(width * 0.36, 360) * (0.72 + Math.abs(headSweep) * 0.35);
+          const coneDir = headSweep < -0.35 ? -pass.direction : pass.direction;
+          const coneEndX = lampX + coneDir * coneSpan;
+          const coneTiltY = headSweep * (bandHeight * 0.22);
+          const coneGrad = ctx.createLinearGradient(lampX, lampY, coneEndX, wallTargetY);
+          coneGrad.addColorStop(0, `rgba(255, 232, 168, ${(0.18 * wallGaze).toFixed(3)})`);
+          coneGrad.addColorStop(0.65, `rgba(240, 170, 68, ${(0.07 * wallGaze).toFixed(3)})`);
+          coneGrad.addColorStop(1, 'rgba(240, 170, 68, 0)');
 
           ctx.beginPath();
-          ctx.moveTo(lampX, lampY - 12);
-          ctx.lineTo(coneEndX, lampY - 155);
-          ctx.lineTo(coneEndX, lampY + 215);
-          ctx.lineTo(lampX, lampY + 12);
+          ctx.moveTo(lampX, lampY - 8);
+          ctx.lineTo(
+            coneEndX,
+            Math.max(bandTop + 14, lampY - bandHeight * 0.34 + coneTiltY)
+          );
+          ctx.lineTo(
+            coneEndX,
+            Math.min(height, lampY + bandHeight * 0.42 + coneTiltY)
+          );
+          ctx.lineTo(lampX, lampY + 8);
           ctx.closePath();
           ctx.fillStyle = coneGrad;
           ctx.fill();
 
-          // Horizontal lens-flare glint during the bright passing flash
-          if (glanceFlash > 0.08) {
-            const streakW = width * 0.42 * glanceFlash;
+          // Soft ambient lantern pool right around the slowly walking miner
+          const walkerRadius = Math.min(bandHeight * 0.72, 175);
+          const walkerGrad = ctx.createRadialGradient(
+            lampX,
+            lampY,
+            4,
+            lampX,
+            lampY,
+            walkerRadius
+          );
+          walkerGrad.addColorStop(0, `rgba(255, 238, 190, ${(0.24 * envelope).toFixed(3)})`);
+          walkerGrad.addColorStop(0.45, `rgba(232, 160, 66, ${(0.11 * envelope).toFixed(3)})`);
+          walkerGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = walkerGrad;
+          ctx.fillRect(0, bandTop, width, bandHeight);
+
+          // 2. Brief Bright "Looking at the User" Flash & Lens Flare Glint
+          if (userFlash > 0.05) {
+            const flashRadius = Math.min(bandHeight * 0.88, 235) * (0.6 + userFlash * 0.45);
+            const flashGrad = ctx.createRadialGradient(
+              lampX,
+              lampY,
+              2,
+              lampX,
+              lampY,
+              flashRadius
+            );
+            flashGrad.addColorStop(0, `rgba(255, 252, 235, ${(0.58 * userFlash).toFixed(3)})`);
+            flashGrad.addColorStop(0.24, `rgba(255, 224, 146, ${(0.32 * userFlash).toFixed(3)})`);
+            flashGrad.addColorStop(0.65, `rgba(228, 148, 52, ${(0.11 * userFlash).toFixed(3)})`);
+            flashGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = flashGrad;
+            ctx.fillRect(0, bandTop, width, bandHeight);
+
+            const streakW = Math.min(width * 0.34, 380) * userFlash;
             const flareGrad = ctx.createLinearGradient(
               lampX - streakW,
               lampY,
               lampX + streakW,
               lampY
             );
-            flareGrad.addColorStop(0, 'rgba(255, 236, 178, 0)');
-            flareGrad.addColorStop(0.5, `rgba(255, 248, 224, ${(0.45 * glanceFlash).toFixed(3)})`);
-            flareGrad.addColorStop(1, 'rgba(255, 236, 178, 0)');
+            flareGrad.addColorStop(0, 'rgba(255, 240, 186, 0)');
+            flareGrad.addColorStop(0.5, `rgba(255, 250, 228, ${(0.55 * userFlash).toFixed(3)})`);
+            flareGrad.addColorStop(1, 'rgba(255, 240, 186, 0)');
             ctx.fillStyle = flareGrad;
-            ctx.fillRect(lampX - streakW, lampY - 3, streakW * 2, 6);
+            ctx.fillRect(lampX - streakW, lampY - 2.5, streakW * 2, 5);
           }
 
           ctx.restore();

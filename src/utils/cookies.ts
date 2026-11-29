@@ -365,18 +365,19 @@ export function saveGamePersonalBest(
 }
 
 export function loadColorMode(): ColorMode {
-  const raw = getStringCookie(COOKIE_NAMES.colorMode, 'dark');
+  const raw = getStringCookie(COOKIE_NAMES.colorMode, 'unbroken');
   if (
+    raw === 'unbroken' ||
+    raw === 'dark' ||
     raw === 'light' ||
     raw === 'synthwave' ||
     raw === 'psychedelic' ||
     raw === 'silly' ||
-    raw === 'dust' ||
-    raw === 'unbroken'
+    raw === 'dust'
   ) {
     return raw;
   }
-  return 'dark';
+  return 'unbroken';
 }
 
 export function saveColorMode(mode: ColorMode): void {

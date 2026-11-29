@@ -23,10 +23,19 @@ interface ThemeOption {
 
 export const COLOR_MODE_OPTIONS: ThemeOption[] = [
   {
+    id: 'unbroken',
+    label: 'Unbroken Mode',
+    shortLabel: 'Unbroken',
+    description: 'Default underground mine, cave sounds, lamp & pickaxe',
+    swatchStyle: {
+      background: 'linear-gradient(135deg, #0D0F12 45%, #78502A 72%, #F5B841 100%)',
+    },
+  },
+  {
     id: 'dark',
     label: 'Obsidian Dark',
     shortLabel: 'Dark',
-    description: 'Default dark forge obsidian & burnished gold',
+    description: 'Classic dark forge obsidian & burnished gold',
     swatchStyle: {
       background: 'linear-gradient(135deg, #0C0D10 52%, #E5A13B 52%)',
     },
@@ -75,15 +84,6 @@ export const COLOR_MODE_OPTIONS: ThemeOption[] = [
     description: 'Phoenix breeze, sand-shifted words & piling dunes',
     swatchStyle: {
       background: 'linear-gradient(135deg, #2A1910 35%, #D98A43 70%, #F7D394 100%)',
-    },
-  },
-  {
-    id: 'unbroken',
-    label: 'Unbroken Mode',
-    shortLabel: 'Unbroken',
-    description: 'Underground mine, cave sounds, passing lamp & pickaxe',
-    swatchStyle: {
-      background: 'linear-gradient(135deg, #0D0F12 45%, #78502A 72%, #F5B841 100%)',
     },
   },
 ];
