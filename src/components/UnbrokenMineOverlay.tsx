@@ -149,22 +149,22 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
       }
     } else if (kind === 'bat') {
       const fromLeft = Math.random() < 0.5;
-      const count = Math.random() < 0.5 ? 2 : 1;
+      const count = Math.random() < 0.45 ? 2 : 1;
       for (let i = 0; i < count; i++) {
         batsRef.current.push({
-          x: fromLeft ? -30 - i * 38 : w + 30 + i * 38,
+          x: fromLeft ? -30 - i * 44 : w + 30 + i * 44,
           y: 72 + Math.random() * Math.min(180, h * 0.25),
-          vx: (fromLeft ? 1 : -1) * (5.2 + Math.random() * 2.4),
-          vy: (Math.random() - 0.5) * 0.9,
+          vx: (fromLeft ? 1 : -1) * (4.1 + Math.random() * 1.8),
+          vy: (Math.random() - 0.5) * 0.75,
           flapPhase: Math.random() * Math.PI * 2,
-          scale: 0.75 + Math.random() * 0.45,
+          scale: 0.75 + Math.random() * 0.4,
           life: 0,
         });
       }
     }
   }, []);
 
-  // Manage underground audio cycling (bat squeaks, pickaxe strikes, water drips)
+  // Manage underground audio & passing lamp sequentially with a 3–6 second quiet gap between effects
   useEffect(() => {
     if (!active) {
       stopCaveAmbience();
@@ -178,46 +178,63 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
     }
 
     let cycleIndex = 0;
-    let soundTimer: number | null = null;
-    let lampTimer: number | null = null;
+    let soundsSinceLamp = 0;
+    let nextEffectTimer: number | null = null;
+    let statusResetTimer: number | null = null;
 
-    const fireSound = (kind: CaveSoundKind) => {
+    const SOUND_EFFECT_DURATION_MS: Record<CaveSoundKind, number> = {
+      drip: 1450,
+      pickaxe: 1700,
+      bat: 2100,
+    };
+
+    const randomQuietGapMs = () => 3000 + Math.random() * 3000;
+
+    const scheduleIdleStatus = (afterMs: number) => {
+      if (statusResetTimer) window.clearTimeout(statusResetTimer);
+      statusResetTimer = window.setTimeout(() => {
+        setStatusLabel('Deep Mine Shaft');
+      }, afterMs);
+    };
+
+    const runNextEffect = () => {
+      // Every 3rd effect, sweep a passing miner's headlamp instead of overlapping with a sound
+      const shouldPassLamp = soundsSinceLamp >= 3;
+
+      if (shouldPassLamp) {
+        soundsSinceLamp = 0;
+        triggerLampPass();
+        const lampDuration = lampPassRef.current.duration;
+        scheduleIdleStatus(lampDuration);
+        nextEffectTimer = window.setTimeout(
+          runNextEffect,
+          lampDuration + randomQuietGapMs()
+        );
+        return;
+      }
+
+      // Rotate cleanly across water drip, pickaxe, and bat squeak
+      const kind = SOUND_CYCLE[cycleIndex % SOUND_CYCLE.length];
+      cycleIndex += 1;
+      soundsSinceLamp += 1;
+
       setStatusLabel(SOUND_LABELS[kind]);
       spawnVisualForSound(kind);
       if (!mutedRef.current) {
         playCaveSound(kind);
       }
+
+      const effectDuration = SOUND_EFFECT_DURATION_MS[kind];
+      scheduleIdleStatus(effectDuration);
+      nextEffectTimer = window.setTimeout(
+        runNextEffect,
+        effectDuration + randomQuietGapMs()
+      );
     };
 
-    // Welcome cavern sequence shortly after entering Unbroken Mode
-    const initialSoundTimer = window.setTimeout(() => {
-      fireSound('pickaxe');
-    }, 350);
-
-    const initialLampTimer = window.setTimeout(() => {
-      triggerLampPass(1);
-    }, 900);
-
-    const scheduleNextSound = () => {
-      const delay = 3300 + Math.random() * 2900;
-      soundTimer = window.setTimeout(() => {
-        // Rotate cleanly across all 3 requested cave sounds with gentle variation
-        const kind = SOUND_CYCLE[cycleIndex % SOUND_CYCLE.length];
-        cycleIndex += 1;
-        fireSound(kind);
-        scheduleNextSound();
-      }, delay);
-    };
-    scheduleNextSound();
-
-    const scheduleNextLamp = () => {
-      const delay = 10500 + Math.random() * 7500;
-      lampTimer = window.setTimeout(() => {
-        triggerLampPass();
-        scheduleNextLamp();
-      }, delay);
-    };
-    scheduleNextLamp();
+    // Ease into the cavern with a calm initial pause before the first effect populates
+    setStatusLabel('Deep Mine Shaft');
+    nextEffectTimer = window.setTimeout(runNextEffect, 2500 + Math.random() * 1500);
 
     // If user entered via saved cookie before interaction, resume WebAudio on first click/key
     const unlockOnGesture = () => {
@@ -229,10 +246,8 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
     window.addEventListener('keydown', unlockOnGesture, { once: true });
 
     return () => {
-      window.clearTimeout(initialSoundTimer);
-      window.clearTimeout(initialLampTimer);
-      if (soundTimer) window.clearTimeout(soundTimer);
-      if (lampTimer) window.clearTimeout(lampTimer);
+      if (nextEffectTimer) window.clearTimeout(nextEffectTimer);
+      if (statusResetTimer) window.clearTimeout(statusResetTimer);
       window.removeEventListener('pointerdown', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
       stopCaveAmbience();
