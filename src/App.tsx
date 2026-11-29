@@ -555,7 +555,10 @@ export default function App() {
           />
         )}
         {activeView === 'games' && (
-          <GamesView onLaunchModal={(game) => setActiveGameModal(game)} />
+          <GamesView
+            onLaunchModal={(game) => setActiveGameModal(game)}
+            onNavigate={navigateTo}
+          />
         )}
         {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
         {activeView === 'learning' && <LearningView onNavigate={navigateTo} />}
@@ -614,6 +617,11 @@ export default function App() {
       <GameLaunchModal
         game={activeGameModal}
         onClose={() => setActiveGameModal(null)}
+        onOpenThreeDoors={() => {
+          setActiveView('vault');
+          setVaultScrollToPortal(true);
+          window.history.pushState(null, '', '/three-doors');
+        }}
       />
       <CookieConsent
         isLightTheme={isLightTheme}

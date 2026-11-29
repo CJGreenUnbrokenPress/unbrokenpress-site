@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Gamepad2,
   History,
+  KeyRound,
   Maximize2,
   Shield,
   SlidersHorizontal,
@@ -17,8 +18,12 @@ import {
   Trophy,
   UserCheck,
   Users,
+  X,
 } from 'lucide-react';
+import { ViewId } from '../data/catalogData';
 import { GameCategory, UNBROKEN_GAMES, UnbrokenGame } from '../data/gamesData';
+import { getHuntEngineForGame, HuntEngineId } from '../data/unbrokenHuntConfig';
+import { ThreeDoorsHuntSection } from '../components/ThreeDoorsHuntSection';
 import {
   COOKIE_CHANGE_EVENT,
   COOKIE_NAMES,
@@ -39,6 +44,7 @@ import {
 
 interface GamesViewProps {
   onLaunchModal: (game: UnbrokenGame) => void;
+  onNavigate?: (view: ViewId) => void;
 }
 
 type FilterOption = 'all' | GameCategory | 'favorites';
@@ -73,7 +79,7 @@ function loadSavedFilter(): FilterOption {
   return 'all';
 }
 
-export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal }) => {
+export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate }) => {
   const [activeFilter, setActiveFilter] = useState<FilterOption>(() => loadSavedFilter());
   const [failedBanners, setFailedBanners] = useState<Record<string, boolean>>({});
   const [profile, setProfile] = useState<GamePlayerProfile>(() => loadGameProfile());
@@ -86,6 +92,20 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal }) => {
   // Inline Personal Best editor state per game
   const [editingBestGameId, setEditingBestGameId] = useState<string | null>(null);
   const [bestInput, setBestInput] = useState('');
+
+  // Subtle dismissible Field Clue state per game & Three Doors modal state
+  const [openClues, setOpenClues] = useState<Record<string, boolean>>({});
+  const [doorsModalOpen, setDoorsModalOpen] = useState(false);
+  const [doorsModalEngine, setDoorsModalEngine] = useState<HuntEngineId | 'auto'>('auto');
+
+  useEffect(() => {
+    if (!doorsModalOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDoorsModalOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [doorsModalOpen]);
 
   useEffect(() => {
     const syncCookies = () => {
@@ -208,31 +228,45 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal }) => {
             Three flagship, zero-install browser games crafted by Unbroken Interactive—running instantly on desktop, mobile touch, gamepad controllers, and school Chromebooks.
           </p>
 
-          {/* 3-Tab (+ Favorites) Filter Bar */}
-          <div
-            className="mt-8 inline-flex flex-wrap items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#12151D] p-1.5"
-            role="tablist"
-            aria-label="Filter games by category"
-          >
-            {filterTabs.map((tab) => {
-              const isActive = activeFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleFilterChange(tab.id)}
-                  className={`rounded-md px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
-                    isActive
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-zinc-300 hover:bg-white/5 hover:text-white'
-                  }`}
-                >
-                  {tab.label} ({tab.count})
-                </button>
-              );
-            })}
+          {/* 3-Tab (+ Favorites) Filter Bar + Three Doors Gate Trigger */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div
+              className="inline-flex flex-wrap items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#12151D] p-1.5"
+              role="tablist"
+              aria-label="Filter games by category"
+            >
+              {filterTabs.map((tab) => {
+                const isActive = activeFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleFilterChange(tab.id)}
+                    className={`rounded-md px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                      isActive
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    {tab.label} ({tab.count})
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDoorsModalEngine('auto');
+                setDoorsModalOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-400/45 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-500 hover:text-zinc-950 cursor-pointer sm:text-sm"
+            >
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              <span>Three Doors Gate</span>
+            </button>
           </div>
 
           {/* Browser-Saved Arcade Player Pass & Quick Resume Bar */}
@@ -579,7 +613,7 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal }) => {
                     </div>
                   </div>
 
-                  {/* Dual Launch Actions */}
+                  {/* Dual Launch Actions + Subtle Field Clue Toggle */}
                   <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6">
                     <a
                       href={game.playUrl}
@@ -601,7 +635,68 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal }) => {
                       <Maximize2 className="h-4 w-4" aria-hidden="true" />
                       <span>Preview In-Page</span>
                     </button>
+
+                    {(() => {
+                      const linkedEngine = getHuntEngineForGame(game.id);
+                      if (!linkedEngine) return null;
+                      const isClueOpen = Boolean(openClues[game.id]);
+                      return (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenClues((prev) => ({ ...prev, [game.id]: !prev[game.id] }))
+                          }
+                          aria-expanded={isClueOpen}
+                          className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer sm:ml-auto ${
+                            isClueOpen
+                              ? 'border-amber-400/65 bg-amber-500/20 text-amber-200'
+                              : 'border-white/15 bg-white/5 text-zinc-300 hover:border-amber-400/45 hover:text-amber-200'
+                          }`}
+                        >
+                          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{isClueOpen ? 'Hide Field Clue' : 'Field Clue'}</span>
+                        </button>
+                      );
+                    })()}
                   </div>
+
+                  {/* Dismissible Field Clue Drawer for This Game's Primary Engine */}
+                  {(() => {
+                    const linkedEngine = getHuntEngineForGame(game.id);
+                    if (!linkedEngine || !openClues[game.id]) return null;
+                    return (
+                      <div className="mt-4 flex flex-col gap-3 rounded-lg border border-amber-400/35 bg-[#1B150D] px-4 py-3 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="space-y-1">
+                          <span className="inline-block font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                            {linkedEngine.label} · Field Clue
+                          </span>
+                          <p className="leading-relaxed text-amber-50">{linkedEngine.fieldClue}</p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDoorsModalEngine(linkedEngine.id);
+                              setDoorsModalOpen(true);
+                            }}
+                            className="rounded border border-amber-400/50 bg-amber-500/20 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500 hover:text-zinc-950 transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            Enter Phrase
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenClues((prev) => ({ ...prev, [game.id]: false }))
+                            }
+                            aria-label={`Dismiss field clue for ${game.title}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Connected Unbroken Press Book Cross-Sell Bar */}
                   <div className="mt-5 flex flex-col gap-3 rounded-lg border border-white/10 bg-[#0D1017]/90 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -635,6 +730,39 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal }) => {
           })}
         </div>
       </section>
+
+      {/* Three Doors Gate Modal (accessible from the Games landing screen) */}
+      {doorsModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Three Doors Key Phrase Gate"
+          onClick={() => setDoorsModalOpen(false)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDoorsModalOpen(false)}
+              aria-label="Close Three Doors Gate"
+              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/20 bg-[#0B0D12]/90 text-zinc-200 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <ThreeDoorsHuntSection
+              defaultEngine={doorsModalEngine}
+              compact
+              onNavigate={(view) => {
+                setDoorsModalOpen(false);
+                if (onNavigate) onNavigate(view);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

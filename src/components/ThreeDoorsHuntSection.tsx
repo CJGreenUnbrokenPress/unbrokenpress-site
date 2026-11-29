@@ -3,6 +3,8 @@ import {
   ArrowRight,
   Brain,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Flame,
   Hammer,
   KeyRound,
@@ -46,6 +48,11 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
   const [feedback, setFeedback] = useState(initialFeedback);
   const [isSuccess, setIsSuccess] = useState(false);
   const [matchedUrl, setMatchedUrl] = useState<string | null>(null);
+  const [revealedClues, setRevealedClues] = useState<Record<HuntEngineId, boolean>>({
+    heart: false,
+    hand: false,
+    brain: false,
+  });
 
   useEffect(() => {
     setSelectedEngine(defaultEngine);
@@ -69,6 +76,10 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
   }, []);
 
   const unlockedCount = [doorsState.heart, doorsState.hand, doorsState.brain].filter(Boolean).length;
+
+  const toggleClue = (id: HuntEngineId) => {
+    setRevealedClues((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const handleOpenDestination = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -147,6 +158,7 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             {UNBROKEN_HUNT_ENGINES.map((engine) => {
               const unlocked = doorsState[engine.id];
+              const clueVisible = revealedClues[engine.id];
               const destUrl = UNBROKEN_HUNT_CONFIG.destinations[engine.id];
               const internalChamber = resolveInternalChamberView(destUrl);
               const href = internalChamber ? `/${internalChamber}` : destUrl;
@@ -183,9 +195,18 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
                     <p className="mt-2.5 text-xs leading-relaxed text-zinc-400">
                       {unlocked ? engine.locationLabel : engine.lockedHint}
                     </p>
+
+                    {clueVisible && (
+                      <div className="mt-3 rounded-md border border-amber-400/30 bg-amber-500/10 p-2.5 text-xs leading-relaxed text-amber-100">
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                          Field Clue · {engine.gameDomain}
+                        </span>
+                        <span className="mt-1 block">{engine.fieldClue}</span>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
                     {unlocked ? (
                       <a
                         href={href}
@@ -206,6 +227,25 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
                         <span>Select {engine.shortName} Door</span>
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => toggleClue(engine.id)}
+                      aria-expanded={clueVisible}
+                      className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+                    >
+                      {clueVisible ? (
+                        <>
+                          <EyeOff className="h-3 w-3" aria-hidden="true" />
+                          <span>Hide Clue</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-3 w-3" aria-hidden="true" />
+                          <span>Reveal Clue</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </article>
               );

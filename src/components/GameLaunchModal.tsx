@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ExternalLink, Gamepad2, Star, Trophy, X } from 'lucide-react';
+import { Check, ExternalLink, Gamepad2, KeyRound, Star, Trophy, X } from 'lucide-react';
 import { UnbrokenGame } from '../data/gamesData';
+import { getHuntEngineForGame } from '../data/unbrokenHuntConfig';
 import {
   COOKIE_CHANGE_EVENT,
   areFunctionalCookiesAllowed,
@@ -14,9 +15,14 @@ import {
 interface GameLaunchModalProps {
   game: UnbrokenGame | null;
   onClose: () => void;
+  onOpenThreeDoors?: () => void;
 }
 
-export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({ game, onClose }) => {
+export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({
+  game,
+  onClose,
+  onOpenThreeDoors,
+}) => {
   const [thumbFailed, setThumbFailed] = useState(false);
   const [stats, setStats] = useState(() => loadGameStats());
   const [profile, setProfile] = useState(() => loadGameProfile());
@@ -24,12 +30,14 @@ export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({ game, onClose 
   const [editingBest, setEditingBest] = useState(false);
   const [bestInput, setBestInput] = useState('');
   const [savedBestToast, setSavedBestToast] = useState(false);
+  const [clueOpen, setClueOpen] = useState(false);
 
   // Record a play session once whenever a game opens inside the modal
   useEffect(() => {
     setThumbFailed(false);
     setEditingBest(false);
     setSavedBestToast(false);
+    setClueOpen(false);
     if (!game) return;
     const updatedStats = recordGamePlay(game.id);
     setStats(updatedStats);
@@ -61,6 +69,7 @@ export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({ game, onClose 
 
   const isFavorite = stats.favorites.includes(game.id);
   const personalBest = stats.personalBests[game.id]?.score;
+  const linkedEngine = getHuntEngineForGame(game.id);
 
   const handleSaveBest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +118,21 @@ export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({ game, onClose 
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          {linkedEngine && (
+            <button
+              type="button"
+              onClick={() => setClueOpen((prev) => !prev)}
+              aria-expanded={clueOpen}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                clueOpen
+                  ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
+                  : 'border-white/15 bg-white/5 text-zinc-300 hover:border-amber-400/50 hover:text-amber-200'
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Field Clue</span>
+            </button>
+          )}
           {cookiesEnabled && (
             <button
               type="button"
@@ -147,6 +171,44 @@ export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({ game, onClose 
           </button>
         </div>
       </div>
+
+      {/* Dismissible Field Clue Strip (sits above iframe so gameplay controls & touch targets are never obstructed) */}
+      {linkedEngine && clueOpen && (
+        <div
+          role="region"
+          aria-label={`Field clue for ${linkedEngine.label}`}
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-400/35 bg-[#1B150D] px-4 py-2.5 text-xs text-amber-100 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded border border-amber-400/40 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              {linkedEngine.label} · Field Clue
+            </span>
+            <span className="leading-relaxed text-amber-50">{linkedEngine.fieldClue}</span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {onOpenThreeDoors && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenThreeDoors();
+                }}
+                className="rounded border border-amber-400/50 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-amber-500 hover:text-zinc-950 transition-colors cursor-pointer"
+              >
+                Open Three Doors Gate
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setClueOpen(false)}
+              aria-label="Dismiss field clue"
+              className="inline-flex h-7 w-7 items-center justify-center rounded border border-white/15 text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="relative flex-1 bg-[#090A0D]">
         <iframe

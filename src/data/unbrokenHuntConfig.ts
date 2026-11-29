@@ -1,6 +1,7 @@
 // ============================================================================
 // UNBROKEN PRESS (unbrokenpress.com) — THREE DOORS KEY PHRASE HANDLER
 // Engines: Heart ("Engine I • Heart"), Hand ("Engine II • Hand"), Brain ("Engine III • Brain")
+// Consistent across unbrokenpress.com, living-arch.com, evocrush.com & brainsblaster.com
 // ============================================================================
 
 export type HuntEngineId = 'heart' | 'hand' | 'brain';
@@ -24,10 +25,14 @@ export interface HuntEngineMeta {
   roman: 'I' | 'II' | 'III';
   label: string;
   shortName: string;
+  gameId: 'living-arch' | 'evo-crush' | 'brain-blaster';
+  gameName: string;
+  gameDomain: string;
   chamberTitle: string;
   locationLabel: string;
   creedLine: string;
   lockedHint: string;
+  fieldClue: string;
   unlockedSummary: string;
   accentBorder: string;
   accentBadge: string;
@@ -38,17 +43,23 @@ export const HUNT_STATE_EVENT = 'unbrokenpress:hunt-doors-changed';
 
 export const UNBROKEN_HUNT_CONFIG = {
   storageKey: 'unbroken_hunt_doors',
-  // Replace these placeholder phrases with your exact secret key phrases (case-insensitive matching)
+  // Official Three Doors key phrases (case-insensitive, normalized spacing)
   phrases: {
-    heart: 'REPLACE-WITH-HEART-PHRASE',
-    hand: 'REPLACE-WITH-HAND-PHRASE',
-    brain: 'REPLACE-WITH-BRAIN-PHRASE',
+    heart: 'unbroken hearth',
+    hand: 'forged in iron',
+    brain: 'spark of reason',
   } as Record<HuntEngineId, string>,
-  // Replace these placeholder paths with your actual destination URLs on unbrokenpress.com
+  // Chamber destinations on unbrokenpress.com
   destinations: {
     heart: 'https://unbrokenpress.com/chamber-heart',
     hand: 'https://unbrokenpress.com/chamber-hand',
     brain: 'https://unbrokenpress.com/chamber-brain',
+  } as Record<HuntEngineId, string>,
+  // Cross-site direct-key handoff links used by living-arch.com, evocrush.com & brainsblaster.com
+  directKeyLinks: {
+    heart: `https://unbrokenpress.com/#key=${encodeURIComponent('unbroken hearth')}`,
+    hand: `https://unbrokenpress.com/#key=${encodeURIComponent('forged in iron')}`,
+    brain: `https://unbrokenpress.com/#key=${encodeURIComponent('spark of reason')}`,
   } as Record<HuntEngineId, string>,
 };
 
@@ -58,10 +69,15 @@ export const UNBROKEN_HUNT_ENGINES: HuntEngineMeta[] = [
     roman: 'I',
     label: 'Engine I • Heart',
     shortName: 'Heart',
+    gameId: 'living-arch',
+    gameName: 'The Living Arch™',
+    gameDomain: 'Living-Arch.com',
     chamberTitle: 'Chamber I — The Heart of the Mountain',
     locationLabel: 'Chainbreak · Shaft Seven Bedrock Conduit',
     creedLine: '«Lords build thrones. We hold the ceiling.»',
-    lockedHint: 'Seek the key phrase tied to the first World Engine beneath the Iron Ridge.',
+    lockedHint: 'Linked to The Living Arch™ (living-arch.com) and the first World Engine.',
+    fieldClue:
+      'Cold iron turns the World Engines, yet only what warms the home outlasts the siege. Look for the two words of an unbroken hearth.',
     unlockedSummary:
       'The bedrock seal of Engine I has yielded. You stand inside the Heart chamber beneath Chainbreak, where four outcasts became the living Fourth Chain.',
     accentBorder: 'border-amber-500/45',
@@ -73,10 +89,15 @@ export const UNBROKEN_HUNT_ENGINES: HuntEngineMeta[] = [
     roman: 'II',
     label: 'Engine II • Hand',
     shortName: 'Hand',
+    gameId: 'evo-crush',
+    gameName: "Mr. Green's Evo Crush",
+    gameDomain: 'EvoCrush.com',
     chamberTitle: "Chamber II — The Hand at Thunder's Anvil",
     locationLabel: 'The Sun-Shorn Waste · Northern Volcanic Forge',
     creedLine: '«No neck was forged for a collar.»',
-    lockedHint: 'Seek the key phrase forged along the Cold Iron Road and the northern sky-anvil.',
+    lockedHint: "Linked to Mr. Green's Evo Crush (evocrush.com) and the northern sky-anvil.",
+    fieldClue:
+      'Three words: shaped by fire and pressure at the anvil, inside the dark ridge metal—how enduring traits and strong steel are made.',
     unlockedSummary:
       "The iron collar of Engine II has broken open. You stand inside the Hand chamber of Thunder's Anvil, where grounded steel channels the storm.",
     accentBorder: 'border-orange-500/45',
@@ -88,10 +109,15 @@ export const UNBROKEN_HUNT_ENGINES: HuntEngineMeta[] = [
     roman: 'III',
     label: 'Engine III • Brain',
     shortName: 'Brain',
+    gameId: 'brain-blaster',
+    gameName: "Mr. Green's Brain Blaster™",
+    gameDomain: 'BrainsBlaster.com',
     chamberTitle: 'Chamber III — The Sunken Needle & Vault',
     locationLabel: 'Western Cypress Marshes · First-Age Memory Archive',
     creedLine: '«Memory runs deeper than stone.»',
-    lockedHint: 'Seek the key phrase hidden in the drowned western vaults and silver archive.',
+    lockedHint: "Linked to Mr. Green's Brain Blaster™ (brainsblaster.com) and the western vault.",
+    fieldClue:
+      'Three words: a bright flash of ignition, followed by "of", followed by the clear-headed thought that cuts through every myth and distractor.',
     unlockedSummary:
       'The obsidian seal of Engine III has parted. You stand inside the Brain chamber beneath the Sunken Needle, where First-Age memory endures.',
     accentBorder: 'border-sky-400/45',
@@ -102,6 +128,10 @@ export const UNBROKEN_HUNT_ENGINES: HuntEngineMeta[] = [
 
 export function getHuntEngineMeta(id: HuntEngineId): HuntEngineMeta {
   return UNBROKEN_HUNT_ENGINES.find((e) => e.id === id) || UNBROKEN_HUNT_ENGINES[0];
+}
+
+export function getHuntEngineForGame(gameId: string): HuntEngineMeta | null {
+  return UNBROKEN_HUNT_ENGINES.find((e) => e.gameId === gameId) || null;
 }
 
 export function normalizePhrase(value: unknown): string {
