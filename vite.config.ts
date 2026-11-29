@@ -96,12 +96,18 @@ export default defineConfig(() => {
               if (!slug) continue;
               const routeDir = path.join(distDir, slug);
               fs.mkdirSync(routeDir, {recursive: true});
-              const routeHtml = buildRouteHtml(
+              let routeHtml = buildRouteHtml(
                 baseHtml,
                 entry.title,
                 entry.description,
                 `${SITE_ORIGIN}${entry.path}`
               );
+              if (slug === 'learning') {
+                routeHtml = routeHtml.replace(
+                  'class="bg-[#0C0D10] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-100"',
+                  'class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-500/20 selection:text-slate-900"'
+                );
+              }
               fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
             }
 

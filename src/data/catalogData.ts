@@ -266,8 +266,9 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
     imprintName: 'Unbroken Learning',
     title: 'K–12 Science Flip-Books & POs',
     description:
-      'Reversible 2-in-1 Arizona Science & Math flip-books with 192-page Master Teacher’s Guides. School POs (15–25% off) & AZ ESA / ClassWallet eligible.',
-    metaLine: 'Grades 6–8 · Signed W-9 · 24-Hour Quotes',
+      'Reversible 2-in-1 Arizona Science & Math flip-books with 192-page Master Teacher’s Guides—funded via School POs (15–25% off), AZ ESA / ClassWallet, or DonorsChoose.',
+    metaLine:
+      'School POs (15–25% off) · AZ ESA / ClassWallet · DonorsChoose Eligible (Amazon Business)',
     accentClass: 'text-sky-400',
   },
   {

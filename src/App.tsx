@@ -285,7 +285,13 @@ export default function App() {
   const [activeComic, setActiveComic] = useState<ComicTitle | null>(null);
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
   const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
-  const [colorMode, setColorMode] = useState<ColorMode>(() => loadColorMode());
+  const [colorMode, setColorMode] = useState<ColorMode>(() => {
+    if (initialRoute.view === 'learning') {
+      const saved = loadColorMode('dark');
+      return saved === 'light' ? 'light' : 'dark';
+    }
+    return loadColorMode('unbroken');
+  });
 
   const isNativeLightView = activeView === 'learning';
   const isLightTheme =
@@ -298,11 +304,12 @@ export default function App() {
 
   useEffect(() => {
     const syncColorMode = () => {
-      setColorMode(loadColorMode());
+      const fallback: ColorMode = activeView === 'learning' ? 'dark' : 'unbroken';
+      setColorMode(loadColorMode(fallback));
     };
     window.addEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
     return () => window.removeEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
-  }, []);
+  }, [activeView]);
 
   // Upgrade any incoming legacy /#wing link (from old QR codes/emails) to its clean /wing path
   useEffect(() => {

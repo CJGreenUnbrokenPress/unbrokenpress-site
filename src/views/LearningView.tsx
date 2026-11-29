@@ -23,6 +23,7 @@ import {
 } from '../data/clankerColoringData';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
+import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 
 interface SavedLearningQuote {
@@ -230,13 +231,13 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
           <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-6">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-700">
-                <span>School &amp; District POs Accepted</span>
+                <span>School &amp; District POs (15–25% Off)</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>Signed W-9 Ready</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>15%–25% Bulk Discounts</span>
+                <span>Arizona ESA / ClassWallet</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>Arizona ESA / ClassWallet Friendly</span>
+                <span>DonorsChoose Eligible (Amazon Business)</span>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-slate-600">
@@ -255,12 +256,22 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   <span>Build Instant PO Quote</span>
                 </a>
                 <a
+                  href="#donorschoose-guide"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('donorschoose-guide')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-2 rounded-md border border-[#C99E4C] bg-[#FBF8F1] px-4 py-3 text-sm font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-[#F5EDD9] transition-colors"
+                >
+                  <span>Fund via DonorsChoose</span>
+                </a>
+                <a
                   href="#flip-simulator"
                   onClick={(e) => {
                     e.preventDefault();
                     document.getElementById('flip-simulator')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-slate-50 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-slate-50 transition-colors"
                 >
                   <span>Try 2-in-1 Flip Simulator</span>
                 </a>
@@ -830,7 +841,14 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 4. Institutional POs, Arizona ESA / ClassWallet & Instant Quote Calculator */}
+      {/* 4. Classroom Crowdfunding: DonorsChoose Guide (Amazon Business) */}
+      <DonorsChooseGuideSection
+        onJumpToDirectQuote={() => {
+          document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
+      {/* 5. Institutional POs, Arizona ESA / ClassWallet & Instant Quote Calculator */}
       <section id="quote-generator" className="py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">

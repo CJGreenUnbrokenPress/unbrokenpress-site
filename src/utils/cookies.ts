@@ -364,8 +364,8 @@ export function saveGamePersonalBest(
   return next;
 }
 
-export function loadColorMode(): ColorMode {
-  const raw = getStringCookie(COOKIE_NAMES.colorMode, 'unbroken');
+export function loadColorMode(defaultMode: ColorMode = 'unbroken'): ColorMode {
+  const raw = getStringCookie(COOKIE_NAMES.colorMode, '');
   if (
     raw === 'unbroken' ||
     raw === 'dark' ||
@@ -377,7 +377,7 @@ export function loadColorMode(): ColorMode {
   ) {
     return raw;
   }
-  return 'unbroken';
+  return defaultMode;
 }
 
 export function saveColorMode(mode: ColorMode): void {
