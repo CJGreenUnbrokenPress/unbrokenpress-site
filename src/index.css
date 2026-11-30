@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -459,4 +460,119 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
     filter: none !important;
     text-shadow: none !important;
   }
+
+  .sanctum-twilight-crimson,
+  .sanctum-twilight-cobalt,
+  .sanctum-armored-glass::before {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   THE THREE-ENGINE SANCTUM (#sanctum) — NOIR KINTSUGI PARLOR ATMOSPHERE
+   Strict WCAG 2.3.1 Safety: slow sinusoidal drifts (~0.06 Hz, strictly <3 Hz),
+   zero flashing/strobing, fully paused under .sanctum-calm or reduced motion.
+   ============================================================================ */
+@keyframes sanctum-crimson-sweep {
+  0% {
+    opacity: 0.24;
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translate3d(8%, 5%, 0) scale(1.06);
+  }
+  100% {
+    opacity: 0.24;
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+}
+
+@keyframes sanctum-cobalt-sweep {
+  0% {
+    opacity: 0.22;
+    transform: translate3d(5%, 3%, 0) scale(1.04);
+  }
+  50% {
+    opacity: 0.4;
+    transform: translate3d(-7%, -4%, 0) scale(0.98);
+  }
+  100% {
+    opacity: 0.22;
+    transform: translate3d(5%, 3%, 0) scale(1.04);
+  }
+}
+
+@keyframes sanctum-glass-glint {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.sanctum-twilight-crimson {
+  background: radial-gradient(
+    circle at 38% 36%,
+    rgba(190, 24, 48, 0.32) 0%,
+    rgba(136, 19, 55, 0.14) 42%,
+    transparent 72%
+  );
+  filter: blur(56px);
+  animation: sanctum-crimson-sweep 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sanctum-twilight-cobalt {
+  background: radial-gradient(
+    circle at 62% 60%,
+    rgba(37, 99, 235, 0.3) 0%,
+    rgba(30, 58, 138, 0.14) 44%,
+    transparent 72%
+  );
+  filter: blur(60px);
+  animation: sanctum-cobalt-sweep 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sanctum-venetian-blinds {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(4, 5, 8, 0.62) 0px,
+    rgba(4, 5, 8, 0.62) 8px,
+    rgba(255, 255, 255, 0.025) 8px,
+    rgba(255, 255, 255, 0.025) 14px,
+    rgba(4, 5, 8, 0.35) 14px,
+    rgba(4, 5, 8, 0.35) 26px
+  );
+}
+
+.sanctum-calm .sanctum-twilight-crimson,
+.sanctum-calm .sanctum-twilight-cobalt {
+  animation: none !important;
+  opacity: 0.14 !important;
+  transform: none !important;
+}
+
+.sanctum-armored-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(229, 184, 92, 0.06) 45%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(229, 184, 92, 0.05) 55%,
+    transparent 100%
+  );
+  width: 55%;
+  animation: sanctum-glass-glint 14s ease-in-out infinite;
+}
+
+.sanctum-calm .sanctum-armored-glass::before {
+  animation: none !important;
+  opacity: 0;
 }

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React from 'react';
 import { ArrowUpRight, Cookie } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
@@ -7,6 +8,7 @@ import { BrandMark } from './BrandMark';
 interface FooterProps {
   onNavigate: (view: ViewId) => void;
   onOpenCookiePrefs?: () => void;
+  onOpenSanctum?: () => void;
   isLightTheme: boolean;
   colorMode?: ColorMode;
 }
@@ -126,6 +128,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
 export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onOpenCookiePrefs,
+  onOpenSanctum,
   isLightTheme,
   colorMode = 'unbroken',
 }) => {
@@ -352,6 +355,27 @@ export const Footer: React.FC<FooterProps> = ({
                   <Cookie className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Cookie Preferences</span>
                 </button>
+              </>
+            )}
+            {onOpenSanctum && (
+              <>
+                <span aria-hidden="true" className="opacity-40">·</span>
+                <a
+                  href="#sanctum"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenSanctum();
+                  }}
+                  title="The Three Engines Sanctum"
+                  className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-medium transition-colors cursor-pointer ${
+                    isLightTheme
+                      ? 'border-amber-600/35 bg-amber-50/70 text-amber-900 hover:border-amber-700 hover:bg-amber-100'
+                      : 'border-amber-500/30 bg-amber-500/5 text-amber-300/85 hover:border-amber-400/70 hover:bg-amber-500/15 hover:text-amber-200'
+                  }`}
+                >
+                  <span aria-hidden="true">🗝️</span>
+                  <span>The Three Engines Sanctum</span>
+                </a>
               </>
             )}
           </div>

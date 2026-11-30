@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import { useCallback, useEffect, useState } from 'react';
 import {
   COMICS_CATALOG,
@@ -20,6 +21,7 @@ import { CookieConsent } from './components/CookieConsent';
 import { SillyModeOverlay } from './components/SillyModeOverlay';
 import { DustWindOverlay } from './components/DustWindOverlay';
 import { UnbrokenMineOverlay } from './components/UnbrokenMineOverlay';
+import { SanctumModal } from './components/SanctumModal';
 import {
   COOKIE_CHANGE_EVENT,
   ColorMode,
@@ -227,6 +229,11 @@ function resolveRouteString(
   };
 }
 
+function isSanctumHash(rawHash: string): boolean {
+  const normalized = rawHash.trim().toLowerCase();
+  return normalized === '#sanctum' || normalized === '#three-engines';
+}
+
 function parseLocationState(): ParsedRouteState {
   let code = '';
   if (window.location.search) {
@@ -237,6 +244,18 @@ function parseLocationState(): ParsedRouteState {
   const cleanPathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
   if (cleanPathname && cleanPathname.toLowerCase() !== 'index.html') {
     return resolveRouteString(cleanPathname, code, false);
+  }
+
+  // Zero-collision guardrail: #sanctum and #three-engines open only the Sanctum modal overlay
+  if (isSanctumHash(window.location.hash)) {
+    return {
+      view: 'home',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/',
+      fromLegacyHash: false,
+    };
   }
 
   // Backward compatibility for existing QR codes, emails & bookmarks using /#learning, /#vault, /#spill, etc.
@@ -307,6 +326,9 @@ export default function App() {
   const [activeComic, setActiveComic] = useState<ComicTitle | null>(null);
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
   const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
+  const [sanctumOpen, setSanctumOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isSanctumHash(window.location.hash) : false
+  );
   const [colorMode, setColorMode] = useState<ColorMode>(() => {
     if (initialRoute.view === 'learning') {
       const saved = loadColorMode('dark');
@@ -314,6 +336,28 @@ export default function App() {
     }
     return loadColorMode('unbroken');
   });
+
+  const openSanctum = useCallback(() => {
+    setSanctumOpen(true);
+    if (!isSanctumHash(window.location.hash)) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}#sanctum`
+      );
+    }
+  }, []);
+
+  const closeSanctum = useCallback(() => {
+    setSanctumOpen(false);
+    if (isSanctumHash(window.location.hash)) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}`
+      );
+    }
+  }, []);
 
   const isNativeLightView = activeView === 'learning';
   const isLightTheme =
@@ -376,6 +420,11 @@ export default function App() {
   // Keep browser history (Back/Forward) and legacy hash links synchronized with active view
   useEffect(() => {
     const handleLocationChange = () => {
+      if (isSanctumHash(window.location.hash)) {
+        setSanctumOpen(true);
+        return;
+      }
+      setSanctumOpen(false);
       if (handleDirectHuntKey()) return;
       const parsed = parseLocationState();
       if (parsed.fromLegacyHash) {
@@ -591,6 +640,7 @@ export default function App() {
       <Footer
         onNavigate={(v) => navigateTo(v)}
         onOpenCookiePrefs={() => setCookiePrefsOpen(true)}
+        onOpenSanctum={openSanctum}
         isLightTheme={isLightTheme}
         colorMode={colorMode}
       />
@@ -640,6 +690,7 @@ export default function App() {
         active={colorMode === 'unbroken'}
         onExitUnbroken={() => handleChangeColorMode('dark')}
       />
+      <SanctumModal isOpen={sanctumOpen} onClose={closeSanctum} />
     </div>
   );
 }

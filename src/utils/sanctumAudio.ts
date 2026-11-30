@@ -1,0 +1,250 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
+
+/**
+ * Procedural Web Audio antique music-box synthesis of Erik Satie's
+ * Gymnopédie No. 1 (1888 — Public Domain) layered with quiet vintage vinyl crackle.
+ * Strictly user-initiated (default muted) and cleanly disposed on mute/unmount.
+ */
+
+interface MeasureStep {
+  bass: number; // Hz
+  chord: number[]; // Hz
+  melody?: number; // Beat 2 melody note (Hz)
+  melodyBeat3?: number; // Optional Beat 3 melody note (Hz)
+}
+
+// Note frequencies (A4 = 440Hz, slightly warm antique music-box tuning)
+const N = {
+  D2: 73.42,
+  G2: 98.0,
+  A2: 110.0,
+  B2: 123.47,
+  F3: 185.0, // F#3
+  G3: 196.0,
+  A3: 220.0,
+  B3: 246.94,
+  Cs4: 277.18,
+  D4: 293.66,
+  E4: 329.63,
+  Fs4: 369.99,
+  A4: 440.0,
+  B4: 493.88,
+  Cs5: 554.37,
+  D5: 587.33,
+  E5: 659.25,
+  Fs5: 739.99,
+  G5: 783.99,
+  A5: 880.0,
+};
+
+// Opening 16 measures of Gymnopédie No. 1 (3/4 Lent et douloureux)
+const GYMNOPEDIE_MEASURES: MeasureStep[] = [
+  // Intro (4 bars)
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4] },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4] },
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4] },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4] },
+  // Melody phrase A
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4], melody: N.Fs5, melodyBeat3: N.A5 },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4], melody: N.G5, melodyBeat3: N.Fs5 },
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4], melody: N.Cs5, melodyBeat3: N.B4 },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4], melody: N.Cs5, melodyBeat3: N.D5 },
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4], melody: N.A4 },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4], melody: N.Fs4 },
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4] },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4] },
+  // Melody phrase B
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4], melody: N.Fs5, melodyBeat3: N.A5 },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4], melody: N.G5, melodyBeat3: N.Fs5 },
+  { bass: N.G2, chord: [N.B3, N.D4, N.Fs4], melody: N.Cs5, melodyBeat3: N.B4 },
+  { bass: N.D2, chord: [N.A3, N.Cs4, N.Fs4], melody: N.Cs5, melodyBeat3: N.D5 },
+];
+
+export class SanctumMusicBoxEngine {
+  private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private vinylSource: AudioBufferSourceNode | null = null;
+  private stepTimer: number | null = null;
+  private measureIndex = 0;
+  private beatIndex = 0;
+  private running = false;
+
+  public start(): void {
+    if (this.running || typeof window === 'undefined') return;
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const master = this.ctx.createGain();
+    master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.28, this.ctx.currentTime + 1.1);
+    master.connect(this.ctx.destination);
+    this.masterGain = master;
+
+    this.startVinylCrackle();
+    this.running = true;
+    this.measureIndex = 0;
+    this.beatIndex = 0;
+
+    // Gentle 3/4 waltz pulse (~74 BPM -> ~810ms per beat)
+    const tick = () => {
+      if (!this.running || !this.ctx || !this.masterGain) return;
+      const measure = GYMNOPEDIE_MEASURES[this.measureIndex % GYMNOPEDIE_MEASURES.length];
+      const now = this.ctx.currentTime + 0.03;
+
+      if (this.beatIndex === 0) {
+        // Beat 1: Soft low music-box comb bass tine
+        this.pluckTine(measure.bass * 2, now, 2.2, 0.16, true);
+      } else if (this.beatIndex === 1) {
+        // Beat 2: Arpeggiated gentle parlor chord + main melody bell
+        measure.chord.forEach((freq, idx) => {
+          this.pluckTine(freq, now + idx * 0.028, 1.85, 0.085, false);
+        });
+        if (measure.melody) {
+          this.pluckTine(measure.melody, now + 0.04, 2.35, 0.22, false);
+        }
+      } else {
+        // Beat 3: Optional trailing melody note
+        if (measure.melodyBeat3) {
+          this.pluckTine(measure.melodyBeat3, now + 0.02, 2.0, 0.19, false);
+        }
+      }
+
+      this.beatIndex += 1;
+      if (this.beatIndex >= 3) {
+        this.beatIndex = 0;
+        this.measureIndex = (this.measureIndex + 1) % GYMNOPEDIE_MEASURES.length;
+      }
+
+      this.stepTimer = window.setTimeout(tick, 820);
+    };
+
+    tick();
+  }
+
+  private pluckTine(
+    freq: number,
+    startTime: number,
+    decaySeconds: number,
+    peakGain: number,
+    isBass: boolean
+  ): void {
+    if (!this.ctx || !this.masterGain) return;
+
+    const oscFundamental = this.ctx.createOscillator();
+    const oscBell = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+    const bellEnv = this.ctx.createGain();
+
+    // Subtle vintage detune (+/- 1.5 cents) for haunting antique comb character
+    const detune = (Math.random() - 0.5) * 3;
+    oscFundamental.type = isBass ? 'triangle' : 'sine';
+    oscFundamental.frequency.setValueAtTime(freq, startTime);
+    oscFundamental.detune.setValueAtTime(detune, startTime);
+
+    // Metallic crystalline tine overtone
+    oscBell.type = 'sine';
+    oscBell.frequency.setValueAtTime(freq * (isBass ? 2 : 2.998), startTime);
+    oscBell.detune.setValueAtTime(-detune, startTime);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySeconds);
+
+    bellEnv.gain.setValueAtTime(0.0001, startTime);
+    bellEnv.gain.linearRampToValueAtTime(peakGain * (isBass ? 0.18 : 0.28), startTime + 0.006);
+    bellEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySeconds * 0.42);
+
+    oscFundamental.connect(env);
+    oscBell.connect(bellEnv);
+    env.connect(this.masterGain);
+    bellEnv.connect(this.masterGain);
+
+    oscFundamental.start(startTime);
+    oscBell.start(startTime);
+    oscFundamental.stop(startTime + decaySeconds + 0.05);
+    oscBell.stop(startTime + decaySeconds * 0.5 + 0.05);
+  }
+
+  private startVinylCrackle(): void {
+    if (!this.ctx || !this.masterGain) return;
+
+    const sampleRate = this.ctx.sampleRate;
+    const length = sampleRate * 4;
+    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // Warm dust hiss + sparse gentle vinyl pops
+    for (let i = 0; i < length; i++) {
+      let sample = (Math.random() * 2 - 1) * 0.012;
+      if (Math.random() < 0.00038) {
+        sample += (Math.random() * 2 - 1) * 0.34;
+      }
+      data[i] = sample;
+    }
+
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+
+    const bandpass = this.ctx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(1650, this.ctx.currentTime);
+    bandpass.Q.setValueAtTime(0.7, this.ctx.currentTime);
+
+    const crackleGain = this.ctx.createGain();
+    crackleGain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+
+    source.connect(bandpass);
+    bandpass.connect(crackleGain);
+    crackleGain.connect(this.masterGain);
+    source.start();
+
+    this.vinylSource = source;
+  }
+
+  public stop(): void {
+    this.running = false;
+    if (this.stepTimer !== null) {
+      window.clearTimeout(this.stepTimer);
+      this.stepTimer = null;
+    }
+    if (this.vinylSource) {
+      try {
+        this.vinylSource.stop();
+        this.vinylSource.disconnect();
+      } catch {
+        // Ignore already-stopped source
+      }
+      this.vinylSource = null;
+    }
+    if (this.masterGain && this.ctx) {
+      try {
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+        this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      } catch {
+        // Ignore fade-out cleanup error
+      }
+      this.masterGain = null;
+    }
+  }
+
+  public dispose(): void {
+    this.stop();
+    if (this.ctx && this.ctx.state !== 'closed') {
+      void this.ctx.close().catch(() => {});
+      this.ctx = null;
+    }
+  }
+}
