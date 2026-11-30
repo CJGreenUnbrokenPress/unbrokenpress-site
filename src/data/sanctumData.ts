@@ -56,7 +56,7 @@ export interface SanctumPortalTrail {
  * When populated, #sanctum fetches live stock via GET ?action=inventory and submits claims via POST.
  */
 export const SANCTUM_LEDGER_URL: string =
-  'https://script.google.com/macros/s/AKfycbzbMHLQP3AgjIlM2W31uI6mzwpGvFIw1CANBnd5oVJAIfduaSXxFTreSNnvsNmULacu/exec';
+  'https://script.google.com/macros/s/AKfycbx8GCWfhYY29AwJh_9duTpjNBhrj3BRfwU9EXNoxV29Gxs2Rof2ZMpN3miNLGEgRxZ5/exec';
 
 export const SANCTUM_STORAGE_KEY = 'unbroken_sanctum_v1';
 const LEGACY_SANCTUM_STORAGE_KEY = 'unbroken_sanctum_seals_v1';
