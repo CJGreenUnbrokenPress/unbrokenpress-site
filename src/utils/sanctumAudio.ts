@@ -373,6 +373,112 @@ export class SanctumMusicBoxEngine {
     });
   }
 
+  public playBrainSynapseChord(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.03;
+
+    // Crystalline cobalt synapse arpeggio chord (E3, B3, F#4, G#4, B4, E5, F#5)
+    const notes = [164.81, 246.94, 369.99, 415.3, 493.88, 659.25, 739.99];
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.24, now + 0.08);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+    master.connect(ctx.destination);
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const chime = ctx.createOscillator();
+      const env = ctx.createGain();
+      const onset = now + idx * 0.06;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, onset);
+      chime.type = 'triangle';
+      chime.frequency.setValueAtTime(freq * 2, onset);
+
+      env.gain.setValueAtTime(0.0001, onset);
+      env.gain.linearRampToValueAtTime(idx < 2 ? 0.17 : 0.12, onset + 0.025);
+      env.gain.exponentialRampToValueAtTime(0.0001, onset + 2.6);
+
+      const chimeGain = ctx.createGain();
+      chimeGain.gain.setValueAtTime(0.18, onset);
+
+      osc.connect(env);
+      chime.connect(chimeGain);
+      chimeGain.connect(env);
+      env.connect(master);
+
+      osc.start(onset);
+      chime.start(onset);
+      osc.stop(onset + 2.8);
+      chime.stop(onset + 2.8);
+    });
+  }
+
+  public playGrandTriadChord(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.04;
+
+    // Grand Kintsugi Three-Engine Triad bloom (C3 -> G3 -> D4 -> E4 -> G4 -> B4 -> D5 -> G5)
+    const notes = [130.81, 196.0, 293.66, 329.63, 392.0, 493.88, 587.33, 783.99];
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.26, now + 0.25);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 4.0);
+
+    const warmth = ctx.createBiquadFilter();
+    warmth.type = 'lowpass';
+    warmth.frequency.setValueAtTime(1400, now);
+    warmth.frequency.linearRampToValueAtTime(3200, now + 0.65);
+    warmth.frequency.exponentialRampToValueAtTime(1100, now + 3.8);
+
+    master.connect(warmth);
+    warmth.connect(ctx.destination);
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      const onset = now + idx * 0.075;
+      osc.type = idx < 3 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, onset);
+
+      env.gain.setValueAtTime(0.0001, onset);
+      env.gain.linearRampToValueAtTime(idx < 2 ? 0.2 : 0.13, onset + 0.09);
+      env.gain.exponentialRampToValueAtTime(0.0001, onset + 3.4);
+
+      osc.connect(env);
+      env.connect(master);
+      osc.start(onset);
+      osc.stop(onset + 3.6);
+    });
+  }
+
   public dispose(): void {
     this.stop();
     if (this.ctx && this.ctx.state !== 'closed') {

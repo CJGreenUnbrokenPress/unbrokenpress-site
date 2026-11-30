@@ -51,12 +51,12 @@ export interface SanctumPortalTrail {
 }
 
 /**
- * Wave 4 Google Apps Script `doPost` ledger endpoint hook.
- * Leave empty during preview mode to verify locally via Web Crypto SHA-256 digests.
- * When populated, `verifySanctumEngineKey` and `submitSanctumClaim` will POST JSON
- * payloads containing only SHA-256 hex digests and SKU IDs (zero plaintext secrets).
+ * Live Google Apps Script Web App endpoint for Wave 1 inventory & claim locking.
+ * Leave empty for Sandbox / Preview Verification Mode (Wave 1 stock counts 1-of-1 & 3-of-3).
+ * When populated, #sanctum fetches live stock via GET ?action=inventory and submits claims via POST.
  */
-export const SANCTUM_VERIFY_ENDPOINT = '';
+export const SANCTUM_LEDGER_URL: string =
+  'https://script.google.com/macros/s/AKfycbzChbTqpZt1Z7lpuS9QkidzkmcA9PGeR7RQIJZiFjpCt38wexDeMwfN1W2Jyn1HD1P7/exec';
 
 export const SANCTUM_STORAGE_KEY = 'unbroken_sanctum_v1';
 const LEGACY_SANCTUM_STORAGE_KEY = 'unbroken_sanctum_seals_v1';
@@ -333,6 +333,150 @@ export async function verifyMasterHandKey(
   };
 }
 
+export type BrainShardSlotId = 'slot1' | 'slot2' | 'slot3';
+
+export interface BrainShardSlotConfig {
+  id: BrainShardSlotId;
+  slotNumber: 1 | 2 | 3;
+  prefix: 'BRN1' | 'BRN2' | 'BRN3';
+  siteCode: 'bb' | 'ec' | 'la';
+  realmName: string;
+  url: string;
+  emoji: string;
+}
+
+export const BRAIN_SHARD_SLOTS: BrainShardSlotConfig[] = [
+  {
+    id: 'slot1',
+    slotNumber: 1,
+    prefix: 'BRN1',
+    siteCode: 'bb',
+    realmName: "Mr. Green's Brain Blaster",
+    url: 'https://brainsblaster.com',
+    emoji: '🚀',
+  },
+  {
+    id: 'slot2',
+    slotNumber: 2,
+    prefix: 'BRN2',
+    siteCode: 'ec',
+    realmName: "Mr. Green's Evo Crush",
+    url: 'https://evocrush.com',
+    emoji: '🧬',
+  },
+  {
+    id: 'slot3',
+    slotNumber: 3,
+    prefix: 'BRN3',
+    siteCode: 'la',
+    realmName: 'The Living Arch',
+    url: 'https://living-arch.com',
+    emoji: '🏛️',
+  },
+];
+
+const BRAIN_SHARD_REGEX = /^brn([123])-([a-z0-9]{4})-([0-9a-f]{8})$/;
+const MASTER_BRAIN_KEY_REGEX =
+  /^brain-([a-z0-9]{4})-([a-z0-9]{4})-([a-z0-9]{4})-([0-9a-f]{10})$/;
+
+export interface BrainShardValidation {
+  status: 'empty' | 'valid' | 'wrong-slot' | 'invalid';
+  payload?: string;
+  normalizedShard?: string;
+  detectedSlot?: number;
+}
+
+export async function verifyBrainShard(
+  slotId: BrainShardSlotId,
+  rawInput: string
+): Promise<BrainShardValidation> {
+  const cleaned = String(rawInput || '').trim().toLowerCase();
+  if (!cleaned) return { status: 'empty' };
+
+  const match = BRAIN_SHARD_REGEX.exec(cleaned);
+  if (!match) return { status: 'invalid' };
+
+  const [, slotStr, payload, seal] = match;
+  const detectedSlot = Number(slotStr);
+  const slotCfg = BRAIN_SHARD_SLOTS.find((s) => s.id === slotId);
+  if (!slotCfg) return { status: 'invalid' };
+
+  if (detectedSlot !== slotCfg.slotNumber) {
+    return { status: 'wrong-slot', detectedSlot };
+  }
+
+  const expected = (
+    await unbrokenSha256(`unbroken-brain-v1:${slotCfg.siteCode}:${payload}`)
+  ).slice(0, 8);
+
+  if (seal !== expected) {
+    return { status: 'invalid' };
+  }
+
+  return {
+    status: 'valid',
+    payload,
+    normalizedShard: `${slotCfg.prefix}-${payload.toUpperCase()}-${seal.toUpperCase()}`,
+  };
+}
+
+export async function forgeMasterBrainKey(
+  p1: string,
+  p2: string,
+  p3: string
+): Promise<string> {
+  const c1 = p1.trim().toLowerCase();
+  const c2 = p2.trim().toLowerCase();
+  const c3 = p3.trim().toLowerCase();
+  const masterSeal = (
+    await unbrokenSha256(`unbroken-master-brain-v1:${c1}:${c2}:${c3}`)
+  ).slice(0, 10);
+  return `BRAIN-${c1.toUpperCase()}-${c2.toUpperCase()}-${c3.toUpperCase()}-${masterSeal.toUpperCase()}`;
+}
+
+export interface MasterBrainKeyValidation {
+  valid: boolean;
+  normalizedKey?: string;
+  payloads?: [string, string, string];
+}
+
+export async function verifyMasterBrainKey(
+  rawInput: string
+): Promise<MasterBrainKeyValidation> {
+  const cleaned = String(rawInput || '').trim().toLowerCase();
+  const match = MASTER_BRAIN_KEY_REGEX.exec(cleaned);
+  if (!match) return { valid: false };
+
+  const [, p1, p2, p3, masterSeal] = match;
+  const expected = (
+    await unbrokenSha256(`unbroken-master-brain-v1:${p1}:${p2}:${p3}`)
+  ).slice(0, 10);
+
+  if (masterSeal !== expected) {
+    return { valid: false };
+  }
+
+  return {
+    valid: true,
+    normalizedKey: `BRAIN-${p1.toUpperCase()}-${p2.toUpperCase()}-${p3.toUpperCase()}-${masterSeal.toUpperCase()}`,
+    payloads: [p1, p2, p3],
+  };
+}
+
+/**
+ * Composite Grand Vault Proof Digest across all three Master Engine Keys.
+ */
+export async function computeGrandVaultProof(
+  heartKey: string,
+  handKey: string,
+  brainKey: string
+): Promise<string> {
+  const digest = await unbrokenSha256(
+    `unbroken-3engines-v1:${heartKey}:${handKey}:${brainKey}`
+  );
+  return digest.slice(0, 12).toUpperCase();
+}
+
 /**
  * Precomputed SHA-256 hex digests of normalized engine seals.
  * ZERO plaintext passphrases, BookFunnel URLs, or gift card codes exist in client code.
@@ -361,12 +505,32 @@ export interface SanctumHandShardsState {
   slot3: string;
 }
 
+export interface SanctumBrainShardsState {
+  slot1: string;
+  slot2: string;
+  slot3: string;
+}
+
+export interface SanctumRecordedClaim {
+  skuId: string;
+  skuTitle: string;
+  grandProof: string;
+  canonName: string;
+  claimedAt: string;
+  mode: 'live-ledger' | 'sandbox-preview';
+}
+
 export interface SanctumPersistedState {
   seals: SanctumSealState;
   heartShards: SanctumHeartShardsState;
   masterHeartKey: string | null;
   handShards: SanctumHandShardsState;
   masterHandKey: string | null;
+  brainShards: SanctumBrainShardsState;
+  masterBrainKey: string | null;
+  canonName: string;
+  claimedByProof: Record<string, SanctumRecordedClaim>;
+  sandboxStockOverrides: Record<string, number>;
 }
 
 const DEFAULT_PERSISTED_STATE: SanctumPersistedState = {
@@ -375,6 +539,11 @@ const DEFAULT_PERSISTED_STATE: SanctumPersistedState = {
   masterHeartKey: null,
   handShards: { slot1: '', slot2: '', slot3: '' },
   masterHandKey: null,
+  brainShards: { slot1: '', slot2: '', slot3: '' },
+  masterBrainKey: null,
+  canonName: '',
+  claimedByProof: {},
+  sandboxStockOverrides: {},
 };
 
 export function normalizeSanctumInput(value: string): string {
@@ -417,6 +586,24 @@ export function loadSanctumState(): SanctumPersistedState {
           typeof parsed.masterHandKey === 'string' && parsed.masterHandKey
             ? parsed.masterHandKey
             : null,
+        brainShards: {
+          slot1: typeof parsed.brainShards?.slot1 === 'string' ? parsed.brainShards.slot1 : '',
+          slot2: typeof parsed.brainShards?.slot2 === 'string' ? parsed.brainShards.slot2 : '',
+          slot3: typeof parsed.brainShards?.slot3 === 'string' ? parsed.brainShards.slot3 : '',
+        },
+        masterBrainKey:
+          typeof parsed.masterBrainKey === 'string' && parsed.masterBrainKey
+            ? parsed.masterBrainKey
+            : null,
+        canonName: typeof parsed.canonName === 'string' ? parsed.canonName : '',
+        claimedByProof:
+          parsed.claimedByProof && typeof parsed.claimedByProof === 'object'
+            ? parsed.claimedByProof
+            : {},
+        sandboxStockOverrides:
+          parsed.sandboxStockOverrides && typeof parsed.sandboxStockOverrides === 'object'
+            ? parsed.sandboxStockOverrides
+            : {},
       };
     }
 
@@ -458,9 +645,15 @@ export function saveSanctumSeals(seals: SanctumSealState): void {
 
 export interface SanctumVerifyResponse {
   valid: boolean;
-  mode: 'ledger' | 'local-sha256' | 'master-heart-key' | 'master-hand-key';
+  mode:
+    | 'ledger'
+    | 'local-sha256'
+    | 'master-heart-key'
+    | 'master-hand-key'
+    | 'master-brain-key';
   masterHeartKey?: string;
   masterHandKey?: string;
+  masterBrainKey?: string;
   error?: boolean;
 }
 
@@ -470,7 +663,7 @@ export async function verifySanctumEngineKey(
 ): Promise<SanctumVerifyResponse> {
   const normalized = normalizeSanctumInput(rawInput);
   if (!normalized) {
-    return { valid: false, mode: SANCTUM_VERIFY_ENDPOINT ? 'ledger' : 'local-sha256' };
+    return { valid: false, mode: SANCTUM_LEDGER_URL ? 'ledger' : 'local-sha256' };
   }
 
   // Allow returning players to paste a forged Master Heart Key directly into Socket 1
@@ -499,82 +692,184 @@ export async function verifySanctumEngineKey(
     return { valid: false, mode: 'master-hand-key' };
   }
 
-  const hash = await sha256Hex(normalized);
-
-  if (SANCTUM_VERIFY_ENDPOINT) {
-    try {
-      const response = await fetch(SANCTUM_VERIFY_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'verify_engine_key',
-          engine,
-          hash,
-        }),
-      });
-      if (!response.ok) {
-        return { valid: false, mode: 'ledger', error: true };
-      }
-      const data = (await response.json()) as { valid?: boolean };
-      return { valid: Boolean(data.valid), mode: 'ledger' };
-    } catch {
-      return { valid: false, mode: 'ledger', error: true };
+  // Allow returning players to paste a forged Master Brain Key directly into Socket 3
+  if (engine === 'brain' && MASTER_BRAIN_KEY_REGEX.test(normalized)) {
+    const masterCheck = await verifyMasterBrainKey(normalized);
+    if (masterCheck.valid && masterCheck.normalizedKey) {
+      return {
+        valid: true,
+        mode: 'master-brain-key',
+        masterBrainKey: masterCheck.normalizedKey,
+      };
     }
+    return { valid: false, mode: 'master-brain-key' };
   }
 
+  const hash = await sha256Hex(normalized);
   return {
     valid: hash === SANCTUM_KEY_HASHES[engine],
     mode: 'local-sha256',
   };
 }
 
-export interface SanctumClaimResult {
-  submitted: boolean;
-  mode: 'ledger' | 'preview-ready';
-  referenceCode: string;
+export interface SanctumShippingAddress {
+  recipientName: string;
+  street1: string;
+  street2: string;
+  city: string;
+  state: string;
+  zip: string;
 }
 
-export async function submitSanctumClaimPreview(
-  skuId: string,
-  ledgerName: string,
-  email: string
-): Promise<SanctumClaimResult> {
-  const cleanName = ledgerName.trim();
-  const cleanEmail = email.trim();
-  const receiptSeed = `${skuId}:${cleanName}:${Date.now()}`;
-  const digest = await sha256Hex(receiptSeed);
-  const referenceCode = `VB-${digest.slice(0, 8).toUpperCase()}`;
+export interface SanctumLiveClaimPayload {
+  action: 'claim';
+  skuId: string;
+  skuTitle: string;
+  heartKey: string;
+  handKey: string;
+  brainKey: string;
+  grandProof: string;
+  email: string;
+  canonName: string;
+  shippingAddress: SanctumShippingAddress | null;
+  lang: SanctumLang;
+}
 
-  if (SANCTUM_VERIFY_ENDPOINT) {
+export interface SanctumClaimResult {
+  submitted: boolean;
+  mode: 'live-ledger' | 'sandbox-preview';
+  referenceCode: string;
+  remaining?: number;
+  errorMessage?: string;
+}
+
+/**
+ * Fetch live remaining inventory from Google Apps Script when SANCTUM_LEDGER_URL is configured.
+ * Returns null in Sandbox / Preview mode (or on transient network fallback).
+ */
+export async function fetchLiveSanctumInventory(): Promise<Record<string, number> | null> {
+  if (!SANCTUM_LEDGER_URL) return null;
+  try {
+    const sep = SANCTUM_LEDGER_URL.includes('?') ? '&' : '?';
+    const res = await fetch(`${SANCTUM_LEDGER_URL}${sep}action=inventory`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as unknown;
+
+    const skuCodeToId = new Map<string, string>(
+      SANCTUM_TREASURES.map((item) => [item.skuCode.toUpperCase(), item.id])
+    );
+    const resolveKey = (rawKey: string): string => {
+      const trimmed = rawKey.trim();
+      return skuCodeToId.get(trimmed.toUpperCase()) || trimmed;
+    };
+
+    const map: Record<string, number> = {};
+    if (data && typeof data === 'object') {
+      const obj = data as Record<string, unknown>;
+      const source =
+        (obj.inventory && typeof obj.inventory === 'object' && obj.inventory) ||
+        (obj.stock && typeof obj.stock === 'object' && obj.stock) ||
+        (obj.items && typeof obj.items === 'object' && obj.items) ||
+        (obj.skus && typeof obj.skus === 'object' && obj.skus) ||
+        obj;
+
+      if (Array.isArray(source)) {
+        source.forEach((row) => {
+          if (row && typeof row === 'object') {
+            const r = row as Record<string, unknown>;
+            const rawId = String(r.skuId || r.id || r.skuCode || r.sku || '');
+            const rem = Number(r.remaining ?? r.remainingStock ?? r.stock);
+            if (rawId && Number.isFinite(rem)) {
+              map[resolveKey(rawId)] = Math.max(0, rem);
+            }
+          }
+        });
+      } else {
+        Object.entries(source as Record<string, unknown>).forEach(([k, v]) => {
+          const rem =
+            typeof v === 'number'
+              ? v
+              : v && typeof v === 'object'
+                ? Number(
+                    (v as Record<string, unknown>).remaining ??
+                      (v as Record<string, unknown>).remainingStock ??
+                      (v as Record<string, unknown>).stock
+                  )
+                : NaN;
+          if (Number.isFinite(rem)) {
+            map[resolveKey(k)] = Math.max(0, rem);
+          }
+        });
+      }
+    }
+    return Object.keys(map).length > 0 ? map : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Submit a Vault Breaker treasure claim to Google Apps Script (text/plain;charset=utf-8 for clean CORS)
+ * or simulate atomic stock decrement in Sandbox / Preview Verification Mode when SANCTUM_LEDGER_URL is empty.
+ */
+export async function submitSanctumLiveClaim(
+  payload: SanctumLiveClaimPayload
+): Promise<SanctumClaimResult> {
+  const referenceCode = `UNBROKEN-3E-${payload.grandProof}`;
+
+  if (SANCTUM_LEDGER_URL) {
     try {
-      const response = await fetch(SANCTUM_VERIFY_ENDPOINT, {
+      const response = await fetch(SANCTUM_LEDGER_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'claim_vault_sku',
-          skuId,
-          ledgerName: cleanName,
-          email: cleanEmail,
-          referenceCode,
-        }),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
       });
+      if (!response.ok) {
+        return {
+          submitted: false,
+          mode: 'live-ledger',
+          referenceCode,
+          errorMessage: 'Ledger returned an error response.',
+        };
+      }
+      const data = (await response.json()) as {
+        ok?: boolean;
+        success?: boolean;
+        remaining?: number;
+        error?: string;
+        message?: string;
+      };
+      const ok = Boolean(data.ok ?? data.success ?? true);
+      if (!ok) {
+        return {
+          submitted: false,
+          mode: 'live-ledger',
+          referenceCode,
+          errorMessage: data.error || data.message || 'Claim could not be locked.',
+        };
+      }
       return {
-        submitted: response.ok,
-        mode: 'ledger',
+        submitted: true,
+        mode: 'live-ledger',
         referenceCode,
+        remaining: typeof data.remaining === 'number' ? Math.max(0, data.remaining) : undefined,
       };
     } catch {
       return {
         submitted: false,
-        mode: 'ledger',
+        mode: 'live-ledger',
         referenceCode,
+        errorMessage: 'Unable to reach live ledger endpoint.',
       };
     }
   }
 
   return {
     submitted: true,
-    mode: 'preview-ready',
+    mode: 'sandbox-preview',
     referenceCode,
   };
 }

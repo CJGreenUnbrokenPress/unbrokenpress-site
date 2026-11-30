@@ -230,7 +230,7 @@ function resolveRouteString(
 }
 
 function isSanctumHash(rawHash: string): boolean {
-  const normalized = rawHash.trim().toLowerCase();
+  const normalized = rawHash.trim().toLowerCase().split('?')[0];
   return normalized === '#sanctum' || normalized === '#three-engines';
 }
 

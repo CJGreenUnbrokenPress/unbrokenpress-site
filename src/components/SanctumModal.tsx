@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Award,
   BookOpen,
+  Brain,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -11,10 +12,13 @@ import {
   Crown,
   ExternalLink,
   Flame,
+  FlaskConical,
+  Globe,
   Hammer,
   Headphones,
   KeyRound,
   Lock,
+  MapPin,
   Moon,
   ShieldCheck,
   Sparkles,
@@ -24,14 +28,18 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BrainShardSlotId,
+  computeGrandVaultProof,
+  fetchLiveSanctumInventory,
   HandShardSlotId,
   HeartShardSlotId,
   loadSanctumState,
   SANCTUM_COPY,
+  SANCTUM_LEDGER_URL,
   SANCTUM_PORTAL_TRAILS,
-  SANCTUM_TOTAL_CLAIMS,
   SANCTUM_TOTAL_SKUS,
   SANCTUM_TREASURES,
+  SanctumBrainShardsState,
   SanctumClaimResult,
   SanctumEngineId,
   SanctumFilterId,
@@ -40,9 +48,10 @@ import {
   SanctumLang,
   SanctumPersistedState,
   SanctumShelfCategory,
+  SanctumShippingAddress,
   SanctumTreasureSku,
   saveSanctumState,
-  submitSanctumClaimPreview,
+  submitSanctumLiveClaim,
   verifySanctumEngineKey,
 } from '../data/sanctumData';
 import { SanctumMusicBoxEngine } from '../utils/sanctumAudio';
@@ -51,6 +60,9 @@ import { HeartForgeDrawer } from './HeartForgeDrawer';
 import { HeartScrollReward } from './HeartScrollReward';
 import { HandForgeDrawer } from './HandForgeDrawer';
 import { HandScrollReward } from './HandScrollReward';
+import { BrainForgeDrawer } from './BrainForgeDrawer';
+import { BrainScrollReward } from './BrainScrollReward';
+import { VaultBreakerTrophyGenerator } from './VaultBreakerTrophyGenerator';
 
 interface SanctumModalProps {
   isOpen: boolean;
@@ -100,13 +112,33 @@ const ENGINE_META: Record<
   },
   brain: {
     emoji: '🧠',
-    borderLocked: 'border-blue-500/40 hover:border-blue-400/70',
-    borderUnlocked: 'border-amber-400/80 shadow-[0_0_24px_rgba(59,130,246,0.2)]',
+    borderLocked: 'border-sky-500/45 hover:border-amber-400/75',
+    borderUnlocked:
+      'border-sky-400/95 bg-gradient-to-b from-[#0A192F]/95 to-[#0B0E14]/95 shadow-[0_0_28px_rgba(56,189,248,0.28),0_0_16px_rgba(245,184,65,0.18)]',
     accentText: 'text-sky-300',
-    buttonBg: 'bg-blue-700/90 hover:bg-blue-600 text-blue-50',
-    emblemBg: 'bg-blue-950/80 border-blue-400/45',
+    buttonBg: 'bg-sky-600/90 hover:bg-sky-500 text-white',
+    emblemBg: 'bg-sky-950/80 border-sky-400/45',
   },
 };
+
+const EMPTY_SHIPPING: SanctumShippingAddress = {
+  recipientName: '',
+  street1: '',
+  street2: '',
+  city: '',
+  state: '',
+  zip: '',
+};
+
+function readVerifyProofFromHash(): string | null {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash || '';
+  const queryIndex = hash.indexOf('?');
+  if (queryIndex === -1) return null;
+  const params = new URLSearchParams(hash.slice(queryIndex + 1));
+  const raw = (params.get('verify') || '').trim().toUpperCase();
+  return /^[A-F0-9]{8,24}$/.test(raw) ? raw : null;
+}
 
 export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) => {
   const [lang, setLang] = useState<SanctumLang>('en');
@@ -125,13 +157,27 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           masterHeartKey: null,
           handShards: { slot1: '', slot2: '', slot3: '' },
           masterHandKey: null,
+          brainShards: { slot1: '', slot2: '', slot3: '' },
+          masterBrainKey: null,
+          canonName: '',
+          claimedByProof: {},
+          sandboxStockOverrides: {},
         }
       : loadSanctumState()
   );
 
-  const [activeForgeDrawer, setActiveForgeDrawer] = useState<'heart' | 'hand' | null>(null);
+  const [activeForgeDrawer, setActiveForgeDrawer] = useState<'heart' | 'hand' | 'brain' | null>(
+    null
+  );
   const [heartFusing, setHeartFusing] = useState<boolean>(false);
   const [handFusing, setHandFusing] = useState<boolean>(false);
+  const [brainFusing, setBrainFusing] = useState<boolean>(false);
+  const [grandUnlocking, setGrandUnlocking] = useState<boolean>(false);
+  const [grandProof, setGrandProof] = useState<string>('');
+  const [verifiedHashProof, setVerifiedHashProof] = useState<string | null>(null);
+
+  const [liveStock, setLiveStock] = useState<Record<string, number> | null>(null);
+  const [inventoryLoading, setInventoryLoading] = useState<boolean>(false);
 
   const [inputs, setInputs] = useState<Record<SanctumEngineId, string>>({
     heart: '',
@@ -154,18 +200,37 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   const [selectedSku, setSelectedSku] = useState<SanctumTreasureSku | null>(null);
   const [claimName, setClaimName] = useState<string>('');
   const [claimEmail, setClaimEmail] = useState<string>('');
+  const [shipping, setShipping] = useState<SanctumShippingAddress>(EMPTY_SHIPPING);
   const [claimSubmitting, setClaimSubmitting] = useState<boolean>(false);
+  const [claimError, setClaimError] = useState<string>('');
   const [claimResult, setClaimResult] = useState<SanctumClaimResult | null>(null);
 
   const audioEngineRef = useRef<SanctumMusicBoxEngine | null>(null);
   const heartFusionTimerRef = useRef<number | null>(null);
   const handFusionTimerRef = useRef<number | null>(null);
-  const copy = SANCTUM_COPY[lang];
-  const { seals, heartShards, masterHeartKey, handShards, masterHandKey } = persisted;
+  const brainFusionTimerRef = useRef<number | null>(null);
+  const grandUnlockTimerRef = useRef<number | null>(null);
+  const prevAllThreeRef = useRef<boolean>(false);
 
+  const copy = SANCTUM_COPY[lang];
+  const {
+    seals,
+    heartShards,
+    masterHeartKey,
+    handShards,
+    masterHandKey,
+    brainShards,
+    masterBrainKey,
+    canonName,
+    claimedByProof,
+    sandboxStockOverrides,
+  } = persisted;
+
+  const isLiveLedgerMode = Boolean(SANCTUM_LEDGER_URL);
   const unlockedCount =
     (seals.heart ? 1 : 0) + (seals.hand ? 1 : 0) + (seals.brain ? 1 : 0);
   const allThreeUnlocked = unlockedCount === 3;
+  const existingClaimForProof = grandProof ? claimedByProof[grandProof] : undefined;
 
   const updatePersisted = useCallback(
     (updater: (prev: SanctumPersistedState) => SanctumPersistedState) => {
@@ -218,6 +283,102 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     }
   }, [audioExplicitlyMuted, calmLights]);
 
+  const triggerBrainFusionCelebration = useCallback(() => {
+    if (!calmLights) {
+      setBrainFusing(true);
+      if (brainFusionTimerRef.current !== null) {
+        window.clearTimeout(brainFusionTimerRef.current);
+      }
+      brainFusionTimerRef.current = window.setTimeout(() => {
+        setBrainFusing(false);
+        brainFusionTimerRef.current = null;
+      }, 2400);
+    }
+
+    if (!audioExplicitlyMuted) {
+      if (!audioEngineRef.current) {
+        audioEngineRef.current = new SanctumMusicBoxEngine();
+      }
+      audioEngineRef.current.playBrainSynapseChord();
+    }
+  }, [audioExplicitlyMuted, calmLights]);
+
+  const triggerGrandUnlockCeremony = useCallback(() => {
+    if (!calmLights) {
+      setGrandUnlocking(true);
+      if (grandUnlockTimerRef.current !== null) {
+        window.clearTimeout(grandUnlockTimerRef.current);
+      }
+      grandUnlockTimerRef.current = window.setTimeout(() => {
+        setGrandUnlocking(false);
+        grandUnlockTimerRef.current = null;
+      }, 2800);
+    }
+
+    if (!audioExplicitlyMuted) {
+      if (!audioEngineRef.current) {
+        audioEngineRef.current = new SanctumMusicBoxEngine();
+      }
+      audioEngineRef.current.playGrandTriadChord();
+    }
+  }, [audioExplicitlyMuted, calmLights]);
+
+  // Compute composite Grand Vault Proof whenever all 3 engines are unlocked
+  useEffect(() => {
+    let cancelled = false;
+    if (!allThreeUnlocked) {
+      setGrandProof('');
+      prevAllThreeRef.current = false;
+      return;
+    }
+
+    const heartSource = masterHeartKey || 'HEART-SEAL';
+    const handSource = masterHandKey || 'HAND-SEAL';
+    const brainSource = masterBrainKey || 'BRAIN-SEAL';
+
+    computeGrandVaultProof(heartSource, handSource, brainSource).then((digest) => {
+      if (!cancelled) {
+        setGrandProof(digest);
+      }
+    });
+
+    if (!prevAllThreeRef.current && isOpen) {
+      triggerGrandUnlockCeremony();
+    }
+    prevAllThreeRef.current = true;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    allThreeUnlocked,
+    isOpen,
+    masterBrainKey,
+    masterHandKey,
+    masterHeartKey,
+    triggerGrandUnlockCeremony,
+  ]);
+
+  // Read optional ?verify=<PROOF> from scanned Trophy QR code & hydrate live Apps Script inventory
+  useEffect(() => {
+    if (!isOpen) return;
+    setVerifiedHashProof(readVerifyProofFromHash());
+
+    if (!SANCTUM_LEDGER_URL) return;
+    let cancelled = false;
+    setInventoryLoading(true);
+    fetchLiveSanctumInventory().then((inv) => {
+      if (!cancelled) {
+        if (inv) setLiveStock(inv);
+        setInventoryLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
   // Manage body scroll lock and Escape key dismissal while modal is open
   useEffect(() => {
     if (!isOpen) return;
@@ -229,6 +390,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         if (selectedSku) {
           setSelectedSku(null);
           setClaimResult(null);
+          setClaimError('');
         } else {
           onClose();
         }
@@ -259,6 +421,12 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       }
       if (handFusionTimerRef.current !== null) {
         window.clearTimeout(handFusionTimerRef.current);
+      }
+      if (brainFusionTimerRef.current !== null) {
+        window.clearTimeout(brainFusionTimerRef.current);
+      }
+      if (grandUnlockTimerRef.current !== null) {
+        window.clearTimeout(grandUnlockTimerRef.current);
       }
       if (audioEngineRef.current) {
         audioEngineRef.current.dispose();
@@ -360,6 +528,54 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     [lang, triggerHandFusionCelebration, updatePersisted]
   );
 
+  const handleBrainShardValidChange = useCallback(
+    (slotId: BrainShardSlotId, normalizedShard: string) => {
+      updatePersisted((prev) => {
+        const nextShards: SanctumBrainShardsState = {
+          ...prev.brainShards,
+          [slotId]: normalizedShard,
+        };
+        return {
+          ...prev,
+          brainShards: nextShards,
+        };
+      });
+    },
+    [updatePersisted]
+  );
+
+  const handleForgeMasterBrainSuccess = useCallback(
+    (mintedMasterKey: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        seals: { ...prev.seals, brain: true },
+        masterBrainKey: mintedMasterKey,
+      }));
+      setFeedback((prev) => ({
+        ...prev,
+        brain: {
+          kind: 'ok',
+          text:
+            lang === 'en'
+              ? "Master Brain Key forged! Sub-Vault III Room C105 Architect's Scroll unlocked below."
+              : '¡Llave Maestra de la Mente forjada! Pergamino de la Sub-Bóveda III desbloqueado abajo.',
+        },
+      }));
+      triggerBrainFusionCelebration();
+    },
+    [lang, triggerBrainFusionCelebration, updatePersisted]
+  );
+
+  const handleCanonNameChange = useCallback(
+    (nextName: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        canonName: nextName,
+      }));
+    },
+    [updatePersisted]
+  );
+
   const handleVerifyEngine = useCallback(
     async (engine: SanctumEngineId, e: React.FormEvent) => {
       e.preventDefault();
@@ -391,6 +607,10 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
             engine === 'hand' && result.masterHandKey
               ? result.masterHandKey
               : prev.masterHandKey,
+          masterBrainKey:
+            engine === 'brain' && result.masterBrainKey
+              ? result.masterBrainKey
+              : prev.masterBrainKey,
         }));
         setInputs((prev) => ({ ...prev, [engine]: '' }));
         setFeedback((prev) => ({
@@ -406,13 +626,19 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                   ? lang === 'en'
                     ? 'Master Hand Key re-verified! Hand Engine Seal unlocked.'
                     : '¡Llave Maestra de la Mano verificada! Sello del Motor de la Mano abierto.'
-                  : socketCopy.successMsg,
+                  : engine === 'brain' && result.mode === 'master-brain-key'
+                    ? lang === 'en'
+                      ? 'Master Brain Key re-verified! Brain Engine Seal unlocked.'
+                      : '¡Llave Maestra de la Mente verificada! Sello del Motor del Cerebro abierto.'
+                    : socketCopy.successMsg,
           },
         }));
         if (engine === 'heart') {
           triggerHeartFusionCelebration();
         } else if (engine === 'hand') {
           triggerHandFusionCelebration();
+        } else if (engine === 'brain') {
+          triggerBrainFusionCelebration();
         }
       } else {
         setFeedback((prev) => ({
@@ -424,11 +650,30 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     [
       inputs,
       lang,
+      triggerBrainFusionCelebration,
       triggerHandFusionCelebration,
       triggerHeartFusionCelebration,
       updatePersisted,
       verifying,
     ]
+  );
+
+  const getSkuRemaining = useCallback(
+    (sku: SanctumTreasureSku): number => {
+      if (liveStock && typeof liveStock[sku.id] === 'number') {
+        return Math.max(0, liveStock[sku.id]);
+      }
+      if (typeof sandboxStockOverrides[sku.id] === 'number') {
+        return Math.max(0, sandboxStockOverrides[sku.id]);
+      }
+      return sku.remainingStock;
+    },
+    [liveStock, sandboxStockOverrides]
+  );
+
+  const totalRemainingClaims = useMemo(
+    () => SANCTUM_TREASURES.reduce((acc, item) => acc + getSkuRemaining(item), 0),
+    [getSkuRemaining]
   );
 
   const filteredTreasures = useMemo(() => {
@@ -467,12 +712,116 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     return groups;
   }, [filteredTreasures]);
 
-  const handleStageClaim = async (e: React.FormEvent) => {
+  const handleOpenClaimDrawer = useCallback(
+    (sku: SanctumTreasureSku) => {
+      setSelectedSku(sku);
+      setClaimName(canonName);
+      setClaimEmail('');
+      setShipping(EMPTY_SHIPPING);
+      setClaimError('');
+      setClaimResult(null);
+    },
+    [canonName]
+  );
+
+  const handleSubmitClaim = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSku || claimSubmitting) return;
+    if (!selectedSku || claimSubmitting || !allThreeUnlocked || !grandProof) return;
+
+    const currentRemaining = getSkuRemaining(selectedSku);
+    if (currentRemaining <= 0) {
+      setClaimError(
+        lang === 'en'
+          ? 'This treasure has already been claimed in Wave 1. Please choose another item.'
+          : 'Este tesoro ya fue reclamado en la Fase 1. Por favor elige otro artículo.'
+      );
+      return;
+    }
+
+    if (existingClaimForProof) {
+      setClaimError(
+        lang === 'en'
+          ? 'This 3-Key set has already locked its 1 Wave 1 treasure claim.'
+          : 'Este conjunto de 3 llaves ya registró su único reclamo de la Fase 1.'
+      );
+      return;
+    }
+
+    const requiresUsShipping = selectedSku.fulfillment === 'us-shipping';
+    const shippingAddress: SanctumShippingAddress | null = requiresUsShipping
+      ? {
+          recipientName: shipping.recipientName.trim(),
+          street1: shipping.street1.trim(),
+          street2: shipping.street2.trim(),
+          city: shipping.city.trim(),
+          state: shipping.state.trim().toUpperCase(),
+          zip: shipping.zip.trim(),
+        }
+      : null;
+
     setClaimSubmitting(true);
-    const result = await submitSanctumClaimPreview(selectedSku.id, claimName, claimEmail);
+    setClaimError('');
+
+    const result = await submitSanctumLiveClaim({
+      action: 'claim',
+      skuId: selectedSku.id,
+      skuTitle: selectedSku.title.en,
+      heartKey: masterHeartKey || 'HEART-SEAL',
+      handKey: masterHandKey || 'HAND-SEAL',
+      brainKey: masterBrainKey || 'BRAIN-SEAL',
+      grandProof,
+      email: claimEmail.trim(),
+      canonName: claimName.trim(),
+      shippingAddress,
+      lang,
+    });
+
     setClaimSubmitting(false);
+
+    if (!result.submitted) {
+      setClaimError(
+        result.errorMessage ||
+          (lang === 'en'
+            ? 'Unable to lock your claim right now. Please try again.'
+            : 'No se pudo registrar tu reclamo ahora. Inténtalo de nuevo.')
+      );
+      return;
+    }
+
+    const nextRemaining =
+      typeof result.remaining === 'number'
+        ? Math.max(0, result.remaining)
+        : Math.max(0, currentRemaining - 1);
+
+    if (isLiveLedgerMode) {
+      setLiveStock((prev) => ({
+        ...(prev || {}),
+        [selectedSku.id]: nextRemaining,
+      }));
+    }
+
+    updatePersisted((prev) => ({
+      ...prev,
+      canonName: claimName.trim() || prev.canonName,
+      claimedByProof: {
+        ...prev.claimedByProof,
+        [grandProof]: {
+          skuId: selectedSku.id,
+          skuTitle: selectedSku.title[lang],
+          grandProof,
+          canonName: claimName.trim() || prev.canonName,
+          claimedAt: new Date().toISOString(),
+          mode: result.mode,
+        },
+      },
+      sandboxStockOverrides: isLiveLedgerMode
+        ? prev.sandboxStockOverrides
+        : {
+            ...prev.sandboxStockOverrides,
+            [selectedSku.id]: nextRemaining,
+          },
+    }));
+
     setClaimResult(result);
   };
 
@@ -716,10 +1065,48 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                 |
               </span>
               <span className="font-mono text-zinc-300 tabular-nums">
-                {SANCTUM_TOTAL_SKUS} SKUs · {SANCTUM_TOTAL_CLAIMS}{' '}
-                {lang === 'en' ? 'Live Claims' : 'Reclamos'}
+                {SANCTUM_TOTAL_SKUS} SKUs · {totalRemainingClaims}{' '}
+                {lang === 'en' ? 'Wave 1 Claims Remaining' : 'Reclamos Fase 1 Disponibles'}
+              </span>
+              <span aria-hidden="true" className="text-zinc-600">
+                |
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
+                  isLiveLedgerMode ? 'text-emerald-300' : 'text-sky-300'
+                }`}
+              >
+                <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                {isLiveLedgerMode
+                  ? inventoryLoading
+                    ? lang === 'en'
+                      ? 'Syncing Live Ledger…'
+                      : 'Sincronizando Registro…'
+                    : lang === 'en'
+                      ? 'Live Apps Script Ledger'
+                      : 'Registro en Vivo Activo'
+                  : lang === 'en'
+                    ? 'Sandbox / Preview Verification Mode'
+                    : 'Modo Sandbox / Vista Previa de Verificación'}
               </span>
             </div>
+
+            {/* Scanned Trophy QR Code Archival Verification Notice */}
+            {verifiedHashProof && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded border border-emerald-400/45 bg-emerald-950/35 px-3.5 py-2 text-xs text-emerald-100">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? `QR Trophy Proof Detected: UNBROKEN-3E-${verifiedHashProof}`
+                    : `Prueba de Trofeo QR Detectada: UNBROKEN-3E-${verifiedHashProof}`}
+                </span>
+                {grandProof && grandProof === verifiedHashProof && (
+                  <span className="rounded border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-200 uppercase">
+                    {lang === 'en' ? 'Matches This Browser Vault' : 'Coincide con Esta Bóveda'}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Corner Vintage B&W CRT TV (100% Procedural Canvas Skeleton Dance) */}
@@ -753,27 +1140,20 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
               const fb = feedback[engine];
               const isHeart = engine === 'heart';
               const isHand = engine === 'hand';
-              const isExpandable = isHeart || isHand;
-              const isDrawerOpen =
-                (isHeart && activeForgeDrawer === 'heart') ||
-                (isHand && activeForgeDrawer === 'hand');
+              const isBrain = engine === 'brain';
+              const isDrawerOpen = activeForgeDrawer === engine;
 
               return (
                 <div
                   key={engine}
-                  onClick={
-                    isExpandable
-                      ? () =>
-                          setActiveForgeDrawer((curr) =>
-                            curr === engine ? null : (engine as 'heart' | 'hand')
-                          )
-                      : undefined
+                  onClick={() =>
+                    setActiveForgeDrawer((curr) => (curr === engine ? null : engine))
                   }
-                  className={`relative flex flex-col justify-between overflow-hidden rounded-md border bg-[#0C0E13]/92 p-5 transition-all ${
+                  className={`relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-md border bg-[#0C0E13]/92 p-5 transition-all ${
                     isUnlocked ? meta.borderUnlocked : meta.borderLocked
-                  } ${isExpandable ? 'cursor-pointer' : ''} ${
-                    isHeart && heartFusing ? 'sanctum-kintsugi-fusion' : ''
-                  } ${isHand && handFusing ? 'sanctum-anvil-fusion' : ''}`}
+                  } ${isHeart && heartFusing ? 'sanctum-kintsugi-fusion' : ''} ${
+                    isHand && handFusing ? 'sanctum-anvil-fusion' : ''
+                  } ${isBrain && brainFusing ? 'sanctum-brain-fusion' : ''}`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -830,7 +1210,16 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                       </div>
                     )}
 
-                    {/* Direct Input Form (Socket 1 accepts HEART-…, Socket 2 accepts HAND-…) */}
+                    {/* Permanent Brain Unlock Ribbon on Socket 3 */}
+                    {isBrain && isUnlocked && (
+                      <div className="mt-3 rounded border border-sky-400/70 bg-sky-500/20 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-sky-200 uppercase">
+                        {lang === 'en'
+                          ? `🧠 BRAIN ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
+                          : `🧠 MOTOR DEL CEREBRO DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
+                      </div>
+                    )}
+
+                    {/* Direct Input Form (Socket 1: HEART-…, Socket 2: HAND-…, Socket 3: BRAIN-…) */}
                     <form
                       onClick={(e) => e.stopPropagation()}
                       onSubmit={(e) => handleVerifyEngine(engine, e)}
@@ -855,7 +1244,9 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                               ? masterHeartKey
                               : isHand && masterHandKey
                                 ? masterHandKey
-                                : socketCopy.unlockedBadge
+                                : isBrain && masterBrainKey
+                                  ? masterBrainKey
+                                  : socketCopy.unlockedBadge
                             : isHeart
                               ? lang === 'en'
                                 ? 'Paste Master HEART-… key or seal…'
@@ -864,7 +1255,9 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                 ? lang === 'en'
                                   ? 'Paste Master HAND-… key or seal…'
                                   : 'Pega llave HAND-… o sello…'
-                                : socketCopy.placeholder
+                                : lang === 'en'
+                                  ? 'Paste Master BRAIN-… key or seal…'
+                                  : 'Pega llave BRAIN-… o sello…'
                         }
                         className="min-w-0 flex-1 rounded border border-white/15 bg-[#07080B] px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/80 focus:outline-none disabled:opacity-65"
                       />
@@ -878,7 +1271,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     </form>
                   </div>
 
-                  {/* Interactive Forge Toggle Strip on Socket 1 (Heart) & Socket 2 (Hand) */}
+                  {/* Interactive Forge Toggle Strips on Sockets 1, 2 & 3 */}
                   {isHeart && (
                     <div className="mt-3.5 border-t border-rose-500/20 pt-2.5">
                       <button
@@ -945,6 +1338,39 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     </div>
                   )}
 
+                  {isBrain && (
+                    <div className="mt-3.5 border-t border-sky-500/20 pt-2.5">
+                      <button
+                        type="button"
+                        aria-expanded={isDrawerOpen}
+                        aria-controls="sanctum-brain-forge-drawer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveForgeDrawer((curr) => (curr === 'brain' ? null : 'brain'));
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded border border-sky-400/35 bg-sky-950/35 px-3 py-1.5 text-left text-[11px] font-semibold text-sky-200 transition-colors hover:border-amber-400/75 hover:bg-sky-950/55 cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Brain className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                          <span>
+                            {lang === 'en'
+                              ? isDrawerOpen
+                                ? 'Hide 3-Shard Forge of the Brain'
+                                : 'Open 3-Shard Forge of the Brain (BRN1 + BRN2 + BRN3)'
+                              : isDrawerOpen
+                                ? 'Ocultar Fragua de la Mente'
+                                : 'Abrir Fragua de la Mente (BRN1 + BRN2 + BRN3)'}
+                          </span>
+                        </span>
+                        {isDrawerOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+
                   {fb.kind !== 'idle' && (
                     <p
                       role="status"
@@ -984,6 +1410,18 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
             onForgeSuccess={handleForgeMasterHandSuccess}
           />
 
+          {/* SUB-VAULT III: THE FORGE OF THE BRAIN DRAWER (3-SHARD WEB CRYPTO COMBINER) */}
+          <BrainForgeDrawer
+            lang={lang}
+            isOpen={activeForgeDrawer === 'brain'}
+            onClose={() => setActiveForgeDrawer(null)}
+            savedShards={brainShards}
+            masterBrainKey={masterBrainKey}
+            brainUnlocked={seals.brain}
+            onShardValidChange={handleBrainShardValidChange}
+            onForgeSuccess={handleForgeMasterBrainSuccess}
+          />
+
           {/* Three Portal Trail Links */}
           <div className="mt-5 rounded-md border border-amber-500/20 bg-[#0A0C11]/88 p-4">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -1020,12 +1458,27 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           </div>
         </section>
 
-        {/* SUB-VAULT I & II MILESTONE REWARD SCROLLS (RIGHT ABOVE CANDY SHOP GLASS) */}
+        {/* SUB-VAULT I, II & III MILESTONE REWARD SCROLLS */}
         {seals.heart && (
           <HeartScrollReward lang={lang} masterHeartKey={masterHeartKey} />
         )}
         {seals.hand && (
           <HandScrollReward lang={lang} masterHandKey={masterHandKey} />
+        )}
+        {seals.brain && (
+          <BrainScrollReward lang={lang} masterBrainKey={masterBrainKey} />
+        )}
+
+        {/* GRAND THREE-ENGINE UNLOCK: DUAL-LAYER STEGANOGRAPHIC QR TROPHY GENERATOR */}
+        {allThreeUnlocked && grandProof && (
+          <div className="print:hidden">
+            <VaultBreakerTrophyGenerator
+              lang={lang}
+              grandProof={grandProof}
+              canonName={canonName}
+              onChangeCanonName={handleCanonNameChange}
+            />
+          </div>
         )}
 
         {/* PART C: ARMORED-GLASS "CANDY SHOP" VAULT SHOWCASE */}
@@ -1073,15 +1526,15 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           <div
             className={`relative mt-6 overflow-hidden rounded-lg border p-5 sm:p-6 ${
               allThreeUnlocked
-                ? 'border-amber-400/60 bg-[#0A0C11]/92 shadow-[0_0_40px_rgba(229,184,92,0.14)]'
+                ? 'border-amber-400/70 bg-[#0A0C11]/92 shadow-[0_0_40px_rgba(229,184,92,0.16)]'
                 : 'sanctum-armored-glass border-slate-500/40 bg-[#0A0D14]/88'
-            }`}
+            } ${grandUnlocking ? 'sanctum-grand-unlock-glow' : ''}`}
           >
             {/* Armored Glass Top Seal Banner */}
             <div
-              className={`mb-6 flex flex-col gap-2 rounded border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
+              className={`mb-5 flex flex-col gap-2 rounded border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
                 allThreeUnlocked
-                  ? 'border-amber-400/60 bg-amber-500/15 text-amber-100'
+                  ? 'border-amber-400/65 bg-amber-500/15 text-amber-100'
                   : candyBanner.isPartial
                     ? 'border-amber-400/55 bg-gradient-to-r from-[#1A0D12]/95 via-[#130E0A]/95 to-[#0A0D14]/95 text-amber-100'
                     : 'border-amber-500/35 bg-[#07090F]/92 text-amber-100'
@@ -1104,6 +1557,40 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                 {filteredTreasures.length} / {SANCTUM_TOTAL_SKUS} SKUs
               </span>
             </div>
+
+            {/* Sandbox Preview Mode & Claim Lock Notices */}
+            {!isLiveLedgerMode && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded border border-sky-400/35 bg-sky-950/30 px-4 py-2.5 text-xs text-sky-100">
+                <span className="inline-flex items-center gap-2">
+                  <FlaskConical className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Sandbox / Preview Verification Mode: Wave 1 stock (1 of 1 & 3 of 3) is active for full end-to-end UI testing until SANCTUM_LEDGER_URL is connected.'
+                      : 'Modo Sandbox / Vista Previa de Verificación: El inventario de la Fase 1 (1 de 1 y 3 de 3) está activo para pruebas completas hasta conectar SANCTUM_LEDGER_URL.'}
+                  </span>
+                </span>
+              </div>
+            )}
+
+            {existingClaimForProof && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded border border-emerald-400/50 bg-emerald-950/35 px-4 py-3 text-xs text-emerald-100">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-white">
+                      {lang === 'en'
+                        ? `Wave 1 Treasure Claim Locked for Proof UNBROKEN-3E-${existingClaimForProof.grandProof}`
+                        : `Reclamo de Tesoro Fase 1 Registrado para Prueba UNBROKEN-3E-${existingClaimForProof.grandProof}`}
+                    </p>
+                    <p className="mt-0.5 text-emerald-200/90">
+                      {lang === 'en'
+                        ? `Claimed: ${existingClaimForProof.skuTitle} (1 treasure claim per unique 3-Key set). CJ & Sandra Green verify & dispatch within 24–48 hours.`
+                        : `Reclamado: ${existingClaimForProof.skuTitle} (1 reclamo por conjunto único de 3 llaves). CJ y Sandra Green verifican y envían en 24–48 horas.`}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {filteredTreasures.length === 0 ? (
               <p className="py-12 text-center text-sm text-zinc-400">
@@ -1136,71 +1623,108 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                       </div>
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {items.map((sku) => (
-                          <article
-                            key={sku.id}
-                            className={`flex flex-col justify-between rounded border p-4 transition-colors ${
-                              sku.isMythic
-                                ? 'border-amber-400/55 bg-gradient-to-b from-[#1B150B]/95 to-[#0D0E13]/95'
-                                : 'border-white/12 bg-[#0E1118]/92 hover:border-amber-400/40'
-                            }`}
-                          >
-                            <div>
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[10px] tracking-wider text-zinc-400">
-                                  {sku.skuCode}
-                                </span>
-                                <span
-                                  className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
-                                    sku.isMythic
-                                      ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
-                                      : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
+                        {items.map((sku) => {
+                          const remaining = getSkuRemaining(sku);
+                          const isSoldOut = remaining <= 0;
+                          const isThisUsersClaim =
+                            existingClaimForProof?.skuId === sku.id;
+                          const canClaim =
+                            allThreeUnlocked &&
+                            !isSoldOut &&
+                            !existingClaimForProof &&
+                            Boolean(grandProof);
+
+                          return (
+                            <article
+                              key={sku.id}
+                              className={`flex flex-col justify-between rounded border p-4 transition-colors ${
+                                isSoldOut
+                                  ? 'border-white/10 bg-[#0A0B0F]/75 opacity-70'
+                                  : isThisUsersClaim
+                                    ? 'border-emerald-400/75 bg-gradient-to-b from-emerald-950/35 to-[#0D0E13]/95'
+                                    : sku.isMythic
+                                      ? 'border-amber-400/55 bg-gradient-to-b from-[#1B150B]/95 to-[#0D0E13]/95'
+                                      : 'border-white/12 bg-[#0E1118]/92 hover:border-amber-400/40'
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-mono text-[10px] tracking-wider text-zinc-400">
+                                    {sku.skuCode}
+                                  </span>
+                                  {isSoldOut ? (
+                                    <span className="rounded border border-rose-400/40 bg-rose-950/50 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-rose-200 uppercase">
+                                      {lang === 'en' ? 'CLAIMED IN WAVE 1' : 'RECLAMADO EN FASE 1'}
+                                    </span>
+                                  ) : (
+                                    <span
+                                      className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                                        sku.isMythic
+                                          ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
+                                          : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
+                                      }`}
+                                    >
+                                      {sku.isMythic ? '👑 ' : ''}
+                                      {copy.remainingLabel(remaining, sku.totalStock)}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <p className="mt-2 font-mono text-[10px] tracking-wide text-amber-300/80 uppercase">
+                                  {sku.subGroup[lang]}
+                                </p>
+                                <h4 className="mt-1 font-display text-sm font-semibold leading-snug text-white">
+                                  {sku.title[lang]}
+                                </h4>
+                                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                                  {sku.subtitle[lang]}
+                                </p>
+                              </div>
+
+                              <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+                                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-zinc-300">
+                                  <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5">
+                                    {copy.fulfillmentTags[sku.fulfillment]}
+                                  </span>
+                                  <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5">
+                                    {copy.langTags[sku.language]}
+                                  </span>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  disabled={!canClaim}
+                                  onClick={() => handleOpenClaimDrawer(sku)}
+                                  className={`shrink-0 rounded px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                                    isThisUsersClaim
+                                      ? 'border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 cursor-default'
+                                      : canClaim
+                                        ? 'bg-amber-400 text-zinc-950 hover:bg-amber-300 cursor-pointer'
+                                        : 'border border-white/12 bg-white/5 text-zinc-500 cursor-not-allowed'
                                   }`}
                                 >
-                                  {sku.isMythic ? '👑 ' : ''}
-                                  {copy.remainingLabel(sku.remainingStock, sku.totalStock)}
-                                </span>
+                                  {isThisUsersClaim
+                                    ? lang === 'en'
+                                      ? '✓ Your Claim'
+                                      : '✓ Tu Reclamo'
+                                    : isSoldOut
+                                      ? lang === 'en'
+                                        ? 'Claimed in Wave 1'
+                                        : 'Agotado Fase 1'
+                                      : existingClaimForProof
+                                        ? lang === 'en'
+                                          ? '1 Claim Used'
+                                          : '1 Reclamo Usado'
+                                        : allThreeUnlocked
+                                          ? lang === 'en'
+                                            ? '🎁 Select & Claim 1 Treasure'
+                                            : '🎁 Seleccionar y Reclamar 1 Tesoro'
+                                          : copy.lockedItemBtn}
+                                </button>
                               </div>
-
-                              <p className="mt-2 font-mono text-[10px] tracking-wide text-amber-300/80 uppercase">
-                                {sku.subGroup[lang]}
-                              </p>
-                              <h4 className="mt-1 font-display text-sm font-semibold leading-snug text-white">
-                                {sku.title[lang]}
-                              </h4>
-                              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                                {sku.subtitle[lang]}
-                              </p>
-                            </div>
-
-                            <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-                              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-zinc-300">
-                                <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5">
-                                  {copy.fulfillmentTags[sku.fulfillment]}
-                                </span>
-                                <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5">
-                                  {copy.langTags[sku.language]}
-                                </span>
-                              </div>
-
-                              <button
-                                type="button"
-                                disabled={!allThreeUnlocked}
-                                onClick={() => {
-                                  setSelectedSku(sku);
-                                  setClaimResult(null);
-                                }}
-                                className={`shrink-0 rounded px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-                                  allThreeUnlocked
-                                    ? 'bg-amber-400 text-zinc-950 hover:bg-amber-300 cursor-pointer'
-                                    : 'border border-white/12 bg-white/5 text-zinc-500 cursor-not-allowed'
-                                }`}
-                              >
-                                {allThreeUnlocked ? copy.selectToClaim : copy.lockedItemBtn}
-                              </button>
-                            </div>
-                          </article>
-                        ))}
+                            </article>
+                          );
+                        })}
                       </div>
                     </div>
                   );
@@ -1257,80 +1781,133 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         </footer>
       </div>
 
-      {/* Inline Claim Staging Sub-Modal (Only accessible once all 3 Engine Keys are unlocked) */}
+      {/* Vault Breaker Live / Sandbox Claim Drawer (Only accessible once all 3 Engine Keys are unlocked) */}
       {selectedSku && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm print:hidden">
-          <div className="w-full max-w-md rounded-lg border border-amber-400/55 bg-[#0C0E14] p-6 text-zinc-100 shadow-2xl">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/82 p-4 backdrop-blur-sm print:hidden">
+          <div className="my-8 w-full max-w-lg rounded-lg border border-amber-400/60 bg-[#0C0E14] p-6 text-zinc-100 shadow-2xl">
             {claimResult ? (
               <div>
                 <div className="flex items-center gap-2.5 text-emerald-300">
-                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-semibold text-white">
-                    {copy.claimDoneTitle}
+                  <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <h3 className="font-display text-xl font-semibold text-white">
+                    {lang === 'en'
+                      ? 'Vault Breaker Treasure Claim Recorded!'
+                      : '¡Reclamo de Tesoro Rompebóvedas Registrado!'}
                   </h3>
                 </div>
-                <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
-                  {copy.claimDoneBody}
+                <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                  {lang === 'en'
+                    ? 'Thank you for solving all three World Engines! CJ & Sandra Green at Unbroken Press LLC personally verify every 3-Key claim and dispatch digital rewards or signed US shipments within 24–48 hours.'
+                    : '¡Gracias por descifrar los tres Motores del Mundo! CJ y Sandra Green en Unbroken Press LLC verifican personalmente cada reclamo de 3 llaves y envían premios digitales o libros firmados (EE. UU.) en 24–48 horas.'}
                 </p>
-                <div className="mt-4 rounded border border-amber-400/40 bg-[#07080C] p-3.5">
-                  <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
-                    {selectedSku.skuCode} · {selectedSku.title[lang]}
+
+                <div className="mt-4 space-y-2.5 rounded border border-amber-400/40 bg-[#07080C] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
+                      {selectedSku.skuCode}
+                    </span>
+                    <span
+                      className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                        claimResult.mode === 'live-ledger'
+                          ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
+                          : 'border-sky-400/50 bg-sky-500/15 text-sky-200'
+                      }`}
+                    >
+                      {claimResult.mode === 'live-ledger'
+                        ? lang === 'en'
+                          ? 'Live Ledger Locked'
+                          : 'Registrado en Vivo'
+                        : lang === 'en'
+                          ? 'Sandbox Preview Verified'
+                          : 'Verificado en Modo Sandbox'}
+                    </span>
+                  </div>
+                  <p className="font-display text-sm font-semibold text-amber-100">
+                    {selectedSku.title[lang]}
                   </p>
-                  <p className="mt-2 font-mono text-xs text-zinc-400">{copy.claimRefLabel}</p>
-                  <p className="mt-0.5 font-mono text-base font-bold tracking-widest text-amber-300">
-                    {claimResult.referenceCode}
+                  <div className="border-t border-white/10 pt-2.5">
+                    <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
+                      {lang === 'en'
+                        ? '24–48 Hour Architect Verification Proof Code'
+                        : 'Código de Verificación del Arquitecto (24–48 Horas)'}
+                    </p>
+                    <p className="mt-0.5 font-mono text-base font-bold tracking-widest text-amber-300">
+                      {claimResult.referenceCode}
+                    </p>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-zinc-400">
+                    {lang === 'en'
+                      ? 'Save your PNG Vault Breaker Trophy above and keep this proof code for your records. Stock has been decremented and this 3-Key set is now marked claimed for Wave 1.'
+                      : 'Guarda tu Trofeo PNG Rompebóvedas arriba y conserva este código de prueba. El inventario se actualizó y este conjunto de 3 llaves quedó marcado como reclamado para la Fase 1.'}
                   </p>
                 </div>
+
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedSku(null);
                     setClaimResult(null);
+                    setClaimError('');
                   }}
-                  className="mt-5 w-full rounded bg-amber-400 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-300 cursor-pointer"
+                  className="mt-5 w-full rounded bg-amber-400 px-4 py-2.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-300 cursor-pointer"
                 >
-                  {copy.claimCancelBtn}
+                  {lang === 'en' ? 'Return to The Three-Engine Sanctum' : 'Volver al Santuario'}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleStageClaim}>
-                <p className="font-mono text-[10px] tracking-wider text-amber-300 uppercase">
-                  {selectedSku.skuCode}
-                </p>
-                <h3 className="mt-1 font-display text-lg font-semibold text-white">
-                  {copy.claimModalTitle}
-                </h3>
-                <p className="mt-1 text-xs font-medium text-amber-200">
-                  {selectedSku.title[lang]}
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  {copy.claimModalSub}
-                </p>
-
-                <div className="mt-4 space-y-3">
+              <form onSubmit={handleSubmitClaim}>
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <label
-                      htmlFor="sanctum-claim-name"
-                      className="block font-mono text-[11px] font-semibold text-zinc-300"
-                    >
-                      {copy.claimNameLabel}
-                    </label>
-                    <input
-                      id="sanctum-claim-name"
-                      type="text"
-                      required
-                      value={claimName}
-                      onChange={(e) => setClaimName(e.target.value)}
-                      placeholder={copy.claimNamePlaceholder}
-                      className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
-                    />
+                    <p className="font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
+                      {selectedSku.skuCode} · {copy.fulfillmentTags[selectedSku.fulfillment]}
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-semibold text-white">
+                      {lang === 'en'
+                        ? 'Vault Breaker Claim Drawer'
+                        : 'Despacho de Reclamo Rompebóvedas'}
+                    </h3>
+                    <p className="mt-1 text-xs font-semibold text-amber-200">
+                      {selectedSku.title[lang]}
+                    </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSku(null);
+                      setClaimError('');
+                    }}
+                    aria-label={lang === 'en' ? 'Close claim drawer' : 'Cerrar reclamo'}
+                    className="rounded border border-white/15 bg-white/5 p-1.5 text-zinc-300 hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Proof Summary Strip */}
+                <div className="mt-3.5 rounded border border-amber-400/30 bg-[#07090E] px-3.5 py-2.5 font-mono text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-zinc-400">
+                      {lang === 'en' ? 'Grand Proof:' : 'Prueba Maestra:'}
+                    </span>
+                    <span className="font-bold text-amber-300">
+                      UNBROKEN-3E-{grandProof}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[10px] text-zinc-400">
+                    {lang === 'en'
+                      ? 'Limit 1 Wave 1 treasure claim per unique 3-Key set. Verified personally by CJ & Sandra Green within 24–48 hours.'
+                      : 'Límite de 1 tesoro de Fase 1 por conjunto único de 3 llaves. Verificado personalmente por CJ y Sandra Green en 24–48 horas.'}
+                  </p>
+                </div>
+
+                <div className="mt-4 space-y-3.5">
+                  {/* 1. Winner Email (Required) */}
                   <div>
                     <label
                       htmlFor="sanctum-claim-email"
-                      className="block font-mono text-[11px] font-semibold text-zinc-300"
+                      className="block font-mono text-[11px] font-semibold text-zinc-200"
                     >
-                      {copy.claimEmailLabel}
+                      {lang === 'en' ? 'Winner Email (Required)' : 'Correo del Ganador (Requerido)'}
                     </label>
                     <input
                       id="sanctum-claim-email"
@@ -1342,12 +1919,195 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                       className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
                     />
                   </div>
+
+                  {/* 2. Solver Handle / Canon Registry Name (Optional) */}
+                  <div>
+                    <label
+                      htmlFor="sanctum-claim-name"
+                      className="block font-mono text-[11px] font-semibold text-zinc-200"
+                    >
+                      {lang === 'en'
+                        ? 'Solver Handle / Canon Registry Name (Optional)'
+                        : 'Apodo de Descifrador / Nombre de Canon (Opcional)'}
+                    </label>
+                    <input
+                      id="sanctum-claim-name"
+                      type="text"
+                      maxLength={60}
+                      value={claimName}
+                      onChange={(e) => setClaimName(e.target.value)}
+                      placeholder={copy.claimNamePlaceholder}
+                      className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+
+                  {/* 3. Conditional US Mailing Address (ONLY for US Shipping Only SKUs) */}
+                  {selectedSku.fulfillment === 'us-shipping' ? (
+                    <div className="rounded-md border border-amber-400/35 bg-[#090B11] p-3.5">
+                      <div className="flex items-center gap-2 text-amber-200">
+                        <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <p className="font-mono text-[11px] font-bold tracking-wider uppercase">
+                          {lang === 'en'
+                            ? 'US Mailing Address (Required for Physical Print)'
+                            : 'Dirección Postal en EE. UU. (Requerida para Impreso)'}
+                        </p>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+                        <Globe className="mr-1 inline h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                        {lang === 'en'
+                          ? 'Outside the United States? You can close this drawer and choose any Global Instant ElevenLabs Audiobook (including the 1-of-1 Living Arch EN/ES Audio editions) or $5 Digital Gift Card instead!'
+                          : '¿Fuera de Estados Unidos? Puedes cerrar esta ventana y elegir cualquier Audiolibro Instantáneo Global de ElevenLabs (incluyendo las ediciones 1 de 1 de El Arco Viviente EN/ES) o Tarjeta Digital de $5.'}
+                      </p>
+
+                      <div className="mt-3 space-y-2.5">
+                        <div>
+                          <label
+                            htmlFor="sanctum-ship-recipient"
+                            className="block font-mono text-[10px] font-semibold text-zinc-300"
+                          >
+                            {lang === 'en' ? 'Recipient Full Name' : 'Nombre Completo del Destinatario'}
+                          </label>
+                          <input
+                            id="sanctum-ship-recipient"
+                            type="text"
+                            required
+                            value={shipping.recipientName}
+                            onChange={(e) =>
+                              setShipping((prev) => ({
+                                ...prev,
+                                recipientName: e.target.value,
+                              }))
+                            }
+                            placeholder={lang === 'en' ? 'Full mailing name' : 'Nombre completo'}
+                            className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="sanctum-ship-street1"
+                            className="block font-mono text-[10px] font-semibold text-zinc-300"
+                          >
+                            {lang === 'en' ? 'Street Address' : 'Calle y Número'}
+                          </label>
+                          <input
+                            id="sanctum-ship-street1"
+                            type="text"
+                            required
+                            value={shipping.street1}
+                            onChange={(e) =>
+                              setShipping((prev) => ({ ...prev, street1: e.target.value }))
+                            }
+                            placeholder="123 Main St"
+                            className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="sanctum-ship-street2"
+                            className="block font-mono text-[10px] font-semibold text-zinc-300"
+                          >
+                            {lang === 'en' ? 'Apt / Suite (Optional)' : 'Depto / Interior (Opcional)'}
+                          </label>
+                          <input
+                            id="sanctum-ship-street2"
+                            type="text"
+                            value={shipping.street2}
+                            onChange={(e) =>
+                              setShipping((prev) => ({ ...prev, street2: e.target.value }))
+                            }
+                            placeholder={lang === 'en' ? 'Apt 4B' : 'Depto 4B'}
+                            className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          <div className="sm:col-span-1">
+                            <label
+                              htmlFor="sanctum-ship-city"
+                              className="block font-mono text-[10px] font-semibold text-zinc-300"
+                            >
+                              {lang === 'en' ? 'City' : 'Ciudad'}
+                            </label>
+                            <input
+                              id="sanctum-ship-city"
+                              type="text"
+                              required
+                              value={shipping.city}
+                              onChange={(e) =>
+                                setShipping((prev) => ({ ...prev, city: e.target.value }))
+                              }
+                              placeholder="Phoenix"
+                              className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="sanctum-ship-state"
+                              className="block font-mono text-[10px] font-semibold text-zinc-300"
+                            >
+                              {lang === 'en' ? 'US State' : 'Estado (EE. UU.)'}
+                            </label>
+                            <input
+                              id="sanctum-ship-state"
+                              type="text"
+                              required
+                              maxLength={20}
+                              value={shipping.state}
+                              onChange={(e) =>
+                                setShipping((prev) => ({ ...prev, state: e.target.value }))
+                              }
+                              placeholder="AZ"
+                              className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="sanctum-ship-zip"
+                              className="block font-mono text-[10px] font-semibold text-zinc-300"
+                            >
+                              {lang === 'en' ? 'ZIP Code' : 'Código Postal'}
+                            </label>
+                            <input
+                              id="sanctum-ship-zip"
+                              type="text"
+                              required
+                              maxLength={12}
+                              value={shipping.zip}
+                              onChange={(e) =>
+                                setShipping((prev) => ({ ...prev, zip: e.target.value }))
+                              }
+                              placeholder="85001"
+                              className="mt-1 w-full rounded border border-white/15 bg-[#07080B] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-md border border-emerald-400/30 bg-emerald-950/20 px-3.5 py-2.5 text-[11px] leading-relaxed text-emerald-100/90">
+                      <Globe className="mr-1.5 inline h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                      {lang === 'en'
+                        ? 'Global Digital Fulfillment: No street address required. Delivered straight to your verified email within 24–48 hours.'
+                        : 'Entrega Digital Global: No requiere dirección postal. Se envía directamente a tu correo verificado en 24–48 horas.'}
+                    </div>
+                  )}
                 </div>
+
+                {claimError && (
+                  <p role="alert" className="mt-3 text-xs font-medium text-rose-300">
+                    {claimError}
+                  </p>
+                )}
 
                 <div className="mt-5 flex items-center justify-end gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setSelectedSku(null)}
+                    onClick={() => {
+                      setSelectedSku(null);
+                      setClaimError('');
+                    }}
                     className="rounded border border-white/15 px-3.5 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5 cursor-pointer"
                   >
                     {copy.claimCancelBtn}
@@ -1357,7 +2117,17 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     disabled={claimSubmitting}
                     className="rounded bg-amber-400 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-300 cursor-pointer disabled:opacity-50"
                   >
-                    {copy.claimSubmitBtn}
+                    {claimSubmitting
+                      ? lang === 'en'
+                        ? 'Locking Wave 1 Claim…'
+                        : 'Registrando Reclamo…'
+                      : isLiveLedgerMode
+                        ? lang === 'en'
+                          ? 'Submit & Lock 1 Treasure Claim'
+                          : 'Enviar y Bloquear 1 Reclamo'
+                        : lang === 'en'
+                          ? 'Test & Lock Claim (Sandbox)'
+                          : 'Probar y Bloquear (Sandbox)'}
                   </button>
                 </div>
               </form>
