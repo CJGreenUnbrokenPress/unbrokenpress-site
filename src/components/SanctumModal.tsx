@@ -1247,17 +1247,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                 : isBrain && masterBrainKey
                                   ? masterBrainKey
                                   : socketCopy.unlockedBadge
-                            : isHeart
-                              ? lang === 'en'
-                                ? 'Paste Master HEART-… key or seal…'
-                                : 'Pega llave HEART-… o sello…'
-                              : isHand
-                                ? lang === 'en'
-                                  ? 'Paste Master HAND-… key or seal…'
-                                  : 'Pega llave HAND-… o sello…'
-                                : lang === 'en'
-                                  ? 'Paste Master BRAIN-… key or seal…'
-                                  : 'Pega llave BRAIN-… o sello…'
+                            : socketCopy.placeholder
                         }
                         className="min-w-0 flex-1 rounded border border-white/15 bg-[#07080B] px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/80 focus:outline-none disabled:opacity-65"
                       />
