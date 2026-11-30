@@ -56,7 +56,7 @@ export interface SanctumPortalTrail {
  * When populated, #sanctum fetches live stock via GET ?action=inventory and submits claims via POST.
  */
 export const SANCTUM_LEDGER_URL: string =
-  'https://script.google.com/macros/s/AKfycbzChbTqpZt1Z7lpuS9QkidzkmcA9PGeR7RQIJZiFjpCt38wexDeMwfN1W2Jyn1HD1P7/exec';
+  'https://script.google.com/macros/s/AKfycbzbMHLQP3AgjIlM2W31uI6mzwpGvFIw1CANBnd5oVJAIfduaSXxFTreSNnvsNmULacu/exec';
 
 export const SANCTUM_STORAGE_KEY = 'unbroken_sanctum_v1';
 const LEGACY_SANCTUM_STORAGE_KEY = 'unbroken_sanctum_seals_v1';
@@ -731,7 +731,7 @@ export interface SanctumLiveClaimPayload {
   grandProof: string;
   email: string;
   canonName: string;
-  shippingAddress: SanctumShippingAddress | null;
+  shippingAddress: string;
   lang: SanctumLang;
 }
 
@@ -743,20 +743,35 @@ export interface SanctumClaimResult {
   errorMessage?: string;
 }
 
+export interface SanctumLiveInventoryResult {
+  ok: boolean;
+  stock: Record<string, number> | null;
+}
+
 /**
  * Fetch live remaining inventory from Google Apps Script when SANCTUM_LEDGER_URL is configured.
- * Returns null in Sandbox / Preview mode (or on transient network fallback).
+ * Uses zero custom headers and redirect: 'follow' to avoid CORS preflight failures on GAS.
+ * Marks ok: true ONLY when response.json() explicitly returns ok === true.
  */
-export async function fetchLiveSanctumInventory(): Promise<Record<string, number> | null> {
-  if (!SANCTUM_LEDGER_URL) return null;
+export async function fetchLiveSanctumInventory(): Promise<SanctumLiveInventoryResult> {
+  if (!SANCTUM_LEDGER_URL) return { ok: false, stock: null };
   try {
     const sep = SANCTUM_LEDGER_URL.includes('?') ? '&' : '?';
     const res = await fetch(`${SANCTUM_LEDGER_URL}${sep}action=inventory`, {
       method: 'GET',
-      cache: 'no-store',
+      redirect: 'follow',
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { ok: false, stock: null };
     const data = (await res.json()) as unknown;
+
+    if (!data || typeof data !== 'object') {
+      return { ok: false, stock: null };
+    }
+
+    const obj = data as Record<string, unknown>;
+    if (obj.ok !== true) {
+      return { ok: false, stock: null };
+    }
 
     const skuCodeToId = new Map<string, string>(
       SANCTUM_TREASURES.map((item) => [item.skuCode.toUpperCase(), item.id])
@@ -767,53 +782,52 @@ export async function fetchLiveSanctumInventory(): Promise<Record<string, number
     };
 
     const map: Record<string, number> = {};
-    if (data && typeof data === 'object') {
-      const obj = data as Record<string, unknown>;
-      const source =
-        (obj.inventory && typeof obj.inventory === 'object' && obj.inventory) ||
-        (obj.stock && typeof obj.stock === 'object' && obj.stock) ||
-        (obj.items && typeof obj.items === 'object' && obj.items) ||
-        (obj.skus && typeof obj.skus === 'object' && obj.skus) ||
-        obj;
+    const source =
+      (obj.items && typeof obj.items === 'object' && obj.items) ||
+      (obj.inventory && typeof obj.inventory === 'object' && obj.inventory) ||
+      (obj.stock && typeof obj.stock === 'object' && obj.stock) ||
+      (obj.skus && typeof obj.skus === 'object' && obj.skus) ||
+      obj;
 
-      if (Array.isArray(source)) {
-        source.forEach((row) => {
-          if (row && typeof row === 'object') {
-            const r = row as Record<string, unknown>;
-            const rawId = String(r.skuId || r.id || r.skuCode || r.sku || '');
-            const rem = Number(r.remaining ?? r.remainingStock ?? r.stock);
-            if (rawId && Number.isFinite(rem)) {
-              map[resolveKey(rawId)] = Math.max(0, rem);
-            }
+    if (Array.isArray(source)) {
+      source.forEach((row) => {
+        if (row && typeof row === 'object') {
+          const r = row as Record<string, unknown>;
+          const rawId = String(r.skuId || r.id || r.skuCode || r.sku || '');
+          const rem = Number(r.remaining ?? r.remainingStock ?? r.stock);
+          if (rawId && Number.isFinite(rem)) {
+            map[resolveKey(rawId)] = Math.max(0, rem);
           }
-        });
-      } else {
-        Object.entries(source as Record<string, unknown>).forEach(([k, v]) => {
-          const rem =
-            typeof v === 'number'
-              ? v
-              : v && typeof v === 'object'
-                ? Number(
-                    (v as Record<string, unknown>).remaining ??
-                      (v as Record<string, unknown>).remainingStock ??
-                      (v as Record<string, unknown>).stock
-                  )
-                : NaN;
-          if (Number.isFinite(rem)) {
-            map[resolveKey(k)] = Math.max(0, rem);
-          }
-        });
-      }
+        }
+      });
+    } else {
+      Object.entries(source as Record<string, unknown>).forEach(([k, v]) => {
+        const rem =
+          typeof v === 'number'
+            ? v
+            : v && typeof v === 'object'
+              ? Number(
+                  (v as Record<string, unknown>).remaining ??
+                    (v as Record<string, unknown>).remainingStock ??
+                    (v as Record<string, unknown>).stock
+                )
+              : NaN;
+        if (Number.isFinite(rem)) {
+          map[resolveKey(k)] = Math.max(0, rem);
+        }
+      });
     }
-    return Object.keys(map).length > 0 ? map : null;
+
+    return { ok: true, stock: map };
   } catch {
-    return null;
+    return { ok: false, stock: null };
   }
 }
 
 /**
- * Submit a Vault Breaker treasure claim to Google Apps Script (text/plain;charset=utf-8 for clean CORS)
- * or simulate atomic stock decrement in Sandbox / Preview Verification Mode when SANCTUM_LEDGER_URL is empty.
+ * Submit a Vault Breaker treasure claim to Google Apps Script using a CORS-safe simple POST
+ * (Content-Type: text/plain;charset=utf-8 + redirect: 'follow') so browsers never trigger a
+ * failing OPTIONS preflight. Surfaces exact server result.error messages whenever ok === false.
  */
 export async function submitSanctumLiveClaim(
   payload: SanctumLiveClaimPayload
@@ -824,45 +838,68 @@ export async function submitSanctumLiveClaim(
     try {
       const response = await fetch(SANCTUM_LEDGER_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
       });
-      if (!response.ok) {
-        return {
-          submitted: false,
-          mode: 'live-ledger',
-          referenceCode,
-          errorMessage: 'Ledger returned an error response.',
-        };
-      }
-      const data = (await response.json()) as {
+
+      const rawText = await response.text();
+      let data: {
         ok?: boolean;
         success?: boolean;
         remaining?: number;
         error?: string;
         message?: string;
-      };
-      const ok = Boolean(data.ok ?? data.success ?? true);
+        referenceCode?: string;
+      } | null = null;
+
+      try {
+        data = JSON.parse(rawText) as {
+          ok?: boolean;
+          success?: boolean;
+          remaining?: number;
+          error?: string;
+          message?: string;
+          referenceCode?: string;
+        };
+      } catch {
+        data = null;
+      }
+
+      if (!data) {
+        return {
+          submitted: false,
+          mode: 'live-ledger',
+          referenceCode,
+          errorMessage: !response.ok
+            ? `Live ledger returned HTTP ${response.status}.`
+            : 'Unexpected non-JSON response from live ledger.',
+        };
+      }
+
+      const ok = data.ok === true || (data.ok === undefined && data.success === true);
       if (!ok) {
         return {
           submitted: false,
           mode: 'live-ledger',
           referenceCode,
-          errorMessage: data.error || data.message || 'Claim could not be locked.',
+          errorMessage: data.error || data.message || 'Claim was rejected by the live ledger.',
         };
       }
+
       return {
         submitted: true,
         mode: 'live-ledger',
-        referenceCode,
+        referenceCode: data.referenceCode || referenceCode,
         remaining: typeof data.remaining === 'number' ? Math.max(0, data.remaining) : undefined,
       };
-    } catch {
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
       return {
         submitted: false,
         mode: 'live-ledger',
         referenceCode,
-        errorMessage: 'Unable to reach live ledger endpoint.',
+        errorMessage: `Unable to reach live ledger endpoint${detail}.`,
       };
     }
   }
@@ -932,8 +969,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
   // 1. CROWN JEWEL MYTHIC RESERVE — 4 SKUs / 4 Claims (1 of 1 Remaining)
   // =========================================================================
   {
-    id: 'mythic-living-arch-print-en',
-    skuCode: 'UP-MYTH-01',
+    id: 'LA-PRT-EN',
+    skuCode: 'LA-PRT-EN',
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · Signed Print', es: 'Joya de la Corona · Impreso Firmado' },
     title: {
@@ -951,8 +988,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 1,
   },
   {
-    id: 'mythic-living-arch-print-es',
-    skuCode: 'UP-MYTH-02',
+    id: 'LA-PRT-ES',
+    skuCode: 'LA-PRT-ES',
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · Signed Print', es: 'Joya de la Corona · Impreso Firmado' },
     title: {
@@ -970,8 +1007,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 1,
   },
   {
-    id: 'mythic-living-arch-audio-en',
-    skuCode: 'UP-MYTH-03',
+    id: 'LA-AUD-EN',
+    skuCode: 'LA-AUD-EN',
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · ElevenLabs Audio', es: 'Joya de la Corona · Audio ElevenLabs' },
     title: {
@@ -989,8 +1026,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 1,
   },
   {
-    id: 'mythic-living-arch-audio-es',
-    skuCode: 'UP-MYTH-04',
+    id: 'LA-AUD-ES',
+    skuCode: 'LA-AUD-ES',
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · ElevenLabs Audio', es: 'Joya de la Corona · Audio ElevenLabs' },
     title: {
@@ -1012,8 +1049,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
   // 2. $5 POPULAR BRAND DIGITAL GIFT CARDS — 4 SKUs / 12 Claims (3 of 3)
   // =========================================================================
   {
-    id: 'gift-starbucks-5',
-    skuCode: 'UP-GIFT-01',
+    id: 'GC-SBUX',
+    skuCode: 'GC-SBUX',
     category: 'giftcard',
     subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
     title: {
@@ -1031,8 +1068,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'gift-amazon-5',
-    skuCode: 'UP-GIFT-02',
+    id: 'GC-AMZN',
+    skuCode: 'GC-AMZN',
     category: 'giftcard',
     subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
     title: {
@@ -1050,8 +1087,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'gift-target-5',
-    skuCode: 'UP-GIFT-03',
+    id: 'GC-TRGT',
+    skuCode: 'GC-TRGT',
     category: 'giftcard',
     subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
     title: {
@@ -1069,8 +1106,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'gift-google-apple-5',
-    skuCode: 'UP-GIFT-04',
+    id: 'GC-PLAY',
+    skuCode: 'GC-PLAY',
     category: 'giftcard',
     subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
     title: {
@@ -1093,8 +1130,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
   // =========================================================================
   // 6 English Core Fiction Signed Paperbacks
   {
-    id: 'print-en-fic-01',
-    skuCode: 'UP-PRNT-01',
+    id: 'FIC-PRT-EN-1',
+    skuCode: 'FIC-PRT-EN-1',
     category: 'print',
     subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
     title: {
@@ -1112,8 +1149,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-fic-02',
-    skuCode: 'UP-PRNT-02',
+    id: 'FIC-PRT-EN-2',
+    skuCode: 'FIC-PRT-EN-2',
     category: 'print',
     subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
     title: {
@@ -1131,8 +1168,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-fic-03',
-    skuCode: 'UP-PRNT-03',
+    id: 'FIC-PRT-EN-3',
+    skuCode: 'FIC-PRT-EN-3',
     category: 'print',
     subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
     title: {
@@ -1150,8 +1187,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-fic-04',
-    skuCode: 'UP-PRNT-04',
+    id: 'FIC-PRT-EN-4',
+    skuCode: 'FIC-PRT-EN-4',
     category: 'print',
     subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
     title: {
@@ -1169,8 +1206,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-fic-05',
-    skuCode: 'UP-PRNT-05',
+    id: 'FIC-PRT-EN-5',
+    skuCode: 'FIC-PRT-EN-5',
     category: 'print',
     subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
     title: {
@@ -1188,8 +1225,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-fic-06',
-    skuCode: 'UP-PRNT-06',
+    id: 'FIC-PRT-EN-6',
+    skuCode: 'FIC-PRT-EN-6',
     category: 'print',
     subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
     title: {
@@ -1209,8 +1246,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 3 Spanish Core Fiction Signed Paperbacks
   {
-    id: 'print-es-fic-01',
-    skuCode: 'UP-PRNT-07',
+    id: 'FIC-PRT-ES-1',
+    skuCode: 'FIC-PRT-ES-1',
     category: 'print',
     subGroup: { en: 'Spanish Core Fiction · Signed', es: 'Ficción Principal (Español) · Firmado' },
     title: {
@@ -1228,8 +1265,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-es-fic-02',
-    skuCode: 'UP-PRNT-08',
+    id: 'FIC-PRT-ES-2',
+    skuCode: 'FIC-PRT-ES-2',
     category: 'print',
     subGroup: { en: 'Spanish Core Fiction · Signed', es: 'Ficción Principal (Español) · Firmado' },
     title: {
@@ -1247,8 +1284,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-es-fic-03',
-    skuCode: 'UP-PRNT-09',
+    id: 'FIC-PRT-ES-3',
+    skuCode: 'FIC-PRT-ES-3',
     category: 'print',
     subGroup: { en: 'Spanish Core Fiction · Signed', es: 'Ficción Principal (Español) · Firmado' },
     title: {
@@ -1268,8 +1305,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 3 English Non-Fiction / Educational Signed Paperbacks
   {
-    id: 'print-en-nf-01',
-    skuCode: 'UP-PRNT-10',
+    id: 'NF-PRT-EN-1',
+    skuCode: 'NF-PRT-EN-1',
     category: 'print',
     subGroup: { en: 'English Non-Fiction · Signed', es: 'No Ficción (Inglés) · Firmado' },
     title: {
@@ -1287,8 +1324,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-nf-02',
-    skuCode: 'UP-PRNT-11',
+    id: 'NF-PRT-EN-2',
+    skuCode: 'NF-PRT-EN-2',
     category: 'print',
     subGroup: { en: 'English Non-Fiction · Signed', es: 'No Ficción (Inglés) · Firmado' },
     title: {
@@ -1306,8 +1343,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-en-nf-03',
-    skuCode: 'UP-PRNT-12',
+    id: 'NF-PRT-EN-3',
+    skuCode: 'NF-PRT-EN-3',
     category: 'print',
     subGroup: { en: 'English Educational · Signed', es: 'Educativo (Inglés) · Firmado' },
     title: {
@@ -1327,8 +1364,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 3 Spanish Non-Fiction / Educational Signed Paperbacks
   {
-    id: 'print-es-nf-01',
-    skuCode: 'UP-PRNT-13',
+    id: 'NF-PRT-ES-1',
+    skuCode: 'NF-PRT-ES-1',
     category: 'print',
     subGroup: { en: 'Spanish Non-Fiction · Signed', es: 'No Ficción (Español) · Firmado' },
     title: {
@@ -1346,8 +1383,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-es-nf-02',
-    skuCode: 'UP-PRNT-14',
+    id: 'NF-PRT-ES-2',
+    skuCode: 'NF-PRT-ES-2',
     category: 'print',
     subGroup: { en: 'Spanish Non-Fiction · Signed', es: 'No Ficción (Español) · Firmado' },
     title: {
@@ -1365,8 +1402,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-es-nf-03',
-    skuCode: 'UP-PRNT-15',
+    id: 'NF-PRT-ES-3',
+    skuCode: 'NF-PRT-ES-3',
     category: 'print',
     subGroup: { en: 'Spanish Educational · Signed', es: 'Educativo (Español) · Firmado' },
     title: {
@@ -1386,8 +1423,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 2 Signed Bagged & Boarded Comic Books
   {
-    id: 'print-comic-01',
-    skuCode: 'UP-PRNT-16',
+    id: 'COM-PRT-1',
+    skuCode: 'COM-PRT-1',
     category: 'print',
     subGroup: { en: 'Bagged & Boarded Comic · Signed', es: 'Cómic Embolsado con Cartón · Firmado' },
     title: {
@@ -1405,8 +1442,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'print-comic-02',
-    skuCode: 'UP-PRNT-17',
+    id: 'COM-PRT-2',
+    skuCode: 'COM-PRT-2',
     category: 'print',
     subGroup: { en: 'Bagged & Boarded Comic · Signed', es: 'Cómic Embolsado con Cartón · Firmado' },
     title: {
@@ -1426,8 +1463,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 1 Signed Graphic Novel / Illustrated Story Companion
   {
-    id: 'print-gn-01',
-    skuCode: 'UP-PRNT-18',
+    id: 'GN-PRT-1',
+    skuCode: 'GN-PRT-1',
     category: 'print',
     subGroup: { en: 'Graphic Novel / Companion · Signed', es: 'Novela Gráfica / Guía Visual · Firmado' },
     title: {
@@ -1450,8 +1487,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
   // =========================================================================
   // 6 English Core Fiction ElevenLabs Audiobooks
   {
-    id: 'audio-en-fic-01',
-    skuCode: 'UP-AUD-01',
+    id: 'FIC-AUD-EN-1',
+    skuCode: 'FIC-AUD-EN-1',
     category: 'audio',
     subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
     title: {
@@ -1469,8 +1506,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-fic-02',
-    skuCode: 'UP-AUD-02',
+    id: 'FIC-AUD-EN-2',
+    skuCode: 'FIC-AUD-EN-2',
     category: 'audio',
     subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
     title: {
@@ -1488,8 +1525,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-fic-03',
-    skuCode: 'UP-AUD-03',
+    id: 'FIC-AUD-EN-3',
+    skuCode: 'FIC-AUD-EN-3',
     category: 'audio',
     subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
     title: {
@@ -1507,8 +1544,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-fic-04',
-    skuCode: 'UP-AUD-04',
+    id: 'FIC-AUD-EN-4',
+    skuCode: 'FIC-AUD-EN-4',
     category: 'audio',
     subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
     title: {
@@ -1526,8 +1563,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-fic-05',
-    skuCode: 'UP-AUD-05',
+    id: 'FIC-AUD-EN-5',
+    skuCode: 'FIC-AUD-EN-5',
     category: 'audio',
     subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
     title: {
@@ -1545,8 +1582,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-fic-06',
-    skuCode: 'UP-AUD-06',
+    id: 'FIC-AUD-EN-6',
+    skuCode: 'FIC-AUD-EN-6',
     category: 'audio',
     subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
     title: {
@@ -1566,8 +1603,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 3 English Non-Fiction ElevenLabs Audiobooks
   {
-    id: 'audio-en-nf-01',
-    skuCode: 'UP-AUD-07',
+    id: 'NF-AUD-EN-1',
+    skuCode: 'NF-AUD-EN-1',
     category: 'audio',
     subGroup: { en: 'English Non-Fiction · Audio', es: 'No Ficción (Inglés) · Audio' },
     title: {
@@ -1585,8 +1622,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-nf-02',
-    skuCode: 'UP-AUD-08',
+    id: 'NF-AUD-EN-2',
+    skuCode: 'NF-AUD-EN-2',
     category: 'audio',
     subGroup: { en: 'English Non-Fiction · Audio', es: 'No Ficción (Inglés) · Audio' },
     title: {
@@ -1604,8 +1641,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-en-nf-03',
-    skuCode: 'UP-AUD-09',
+    id: 'NF-AUD-EN-3',
+    skuCode: 'NF-AUD-EN-3',
     category: 'audio',
     subGroup: { en: 'English Non-Fiction · Audio', es: 'No Ficción (Inglés) · Audio' },
     title: {
@@ -1625,8 +1662,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 3 Spanish Core Fiction ElevenLabs Audiobooks
   {
-    id: 'audio-es-fic-01',
-    skuCode: 'UP-AUD-10',
+    id: 'FIC-AUD-ES-1',
+    skuCode: 'FIC-AUD-ES-1',
     category: 'audio',
     subGroup: { en: 'Spanish Core Fiction · Audio', es: 'Ficción Principal (Español) · Audio' },
     title: {
@@ -1644,8 +1681,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-es-fic-02',
-    skuCode: 'UP-AUD-11',
+    id: 'FIC-AUD-ES-2',
+    skuCode: 'FIC-AUD-ES-2',
     category: 'audio',
     subGroup: { en: 'Spanish Core Fiction · Audio', es: 'Ficción Principal (Español) · Audio' },
     title: {
@@ -1663,8 +1700,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-es-fic-03',
-    skuCode: 'UP-AUD-12',
+    id: 'FIC-AUD-ES-3',
+    skuCode: 'FIC-AUD-ES-3',
     category: 'audio',
     subGroup: { en: 'Spanish Core Fiction · Audio', es: 'Ficción Principal (Español) · Audio' },
     title: {
@@ -1684,8 +1721,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
 
   // 3 Spanish Non-Fiction ElevenLabs Audiobooks
   {
-    id: 'audio-es-nf-01',
-    skuCode: 'UP-AUD-13',
+    id: 'NF-AUD-ES-1',
+    skuCode: 'NF-AUD-ES-1',
     category: 'audio',
     subGroup: { en: 'Spanish Non-Fiction · Audio', es: 'No Ficción (Español) · Audio' },
     title: {
@@ -1703,8 +1740,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-es-nf-02',
-    skuCode: 'UP-AUD-14',
+    id: 'NF-AUD-ES-2',
+    skuCode: 'NF-AUD-ES-2',
     category: 'audio',
     subGroup: { en: 'Spanish Non-Fiction · Audio', es: 'No Ficción (Español) · Audio' },
     title: {
@@ -1722,8 +1759,8 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
   {
-    id: 'audio-es-nf-03',
-    skuCode: 'UP-AUD-15',
+    id: 'NF-AUD-ES-3',
+    skuCode: 'NF-AUD-ES-3',
     category: 'audio',
     subGroup: { en: 'Spanish Non-Fiction · Audio', es: 'No Ficción (Español) · Audio' },
     title: {

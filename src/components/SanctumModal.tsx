@@ -177,6 +177,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   const [verifiedHashProof, setVerifiedHashProof] = useState<string | null>(null);
 
   const [liveStock, setLiveStock] = useState<Record<string, number> | null>(null);
+  const [liveLedgerConnected, setLiveLedgerConnected] = useState<boolean>(false);
   const [inventoryLoading, setInventoryLoading] = useState<boolean>(false);
 
   const [inputs, setInputs] = useState<Record<SanctumEngineId, string>>({
@@ -332,9 +333,9 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       return;
     }
 
-    const heartSource = masterHeartKey || 'HEART-SEAL';
-    const handSource = masterHandKey || 'HAND-SEAL';
-    const brainSource = masterBrainKey || 'BRAIN-SEAL';
+    const heartSource = (masterHeartKey || 'HEART-SEAL').trim().toUpperCase();
+    const handSource = (masterHandKey || 'HAND-SEAL').trim().toUpperCase();
+    const brainSource = (masterBrainKey || 'BRAIN-SEAL').trim().toUpperCase();
 
     computeGrandVaultProof(heartSource, handSource, brainSource).then((digest) => {
       if (!cancelled) {
@@ -364,12 +365,20 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     if (!isOpen) return;
     setVerifiedHashProof(readVerifyProofFromHash());
 
-    if (!SANCTUM_LEDGER_URL) return;
+    if (!SANCTUM_LEDGER_URL) {
+      setLiveLedgerConnected(false);
+      return;
+    }
     let cancelled = false;
     setInventoryLoading(true);
     fetchLiveSanctumInventory().then((inv) => {
       if (!cancelled) {
-        if (inv) setLiveStock(inv);
+        if (inv.ok && inv.stock) {
+          setLiveStock(inv.stock);
+          setLiveLedgerConnected(true);
+        } else {
+          setLiveLedgerConnected(false);
+        }
         setInventoryLoading(false);
       }
     });
@@ -470,10 +479,11 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
 
   const handleForgeMasterHeartSuccess = useCallback(
     (mintedMasterKey: string) => {
+      const normalizedMasterKey = mintedMasterKey.trim().toUpperCase();
       updatePersisted((prev) => ({
         ...prev,
         seals: { ...prev.seals, heart: true },
-        masterHeartKey: mintedMasterKey,
+        masterHeartKey: normalizedMasterKey,
       }));
       setFeedback((prev) => ({
         ...prev,
@@ -508,10 +518,11 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
 
   const handleForgeMasterHandSuccess = useCallback(
     (mintedMasterKey: string) => {
+      const normalizedMasterKey = mintedMasterKey.trim().toUpperCase();
       updatePersisted((prev) => ({
         ...prev,
         seals: { ...prev.seals, hand: true },
-        masterHandKey: mintedMasterKey,
+        masterHandKey: normalizedMasterKey,
       }));
       setFeedback((prev) => ({
         ...prev,
@@ -546,10 +557,11 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
 
   const handleForgeMasterBrainSuccess = useCallback(
     (mintedMasterKey: string) => {
+      const normalizedMasterKey = mintedMasterKey.trim().toUpperCase();
       updatePersisted((prev) => ({
         ...prev,
         seals: { ...prev.seals, brain: true },
-        masterBrainKey: mintedMasterKey,
+        masterBrainKey: normalizedMasterKey,
       }));
       setFeedback((prev) => ({
         ...prev,
@@ -601,15 +613,15 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           seals: { ...prev.seals, [engine]: true },
           masterHeartKey:
             engine === 'heart' && result.masterHeartKey
-              ? result.masterHeartKey
+              ? result.masterHeartKey.trim().toUpperCase()
               : prev.masterHeartKey,
           masterHandKey:
             engine === 'hand' && result.masterHandKey
-              ? result.masterHandKey
+              ? result.masterHandKey.trim().toUpperCase()
               : prev.masterHandKey,
           masterBrainKey:
             engine === 'brain' && result.masterBrainKey
-              ? result.masterBrainKey
+              ? result.masterBrainKey.trim().toUpperCase()
               : prev.masterBrainKey,
         }));
         setInputs((prev) => ({ ...prev, [engine]: '' }));
@@ -748,16 +760,20 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     }
 
     const requiresUsShipping = selectedSku.fulfillment === 'us-shipping';
-    const shippingAddress: SanctumShippingAddress | null = requiresUsShipping
-      ? {
-          recipientName: shipping.recipientName.trim(),
-          street1: shipping.street1.trim(),
-          street2: shipping.street2.trim(),
-          city: shipping.city.trim(),
-          state: shipping.state.trim().toUpperCase(),
-          zip: shipping.zip.trim(),
-        }
-      : null;
+    const shippingAddress: string = requiresUsShipping
+      ? [
+          shipping.recipientName.trim(),
+          shipping.street1.trim(),
+          shipping.street2.trim(),
+          `${shipping.city.trim()}, ${shipping.state.trim().toUpperCase()} ${shipping.zip.trim()}`.trim(),
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : 'Digital';
+
+    const heartKey = (masterHeartKey || 'HEART-SEAL').trim().toUpperCase();
+    const handKey = (masterHandKey || 'HAND-SEAL').trim().toUpperCase();
+    const brainKey = (masterBrainKey || 'BRAIN-SEAL').trim().toUpperCase();
 
     setClaimSubmitting(true);
     setClaimError('');
@@ -766,9 +782,9 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       action: 'claim',
       skuId: selectedSku.id,
       skuTitle: selectedSku.title.en,
-      heartKey: masterHeartKey || 'HEART-SEAL',
-      handKey: masterHandKey || 'HAND-SEAL',
-      brainKey: masterBrainKey || 'BRAIN-SEAL',
+      heartKey,
+      handKey,
+      brainKey,
       grandProof,
       email: claimEmail.trim(),
       canonName: claimName.trim(),
@@ -794,10 +810,16 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         : Math.max(0, currentRemaining - 1);
 
     if (isLiveLedgerMode) {
+      setLiveLedgerConnected(true);
       setLiveStock((prev) => ({
         ...(prev || {}),
         [selectedSku.id]: nextRemaining,
       }));
+      fetchLiveSanctumInventory().then((inv) => {
+        if (inv.ok && inv.stock) {
+          setLiveStock(inv.stock);
+        }
+      });
     }
 
     updatePersisted((prev) => ({
@@ -1073,7 +1095,13 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
               </span>
               <span
                 className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
-                  isLiveLedgerMode ? 'text-emerald-300' : 'text-sky-300'
+                  isLiveLedgerMode
+                    ? inventoryLoading
+                      ? 'text-sky-300'
+                      : liveLedgerConnected
+                        ? 'text-emerald-300'
+                        : 'text-amber-300'
+                    : 'text-sky-300'
                 }`}
               >
                 <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1082,9 +1110,13 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     ? lang === 'en'
                       ? 'Syncing Live Ledger…'
                       : 'Sincronizando Registro…'
-                    : lang === 'en'
-                      ? 'Live Apps Script Ledger'
-                      : 'Registro en Vivo Activo'
+                    : liveLedgerConnected
+                      ? lang === 'en'
+                        ? 'Live Apps Script Ledger'
+                        : 'Registro en Vivo Activo'
+                      : lang === 'en'
+                        ? 'Live Ledger Offline'
+                        : 'Registro sin Conexión'
                   : lang === 'en'
                     ? 'Sandbox / Preview Verification Mode'
                     : 'Modo Sandbox / Vista Previa de Verificación'}
