@@ -1,8 +1,13 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Hammer, Image as ImageIcon, Printer } from 'lucide-react';
 import { SanctumLang } from '../data/sanctumData';
+import {
+  buildArchivalSealCrestSvg,
+  getCachedSanctumArtAssets,
+  loadSanctumArtAssets,
+} from '../utils/sanctumArtAssets';
 
 interface HandScrollRewardProps {
   lang: SanctumLang;
@@ -22,13 +27,14 @@ const SCROLL_COPY = {
     loreSignature: '— Archival Fragment 02/03 · Unbroken Press Kintsugi Ledger',
     crestHeading: 'Master of the Hand Seal (2/3)',
     crestSub:
-      'Client-rendered forged-amber archival crest. Download as vector SVG, high-resolution Canvas PNG, or print for your shelf.',
+      'Museum-grade forged-amber collector plate. Download as standalone SVG, high-resolution 1200×1440 PNG, or print for your shelf.',
     downloadSvg: 'Download SVG Crest',
-    downloadPng: 'Download PNG (Canvas)',
+    downloadPng: 'Download HD PNG',
     printBtn: 'Print Crest',
     exportingPng: 'Rendering PNG…',
+    svgSealNumber: 'SEAL II OF III',
     svgTitleLine1: 'MASTER OF THE HAND SEAL',
-    svgTitleLine2: 'SEAL II OF III · ENGINE OF THE HAND',
+    svgTitleLine2: "ENGINE II · THUNDER'S ANVIL & CRAFT",
     svgFooter: 'UNBROKEN PRESS · THREE-ENGINE SANCTUM',
   },
   es: {
@@ -43,83 +49,17 @@ const SCROLL_COPY = {
     loreSignature: '— Fragmento de Archivo 02/03 · Libro Mayor Kintsugi de Unbroken Press',
     crestHeading: 'Maestro del Sello de la Mano (2/3)',
     crestSub:
-      'Escudo de archivo en ámbar forjado renderizado en tu navegador. Descárgalo en vector SVG, PNG de alta resolución o imprímelo.',
+      'Placa de colección en ámbar forjado en alta resolución. Descárgalo en vector SVG, PNG de 1200×1440 o imprímelo.',
     downloadSvg: 'Descargar Escudo SVG',
-    downloadPng: 'Descargar PNG (Lienzo)',
+    downloadPng: 'Descargar PNG HD',
     printBtn: 'Imprimir Escudo',
     exportingPng: 'Generando PNG…',
+    svgSealNumber: 'SELLO II DE III',
     svgTitleLine1: 'MAESTRO DEL SELLO DE LA MANO',
-    svgTitleLine2: 'SELLO II DE III · MOTOR DE LA MANO',
+    svgTitleLine2: 'MOTOR II · YUNQUE DEL TRUENO Y OFICIO',
     svgFooter: 'UNBROKEN PRESS · SANTUARIO DE LOS TRES MOTORES',
   },
 } as const;
-
-function buildHandCrestSvgMarkup(
-  titleLine1: string,
-  titleLine2: string,
-  footerLine: string,
-  stampKey: string
-): string {
-  const safeKey = stampKey.replace(/[<>&"']/g, '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="420" height="420" role="img" aria-label="${titleLine1}">
-  <defs>
-    <radialGradient id="amberGlow" cx="50%" cy="46%" r="54%">
-      <stop offset="0%" stop-color="#452708"/>
-      <stop offset="52%" stop-color="#191108"/>
-      <stop offset="100%" stop-color="#080706"/>
-    </radialGradient>
-    <linearGradient id="brassLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="45%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#92400E"/>
-    </linearGradient>
-    <linearGradient id="anvilSteel" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="35%" stop-color="#D97706"/>
-      <stop offset="100%" stop-color="#5C2D0C"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="420" height="420" rx="20" fill="url(#amberGlow)"/>
-  <rect x="12" y="12" width="396" height="396" rx="14" fill="none" stroke="url(#brassLeaf)" stroke-width="1.6" stroke-opacity="0.78"/>
-  <rect x="20" y="20" width="380" height="380" rx="10" fill="none" stroke="#F59E0B" stroke-width="0.65" stroke-opacity="0.38" stroke-dasharray="5 3"/>
-
-  <!-- Outer Forged Brass Medallion Rings -->
-  <circle cx="210" cy="186" r="118" fill="none" stroke="url(#brassLeaf)" stroke-width="2.1"/>
-  <circle cx="210" cy="186" r="105" fill="none" stroke="#FBBF24" stroke-width="0.9" stroke-opacity="0.55"/>
-  <circle cx="210" cy="186" r="88" fill="#0B0907" stroke="#F59E0B" stroke-width="1.2" stroke-opacity="0.55"/>
-
-  <!-- Kintsugi Molten Gold Seams -->
-  <path d="M96 154 L138 168 L162 158 L190 176" fill="none" stroke="url(#brassLeaf)" stroke-width="1.7" stroke-linecap="round"/>
-  <path d="M324 214 L280 200 L256 216 L228 196" fill="none" stroke="url(#brassLeaf)" stroke-width="1.7" stroke-linecap="round"/>
-  <path d="M210 68 L210 98 M210 274 L210 304 M92 186 L122 186 M298 186 L328 186" stroke="url(#brassLeaf)" stroke-width="1.4" stroke-opacity="0.75"/>
-
-  <!-- Forged Hammer Crossing Above Thunder's Anvil -->
-  <g stroke="url(#brassLeaf)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-    <!-- Hammer Handle & Head -->
-    <path d="M180 120 L238 176" stroke="#FDE68A" stroke-width="4.5"/>
-    <rect x="164" y="108" width="36" height="17" rx="3" transform="rotate(-45 182 116)" fill="url(#anvilSteel)" stroke="#FEF08A" stroke-width="1.8"/>
-    <!-- Forge Spark Rays -->
-    <path d="M210 126 L210 112 M228 134 L238 124 M192 134 L182 124" stroke="#FEF08A" stroke-width="1.6"/>
-    <!-- Heavy Thunder's Anvil Silhouette -->
-    <path d="M142 178 L272 178 C272 192 254 198 242 200 L246 226 L262 238 L158 238 L174 226 L178 200 C162 198 148 190 142 178 Z"
-          fill="url(#anvilSteel)" stroke="#FEF08A" stroke-width="2.4"/>
-    <!-- Kintsugi Gold Vein Repair Across Anvil -->
-    <path d="M196 178 L206 202 L198 218 L214 238" fill="none" stroke="#FEF9C3" stroke-width="2.2"/>
-  </g>
-
-  <!-- Top Roman Seal Badge -->
-  <rect x="166" y="42" width="88" height="22" rx="3" fill="#140E07" stroke="url(#brassLeaf)" stroke-width="1.2"/>
-  <text x="210" y="57" text-anchor="middle" fill="#FEF08A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700" letter-spacing="2">2 / 3</text>
-
-  <!-- Engraved Archival Typography -->
-  <text x="210" y="330" text-anchor="middle" fill="#FEF3C7" font-family="Georgia, serif" font-size="15.5" font-weight="700" letter-spacing="1.4">${titleLine1}</text>
-  <text x="210" y="350" text-anchor="middle" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9.5" font-weight="600" letter-spacing="1.8">${titleLine2}</text>
-  <line x1="76" y1="364" x2="344" y2="364" stroke="#F59E0B" stroke-opacity="0.38" stroke-width="1"/>
-  <text x="210" y="381" text-anchor="middle" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9.5" letter-spacing="1.2">${safeKey}</text>
-  <text x="210" y="397" text-anchor="middle" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="8.2" letter-spacing="1.6">${footerLine}</text>
-</svg>`;
-}
 
 export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
   lang,
@@ -127,19 +67,37 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
 }) => {
   const t = SCROLL_COPY[lang];
   const [exportingPng, setExportingPng] = useState(false);
+  const [handDataUrl, setHandDataUrl] = useState<string | null>(
+    () => getCachedSanctumArtAssets().handDataUrl
+  );
   const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadSanctumArtAssets().then((bundle) => {
+      if (active && bundle.handDataUrl) {
+        setHandDataUrl(bundle.handDataUrl);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const stampText = masterHandKey || 'SEAL-II-VERIFIED · THUNDER ANVIL ARCHIVE';
 
   const svgMarkup = useMemo(
     () =>
-      buildHandCrestSvgMarkup(
-        t.svgTitleLine1,
-        t.svgTitleLine2,
-        t.svgFooter,
-        stampText
-      ),
-    [stampText, t.svgFooter, t.svgTitleLine1, t.svgTitleLine2]
+      buildArchivalSealCrestSvg({
+        theme: 'hand',
+        sealNumberLabel: t.svgSealNumber,
+        titleLine1: t.svgTitleLine1,
+        titleLine2: t.svgTitleLine2,
+        footerLine: t.svgFooter,
+        stampKey: stampText,
+        artworkDataUrl: handDataUrl,
+      }),
+    [handDataUrl, stampText, t.svgFooter, t.svgSealNumber, t.svgTitleLine1, t.svgTitleLine2]
   );
 
   const handleDownloadSvg = () => {
@@ -162,13 +120,16 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
     const img = new Image();
     img.onload = () => {
       try {
-        const size = 840;
+        const w = 1200;
+        const h = 1440;
         const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
+        canvas.width = w;
+        canvas.height = h;
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          ctx.drawImage(img, 0, 0, size, size);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
           const pngUrl = canvas.toDataURL('image/png');
           const link = document.createElement('a');
           link.href = pngUrl;
@@ -245,9 +206,9 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
           </p>
         </div>
 
-        {/* Right: Downloadable/Printable Client-Side SVG Master of the Hand Seal (2/3) Crest */}
+        {/* Right: Museum-Grade Collector Plate — Master of the Hand Seal (2/3) */}
         <div className="flex flex-col items-center rounded-md border border-amber-500/35 bg-[#090806]/92 p-4 lg:col-span-5">
-          <div className="sanctum-print-crest w-full max-w-[260px] overflow-hidden rounded-lg shadow-[0_10px_28px_rgba(0,0,0,0.75)]">
+          <div className="sanctum-print-crest w-full max-w-[290px] overflow-hidden rounded-lg shadow-[0_14px_34px_rgba(0,0,0,0.82)]">
             <img
               src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`}
               alt={t.crestHeading}
@@ -255,7 +216,7 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
             />
           </div>
 
-          <h4 className="mt-3 text-center font-display text-base font-semibold text-amber-100">
+          <h4 className="mt-3.5 text-center font-display text-base font-semibold text-amber-100">
             {t.crestHeading}
           </h4>
           <p className="mt-1 max-w-xs text-center text-xs text-zinc-400">{t.crestSub}</p>
@@ -264,7 +225,7 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
             <button
               type="button"
               onClick={handleDownloadSvg}
-              className="inline-flex items-center gap-1.5 rounded border border-amber-300/75 bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-amber-300/75 bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-300 cursor-pointer whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.downloadSvg}</span>
@@ -274,7 +235,7 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
               type="button"
               onClick={handleDownloadPng}
               disabled={exportingPng}
-              className="inline-flex items-center gap-1.5 rounded border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-500/25 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-500/25 cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{exportingPng ? t.exportingPng : t.downloadPng}</span>
@@ -283,7 +244,7 @@ export const HandScrollReward: React.FC<HandScrollRewardProps> = ({
             <button
               type="button"
               onClick={handlePrintCrest}
-              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer whitespace-nowrap"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.printBtn}</span>

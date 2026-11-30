@@ -1,8 +1,13 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Image as ImageIcon, Printer, ScrollText } from 'lucide-react';
 import { SanctumLang } from '../data/sanctumData';
+import {
+  buildArchivalSealCrestSvg,
+  getCachedSanctumArtAssets,
+  loadSanctumArtAssets,
+} from '../utils/sanctumArtAssets';
 
 interface HeartScrollRewardProps {
   lang: SanctumLang;
@@ -22,13 +27,14 @@ const SCROLL_COPY = {
     loreSignature: '— Archival Fragment 01/03 · Unbroken Press Kintsugi Ledger',
     crestHeading: 'Keeper of the Heart Seal (1/3)',
     crestSub:
-      'Client-rendered archival crest. Download as crisp vector SVG, high-resolution Canvas PNG, or print for your shelf.',
+      'Museum-grade illuminated collector plate. Download as standalone SVG, high-resolution 1200×1440 PNG, or print for your shelf.',
     downloadSvg: 'Download SVG Crest',
-    downloadPng: 'Download PNG (Canvas)',
+    downloadPng: 'Download HD PNG',
     printBtn: 'Print Crest',
     exportingPng: 'Rendering PNG…',
+    svgSealNumber: 'SEAL I OF III',
     svgTitleLine1: 'KEEPER OF THE HEART SEAL',
-    svgTitleLine2: 'SEAL I OF III · ENGINE OF THE HEART',
+    svgTitleLine2: 'ENGINE I · CRIMSON HEARTH & KINTSUGI',
     svgFooter: 'UNBROKEN PRESS · THREE-ENGINE SANCTUM',
   },
   es: {
@@ -43,76 +49,17 @@ const SCROLL_COPY = {
     loreSignature: '— Fragmento de Archivo 01/03 · Libro Mayor Kintsugi de Unbroken Press',
     crestHeading: 'Guardián del Sello del Corazón (1/3)',
     crestSub:
-      'Escudo de archivo renderizado en tu navegador. Descárgalo en vector SVG, PNG de alta resolución o imprímelo.',
+      'Placa de colección iluminada en alta resolución. Descárgalo en vector SVG, PNG de 1200×1440 o imprímelo.',
     downloadSvg: 'Descargar Escudo SVG',
-    downloadPng: 'Descargar PNG (Lienzo)',
+    downloadPng: 'Descargar PNG HD',
     printBtn: 'Imprimir Escudo',
     exportingPng: 'Generando PNG…',
+    svgSealNumber: 'SELLO I DE III',
     svgTitleLine1: 'GUARDIÁN DEL SELLO DEL CORAZÓN',
-    svgTitleLine2: 'SELLO I DE III · MOTOR DEL CORAZÓN',
+    svgTitleLine2: 'MOTOR I · HOGAR CARMESÍ Y KINTSUGI',
     svgFooter: 'UNBROKEN PRESS · SANTUARIO DE LOS TRES MOTORES',
   },
 } as const;
-
-function buildHeartCrestSvgMarkup(
-  titleLine1: string,
-  titleLine2: string,
-  footerLine: string,
-  stampKey: string
-): string {
-  const safeKey = stampKey.replace(/[<>&"']/g, '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="420" height="420" role="img" aria-label="${titleLine1}">
-  <defs>
-    <radialGradient id="bgGlow" cx="50%" cy="46%" r="54%">
-      <stop offset="0%" stop-color="#3B0D18"/>
-      <stop offset="52%" stop-color="#150B0F"/>
-      <stop offset="100%" stop-color="#07070A"/>
-    </radialGradient>
-    <linearGradient id="goldLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="45%" stop-color="#E5B85C"/>
-      <stop offset="100%" stop-color="#9A6B22"/>
-    </linearGradient>
-    <linearGradient id="crimsonCore" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FB7185"/>
-      <stop offset="50%" stop-color="#BE123C"/>
-      <stop offset="100%" stop-color="#6B0B24"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="420" height="420" rx="20" fill="url(#bgGlow)"/>
-  <rect x="12" y="12" width="396" height="396" rx="14" fill="none" stroke="url(#goldLeaf)" stroke-width="1.5" stroke-opacity="0.7"/>
-  <rect x="20" y="20" width="380" height="380" rx="10" fill="none" stroke="#E5B85C" stroke-width="0.6" stroke-opacity="0.35" stroke-dasharray="4 4"/>
-
-  <!-- Outer Brass Compass Rings -->
-  <circle cx="210" cy="186" r="118" fill="none" stroke="url(#goldLeaf)" stroke-width="2"/>
-  <circle cx="210" cy="186" r="106" fill="none" stroke="#E5B85C" stroke-width="0.9" stroke-opacity="0.55"/>
-  <circle cx="210" cy="186" r="88" fill="#0B080B" stroke="#E5B85C" stroke-width="1.1" stroke-opacity="0.5"/>
-
-  <!-- Kintsugi Golden Fracture Seams Across the Stone Medallion -->
-  <path d="M98 150 L142 164 L166 156 L195 178" fill="none" stroke="url(#goldLeaf)" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M322 214 L278 202 L254 218 L224 196" fill="none" stroke="url(#goldLeaf)" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M210 68 L210 98 M210 274 L210 304 M92 186 L122 186 M298 186 L328 186" stroke="url(#goldLeaf)" stroke-width="1.4" stroke-opacity="0.75"/>
-
-  <!-- Forged Crimson & Gold Heart Emblem -->
-  <path d="M210 242 C210 242 146 204 146 164 C146 141 164 126 184 126 C197 126 205 133 210 142 C215 133 223 126 236 126 C256 126 274 141 274 164 C274 204 210 242 210 242 Z"
-        fill="url(#crimsonCore)" stroke="url(#goldLeaf)" stroke-width="3.2" stroke-linejoin="round"/>
-  <!-- Kintsugi Gold Vein Repair Through the Heart -->
-  <path d="M188 134 L203 166 L194 188 L214 214 L209 239" fill="none" stroke="#FDE68A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M203 166 L232 178 L250 168" fill="none" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/>
-
-  <!-- Top Roman Seal Badge -->
-  <rect x="166" y="42" width="88" height="22" rx="3" fill="#140D0B" stroke="url(#goldLeaf)" stroke-width="1.2"/>
-  <text x="210" y="57" text-anchor="middle" fill="#FDE68A" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700" letter-spacing="2">1 / 3</text>
-
-  <!-- Engraved Archival Typography -->
-  <text x="210" y="330" text-anchor="middle" fill="#FEF3C7" font-family="Georgia, serif" font-size="15.5" font-weight="700" letter-spacing="1.4">${titleLine1}</text>
-  <text x="210" y="350" text-anchor="middle" fill="#E5B85C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9.5" font-weight="600" letter-spacing="1.8">${titleLine2}</text>
-  <line x1="76" y1="364" x2="344" y2="364" stroke="#E5B85C" stroke-opacity="0.35" stroke-width="1"/>
-  <text x="210" y="381" text-anchor="middle" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9.5" letter-spacing="1.2">${safeKey}</text>
-  <text x="210" y="397" text-anchor="middle" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="8.2" letter-spacing="1.6">${footerLine}</text>
-</svg>`;
-}
 
 export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
   lang,
@@ -120,19 +67,37 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
 }) => {
   const t = SCROLL_COPY[lang];
   const [exportingPng, setExportingPng] = useState(false);
+  const [heartDataUrl, setHeartDataUrl] = useState<string | null>(
+    () => getCachedSanctumArtAssets().heartDataUrl
+  );
   const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadSanctumArtAssets().then((bundle) => {
+      if (active && bundle.heartDataUrl) {
+        setHeartDataUrl(bundle.heartDataUrl);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const stampText = masterHeartKey || 'SEAL-I-VERIFIED · KINTSUGI ARCHIVE';
 
   const svgMarkup = useMemo(
     () =>
-      buildHeartCrestSvgMarkup(
-        t.svgTitleLine1,
-        t.svgTitleLine2,
-        t.svgFooter,
-        stampText
-      ),
-    [stampText, t.svgFooter, t.svgTitleLine1, t.svgTitleLine2]
+      buildArchivalSealCrestSvg({
+        theme: 'heart',
+        sealNumberLabel: t.svgSealNumber,
+        titleLine1: t.svgTitleLine1,
+        titleLine2: t.svgTitleLine2,
+        footerLine: t.svgFooter,
+        stampKey: stampText,
+        artworkDataUrl: heartDataUrl,
+      }),
+    [heartDataUrl, stampText, t.svgFooter, t.svgSealNumber, t.svgTitleLine1, t.svgTitleLine2]
   );
 
   const handleDownloadSvg = () => {
@@ -155,13 +120,16 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
     const img = new Image();
     img.onload = () => {
       try {
-        const size = 840;
+        const w = 1200;
+        const h = 1440;
         const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
+        canvas.width = w;
+        canvas.height = h;
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          ctx.drawImage(img, 0, 0, size, size);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
           const pngUrl = canvas.toDataURL('image/png');
           const link = document.createElement('a');
           link.href = pngUrl;
@@ -238,9 +206,9 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
           </p>
         </div>
 
-        {/* Right: Downloadable/Printable Client-Side SVG Keeper of the Heart Seal (1/3) Crest */}
+        {/* Right: Museum-Grade Collector Plate — Keeper of the Heart Seal (1/3) */}
         <div className="flex flex-col items-center rounded-md border border-amber-500/30 bg-[#08070B]/92 p-4 lg:col-span-5">
-          <div className="sanctum-print-crest w-full max-w-[260px] overflow-hidden rounded-lg shadow-[0_10px_28px_rgba(0,0,0,0.75)]">
+          <div className="sanctum-print-crest w-full max-w-[290px] overflow-hidden rounded-lg shadow-[0_14px_34px_rgba(0,0,0,0.82)]">
             <img
               src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`}
               alt={t.crestHeading}
@@ -248,7 +216,7 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
             />
           </div>
 
-          <h4 className="mt-3 text-center font-display text-base font-semibold text-amber-100">
+          <h4 className="mt-3.5 text-center font-display text-base font-semibold text-amber-100">
             {t.crestHeading}
           </h4>
           <p className="mt-1 max-w-xs text-center text-xs text-zinc-400">{t.crestSub}</p>
@@ -257,7 +225,7 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
             <button
               type="button"
               onClick={handleDownloadSvg}
-              className="inline-flex items-center gap-1.5 rounded border border-amber-300/75 bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-amber-300/75 bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-300 cursor-pointer whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.downloadSvg}</span>
@@ -267,7 +235,7 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
               type="button"
               onClick={handleDownloadPng}
               disabled={exportingPng}
-              className="inline-flex items-center gap-1.5 rounded border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-500/25 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-500/25 cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{exportingPng ? t.exportingPng : t.downloadPng}</span>
@@ -276,7 +244,7 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
             <button
               type="button"
               onClick={handlePrintCrest}
-              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer whitespace-nowrap"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.printBtn}</span>

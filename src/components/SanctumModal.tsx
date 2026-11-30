@@ -216,6 +216,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   const brainFusionTimerRef = useRef<number | null>(null);
   const grandUnlockTimerRef = useRef<number | null>(null);
   const prevAllThreeRef = useRef<boolean>(false);
+  const vaultOpenedPingSentRef = useRef<boolean>(false);
 
   const copy = SANCTUM_COPY[lang];
   const {
@@ -363,6 +364,43 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     masterHeartKey,
     triggerGrandUnlockCeremony,
   ]);
+
+  // One-time silent notification ping when all three verified Master Engine Keys are unlocked
+  useEffect(() => {
+    if (!allThreeUnlocked || !SANCTUM_LEDGER_URL) return;
+
+    const verifiedHeartMasterKey = (masterHeartKey || '').trim().toUpperCase();
+    const verifiedHandMasterKey = (masterHandKey || '').trim().toUpperCase();
+    const verifiedBrainMasterKey = (masterBrainKey || '').trim().toUpperCase();
+    if (!verifiedHeartMasterKey || !verifiedHandMasterKey || !verifiedBrainMasterKey) return;
+    if (vaultOpenedPingSentRef.current) return;
+
+    try {
+      if (window.sessionStorage.getItem('sanctum_open_pinged') === '1') {
+        vaultOpenedPingSentRef.current = true;
+        return;
+      }
+      window.sessionStorage.setItem('sanctum_open_pinged', '1');
+    } catch {
+      // Ignore storage access errors in strict privacy modes; ref still prevents duplicate pings
+    }
+
+    vaultOpenedPingSentRef.current = true;
+
+    fetch(SANCTUM_LEDGER_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'vault_opened',
+        heartKey: verifiedHeartMasterKey,
+        handKey: verifiedHandMasterKey,
+        brainKey: verifiedBrainMasterKey,
+      }),
+    }).catch(() => {
+      // Silent background alert — never surface network errors to the solver
+    });
+  }, [allThreeUnlocked, masterBrainKey, masterHandKey, masterHeartKey]);
 
   // Read optional ?verify=<PROOF> from scanned Trophy QR code & hydrate live Apps Script inventory
   useEffect(() => {
