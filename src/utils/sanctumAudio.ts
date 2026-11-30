@@ -479,6 +479,123 @@ export class SanctumMusicBoxEngine {
     });
   }
 
+  public playRotaryClick(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.005;
+
+    // Tactile Bakelite detent thock (190Hz -> 78Hz) + crisp filtered brass click
+    const thock = ctx.createOscillator();
+    const thockGain = ctx.createGain();
+    thock.type = 'triangle';
+    thock.frequency.setValueAtTime(195, now);
+    thock.frequency.exponentialRampToValueAtTime(76, now + 0.032);
+
+    thockGain.gain.setValueAtTime(0.0001, now);
+    thockGain.gain.linearRampToValueAtTime(0.11, now + 0.004);
+    thockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+
+    thock.connect(thockGain);
+    thockGain.connect(ctx.destination);
+    thock.start(now);
+    thock.stop(now + 0.042);
+
+    // Micro mechanical click transient
+    const clickBufLen = Math.floor(ctx.sampleRate * 0.016);
+    const clickBuf = ctx.createBuffer(1, clickBufLen, ctx.sampleRate);
+    const data = clickBuf.getChannelData(0);
+    for (let i = 0; i < clickBufLen; i += 1) {
+      const env = Math.pow(1 - i / clickBufLen, 2.4);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = clickBuf;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.setValueAtTime(2100, now);
+    band.Q.setValueAtTime(2.6, now);
+
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.08, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+
+    noise.connect(band);
+    band.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  public playRubberDuckSqueak(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.01;
+
+    // Gentle, playful miniature rubber-duck chirp (warm formant-filtered sweep)
+    const carrier = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const bandpass = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    const overtoneGain = ctx.createGain();
+
+    carrier.type = 'triangle';
+    overtone.type = 'sine';
+
+    carrier.frequency.setValueAtTime(740, now);
+    carrier.frequency.exponentialRampToValueAtTime(1260, now + 0.055);
+    carrier.frequency.exponentialRampToValueAtTime(860, now + 0.145);
+
+    overtone.frequency.setValueAtTime(1480, now);
+    overtone.frequency.exponentialRampToValueAtTime(2520, now + 0.055);
+    overtone.frequency.exponentialRampToValueAtTime(1720, now + 0.145);
+
+    bandpass.type = 'bandpass';
+    bandpass.frequency.setValueAtTime(1350, now);
+    bandpass.Q.setValueAtTime(2.2, now);
+
+    overtoneGain.gain.setValueAtTime(0.28, now);
+
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.11, now + 0.018);
+    env.gain.exponentialRampToValueAtTime(0.065, now + 0.085);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+    carrier.connect(bandpass);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(bandpass);
+    bandpass.connect(env);
+    env.connect(ctx.destination);
+
+    carrier.start(now);
+    overtone.start(now);
+    carrier.stop(now + 0.175);
+    overtone.stop(now + 0.175);
+  }
+
   public dispose(): void {
     this.stop();
     if (this.ctx && this.ctx.state !== 'closed') {

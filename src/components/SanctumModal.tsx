@@ -504,6 +504,22 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     });
   }, []);
 
+  const handleCrtRotaryClick = useCallback(() => {
+    if (!audioEnabled) return;
+    if (!audioEngineRef.current) {
+      audioEngineRef.current = new SanctumMusicBoxEngine();
+    }
+    audioEngineRef.current.playRotaryClick();
+  }, [audioEnabled]);
+
+  const handleCrtDuckSqueak = useCallback(() => {
+    if (audioExplicitlyMuted) return;
+    if (!audioEngineRef.current) {
+      audioEngineRef.current = new SanctumMusicBoxEngine();
+    }
+    audioEngineRef.current.playRubberDuckSqueak();
+  }, [audioExplicitlyMuted]);
+
   const handleHeartShardValidChange = useCallback(
     (slotId: HeartShardSlotId, normalizedShard: string) => {
       updatePersisted((prev) => {
@@ -1218,12 +1234,14 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
             )}
           </div>
 
-          {/* Corner Vintage B&W CRT TV (100% Procedural Canvas Skeleton Dance) */}
+          {/* Corner 3-Channel Bakelite & Brass Studio Monitor (Retina Procedural Canvas) */}
           <SanctumCrtTv
             calmLights={calmLights}
-            label={copy.crtLabel}
-            subLabel={copy.crtSub}
+            lang={lang}
+            unlockedCount={unlockedCount}
             pausedLabel={copy.crtPaused}
+            onRotaryClick={handleCrtRotaryClick}
+            onDuckSqueak={handleCrtDuckSqueak}
           />
         </section>
 
@@ -1241,8 +1259,26 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {(['heart', 'hand', 'brain'] as SanctumEngineId[]).map((engine) => {
+          <div className="relative mt-5">
+            {/* Whisper-soft warm-gold ambient glow behind the 3 Engine Keyholes (warms subtly with unlockedCount) */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -inset-x-6 -inset-y-5 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(226,184,84,0.22)_0%,rgba(212,163,64,0.08)_48%,transparent_76%)] blur-2xl transition-opacity duration-700 ${
+                calmLights
+                  ? unlockedCount >= 3
+                    ? 'opacity-45'
+                    : 'opacity-20'
+                  : unlockedCount === 0
+                    ? 'opacity-25'
+                    : unlockedCount === 1
+                      ? 'opacity-50'
+                      : unlockedCount === 2
+                        ? 'opacity-75'
+                        : 'opacity-100'
+              }`}
+            />
+            <div className="relative z-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {(['heart', 'hand', 'brain'] as SanctumEngineId[]).map((engine) => {
               const meta = ENGINE_META[engine];
               const socketCopy = copy.sockets[engine];
               const isUnlocked = seals[engine];
@@ -1483,6 +1519,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                 </div>
               );
             })}
+            </div>
           </div>
 
           {/* SUB-VAULT I: THE FORGE OF THE HEART DRAWER (3-SHARD WEB CRYPTO COMBINER) */}
