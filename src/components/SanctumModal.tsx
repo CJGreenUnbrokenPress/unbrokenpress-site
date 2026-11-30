@@ -11,6 +11,7 @@ import {
   Crown,
   ExternalLink,
   Flame,
+  Hammer,
   Headphones,
   KeyRound,
   Lock,
@@ -23,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  HandShardSlotId,
   HeartShardSlotId,
   loadSanctumState,
   SANCTUM_COPY,
@@ -33,6 +35,7 @@ import {
   SanctumClaimResult,
   SanctumEngineId,
   SanctumFilterId,
+  SanctumHandShardsState,
   SanctumHeartShardsState,
   SanctumLang,
   SanctumPersistedState,
@@ -46,6 +49,8 @@ import { SanctumMusicBoxEngine } from '../utils/sanctumAudio';
 import { SanctumCrtTv } from './SanctumCrtTv';
 import { HeartForgeDrawer } from './HeartForgeDrawer';
 import { HeartScrollReward } from './HeartScrollReward';
+import { HandForgeDrawer } from './HandForgeDrawer';
+import { HandScrollReward } from './HandScrollReward';
 
 interface SanctumModalProps {
   isOpen: boolean;
@@ -86,8 +91,9 @@ const ENGINE_META: Record<
   },
   hand: {
     emoji: '🛠️',
-    borderLocked: 'border-amber-500/35 hover:border-amber-400/65',
-    borderUnlocked: 'border-amber-400/85 shadow-[0_0_24px_rgba(245,158,11,0.2)]',
+    borderLocked: 'border-amber-500/45 hover:border-yellow-300/75',
+    borderUnlocked:
+      'border-amber-400/95 bg-gradient-to-b from-[#211507]/95 to-[#0F0C08]/95 shadow-[0_0_28px_rgba(245,158,11,0.25),0_0_16px_rgba(253,224,71,0.14)]',
     accentText: 'text-amber-300',
     buttonBg: 'bg-amber-600/90 hover:bg-amber-500 text-zinc-950',
     emblemBg: 'bg-amber-950/75 border-amber-500/45',
@@ -117,12 +123,15 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           seals: { heart: false, hand: false, brain: false },
           heartShards: { slot1: '', slot2: '', slot3: '' },
           masterHeartKey: null,
+          handShards: { slot1: '', slot2: '', slot3: '' },
+          masterHandKey: null,
         }
       : loadSanctumState()
   );
 
-  const [heartForgeOpen, setHeartForgeOpen] = useState<boolean>(false);
+  const [activeForgeDrawer, setActiveForgeDrawer] = useState<'heart' | 'hand' | null>(null);
   const [heartFusing, setHeartFusing] = useState<boolean>(false);
+  const [handFusing, setHandFusing] = useState<boolean>(false);
 
   const [inputs, setInputs] = useState<Record<SanctumEngineId, string>>({
     heart: '',
@@ -149,9 +158,10 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   const [claimResult, setClaimResult] = useState<SanctumClaimResult | null>(null);
 
   const audioEngineRef = useRef<SanctumMusicBoxEngine | null>(null);
-  const fusionTimerRef = useRef<number | null>(null);
+  const heartFusionTimerRef = useRef<number | null>(null);
+  const handFusionTimerRef = useRef<number | null>(null);
   const copy = SANCTUM_COPY[lang];
-  const { seals, heartShards, masterHeartKey } = persisted;
+  const { seals, heartShards, masterHeartKey, handShards, masterHandKey } = persisted;
 
   const unlockedCount =
     (seals.heart ? 1 : 0) + (seals.hand ? 1 : 0) + (seals.brain ? 1 : 0);
@@ -171,12 +181,12 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   const triggerHeartFusionCelebration = useCallback(() => {
     if (!calmLights) {
       setHeartFusing(true);
-      if (fusionTimerRef.current !== null) {
-        window.clearTimeout(fusionTimerRef.current);
+      if (heartFusionTimerRef.current !== null) {
+        window.clearTimeout(heartFusionTimerRef.current);
       }
-      fusionTimerRef.current = window.setTimeout(() => {
+      heartFusionTimerRef.current = window.setTimeout(() => {
         setHeartFusing(false);
-        fusionTimerRef.current = null;
+        heartFusionTimerRef.current = null;
       }, 2400);
     }
 
@@ -185,6 +195,26 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         audioEngineRef.current = new SanctumMusicBoxEngine();
       }
       audioEngineRef.current.playForgeChord();
+    }
+  }, [audioExplicitlyMuted, calmLights]);
+
+  const triggerHandFusionCelebration = useCallback(() => {
+    if (!calmLights) {
+      setHandFusing(true);
+      if (handFusionTimerRef.current !== null) {
+        window.clearTimeout(handFusionTimerRef.current);
+      }
+      handFusionTimerRef.current = window.setTimeout(() => {
+        setHandFusing(false);
+        handFusionTimerRef.current = null;
+      }, 2400);
+    }
+
+    if (!audioExplicitlyMuted) {
+      if (!audioEngineRef.current) {
+        audioEngineRef.current = new SanctumMusicBoxEngine();
+      }
+      audioEngineRef.current.playHandAnvilChord();
     }
   }, [audioExplicitlyMuted, calmLights]);
 
@@ -224,8 +254,11 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
 
   useEffect(() => {
     return () => {
-      if (fusionTimerRef.current !== null) {
-        window.clearTimeout(fusionTimerRef.current);
+      if (heartFusionTimerRef.current !== null) {
+        window.clearTimeout(heartFusionTimerRef.current);
+      }
+      if (handFusionTimerRef.current !== null) {
+        window.clearTimeout(handFusionTimerRef.current);
       }
       if (audioEngineRef.current) {
         audioEngineRef.current.dispose();
@@ -289,6 +322,44 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     [lang, triggerHeartFusionCelebration, updatePersisted]
   );
 
+  const handleHandShardValidChange = useCallback(
+    (slotId: HandShardSlotId, normalizedShard: string) => {
+      updatePersisted((prev) => {
+        const nextShards: SanctumHandShardsState = {
+          ...prev.handShards,
+          [slotId]: normalizedShard,
+        };
+        return {
+          ...prev,
+          handShards: nextShards,
+        };
+      });
+    },
+    [updatePersisted]
+  );
+
+  const handleForgeMasterHandSuccess = useCallback(
+    (mintedMasterKey: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        seals: { ...prev.seals, hand: true },
+        masterHandKey: mintedMasterKey,
+      }));
+      setFeedback((prev) => ({
+        ...prev,
+        hand: {
+          kind: 'ok',
+          text:
+            lang === 'en'
+              ? "Master Hand Key forged! Sub-Vault II Thunder's Anvil Scroll unlocked below."
+              : '¡Llave Maestra de la Mano forjada! Pergamino de la Sub-Bóveda II desbloqueado abajo.',
+        },
+      }));
+      triggerHandFusionCelebration();
+    },
+    [lang, triggerHandFusionCelebration, updatePersisted]
+  );
+
   const handleVerifyEngine = useCallback(
     async (engine: SanctumEngineId, e: React.FormEvent) => {
       e.preventDefault();
@@ -316,6 +387,10 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
             engine === 'heart' && result.masterHeartKey
               ? result.masterHeartKey
               : prev.masterHeartKey,
+          masterHandKey:
+            engine === 'hand' && result.masterHandKey
+              ? result.masterHandKey
+              : prev.masterHandKey,
         }));
         setInputs((prev) => ({ ...prev, [engine]: '' }));
         setFeedback((prev) => ({
@@ -327,11 +402,17 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                 ? lang === 'en'
                   ? 'Master Heart Key re-verified! Heart Engine Seal unlocked.'
                   : '¡Llave Maestra del Corazón verificada! Sello del Motor del Corazón abierto.'
-                : socketCopy.successMsg,
+                : engine === 'hand' && result.mode === 'master-hand-key'
+                  ? lang === 'en'
+                    ? 'Master Hand Key re-verified! Hand Engine Seal unlocked.'
+                    : '¡Llave Maestra de la Mano verificada! Sello del Motor de la Mano abierto.'
+                  : socketCopy.successMsg,
           },
         }));
         if (engine === 'heart') {
           triggerHeartFusionCelebration();
+        } else if (engine === 'hand') {
+          triggerHandFusionCelebration();
         }
       } else {
         setFeedback((prev) => ({
@@ -340,7 +421,14 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         }));
       }
     },
-    [inputs, lang, triggerHeartFusionCelebration, updatePersisted, verifying]
+    [
+      inputs,
+      lang,
+      triggerHandFusionCelebration,
+      triggerHeartFusionCelebration,
+      updatePersisted,
+      verifying,
+    ]
   );
 
   const filteredTreasures = useMemo(() => {
@@ -406,7 +494,27 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         isPartial: false,
       };
     }
-    if (unlockedCount > 0) {
+    if (unlockedCount === 2) {
+      const missingEn = !seals.brain
+        ? 'BRAIN KEY'
+        : !seals.hand
+          ? 'HAND KEY'
+          : 'HEART KEY';
+      const missingEs = !seals.brain
+        ? 'LLAVE DEL CEREBRO'
+        : !seals.hand
+          ? 'LLAVE DE LA MANO'
+          : 'LLAVE DEL CORAZÓN';
+      return {
+        title:
+          lang === 'en'
+            ? `🔓 2 OF 3 ENGINE KEYS FORGED — Only the ${missingEn} Remains to Open the ${SANCTUM_TOTAL_SKUS}-Treasure Candy Shop!`
+            : `🔓 2 DE 3 LLAVES DE MOTOR FORJADAS — ¡Solo Falta la ${missingEs} para Abrir la Tienda de ${SANCTUM_TOTAL_SKUS} Tesoros!`,
+        subtitle: copy.sealedGlassSub,
+        isPartial: true,
+      };
+    }
+    if (unlockedCount === 1) {
       const missingEn: string[] = [];
       const missingEs: string[] = [];
       if (!seals.heart) {
@@ -426,8 +534,8 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       return {
         title:
           lang === 'en'
-            ? `🔓 ${unlockedCount} OF 3 ENGINE KEYS FORGED — Forge the ${joinedEn} Next to Unlock Your Live Prize Claim (${SANCTUM_TOTAL_SKUS} Treasures Waiting)`
-            : `🔓 ${unlockedCount} DE 3 LLAVES DE MOTOR FORJADAS — Forja la ${joinedEs} Después para Desbloquear Tu Premio en Vivo (${SANCTUM_TOTAL_SKUS} Tesoros Esperando)`,
+            ? `🔓 1 OF 3 ENGINE KEYS FORGED — Forge the ${joinedEn} Next to Unlock Your Live Prize Claim (${SANCTUM_TOTAL_SKUS} Treasures Waiting)`
+            : `🔓 1 DE 3 LLAVES DE MOTOR FORJADAS — Forja la ${joinedEs} Después para Desbloquear Tu Premio en Vivo (${SANCTUM_TOTAL_SKUS} Tesoros Esperando)`,
         subtitle: copy.sealedGlassSub,
         isPartial: true,
       };
@@ -644,16 +752,28 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
               const isUnlocked = seals[engine];
               const fb = feedback[engine];
               const isHeart = engine === 'heart';
+              const isHand = engine === 'hand';
+              const isExpandable = isHeart || isHand;
+              const isDrawerOpen =
+                (isHeart && activeForgeDrawer === 'heart') ||
+                (isHand && activeForgeDrawer === 'hand');
 
               return (
                 <div
                   key={engine}
-                  onClick={isHeart ? () => setHeartForgeOpen((open) => !open) : undefined}
+                  onClick={
+                    isExpandable
+                      ? () =>
+                          setActiveForgeDrawer((curr) =>
+                            curr === engine ? null : (engine as 'heart' | 'hand')
+                          )
+                      : undefined
+                  }
                   className={`relative flex flex-col justify-between overflow-hidden rounded-md border bg-[#0C0E13]/92 p-5 transition-all ${
                     isUnlocked ? meta.borderUnlocked : meta.borderLocked
-                  } ${isHeart ? 'cursor-pointer' : ''} ${
+                  } ${isExpandable ? 'cursor-pointer' : ''} ${
                     isHeart && heartFusing ? 'sanctum-kintsugi-fusion' : ''
-                  }`}
+                  } ${isHand && handFusing ? 'sanctum-anvil-fusion' : ''}`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -701,7 +821,16 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                       </div>
                     )}
 
-                    {/* Direct Input Form (Socket 1 also accepts forged HEART-... Master Backup Keys) */}
+                    {/* Permanent Hand Unlock Ribbon on Socket 2 */}
+                    {isHand && isUnlocked && (
+                      <div className="mt-3 rounded border border-amber-400/70 bg-amber-500/20 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-amber-200 uppercase">
+                        {lang === 'en'
+                          ? `🛠️ HAND ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
+                          : `🛠️ MOTOR DE LA MANO DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
+                      </div>
+                    )}
+
+                    {/* Direct Input Form (Socket 1 accepts HEART-…, Socket 2 accepts HAND-…) */}
                     <form
                       onClick={(e) => e.stopPropagation()}
                       onSubmit={(e) => handleVerifyEngine(engine, e)}
@@ -722,14 +851,20 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                         }
                         placeholder={
                           isUnlocked
-                            ? masterHeartKey && isHeart
+                            ? isHeart && masterHeartKey
                               ? masterHeartKey
-                              : socketCopy.unlockedBadge
+                              : isHand && masterHandKey
+                                ? masterHandKey
+                                : socketCopy.unlockedBadge
                             : isHeart
                               ? lang === 'en'
                                 ? 'Paste Master HEART-… key or seal…'
                                 : 'Pega llave HEART-… o sello…'
-                              : socketCopy.placeholder
+                              : isHand
+                                ? lang === 'en'
+                                  ? 'Paste Master HAND-… key or seal…'
+                                  : 'Pega llave HAND-… o sello…'
+                                : socketCopy.placeholder
                         }
                         className="min-w-0 flex-1 rounded border border-white/15 bg-[#07080B] px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/80 focus:outline-none disabled:opacity-65"
                       />
@@ -743,16 +878,16 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     </form>
                   </div>
 
-                  {/* Interactive Forge of the Heart Toggle Strip on Socket 1 */}
+                  {/* Interactive Forge Toggle Strip on Socket 1 (Heart) & Socket 2 (Hand) */}
                   {isHeart && (
                     <div className="mt-3.5 border-t border-rose-500/20 pt-2.5">
                       <button
                         type="button"
-                        aria-expanded={heartForgeOpen}
+                        aria-expanded={isDrawerOpen}
                         aria-controls="sanctum-heart-forge-drawer"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setHeartForgeOpen((open) => !open);
+                          setActiveForgeDrawer((curr) => (curr === 'heart' ? null : 'heart'));
                         }}
                         className="flex w-full items-center justify-between gap-2 rounded border border-rose-400/35 bg-rose-950/35 px-3 py-1.5 text-left text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-400/70 hover:bg-rose-950/55 cursor-pointer"
                       >
@@ -760,15 +895,48 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                           <Flame className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
                           <span>
                             {lang === 'en'
-                              ? heartForgeOpen
+                              ? isDrawerOpen
                                 ? 'Hide 3-Shard Forge of the Heart'
                                 : 'Open 3-Shard Forge of the Heart (HRT1 + HRT2 + HRT3)'
-                              : heartForgeOpen
+                              : isDrawerOpen
                                 ? 'Ocultar Fragua del Corazón'
                                 : 'Abrir Fragua del Corazón (HRT1 + HRT2 + HRT3)'}
                           </span>
                         </span>
-                        {heartForgeOpen ? (
+                        {isDrawerOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+
+                  {isHand && (
+                    <div className="mt-3.5 border-t border-amber-500/20 pt-2.5">
+                      <button
+                        type="button"
+                        aria-expanded={isDrawerOpen}
+                        aria-controls="sanctum-hand-forge-drawer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveForgeDrawer((curr) => (curr === 'hand' ? null : 'hand'));
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded border border-amber-400/35 bg-amber-950/35 px-3 py-1.5 text-left text-[11px] font-semibold text-amber-200 transition-colors hover:border-yellow-300/75 hover:bg-amber-950/55 cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Hammer className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                          <span>
+                            {lang === 'en'
+                              ? isDrawerOpen
+                                ? 'Hide 3-Shard Forge of the Hand'
+                                : 'Open 3-Shard Forge of the Hand (HND1 + HND2 + HND3)'
+                              : isDrawerOpen
+                                ? 'Ocultar Fragua de la Mano'
+                                : 'Abrir Fragua de la Mano (HND1 + HND2 + HND3)'}
+                          </span>
+                        </span>
+                        {isDrawerOpen ? (
                           <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
                         ) : (
                           <ChevronDown className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
@@ -795,13 +963,25 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           {/* SUB-VAULT I: THE FORGE OF THE HEART DRAWER (3-SHARD WEB CRYPTO COMBINER) */}
           <HeartForgeDrawer
             lang={lang}
-            isOpen={heartForgeOpen}
-            onClose={() => setHeartForgeOpen(false)}
+            isOpen={activeForgeDrawer === 'heart'}
+            onClose={() => setActiveForgeDrawer(null)}
             savedShards={heartShards}
             masterHeartKey={masterHeartKey}
             heartUnlocked={seals.heart}
             onShardValidChange={handleHeartShardValidChange}
             onForgeSuccess={handleForgeMasterHeartSuccess}
+          />
+
+          {/* SUB-VAULT II: THE FORGE OF THE HAND DRAWER (3-SHARD WEB CRYPTO COMBINER) */}
+          <HandForgeDrawer
+            lang={lang}
+            isOpen={activeForgeDrawer === 'hand'}
+            onClose={() => setActiveForgeDrawer(null)}
+            savedShards={handShards}
+            masterHandKey={masterHandKey}
+            handUnlocked={seals.hand}
+            onShardValidChange={handleHandShardValidChange}
+            onForgeSuccess={handleForgeMasterHandSuccess}
           />
 
           {/* Three Portal Trail Links */}
@@ -840,9 +1020,12 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           </div>
         </section>
 
-        {/* SUB-VAULT I MILESTONE REWARD: THE CEILING-HOLDERS' HEART SCROLL (RIGHT ABOVE CANDY SHOP GLASS) */}
+        {/* SUB-VAULT I & II MILESTONE REWARD SCROLLS (RIGHT ABOVE CANDY SHOP GLASS) */}
         {seals.heart && (
           <HeartScrollReward lang={lang} masterHeartKey={masterHeartKey} />
+        )}
+        {seals.hand && (
+          <HandScrollReward lang={lang} masterHandKey={masterHandKey} />
         )}
 
         {/* PART C: ARMORED-GLASS "CANDY SHOP" VAULT SHOWCASE */}

@@ -623,14 +623,50 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
   animation: sanctum-kintsugi-seam-sweep 2.1s ease-in-out 1;
 }
 
+/* Seizure-safe (<1 Hz) molten amber-gold anvil seal wave across Socket 2 */
+@keyframes sanctum-anvil-molten-wave {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.1), inset 0 0 0 rgba(254, 240, 138, 0);
+  }
+  45% {
+    box-shadow: 0 0 42px 7px rgba(245, 158, 11, 0.52), inset 0 0 30px rgba(254, 240, 138, 0.28);
+  }
+  100% {
+    box-shadow: 0 0 28px 0 rgba(245, 158, 11, 0.24), inset 0 0 0 rgba(254, 240, 138, 0);
+  }
+}
+
+.sanctum-anvil-fusion {
+  animation: sanctum-anvil-molten-wave 2.2s ease-in-out 1;
+}
+
+.sanctum-anvil-fusion::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(254, 240, 138, 0.4) 50%,
+    transparent 100%
+  );
+  animation: sanctum-kintsugi-seam-sweep 2.1s ease-in-out 1;
+}
+
 .sanctum-calm .sanctum-kintsugi-fusion,
-.sanctum-calm .sanctum-kintsugi-fusion::after {
+.sanctum-calm .sanctum-kintsugi-fusion::after,
+.sanctum-calm .sanctum-anvil-fusion,
+.sanctum-calm .sanctum-anvil-fusion::after {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sanctum-kintsugi-fusion,
-  .sanctum-kintsugi-fusion::after {
+  .sanctum-kintsugi-fusion::after,
+  .sanctum-anvil-fusion,
+  .sanctum-anvil-fusion::after {
     animation: none !important;
   }
 }
@@ -640,12 +676,12 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
     visibility: hidden !important;
   }
 
-  .sanctum-print-scope,
-  .sanctum-print-scope * {
+  .sanctum-print-scope[data-print-active="true"],
+  .sanctum-print-scope[data-print-active="true"] * {
     visibility: visible !important;
   }
 
-  .sanctum-print-scope {
+  .sanctum-print-scope[data-print-active="true"] {
     position: fixed !important;
     inset: 0 !important;
     margin: 0 !important;

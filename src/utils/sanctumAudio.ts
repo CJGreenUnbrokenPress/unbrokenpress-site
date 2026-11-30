@@ -303,6 +303,76 @@ export class SanctumMusicBoxEngine {
     });
   }
 
+  public playHandAnvilChord(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.03;
+
+    // Resonant forged brass-and-anvil chord: warm A2/E3/A3/C#4/E4 brass + bright anvil ring partials
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.25, now + 0.04);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+
+    const brassFilter = ctx.createBiquadFilter();
+    brassFilter.type = 'lowpass';
+    brassFilter.frequency.setValueAtTime(620, now);
+    brassFilter.frequency.linearRampToValueAtTime(2150, now + 0.28);
+    brassFilter.frequency.exponentialRampToValueAtTime(760, now + 3.0);
+
+    master.connect(brassFilter);
+    brassFilter.connect(ctx.destination);
+
+    // 1. Metallic anvil strike shimmer (clean harmonic bell partials, non-harsh)
+    const anvilPartials = [587.33, 1174.66, 1760.0, 2349.32];
+    anvilPartials.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      const peak = idx === 0 ? 0.2 : 0.1 / (idx + 0.6);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(peak, now + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + (1.4 - idx * 0.2));
+      osc.connect(env);
+      env.connect(master);
+      osc.start(now);
+      osc.stop(now + 1.5);
+    });
+
+    // 2. Warm brass harmonic swell (A2, E3, A3, C#4, E4, B4)
+    const brassNotes = [110.0, 164.81, 220.0, 277.18, 329.63, 493.88];
+    brassNotes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      const onset = now + 0.04 + idx * 0.045;
+      osc.type = idx < 3 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, onset);
+      osc.detune.setValueAtTime(idx % 2 === 0 ? -2.5 : 2.5, onset);
+
+      env.gain.setValueAtTime(0.0001, onset);
+      env.gain.linearRampToValueAtTime(idx < 2 ? 0.13 : 0.1, onset + 0.18);
+      env.gain.exponentialRampToValueAtTime(0.0001, onset + 2.85);
+
+      osc.connect(env);
+      env.connect(master);
+      osc.start(onset);
+      osc.stop(onset + 3.0);
+    });
+  }
+
   public dispose(): void {
     this.stop();
     if (this.ctx && this.ctx.state !== 'closed') {

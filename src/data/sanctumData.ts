@@ -203,6 +203,136 @@ export async function verifyMasterHeartKey(
   };
 }
 
+export type HandShardSlotId = 'slot1' | 'slot2' | 'slot3';
+
+export interface HandShardSlotConfig {
+  id: HandShardSlotId;
+  slotNumber: 1 | 2 | 3;
+  prefix: 'HND1' | 'HND2' | 'HND3';
+  siteCode: 'bb' | 'ec' | 'la';
+  realmName: string;
+  url: string;
+  emoji: string;
+}
+
+export const HAND_SHARD_SLOTS: HandShardSlotConfig[] = [
+  {
+    id: 'slot1',
+    slotNumber: 1,
+    prefix: 'HND1',
+    siteCode: 'bb',
+    realmName: "Mr. Green's Brain Blaster",
+    url: 'https://brainsblaster.com',
+    emoji: '🚀',
+  },
+  {
+    id: 'slot2',
+    slotNumber: 2,
+    prefix: 'HND2',
+    siteCode: 'ec',
+    realmName: "Mr. Green's Evo Crush",
+    url: 'https://evocrush.com',
+    emoji: '🧬',
+  },
+  {
+    id: 'slot3',
+    slotNumber: 3,
+    prefix: 'HND3',
+    siteCode: 'la',
+    realmName: 'The Living Arch',
+    url: 'https://living-arch.com',
+    emoji: '🏛️',
+  },
+];
+
+const HAND_SHARD_REGEX = /^hnd([123])-([a-z0-9]{4})-([0-9a-f]{8})$/;
+const MASTER_HAND_KEY_REGEX =
+  /^hand-([a-z0-9]{4})-([a-z0-9]{4})-([a-z0-9]{4})-([0-9a-f]{10})$/;
+
+export interface HandShardValidation {
+  status: 'empty' | 'valid' | 'wrong-slot' | 'invalid';
+  payload?: string;
+  normalizedShard?: string;
+  detectedSlot?: number;
+}
+
+export async function verifyHandShard(
+  slotId: HandShardSlotId,
+  rawInput: string
+): Promise<HandShardValidation> {
+  const cleaned = String(rawInput || '').trim().toLowerCase();
+  if (!cleaned) return { status: 'empty' };
+
+  const match = HAND_SHARD_REGEX.exec(cleaned);
+  if (!match) return { status: 'invalid' };
+
+  const [, slotStr, payload, seal] = match;
+  const detectedSlot = Number(slotStr);
+  const slotCfg = HAND_SHARD_SLOTS.find((s) => s.id === slotId);
+  if (!slotCfg) return { status: 'invalid' };
+
+  if (detectedSlot !== slotCfg.slotNumber) {
+    return { status: 'wrong-slot', detectedSlot };
+  }
+
+  const expected = (
+    await unbrokenSha256(`unbroken-hand-v1:${slotCfg.siteCode}:${payload}`)
+  ).slice(0, 8);
+
+  if (seal !== expected) {
+    return { status: 'invalid' };
+  }
+
+  return {
+    status: 'valid',
+    payload,
+    normalizedShard: `${slotCfg.prefix}-${payload.toUpperCase()}-${seal.toUpperCase()}`,
+  };
+}
+
+export async function forgeMasterHandKey(
+  p1: string,
+  p2: string,
+  p3: string
+): Promise<string> {
+  const c1 = p1.trim().toLowerCase();
+  const c2 = p2.trim().toLowerCase();
+  const c3 = p3.trim().toLowerCase();
+  const masterSeal = (
+    await unbrokenSha256(`unbroken-master-hand-v1:${c1}:${c2}:${c3}`)
+  ).slice(0, 10);
+  return `HAND-${c1.toUpperCase()}-${c2.toUpperCase()}-${c3.toUpperCase()}-${masterSeal.toUpperCase()}`;
+}
+
+export interface MasterHandKeyValidation {
+  valid: boolean;
+  normalizedKey?: string;
+  payloads?: [string, string, string];
+}
+
+export async function verifyMasterHandKey(
+  rawInput: string
+): Promise<MasterHandKeyValidation> {
+  const cleaned = String(rawInput || '').trim().toLowerCase();
+  const match = MASTER_HAND_KEY_REGEX.exec(cleaned);
+  if (!match) return { valid: false };
+
+  const [, p1, p2, p3, masterSeal] = match;
+  const expected = (
+    await unbrokenSha256(`unbroken-master-hand-v1:${p1}:${p2}:${p3}`)
+  ).slice(0, 10);
+
+  if (masterSeal !== expected) {
+    return { valid: false };
+  }
+
+  return {
+    valid: true,
+    normalizedKey: `HAND-${p1.toUpperCase()}-${p2.toUpperCase()}-${p3.toUpperCase()}-${masterSeal.toUpperCase()}`,
+    payloads: [p1, p2, p3],
+  };
+}
+
 /**
  * Precomputed SHA-256 hex digests of normalized engine seals.
  * ZERO plaintext passphrases, BookFunnel URLs, or gift card codes exist in client code.
@@ -225,16 +355,26 @@ export interface SanctumHeartShardsState {
   slot3: string;
 }
 
+export interface SanctumHandShardsState {
+  slot1: string;
+  slot2: string;
+  slot3: string;
+}
+
 export interface SanctumPersistedState {
   seals: SanctumSealState;
   heartShards: SanctumHeartShardsState;
   masterHeartKey: string | null;
+  handShards: SanctumHandShardsState;
+  masterHandKey: string | null;
 }
 
 const DEFAULT_PERSISTED_STATE: SanctumPersistedState = {
   seals: { heart: false, hand: false, brain: false },
   heartShards: { slot1: '', slot2: '', slot3: '' },
   masterHeartKey: null,
+  handShards: { slot1: '', slot2: '', slot3: '' },
+  masterHandKey: null,
 };
 
 export function normalizeSanctumInput(value: string): string {
@@ -267,6 +407,15 @@ export function loadSanctumState(): SanctumPersistedState {
         masterHeartKey:
           typeof parsed.masterHeartKey === 'string' && parsed.masterHeartKey
             ? parsed.masterHeartKey
+            : null,
+        handShards: {
+          slot1: typeof parsed.handShards?.slot1 === 'string' ? parsed.handShards.slot1 : '',
+          slot2: typeof parsed.handShards?.slot2 === 'string' ? parsed.handShards.slot2 : '',
+          slot3: typeof parsed.handShards?.slot3 === 'string' ? parsed.handShards.slot3 : '',
+        },
+        masterHandKey:
+          typeof parsed.masterHandKey === 'string' && parsed.masterHandKey
+            ? parsed.masterHandKey
             : null,
       };
     }
@@ -309,8 +458,9 @@ export function saveSanctumSeals(seals: SanctumSealState): void {
 
 export interface SanctumVerifyResponse {
   valid: boolean;
-  mode: 'ledger' | 'local-sha256' | 'master-heart-key';
+  mode: 'ledger' | 'local-sha256' | 'master-heart-key' | 'master-hand-key';
   masterHeartKey?: string;
+  masterHandKey?: string;
   error?: boolean;
 }
 
@@ -334,6 +484,19 @@ export async function verifySanctumEngineKey(
       };
     }
     return { valid: false, mode: 'master-heart-key' };
+  }
+
+  // Allow returning players to paste a forged Master Hand Key directly into Socket 2
+  if (engine === 'hand' && MASTER_HAND_KEY_REGEX.test(normalized)) {
+    const masterCheck = await verifyMasterHandKey(normalized);
+    if (masterCheck.valid && masterCheck.normalizedKey) {
+      return {
+        valid: true,
+        mode: 'master-hand-key',
+        masterHandKey: masterCheck.normalizedKey,
+      };
+    }
+    return { valid: false, mode: 'master-hand-key' };
   }
 
   const hash = await sha256Hex(normalized);

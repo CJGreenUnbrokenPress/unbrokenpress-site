@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Download, Image as ImageIcon, Printer, ScrollText } from 'lucide-react';
 import { SanctumLang } from '../data/sanctumData';
 
@@ -120,6 +120,7 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
 }) => {
   const t = SCROLL_COPY[lang];
   const [exportingPng, setExportingPng] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const stampText = masterHeartKey || 'SEAL-I-VERIFIED · KINTSUGI ARCHIVE';
 
@@ -182,11 +183,27 @@ export const HeartScrollReward: React.FC<HeartScrollRewardProps> = ({
   };
 
   const handlePrintCrest = () => {
-    window.print();
+    const el = sectionRef.current;
+    if (el) {
+      document
+        .querySelectorAll('[data-print-active="true"]')
+        .forEach((node) => node.removeAttribute('data-print-active'));
+      el.setAttribute('data-print-active', 'true');
+      const cleanup = () => {
+        el.removeAttribute('data-print-active');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      window.setTimeout(cleanup, 1500);
+    } else {
+      window.print();
+    }
   };
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="sanctum-heart-scroll-heading"
       className="sanctum-print-scope mt-8 overflow-hidden rounded-lg border border-amber-400/55 bg-gradient-to-br from-[#1D0D12]/95 via-[#120D10]/95 to-[#0D0E13]/95 p-5 shadow-[0_18px_46px_rgba(0,0,0,0.6),0_0_32px_rgba(229,184,92,0.12)] sm:p-6"
     >
