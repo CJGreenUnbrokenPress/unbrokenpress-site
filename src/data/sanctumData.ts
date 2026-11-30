@@ -1850,7 +1850,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       heart: {
         title: 'THE HEART KEY SOCKET',
         roman: 'ENGINE I · CRIMSON HEARTH',
-        placeholder: 'Enter Heart key phrase…',
+        placeholder: 'Paste Master HEART-… key or seal…',
         verifyBtn: 'Verify Seal',
         verifyingBtn: 'Hashing…',
         unlockedBadge: 'SEAL UNLOCKED',
@@ -1862,7 +1862,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       hand: {
         title: 'THE HAND KEY SOCKET',
         roman: 'ENGINE II · FORGED ANVIL',
-        placeholder: 'Enter Hand key phrase…',
+        placeholder: 'Paste Master HAND-… key or seal…',
         verifyBtn: 'Verify Seal',
         verifyingBtn: 'Hashing…',
         unlockedBadge: 'SEAL UNLOCKED',
@@ -1874,7 +1874,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       brain: {
         title: 'THE BRAIN KEY SOCKET',
         roman: 'ENGINE III · COBALT SYNAPSE',
-        placeholder: 'Enter Brain key phrase…',
+        placeholder: 'Paste Master BRAIN-… key or seal…',
         verifyBtn: 'Verify Seal',
         verifyingBtn: 'Hashing…',
         unlockedBadge: 'SEAL UNLOCKED',
@@ -1995,7 +1995,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       heart: {
         title: 'CERRADURA DEL CORAZÓN',
         roman: 'MOTOR I · HOGAR CARMESÍ',
-        placeholder: 'Ingresa la frase clave del Corazón…',
+        placeholder: 'Pega llave HEART-… o sello…',
         verifyBtn: 'Verificar Sello',
         verifyingBtn: 'Cifrando…',
         unlockedBadge: 'SELLO ABIERTO',
@@ -2007,7 +2007,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       hand: {
         title: 'CERRADURA DE LA MANO',
         roman: 'MOTOR II · YUNQUE FORJADO',
-        placeholder: 'Ingresa la frase clave de la Mano…',
+        placeholder: 'Pega llave HAND-… o sello…',
         verifyBtn: 'Verificar Sello',
         verifyingBtn: 'Cifrando…',
         unlockedBadge: 'SELLO ABIERTO',
@@ -2019,7 +2019,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       brain: {
         title: 'CERRADURA DEL CEREBRO',
         roman: 'MOTOR III · SINAPSIS COBALTO',
-        placeholder: 'Ingresa la frase clave del Cerebro…',
+        placeholder: 'Pega llave BRAIN-… o sello…',
         verifyBtn: 'Verificar Sello',
         verifyingBtn: 'Cifrando…',
         unlockedBadge: 'SELLO ABIERTO',
