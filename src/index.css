@@ -576,3 +576,87 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
   animation: none !important;
   opacity: 0;
 }
+
+/* Seizure-safe (<1 Hz) golden Kintsugi lacquer fusion wave across Socket 1 */
+@keyframes sanctum-kintsugi-lacquer-wave {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 184, 65, 0.08), inset 0 0 0 rgba(253, 230, 138, 0);
+  }
+  45% {
+    box-shadow: 0 0 38px 6px rgba(245, 184, 65, 0.48), inset 0 0 28px rgba(253, 230, 138, 0.24);
+  }
+  100% {
+    box-shadow: 0 0 26px 0 rgba(244, 63, 94, 0.2), inset 0 0 0 rgba(253, 230, 138, 0);
+  }
+}
+
+@keyframes sanctum-kintsugi-seam-sweep {
+  0% {
+    transform: translateX(-110%) skewX(-16deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(210%) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
+.sanctum-kintsugi-fusion {
+  animation: sanctum-kintsugi-lacquer-wave 2.2s ease-in-out 1;
+}
+
+.sanctum-kintsugi-fusion::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(253, 230, 138, 0.35) 50%,
+    transparent 100%
+  );
+  animation: sanctum-kintsugi-seam-sweep 2.1s ease-in-out 1;
+}
+
+.sanctum-calm .sanctum-kintsugi-fusion,
+.sanctum-calm .sanctum-kintsugi-fusion::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sanctum-kintsugi-fusion,
+  .sanctum-kintsugi-fusion::after {
+    animation: none !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .sanctum-print-scope,
+  .sanctum-print-scope * {
+    visibility: visible !important;
+  }
+
+  .sanctum-print-scope {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    background: #0b080c !important;
+    color: #fef3c7 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .sanctum-print-scope button {
+    display: none !important;
+  }
+}

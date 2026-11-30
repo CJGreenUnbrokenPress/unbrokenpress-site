@@ -58,7 +58,150 @@ export interface SanctumPortalTrail {
  */
 export const SANCTUM_VERIFY_ENDPOINT = '';
 
-export const SANCTUM_STORAGE_KEY = 'unbroken_sanctum_seals_v1';
+export const SANCTUM_STORAGE_KEY = 'unbroken_sanctum_v1';
+const LEGACY_SANCTUM_STORAGE_KEY = 'unbroken_sanctum_seals_v1';
+
+/**
+ * Exact cross-domain Web Crypto SHA-256 helper shared across
+ * brainsblaster.com, evocrush.com, living-arch.com, and unbrokenpress.com.
+ */
+export async function unbrokenSha256(str: string): Promise<string> {
+  const buf = new TextEncoder().encode(str.trim().toLowerCase());
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export type HeartShardSlotId = 'slot1' | 'slot2' | 'slot3';
+
+export interface HeartShardSlotConfig {
+  id: HeartShardSlotId;
+  slotNumber: 1 | 2 | 3;
+  prefix: 'HRT1' | 'HRT2' | 'HRT3';
+  siteCode: 'bb' | 'ec' | 'la';
+  realmName: string;
+  url: string;
+  emoji: string;
+}
+
+export const HEART_SHARD_SLOTS: HeartShardSlotConfig[] = [
+  {
+    id: 'slot1',
+    slotNumber: 1,
+    prefix: 'HRT1',
+    siteCode: 'bb',
+    realmName: "Mr. Green's Brain Blaster",
+    url: 'https://brainsblaster.com',
+    emoji: '🚀',
+  },
+  {
+    id: 'slot2',
+    slotNumber: 2,
+    prefix: 'HRT2',
+    siteCode: 'ec',
+    realmName: "Mr. Green's Evo Crush",
+    url: 'https://evocrush.com',
+    emoji: '🧬',
+  },
+  {
+    id: 'slot3',
+    slotNumber: 3,
+    prefix: 'HRT3',
+    siteCode: 'la',
+    realmName: 'The Living Arch',
+    url: 'https://living-arch.com',
+    emoji: '🏛️',
+  },
+];
+
+const HEART_SHARD_REGEX = /^hrt([123])-([a-z0-9]{4})-([0-9a-f]{8})$/;
+const MASTER_HEART_KEY_REGEX =
+  /^heart-([a-z0-9]{4})-([a-z0-9]{4})-([a-z0-9]{4})-([0-9a-f]{10})$/;
+
+export interface HeartShardValidation {
+  status: 'empty' | 'valid' | 'wrong-slot' | 'invalid';
+  payload?: string;
+  normalizedShard?: string;
+  detectedSlot?: number;
+}
+
+export async function verifyHeartShard(
+  slotId: HeartShardSlotId,
+  rawInput: string
+): Promise<HeartShardValidation> {
+  const cleaned = String(rawInput || '').trim().toLowerCase();
+  if (!cleaned) return { status: 'empty' };
+
+  const match = HEART_SHARD_REGEX.exec(cleaned);
+  if (!match) return { status: 'invalid' };
+
+  const [, slotStr, payload, seal] = match;
+  const detectedSlot = Number(slotStr);
+  const slotCfg = HEART_SHARD_SLOTS.find((s) => s.id === slotId);
+  if (!slotCfg) return { status: 'invalid' };
+
+  if (detectedSlot !== slotCfg.slotNumber) {
+    return { status: 'wrong-slot', detectedSlot };
+  }
+
+  const expected = (
+    await unbrokenSha256(`unbroken-heart-v1:${slotCfg.siteCode}:${payload}`)
+  ).slice(0, 8);
+
+  if (seal !== expected) {
+    return { status: 'invalid' };
+  }
+
+  return {
+    status: 'valid',
+    payload,
+    normalizedShard: `${slotCfg.prefix}-${payload.toUpperCase()}-${seal.toUpperCase()}`,
+  };
+}
+
+export async function forgeMasterHeartKey(
+  p1: string,
+  p2: string,
+  p3: string
+): Promise<string> {
+  const c1 = p1.trim().toLowerCase();
+  const c2 = p2.trim().toLowerCase();
+  const c3 = p3.trim().toLowerCase();
+  const masterSeal = (
+    await unbrokenSha256(`unbroken-master-heart-v1:${c1}:${c2}:${c3}`)
+  ).slice(0, 10);
+  return `HEART-${c1.toUpperCase()}-${c2.toUpperCase()}-${c3.toUpperCase()}-${masterSeal.toUpperCase()}`;
+}
+
+export interface MasterHeartKeyValidation {
+  valid: boolean;
+  normalizedKey?: string;
+  payloads?: [string, string, string];
+}
+
+export async function verifyMasterHeartKey(
+  rawInput: string
+): Promise<MasterHeartKeyValidation> {
+  const cleaned = String(rawInput || '').trim().toLowerCase();
+  const match = MASTER_HEART_KEY_REGEX.exec(cleaned);
+  if (!match) return { valid: false };
+
+  const [, p1, p2, p3, masterSeal] = match;
+  const expected = (
+    await unbrokenSha256(`unbroken-master-heart-v1:${p1}:${p2}:${p3}`)
+  ).slice(0, 10);
+
+  if (masterSeal !== expected) {
+    return { valid: false };
+  }
+
+  return {
+    valid: true,
+    normalizedKey: `HEART-${p1.toUpperCase()}-${p2.toUpperCase()}-${p3.toUpperCase()}-${masterSeal.toUpperCase()}`,
+    payloads: [p1, p2, p3],
+  };
+}
 
 /**
  * Precomputed SHA-256 hex digests of normalized engine seals.
@@ -76,6 +219,24 @@ export interface SanctumSealState {
   brain: boolean;
 }
 
+export interface SanctumHeartShardsState {
+  slot1: string;
+  slot2: string;
+  slot3: string;
+}
+
+export interface SanctumPersistedState {
+  seals: SanctumSealState;
+  heartShards: SanctumHeartShardsState;
+  masterHeartKey: string | null;
+}
+
+const DEFAULT_PERSISTED_STATE: SanctumPersistedState = {
+  seals: { heart: false, hand: false, brain: false },
+  heartShards: { slot1: '', slot2: '', slot3: '' },
+  masterHeartKey: null,
+};
+
 export function normalizeSanctumInput(value: string): string {
   return String(value || '')
     .trim()
@@ -84,40 +245,72 @@ export function normalizeSanctumInput(value: string): string {
 }
 
 export async function sha256Hex(rawInput: string): Promise<string> {
-  const normalized = normalizeSanctumInput(rawInput);
-  const encoded = new TextEncoder().encode(normalized);
-  const digest = await window.crypto.subtle.digest('SHA-256', encoded);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  return unbrokenSha256(normalizeSanctumInput(rawInput));
 }
 
-export function loadSanctumSeals(): SanctumSealState {
+export function loadSanctumState(): SanctumPersistedState {
   try {
     const raw = window.localStorage.getItem(SANCTUM_STORAGE_KEY);
-    if (!raw) return { heart: false, hand: false, brain: false };
-    const parsed = JSON.parse(raw) as Partial<SanctumSealState>;
-    return {
-      heart: Boolean(parsed.heart),
-      hand: Boolean(parsed.hand),
-      brain: Boolean(parsed.brain),
-    };
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SanctumPersistedState>;
+      return {
+        seals: {
+          heart: Boolean(parsed.seals?.heart),
+          hand: Boolean(parsed.seals?.hand),
+          brain: Boolean(parsed.seals?.brain),
+        },
+        heartShards: {
+          slot1: typeof parsed.heartShards?.slot1 === 'string' ? parsed.heartShards.slot1 : '',
+          slot2: typeof parsed.heartShards?.slot2 === 'string' ? parsed.heartShards.slot2 : '',
+          slot3: typeof parsed.heartShards?.slot3 === 'string' ? parsed.heartShards.slot3 : '',
+        },
+        masterHeartKey:
+          typeof parsed.masterHeartKey === 'string' && parsed.masterHeartKey
+            ? parsed.masterHeartKey
+            : null,
+      };
+    }
+
+    // Seamless one-way read of any prior seals saved under the v0 key
+    const legacyRaw = window.localStorage.getItem(LEGACY_SANCTUM_STORAGE_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as Partial<SanctumSealState>;
+      return {
+        ...DEFAULT_PERSISTED_STATE,
+        seals: {
+          heart: Boolean(legacy.heart),
+          hand: Boolean(legacy.hand),
+          brain: Boolean(legacy.brain),
+        },
+      };
+    }
+    return DEFAULT_PERSISTED_STATE;
   } catch {
-    return { heart: false, hand: false, brain: false };
+    return DEFAULT_PERSISTED_STATE;
   }
 }
 
-export function saveSanctumSeals(seals: SanctumSealState): void {
+export function saveSanctumState(state: SanctumPersistedState): void {
   try {
-    window.localStorage.setItem(SANCTUM_STORAGE_KEY, JSON.stringify(seals));
+    window.localStorage.setItem(SANCTUM_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors in private browsing modes
   }
 }
 
+export function loadSanctumSeals(): SanctumSealState {
+  return loadSanctumState().seals;
+}
+
+export function saveSanctumSeals(seals: SanctumSealState): void {
+  const current = loadSanctumState();
+  saveSanctumState({ ...current, seals });
+}
+
 export interface SanctumVerifyResponse {
   valid: boolean;
-  mode: 'ledger' | 'local-sha256';
+  mode: 'ledger' | 'local-sha256' | 'master-heart-key';
+  masterHeartKey?: string;
   error?: boolean;
 }
 
@@ -128,6 +321,19 @@ export async function verifySanctumEngineKey(
   const normalized = normalizeSanctumInput(rawInput);
   if (!normalized) {
     return { valid: false, mode: SANCTUM_VERIFY_ENDPOINT ? 'ledger' : 'local-sha256' };
+  }
+
+  // Allow returning players to paste a forged Master Heart Key directly into Socket 1
+  if (engine === 'heart' && MASTER_HEART_KEY_REGEX.test(normalized)) {
+    const masterCheck = await verifyMasterHeartKey(normalized);
+    if (masterCheck.valid && masterCheck.normalizedKey) {
+      return {
+        valid: true,
+        mode: 'master-heart-key',
+        masterHeartKey: masterCheck.normalizedKey,
+      };
+    }
+    return { valid: false, mode: 'master-heart-key' };
   }
 
   const hash = await sha256Hex(normalized);

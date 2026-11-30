@@ -240,6 +240,69 @@ export class SanctumMusicBoxEngine {
     }
   }
 
+  public playForgeChord(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.03;
+
+    // Warm gilded Kintsugi Dmaj9 harmonic chord (D3, A3, F#4, C#5, E5, A5)
+    const notes = [146.83, 220.0, 369.99, 554.37, 659.25, 880.0];
+    const chordGain = ctx.createGain();
+    chordGain.gain.setValueAtTime(0.0001, now);
+    chordGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
+    chordGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(2400, now);
+    lowpass.frequency.exponentialRampToValueAtTime(980, now + 2.8);
+
+    chordGain.connect(lowpass);
+    lowpass.connect(ctx.destination);
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const noteEnv = ctx.createGain();
+
+      const onset = now + idx * 0.055;
+      osc.type = idx < 2 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, onset);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, onset);
+
+      noteEnv.gain.setValueAtTime(0.0001, onset);
+      noteEnv.gain.linearRampToValueAtTime(idx < 2 ? 0.22 : 0.14, onset + 0.05);
+      noteEnv.gain.exponentialRampToValueAtTime(0.0001, onset + 2.7);
+
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.setValueAtTime(0.04, onset);
+
+      osc.connect(noteEnv);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(noteEnv);
+      noteEnv.connect(chordGain);
+
+      osc.start(onset);
+      overtone.start(onset);
+      osc.stop(onset + 2.85);
+      overtone.stop(onset + 2.85);
+    });
+  }
+
   public dispose(): void {
     this.stop();
     if (this.ctx && this.ctx.state !== 'closed') {
