@@ -46,6 +46,7 @@ import {
   SanctumHandShardsState,
   SanctumHeartShardsState,
   SanctumLang,
+  SanctumLiveInventoryItem,
   SanctumPersistedState,
   SanctumShelfCategory,
   SanctumShippingAddress,
@@ -177,6 +178,9 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   const [verifiedHashProof, setVerifiedHashProof] = useState<string | null>(null);
 
   const [liveStock, setLiveStock] = useState<Record<string, number> | null>(null);
+  const [liveItems, setLiveItems] = useState<Record<string, SanctumLiveInventoryItem> | null>(
+    null
+  );
   const [liveLedgerConnected, setLiveLedgerConnected] = useState<boolean>(false);
   const [inventoryLoading, setInventoryLoading] = useState<boolean>(false);
 
@@ -375,6 +379,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       if (!cancelled) {
         if (inv.ok && inv.stock) {
           setLiveStock(inv.stock);
+          if (inv.items) setLiveItems(inv.items);
           setLiveLedgerConnected(true);
         } else {
           setLiveLedgerConnected(false);
@@ -672,6 +677,10 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
 
   const getSkuRemaining = useCallback(
     (sku: SanctumTreasureSku): number => {
+      const liveItem = liveItems?.[sku.id];
+      if (liveItem && typeof liveItem.remaining === 'number') {
+        return Math.max(0, liveItem.remaining);
+      }
       if (liveStock && typeof liveStock[sku.id] === 'number') {
         return Math.max(0, liveStock[sku.id]);
       }
@@ -680,7 +689,27 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       }
       return sku.remainingStock;
     },
-    [liveStock, sandboxStockOverrides]
+    [liveItems, liveStock, sandboxStockOverrides]
+  );
+
+  const getSkuTotalStock = useCallback(
+    (sku: SanctumTreasureSku): number => {
+      const liveItem = liveItems?.[sku.id];
+      if (liveItem && typeof liveItem.maxStock === 'number' && liveItem.maxStock > 0) {
+        return liveItem.maxStock;
+      }
+      return sku.totalStock;
+    },
+    [liveItems]
+  );
+
+  const getSkuTitle = useCallback(
+    (sku: SanctumTreasureSku): string => {
+      const liveTitle = liveItems?.[sku.id]?.title?.trim();
+      if (liveTitle) return liveTitle;
+      return sku.title[lang];
+    },
+    [lang, liveItems]
   );
 
   const totalRemainingClaims = useMemo(
@@ -778,10 +807,12 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     setClaimSubmitting(true);
     setClaimError('');
 
+    const resolvedSkuTitle = getSkuTitle(selectedSku);
+
     const result = await submitSanctumLiveClaim({
       action: 'claim',
       skuId: selectedSku.id,
-      skuTitle: selectedSku.title.en,
+      skuTitle: resolvedSkuTitle,
       heartKey,
       handKey,
       brainKey,
@@ -815,9 +846,17 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         ...(prev || {}),
         [selectedSku.id]: nextRemaining,
       }));
+      setLiveItems((prev) => ({
+        ...(prev || {}),
+        [selectedSku.id]: {
+          ...(prev?.[selectedSku.id] || {}),
+          remaining: nextRemaining,
+        },
+      }));
       fetchLiveSanctumInventory().then((inv) => {
         if (inv.ok && inv.stock) {
           setLiveStock(inv.stock);
+          if (inv.items) setLiveItems(inv.items);
         }
       });
     }
@@ -829,7 +868,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
         ...prev.claimedByProof,
         [grandProof]: {
           skuId: selectedSku.id,
-          skuTitle: selectedSku.title[lang],
+          skuTitle: resolvedSkuTitle,
           grandProof,
           canonName: claimName.trim() || prev.canonName,
           claimedAt: new Date().toISOString(),
@@ -1647,6 +1686,8 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((sku) => {
                           const remaining = getSkuRemaining(sku);
+                          const totalStock = getSkuTotalStock(sku);
+                          const displayTitle = getSkuTitle(sku);
                           const isSoldOut = remaining <= 0;
                           const isThisUsersClaim =
                             existingClaimForProof?.skuId === sku.id;
@@ -1687,7 +1728,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                       }`}
                                     >
                                       {sku.isMythic ? '👑 ' : ''}
-                                      {copy.remainingLabel(remaining, sku.totalStock)}
+                                      {copy.remainingLabel(remaining, totalStock)}
                                     </span>
                                   )}
                                 </div>
@@ -1696,7 +1737,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                   {sku.subGroup[lang]}
                                 </p>
                                 <h4 className="mt-1 font-display text-sm font-semibold leading-snug text-white">
-                                  {sku.title[lang]}
+                                  {displayTitle}
                                 </h4>
                                 <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
                                   {sku.subtitle[lang]}
@@ -1845,7 +1886,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     </span>
                   </div>
                   <p className="font-display text-sm font-semibold text-amber-100">
-                    {selectedSku.title[lang]}
+                    {getSkuTitle(selectedSku)}
                   </p>
                   <div className="border-t border-white/10 pt-2.5">
                     <p className="font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
@@ -1889,7 +1930,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                         : 'Despacho de Reclamo Rompebóvedas'}
                     </h3>
                     <p className="mt-1 text-xs font-semibold text-amber-200">
-                      {selectedSku.title[lang]}
+                      {getSkuTitle(selectedSku)}
                     </p>
                   </div>
                   <button

@@ -743,9 +743,16 @@ export interface SanctumClaimResult {
   errorMessage?: string;
 }
 
+export interface SanctumLiveInventoryItem {
+  remaining: number;
+  maxStock?: number;
+  title?: string;
+}
+
 export interface SanctumLiveInventoryResult {
   ok: boolean;
   stock: Record<string, number> | null;
+  items: Record<string, SanctumLiveInventoryItem> | null;
 }
 
 /**
@@ -754,23 +761,23 @@ export interface SanctumLiveInventoryResult {
  * Marks ok: true ONLY when response.json() explicitly returns ok === true.
  */
 export async function fetchLiveSanctumInventory(): Promise<SanctumLiveInventoryResult> {
-  if (!SANCTUM_LEDGER_URL) return { ok: false, stock: null };
+  if (!SANCTUM_LEDGER_URL) return { ok: false, stock: null, items: null };
   try {
     const sep = SANCTUM_LEDGER_URL.includes('?') ? '&' : '?';
     const res = await fetch(`${SANCTUM_LEDGER_URL}${sep}action=inventory`, {
       method: 'GET',
       redirect: 'follow',
     });
-    if (!res.ok) return { ok: false, stock: null };
+    if (!res.ok) return { ok: false, stock: null, items: null };
     const data = (await res.json()) as unknown;
 
     if (!data || typeof data !== 'object') {
-      return { ok: false, stock: null };
+      return { ok: false, stock: null, items: null };
     }
 
     const obj = data as Record<string, unknown>;
     if (obj.ok !== true) {
-      return { ok: false, stock: null };
+      return { ok: false, stock: null, items: null };
     }
 
     const skuCodeToId = new Map<string, string>(
@@ -782,6 +789,7 @@ export async function fetchLiveSanctumInventory(): Promise<SanctumLiveInventoryR
     };
 
     const map: Record<string, number> = {};
+    const itemsMap: Record<string, SanctumLiveInventoryItem> = {};
     const source =
       (obj.items && typeof obj.items === 'object' && obj.items) ||
       (obj.inventory && typeof obj.inventory === 'object' && obj.inventory) ||
@@ -795,32 +803,47 @@ export async function fetchLiveSanctumInventory(): Promise<SanctumLiveInventoryR
           const r = row as Record<string, unknown>;
           const rawId = String(r.skuId || r.id || r.skuCode || r.sku || '');
           const rem = Number(r.remaining ?? r.remainingStock ?? r.stock);
+          const max = Number(r.maxStock ?? r.totalStock);
+          const title = typeof r.title === 'string' ? r.title.trim() : '';
           if (rawId && Number.isFinite(rem)) {
-            map[resolveKey(rawId)] = Math.max(0, rem);
+            const key = resolveKey(rawId);
+            const safeRem = Math.max(0, rem);
+            map[key] = safeRem;
+            itemsMap[key] = {
+              remaining: safeRem,
+              ...(Number.isFinite(max) && max > 0 ? { maxStock: Math.max(1, max) } : {}),
+              ...(title ? { title } : {}),
+            };
           }
         }
       });
     } else {
       Object.entries(source as Record<string, unknown>).forEach(([k, v]) => {
+        const record = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
         const rem =
           typeof v === 'number'
             ? v
-            : v && typeof v === 'object'
-              ? Number(
-                  (v as Record<string, unknown>).remaining ??
-                    (v as Record<string, unknown>).remainingStock ??
-                    (v as Record<string, unknown>).stock
-                )
+            : record
+              ? Number(record.remaining ?? record.remainingStock ?? record.stock)
               : NaN;
+        const max = record ? Number(record.maxStock ?? record.totalStock) : NaN;
+        const title = record && typeof record.title === 'string' ? record.title.trim() : '';
         if (Number.isFinite(rem)) {
-          map[resolveKey(k)] = Math.max(0, rem);
+          const key = resolveKey(k);
+          const safeRem = Math.max(0, rem);
+          map[key] = safeRem;
+          itemsMap[key] = {
+            remaining: safeRem,
+            ...(Number.isFinite(max) && max > 0 ? { maxStock: Math.max(1, max) } : {}),
+            ...(title ? { title } : {}),
+          };
         }
       });
     }
 
-    return { ok: true, stock: map };
+    return { ok: true, stock: map, items: itemsMap };
   } catch {
-    return { ok: false, stock: null };
+    return { ok: false, stock: null, items: null };
   }
 }
 
@@ -974,12 +997,12 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · Signed Print', es: 'Joya de la Corona · Impreso Firmado' },
     title: {
-      en: 'The Living Arch — Signed Paperback (English)',
-      es: 'The Living Arch — Edición Firmada en Papel (Inglés)',
+      en: 'The Living Arch: Books 1–3 Omnibus — Signed Paperback (EN)',
+      es: 'The Living Arch: Books 1–3 Omnibus — Signed Paperback (EN)',
     },
     subtitle: {
-      en: 'Numbered 1-of-1 Mythic Reserve edition hand-signed & Kintsugi stamped.',
-      es: 'Edición Mítica 1 de 1 numerada, firmada a mano y con sello Kintsugi.',
+      en: 'Numbered 1-of-1 Mythic Reserve omnibus edition hand-signed & Kintsugi stamped.',
+      es: 'Ómnibus Mítico 1 de 1 numerado, firmado a mano y con sello Kintsugi.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -993,12 +1016,12 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · Signed Print', es: 'Joya de la Corona · Impreso Firmado' },
     title: {
-      en: 'El Arco Viviente (The Living Arch) — Signed Paperback (Español)',
-      es: 'El Arco Viviente (The Living Arch) — Edición Firmada en Papel (Español)',
+      en: 'El Arco Viviente: Libros 1–3 Ómnibus — Rústica Firmada (ES)',
+      es: 'El Arco Viviente: Libros 1–3 Ómnibus — Rústica Firmada (ES)',
     },
     subtitle: {
-      en: 'Single 1-of-1 Spanish Mythic print reserve with author archival inscription.',
-      es: 'Única reserva mítica 1 de 1 en español con dedicatoria de archivo del autor.',
+      en: 'Single 1-of-1 Spanish Mythic omnibus print reserve with author archival inscription.',
+      es: 'Única reserva mítica ómnibus 1 de 1 en español con dedicatoria de archivo del autor.',
     },
     language: 'es',
     fulfillment: 'us-shipping',
@@ -1012,12 +1035,12 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · ElevenLabs Audio', es: 'Joya de la Corona · Audio ElevenLabs' },
     title: {
-      en: 'The Living Arch — Full ElevenLabs Audiobook (English)',
-      es: 'The Living Arch — Audiolibro Completo ElevenLabs (Inglés)',
+      en: 'The Living Arch: Books 1–3 Omnibus — ElevenLabs Audiobook (EN)',
+      es: 'The Living Arch: Books 1–3 Omnibus — ElevenLabs Audiobook (EN)',
     },
     subtitle: {
-      en: '1-of-1 Mythic audio master unlock delivered worldwide upon ledger verification.',
-      es: 'Desbloqueo maestro de audio mítico 1 de 1 entregado globalmente tras verificación.',
+      en: '1-of-1 Mythic omnibus audio master unlock delivered worldwide upon ledger verification.',
+      es: 'Desbloqueo maestro de audiolibro ómnibus mítico 1 de 1 entregado globalmente.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1031,12 +1054,12 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     category: 'mythic',
     subGroup: { en: 'Crown Jewel · ElevenLabs Audio', es: 'Joya de la Corona · Audio ElevenLabs' },
     title: {
-      en: 'El Arco Viviente (The Living Arch) — Full ElevenLabs Audiobook (Español)',
-      es: 'El Arco Viviente (The Living Arch) — Audiolibro Completo ElevenLabs (Español)',
+      en: 'El Arco Viviente: Libros 1–3 Ómnibus — Audiolibro ElevenLabs (ES)',
+      es: 'El Arco Viviente: Libros 1–3 Ómnibus — Audiolibro ElevenLabs (ES)',
     },
     subtitle: {
-      en: '1-of-1 Spanish ElevenLabs full-cast master release for global instant dispatch.',
-      es: 'Lanzamiento maestro 1 de 1 en español por ElevenLabs con entrega instantánea global.',
+      en: '1-of-1 Spanish ElevenLabs omnibus master release for global instant dispatch.',
+      es: 'Lanzamiento maestro ómnibus 1 de 1 en español por ElevenLabs con entrega global.',
     },
     language: 'es',
     fulfillment: 'global-instant',
@@ -1052,13 +1075,13 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'GC-SBUX',
     skuCode: 'GC-SBUX',
     category: 'giftcard',
-    subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
+    subGroup: { en: 'Global Digital Gift Card · $5', es: 'Tarjeta Digital Global · $5' },
     title: {
-      en: 'Starbucks — $5 Digital eGift Card',
-      es: 'Starbucks — Tarjeta Digital de $5',
+      en: '$5 Starbucks Digital Gift Card',
+      es: '$5 Starbucks Digital Gift Card',
     },
     subtitle: {
-      en: 'Dispatched via verified Wave 4 ledger email after claim confirmation.',
+      en: 'Dispatched via verified ledger email after claim confirmation.',
       es: 'Enviada por correo del registro verificado tras confirmar el reclamo.',
     },
     language: 'global',
@@ -1071,10 +1094,10 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'GC-AMZN',
     skuCode: 'GC-AMZN',
     category: 'giftcard',
-    subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
+    subGroup: { en: 'Global Digital Gift Card · $5', es: 'Tarjeta Digital Global · $5' },
     title: {
-      en: 'Amazon — $5 Digital eGift Card',
-      es: 'Amazon — Tarjeta Digital de $5',
+      en: '$5 Amazon Digital Gift Card',
+      es: '$5 Amazon Digital Gift Card',
     },
     subtitle: {
       en: 'Verified digital claim code dispatched directly by Unbroken Press ledger.',
@@ -1090,10 +1113,10 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'GC-TRGT',
     skuCode: 'GC-TRGT',
     category: 'giftcard',
-    subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
+    subGroup: { en: 'Global Digital Gift Card · $5', es: 'Tarjeta Digital Global · $5' },
     title: {
-      en: 'Target — $5 Digital eGift Card',
-      es: 'Target — Tarjeta Digital de $5',
+      en: '$5 Target Digital Gift Card',
+      es: '$5 Target Digital Gift Card',
     },
     subtitle: {
       en: 'Redeemable online or in-store; issued through the verified claim desk.',
@@ -1109,10 +1132,10 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'GC-PLAY',
     skuCode: 'GC-PLAY',
     category: 'giftcard',
-    subGroup: { en: 'Digital eGift Card · $5', es: 'Tarjeta Digital · $5' },
+    subGroup: { en: 'Global Digital Gift Card · $5', es: 'Tarjeta Digital Global · $5' },
     title: {
-      en: 'Google Play / Apple — $5 Digital eGift Card',
-      es: 'Google Play / Apple — Tarjeta Digital de $5',
+      en: '$5 Google Play / Apple Digital Gift Card',
+      es: '$5 Google Play / Apple Digital Gift Card',
     },
     subtitle: {
       en: 'Select Google Play or Apple store credit during verified claim fulfillment.',
@@ -1128,19 +1151,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
   // =========================================================================
   // 3. SIGNED PAPERBACK & PRINT SHELF — 18 SKUs / 54 Claims (3 of 3, US Shipping)
   // =========================================================================
-  // 6 English Core Fiction Signed Paperbacks
+  // Signed English Core Fiction — The Unbroken Mark (6 SKUs)
   {
     id: 'FIC-PRT-EN-1',
     skuCode: 'FIC-PRT-EN-1',
     category: 'print',
-    subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Signed', es: 'The Unbroken Mark (EN) · Firmado' },
     title: {
-      en: 'The Unbroken Mark — Book I (Signed Paperback)',
-      es: 'The Unbroken Mark — Libro I (Papel Firmado)',
+      en: 'Unbroken, Uncrowned (The Unbroken Mark, Book 1 — Signed)',
+      es: 'Unbroken, Uncrowned (The Unbroken Mark, Book 1 — Signed)',
     },
     subtitle: {
-      en: 'Working-class epic fantasy flagship signed by CJ Green.',
-      es: 'Fantasía épica insignia firmada a mano por CJ Green.',
+      en: 'Book 1 of The Unbroken Mark saga, hand-signed by CJ Green.',
+      es: 'Libro 1 de la saga The Unbroken Mark, firmado a mano por CJ Green.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1152,14 +1175,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-EN-2',
     skuCode: 'FIC-PRT-EN-2',
     category: 'print',
-    subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Signed', es: 'The Unbroken Mark (EN) · Firmado' },
     title: {
-      en: 'The Unbroken Mark — Book II (Signed Paperback)',
-      es: 'The Unbroken Mark — Libro II (Papel Firmado)',
+      en: 'Chainbreak (The Unbroken Mark, Book 2 — Signed)',
+      es: 'Chainbreak (The Unbroken Mark, Book 2 — Signed)',
     },
     subtitle: {
-      en: 'Second volume of the thermodynamic magic saga, hand-signed.',
-      es: 'Segundo volumen de la saga de magia termodinámica, firmado.',
+      en: 'Book 2 of The Unbroken Mark saga, hand-signed from Phoenix archive stock.',
+      es: 'Libro 2 de la saga The Unbroken Mark, firmado a mano del archivo de Phoenix.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1171,14 +1194,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-EN-3',
     skuCode: 'FIC-PRT-EN-3',
     category: 'print',
-    subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Signed', es: 'The Unbroken Mark (EN) · Firmado' },
     title: {
-      en: 'The Unbroken Mark — Book III (Signed Paperback)',
-      es: 'The Unbroken Mark — Libro III (Papel Firmado)',
+      en: 'The Honest Mark (The Unbroken Mark, Book 3 — Signed)',
+      es: 'The Honest Mark (The Unbroken Mark, Book 3 — Signed)',
     },
     subtitle: {
-      en: 'Third flagship volume with signed Kintsugi collector bookplate.',
-      es: 'Tercer volumen insignia con ex libris Kintsugi firmado.',
+      en: 'Book 3 of The Unbroken Mark saga, hand-signed collector paperback.',
+      es: 'Libro 3 de la saga The Unbroken Mark en rústica de colección firmada.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1190,14 +1213,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-EN-4',
     skuCode: 'FIC-PRT-EN-4',
     category: 'print',
-    subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Signed', es: 'The Unbroken Mark (EN) · Firmado' },
     title: {
-      en: 'The Gilded Ledger — Book I: Velvet & Iron (Signed)',
-      es: 'The Gilded Ledger — Libro I: Velvet & Iron (Firmado)',
+      en: 'Cold Iron Road (The Unbroken Mark, Book 4 — Signed)',
+      es: 'Cold Iron Road (The Unbroken Mark, Book 4 — Signed)',
     },
     subtitle: {
-      en: 'Sister saga opener signed by the author in gold ink.',
-      es: 'Inicio de la saga hermana firmado por el autor en tinta dorada.',
+      en: 'Book 4 of The Unbroken Mark saga, signed by the author.',
+      es: 'Libro 4 de la saga The Unbroken Mark, firmado por el autor.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1209,14 +1232,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-EN-5',
     skuCode: 'FIC-PRT-EN-5',
     category: 'print',
-    subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Signed', es: 'The Unbroken Mark (EN) · Firmado' },
     title: {
-      en: 'The Gilded Ledger — Book II: The Siphon War (Signed)',
-      es: 'The Gilded Ledger — Libro II: The Siphon War (Firmado)',
+      en: "Thunder's Anvil (The Unbroken Mark, Book 5 — Signed)",
+      es: "Thunder's Anvil (The Unbroken Mark, Book 5 — Signed)",
     },
     subtitle: {
-      en: 'High-stakes industrial fantasy paperback signed from Phoenix stock.',
-      es: 'Edición firmada de fantasía industrial enviada desde Phoenix.',
+      en: 'Book 5 of The Unbroken Mark saga, signed for Vault Breakers.',
+      es: 'Libro 5 de la saga The Unbroken Mark, firmado para Rompebóvedas.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1228,14 +1251,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-EN-6',
     skuCode: 'FIC-PRT-EN-6',
     category: 'print',
-    subGroup: { en: 'English Core Fiction · Signed', es: 'Ficción Principal (Inglés) · Firmado' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Signed', es: 'The Unbroken Mark (EN) · Firmado' },
     title: {
-      en: 'The Gilded Ledger — Book III: The Sovereign Ledger (Signed)',
-      es: 'The Gilded Ledger — Libro III: The Sovereign Ledger (Firmado)',
+      en: 'The Star-Iron Cable (The Unbroken Mark, Book 6 — Signed)',
+      es: 'The Star-Iron Cable (The Unbroken Mark, Book 6 — Signed)',
     },
     subtitle: {
-      en: 'Trilogy finale paperback signed & numbered for Vault Breakers.',
-      es: 'Final de la trilogía firmado y numerado para Rompebóvedas.',
+      en: 'Book 6 of The Unbroken Mark saga, hand-signed collector edition.',
+      es: 'Libro 6 de la saga The Unbroken Mark, edición de colección firmada.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1244,19 +1267,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 3 Spanish Core Fiction Signed Paperbacks
+  // Signed Spanish Core Fiction — La Marca Firme (3 SKUs)
   {
     id: 'FIC-PRT-ES-1',
     skuCode: 'FIC-PRT-ES-1',
     category: 'print',
-    subGroup: { en: 'Spanish Core Fiction · Signed', es: 'Ficción Principal (Español) · Firmado' },
+    subGroup: { en: 'La Marca Firme (ES) · Signed', es: 'La Marca Firme (ES) · Firmado' },
     title: {
-      en: 'La Marca Firme — Book I (Signed Spanish Paperback)',
-      es: 'La Marca Firme — Libro I (Edición Firmada en Español)',
+      en: 'Inquebrantable, Sin Corona (La Marca Firme, Libro 1 — Firmado ES)',
+      es: 'Inquebrantable, Sin Corona (La Marca Firme, Libro 1 — Firmado ES)',
     },
     subtitle: {
-      en: 'Official Spanish trade paperback signed by CJ Green.',
-      es: 'Edición oficial en español firmada a mano por CJ Green.',
+      en: 'Official Spanish Book 1 paperback hand-signed by CJ Green.',
+      es: 'Edición oficial en español del Libro 1 firmada a mano por CJ Green.',
     },
     language: 'es',
     fulfillment: 'us-shipping',
@@ -1268,14 +1291,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-ES-2',
     skuCode: 'FIC-PRT-ES-2',
     category: 'print',
-    subGroup: { en: 'Spanish Core Fiction · Signed', es: 'Ficción Principal (Español) · Firmado' },
+    subGroup: { en: 'La Marca Firme (ES) · Signed', es: 'La Marca Firme (ES) · Firmado' },
     title: {
-      en: 'La Marca Firme — Book II (Signed Spanish Paperback)',
-      es: 'La Marca Firme — Libro II (Edición Firmada en Español)',
+      en: 'Rompocadenas (La Marca Firme, Libro 2 — Firmado ES)',
+      es: 'Rompocadenas (La Marca Firme, Libro 2 — Firmado ES)',
     },
     subtitle: {
-      en: 'Second Spanish edition with signed archival emblem.',
-      es: 'Segunda entrega en español con emblema de archivo firmado.',
+      en: 'Official Spanish Book 2 paperback hand-signed from the vault.',
+      es: 'Segunda entrega en español firmada a mano desde la bóveda.',
     },
     language: 'es',
     fulfillment: 'us-shipping',
@@ -1287,13 +1310,13 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-PRT-ES-3',
     skuCode: 'FIC-PRT-ES-3',
     category: 'print',
-    subGroup: { en: 'Spanish Core Fiction · Signed', es: 'Ficción Principal (Español) · Firmado' },
+    subGroup: { en: 'La Marca Firme (ES) · Signed', es: 'La Marca Firme (ES) · Firmado' },
     title: {
-      en: 'La Marca Firme — Book III (Signed Spanish Paperback)',
-      es: 'La Marca Firme — Libro III (Edición Firmada en Español)',
+      en: 'La Marca Limpia (La Marca Firme, Libro 3 — Firmado ES)',
+      es: 'La Marca Limpia (La Marca Firme, Libro 3 — Firmado ES)',
     },
     subtitle: {
-      en: 'Third Spanish volume from the collector vault shelf.',
+      en: 'Official Spanish Book 3 paperback from the signed collector shelf.',
       es: 'Tercer volumen en español reservado en la bóveda de colección.',
     },
     language: 'es',
@@ -1303,19 +1326,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 3 English Non-Fiction / Educational Signed Paperbacks
+  // Signed English Nonfiction — The Clanker Series (3 SKUs)
   {
     id: 'NF-PRT-EN-1',
     skuCode: 'NF-PRT-EN-1',
     category: 'print',
-    subGroup: { en: 'English Non-Fiction · Signed', es: 'No Ficción (Inglés) · Firmado' },
+    subGroup: { en: 'The Clanker Series (EN) · Signed', es: 'The Clanker Series (EN) · Firmado' },
     title: {
-      en: 'Hey Clanker! — Book I: Pop-Science & AI (Signed)',
-      es: 'Hey Clanker! — Libro I: Ciencia Pop e IA (Firmado)',
+      en: "Don't Blame the Clanker (The Clanker Series, Book 1 — Signed)",
+      es: "Don't Blame the Clanker (The Clanker Series, Book 1 — Signed)",
     },
     subtitle: {
-      en: 'Witty educator-authored field guide to AI & critical thinking.',
-      es: 'Guía de campo escrita por educadores sobre IA y pensamiento crítico.',
+      en: 'Book 1 of The Clanker Series, signed by CJ & Sandra Green.',
+      es: 'Libro 1 de The Clanker Series, firmado por CJ y Sandra Green.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1327,14 +1350,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-PRT-EN-2',
     skuCode: 'NF-PRT-EN-2',
     category: 'print',
-    subGroup: { en: 'English Non-Fiction · Signed', es: 'No Ficción (Inglés) · Firmado' },
+    subGroup: { en: 'The Clanker Series (EN) · Signed', es: 'The Clanker Series (EN) · Firmado' },
     title: {
-      en: 'Hey Clanker! — Book II: Signals & Sanity (Signed)',
-      es: 'Hey Clanker! — Libro II: Señales y Cordura (Firmado)',
+      en: 'Hey Clanker? (The Clanker Series, Book 2 — Signed)',
+      es: 'Hey Clanker? (The Clanker Series, Book 2 — Signed)',
     },
     subtitle: {
-      en: 'Second Clanker Series paperback signed by CJ & Sandra Green.',
-      es: 'Segundo libro de la Serie Clanker firmado por CJ y Sandra Green.',
+      en: 'Book 2 of The Clanker Series, hand-signed collector paperback.',
+      es: 'Libro 2 de The Clanker Series, edición firmada por los autores.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1346,14 +1369,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-PRT-EN-3',
     skuCode: 'NF-PRT-EN-3',
     category: 'print',
-    subGroup: { en: 'English Educational · Signed', es: 'Educativo (Inglés) · Firmado' },
+    subGroup: { en: 'The Clanker Series (EN) · Signed', es: 'The Clanker Series (EN) · Firmado' },
     title: {
-      en: 'Unbroken Learning — K–12 Science & CER Flip-Book (Signed)',
-      es: 'Unbroken Learning — Libro Reversible de Ciencias K–12 (Firmado)',
+      en: 'Hey Clanker, How Many Acorns Does One Squirrel Need? (Book 3 — Signed)',
+      es: 'Hey Clanker, How Many Acorns Does One Squirrel Need? (Book 3 — Signed)',
     },
     subtitle: {
-      en: 'Classroom-tested Arizona Science Standards & 5-Step CER print edition.',
-      es: 'Edición impresa probada en aula con el método científico CER.',
+      en: 'Book 3 of The Clanker Series, signed print edition for US delivery.',
+      es: 'Libro 3 de The Clanker Series, edición impresa firmada para envío en EE. UU.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1362,19 +1385,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 3 Spanish Non-Fiction / Educational Signed Paperbacks
+  // Signed Spanish Nonfiction — Serie Clanker (3 SKUs)
   {
     id: 'NF-PRT-ES-1',
     skuCode: 'NF-PRT-ES-1',
     category: 'print',
-    subGroup: { en: 'Spanish Non-Fiction · Signed', es: 'No Ficción (Español) · Firmado' },
+    subGroup: { en: 'Serie Clanker (ES) · Signed', es: 'Serie Clanker (ES) · Firmado' },
     title: {
-      en: '¡Oye Clanker! — Book I (Signed Spanish Edition)',
-      es: '¡Oye Clanker! — Libro I (Edición Firmada en Español)',
+      en: 'No Culpes al Clanker (Serie Clanker, Libro 1 — Firmado ES)',
+      es: 'No Culpes al Clanker (Serie Clanker, Libro 1 — Firmado ES)',
     },
     subtitle: {
-      en: 'Spanish pop-science & AI literacy edition signed from the archive.',
-      es: 'Edición en español sobre ciencia pop y alfabetización en IA, firmada.',
+      en: 'Spanish Book 1 of Serie Clanker, hand-signed from the archive.',
+      es: 'Libro 1 en español de la Serie Clanker, firmado a mano del archivo.',
     },
     language: 'es',
     fulfillment: 'us-shipping',
@@ -1386,14 +1409,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-PRT-ES-2',
     skuCode: 'NF-PRT-ES-2',
     category: 'print',
-    subGroup: { en: 'Spanish Non-Fiction · Signed', es: 'No Ficción (Español) · Firmado' },
+    subGroup: { en: 'Serie Clanker (ES) · Signed', es: 'Serie Clanker (ES) · Firmado' },
     title: {
-      en: '¡Oye Clanker! — Book II (Signed Spanish Edition)',
-      es: '¡Oye Clanker! — Libro II (Edición Firmada en Español)',
+      en: '¿Oye, Clanker? (Serie Clanker, Libro 2 — Firmado ES)',
+      es: '¿Oye, Clanker? (Serie Clanker, Libro 2 — Firmado ES)',
     },
     subtitle: {
-      en: 'Cultural non-fiction & systems literacy paperback in Spanish.',
-      es: 'No ficción cultural y pensamiento de sistemas en español.',
+      en: 'Spanish Book 2 of Serie Clanker, signed collector paperback.',
+      es: 'Libro 2 en español de la Serie Clanker, edición firmada.',
     },
     language: 'es',
     fulfillment: 'us-shipping',
@@ -1405,14 +1428,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-PRT-ES-3',
     skuCode: 'NF-PRT-ES-3',
     category: 'print',
-    subGroup: { en: 'Spanish Educational · Signed', es: 'Educativo (Español) · Firmado' },
+    subGroup: { en: 'Serie Clanker (ES) · Signed', es: 'Serie Clanker (ES) · Firmado' },
     title: {
-      en: 'Unbroken Learning — Spanish K–12 Science Flip-Book (Signed)',
-      es: 'Unbroken Learning — Cuaderno Reversible de Ciencias K–12 (Firmado)',
+      en: 'Oye, Clanker, ¿Cuántas Bellotas Necesita una Sola Ardilla? (Libro 3 — Firmado ES)',
+      es: 'Oye, Clanker, ¿Cuántas Bellotas Necesita una Sola Ardilla? (Libro 3 — Firmado ES)',
     },
     subtitle: {
-      en: 'Signed Spanish-language classroom science & CER workbook.',
-      es: 'Cuaderno firmado de ciencias y método CER en español.',
+      en: 'Spanish Book 3 of Serie Clanker, hand-signed collector edition.',
+      es: 'Libro 3 en español de la Serie Clanker, edición firmada a mano.',
     },
     language: 'es',
     fulfillment: 'us-shipping',
@@ -1421,19 +1444,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 2 Signed Bagged & Boarded Comic Books
+  // Signed Comics / Story Companions & Graphic Novel (3 SKUs)
   {
     id: 'COM-PRT-1',
     skuCode: 'COM-PRT-1',
     category: 'print',
-    subGroup: { en: 'Bagged & Boarded Comic · Signed', es: 'Cómic Embolsado con Cartón · Firmado' },
+    subGroup: { en: 'Coloring & Story Companion · Signed', es: 'Compañero de Historia e Ilustración · Firmado' },
     title: {
-      en: 'The Unbroken Mark — Comic Issue #1 (Signed, Bagged & Boarded)',
-      es: 'The Unbroken Mark — Cómic N.º 1 (Firmado, Embolsado con Cartón)',
+      en: 'Heroes of the Living Arch: Coloring & Story Companion (Signed)',
+      es: 'Heroes of the Living Arch: Coloring & Story Companion (Signed)',
     },
     subtitle: {
-      en: 'Archival sleeve & backing board collector comic issue signed on cover.',
-      es: 'Número de colección en funda de archivo con respaldo y firma en portada.',
+      en: 'Signed illustrated story & coloring companion shipped from Unbroken Press.',
+      es: 'Compañero ilustrado de historias para colorear firmado por el creador.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1445,14 +1468,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'COM-PRT-2',
     skuCode: 'COM-PRT-2',
     category: 'print',
-    subGroup: { en: 'Bagged & Boarded Comic · Signed', es: 'Cómic Embolsado con Cartón · Firmado' },
+    subGroup: { en: 'Workshop & Science Companion · Signed', es: 'Compañero de Taller y Ciencia · Firmado' },
     title: {
-      en: 'The Unbroken Mark — Comic Issue #2 (Signed, Bagged & Boarded)',
-      es: 'The Unbroken Mark — Cómic N.º 2 (Firmado, Embolsado con Cartón)',
+      en: 'Hey Clanker! Workshop & Science Coloring Companion (Signed)',
+      es: 'Hey Clanker! Workshop & Science Coloring Companion (Signed)',
     },
     subtitle: {
-      en: 'Second collector comic issue bagged, boarded, and creator-signed.',
-      es: 'Segundo número de colección embolsado, con soporte y firma del creador.',
+      en: 'Signed hands-on workshop & science coloring companion from the vault.',
+      es: 'Compañero de taller y ciencia para colorear firmado desde la bóveda.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1460,20 +1483,18 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     totalStock: 3,
     remainingStock: 3,
   },
-
-  // 1 Signed Graphic Novel / Illustrated Story Companion
   {
     id: 'GN-PRT-1',
     skuCode: 'GN-PRT-1',
     category: 'print',
-    subGroup: { en: 'Graphic Novel / Companion · Signed', es: 'Novela Gráfica / Guía Visual · Firmado' },
+    subGroup: { en: 'Graphic Novel · Signed', es: 'Novela Gráfica · Firmado' },
     title: {
-      en: 'Unbroken Worlds — Signed Graphic Novel & Illustrated Companion',
-      es: 'Unbroken Worlds — Novela Gráfica y Compañero Ilustrado Firmado',
+      en: 'Unbroken, Uncrowned: The Graphic Novel — Vol. 1: The Red Scarf Trail (Signed)',
+      es: 'Unbroken, Uncrowned: The Graphic Novel — Vol. 1: The Red Scarf Trail (Signed)',
     },
     subtitle: {
-      en: 'Full-color archival visual companion signed and sealed for US dispatch.',
-      es: 'Compañero visual de archivo a color, firmado y sellado para envío en EE. UU.',
+      en: 'Full-color Volume 1 Graphic Novel hand-signed and sealed for US dispatch.',
+      es: 'Novela gráfica Volumen 1 a todo color, firmada y sellada para envío en EE. UU.',
     },
     language: 'en',
     fulfillment: 'us-shipping',
@@ -1490,14 +1511,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-EN-1',
     skuCode: 'FIC-AUD-EN-1',
     category: 'audio',
-    subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Audio', es: 'The Unbroken Mark (EN) · Audio' },
     title: {
-      en: 'The Unbroken Mark — Book I (ElevenLabs Audiobook)',
-      es: 'The Unbroken Mark — Libro I (Audiolibro ElevenLabs)',
+      en: 'Unbroken, Uncrowned (Book 1 — ElevenLabs Audiobook)',
+      es: 'Unbroken, Uncrowned (Book 1 — ElevenLabs Audiobook)',
     },
     subtitle: {
-      en: 'Complete digital audiobook release dispatched globally via verified claim.',
-      es: 'Audiolibro digital completo entregado globalmente tras reclamo verificado.',
+      en: 'Complete Book 1 ElevenLabs audiobook dispatched globally via verified claim.',
+      es: 'Audiolibro completo del Libro 1 en ElevenLabs entregado globalmente.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1509,14 +1530,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-EN-2',
     skuCode: 'FIC-AUD-EN-2',
     category: 'audio',
-    subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Audio', es: 'The Unbroken Mark (EN) · Audio' },
     title: {
-      en: 'The Unbroken Mark — Book II (ElevenLabs Audiobook)',
-      es: 'The Unbroken Mark — Libro II (Audiolibro ElevenLabs)',
+      en: 'Chainbreak (Book 2 — ElevenLabs Audiobook)',
+      es: 'Chainbreak (Book 2 — ElevenLabs Audiobook)',
     },
     subtitle: {
-      en: 'Full Studio ElevenLabs vocal performance, global instant access.',
-      es: 'Interpretación completa ElevenLabs con acceso instantáneo global.',
+      en: 'Full Studio ElevenLabs Book 2 performance with global instant access.',
+      es: 'Interpretación completa ElevenLabs del Libro 2 con acceso global.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1528,14 +1549,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-EN-3',
     skuCode: 'FIC-AUD-EN-3',
     category: 'audio',
-    subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Audio', es: 'The Unbroken Mark (EN) · Audio' },
     title: {
-      en: 'The Unbroken Mark — Book III (ElevenLabs Audiobook)',
-      es: 'The Unbroken Mark — Libro III (Audiolibro ElevenLabs)',
+      en: 'The Honest Mark (Book 3 — ElevenLabs Audiobook)',
+      es: 'The Honest Mark (Book 3 — ElevenLabs Audiobook)',
     },
     subtitle: {
-      en: 'Unabridged English ElevenLabs edition for worldwide listeners.',
-      es: 'Edición íntegra en inglés de ElevenLabs para oyentes en todo el mundo.',
+      en: 'Unabridged Book 3 English ElevenLabs edition for worldwide listeners.',
+      es: 'Edición íntegra del Libro 3 en inglés de ElevenLabs para todo el mundo.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1547,14 +1568,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-EN-4',
     skuCode: 'FIC-AUD-EN-4',
     category: 'audio',
-    subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Audio', es: 'The Unbroken Mark (EN) · Audio' },
     title: {
-      en: 'The Gilded Ledger — Book I: Velvet & Iron (ElevenLabs Audio)',
-      es: 'The Gilded Ledger — Libro I: Velvet & Iron (Audio ElevenLabs)',
+      en: 'Cold Iron Road (Book 4 — ElevenLabs Audiobook)',
+      es: 'Cold Iron Road (Book 4 — ElevenLabs Audiobook)',
     },
     subtitle: {
-      en: 'Dramatic ElevenLabs narration for instant international download.',
-      es: 'Narración dramática de ElevenLabs para descarga internacional instantánea.',
+      en: 'Dramatic Book 4 ElevenLabs narration for instant international download.',
+      es: 'Narración dramática del Libro 4 en ElevenLabs para descarga global.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1566,14 +1587,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-EN-5',
     skuCode: 'FIC-AUD-EN-5',
     category: 'audio',
-    subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Audio', es: 'The Unbroken Mark (EN) · Audio' },
     title: {
-      en: 'The Gilded Ledger — Book II: The Siphon War (ElevenLabs Audio)',
-      es: 'The Gilded Ledger — Libro II: The Siphon War (Audio ElevenLabs)',
+      en: "Thunder's Anvil (Book 5 — ElevenLabs Audiobook)",
+      es: "Thunder's Anvil (Book 5 — ElevenLabs Audiobook)",
     },
     subtitle: {
-      en: 'Unabridged English audio master delivered immediately after verification.',
-      es: 'Master de audio en inglés entregado al instante tras verificación.',
+      en: 'Unabridged Book 5 English audio master delivered globally after verification.',
+      es: 'Master de audio del Libro 5 en inglés entregado globalmente.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1585,14 +1606,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-EN-6',
     skuCode: 'FIC-AUD-EN-6',
     category: 'audio',
-    subGroup: { en: 'English Core Fiction · Audio', es: 'Ficción Principal (Inglés) · Audio' },
+    subGroup: { en: 'The Unbroken Mark (EN) · Audio', es: 'The Unbroken Mark (EN) · Audio' },
     title: {
-      en: 'The Gilded Ledger — Book III: The Sovereign Ledger (Audio)',
-      es: 'The Gilded Ledger — Libro III: The Sovereign Ledger (Audio)',
+      en: 'The Star-Iron Cable (Book 6 — ElevenLabs Audiobook)',
+      es: 'The Star-Iron Cable (Book 6 — ElevenLabs Audiobook)',
     },
     subtitle: {
-      en: 'Full ElevenLabs trilogy conclusion ready for global instant download.',
-      es: 'Conclusión completa de la trilogía en ElevenLabs para descarga global.',
+      en: 'Full Book 6 ElevenLabs audiobook ready for global instant download.',
+      es: 'Audiolibro completo del Libro 6 en ElevenLabs para descarga global.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1601,19 +1622,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 3 English Non-Fiction ElevenLabs Audiobooks
+  // 3 English Nonfiction ElevenLabs Audiobooks — The Clanker Series
   {
     id: 'NF-AUD-EN-1',
     skuCode: 'NF-AUD-EN-1',
     category: 'audio',
-    subGroup: { en: 'English Non-Fiction · Audio', es: 'No Ficción (Inglés) · Audio' },
+    subGroup: { en: 'The Clanker Series (EN) · Audio', es: 'The Clanker Series (EN) · Audio' },
     title: {
-      en: 'Hey Clanker! — Book I (ElevenLabs Audiobook)',
-      es: 'Hey Clanker! — Libro I (Audiolibro ElevenLabs)',
+      en: "Don't Blame the Clanker (Book 1 — ElevenLabs Audiobook)",
+      es: "Don't Blame the Clanker (Book 1 — ElevenLabs Audiobook)",
     },
     subtitle: {
-      en: 'Sharp pop-science audio edition ready for instant global streaming/download.',
-      es: 'Edición de audio de ciencia pop lista para descarga global instantánea.',
+      en: 'Book 1 ElevenLabs audio edition ready for instant global download.',
+      es: 'Edición de audio del Libro 1 lista para descarga global instantánea.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1625,14 +1646,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-AUD-EN-2',
     skuCode: 'NF-AUD-EN-2',
     category: 'audio',
-    subGroup: { en: 'English Non-Fiction · Audio', es: 'No Ficción (Inglés) · Audio' },
+    subGroup: { en: 'The Clanker Series (EN) · Audio', es: 'The Clanker Series (EN) · Audio' },
     title: {
-      en: 'Hey Clanker! — Book II (ElevenLabs Audiobook)',
-      es: 'Hey Clanker! — Libro II (Audiolibro ElevenLabs)',
+      en: 'Hey Clanker? (Book 2 — ElevenLabs Audiobook)',
+      es: 'Hey Clanker? (Book 2 — ElevenLabs Audiobook)',
     },
     subtitle: {
-      en: 'Complete English ElevenLabs non-fiction volume delivered worldwide.',
-      es: 'Volumen completo de no ficción en inglés por ElevenLabs.',
+      en: 'Complete Book 2 English ElevenLabs nonfiction volume delivered worldwide.',
+      es: 'Volumen completo de no ficción Libro 2 en inglés por ElevenLabs.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1644,14 +1665,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-AUD-EN-3',
     skuCode: 'NF-AUD-EN-3',
     category: 'audio',
-    subGroup: { en: 'English Non-Fiction · Audio', es: 'No Ficción (Inglés) · Audio' },
+    subGroup: { en: 'The Clanker Series (EN) · Audio', es: 'The Clanker Series (EN) · Audio' },
     title: {
-      en: 'Unbroken Learning — Educator Field Audio Guide (ElevenLabs)',
-      es: 'Unbroken Learning — Guía de Audio Docente (ElevenLabs)',
+      en: 'Hey Clanker, How Many Acorns Does One Squirrel Need? (Book 3 — Audiobook)',
+      es: 'Hey Clanker, How Many Acorns Does One Squirrel Need? (Book 3 — Audiobook)',
     },
     subtitle: {
-      en: 'Instant global audio companion for educators, parents, and curious minds.',
-      es: 'Compañero de audio global instantáneo para educadores y familias.',
+      en: 'Book 3 ElevenLabs audiobook delivered globally for curious minds.',
+      es: 'Audiolibro del Libro 3 en ElevenLabs entregado globalmente.',
     },
     language: 'en',
     fulfillment: 'global-instant',
@@ -1660,15 +1681,15 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 3 Spanish Core Fiction ElevenLabs Audiobooks
+  // 3 Spanish Core Fiction ElevenLabs Audiobooks — La Marca Firme
   {
     id: 'FIC-AUD-ES-1',
     skuCode: 'FIC-AUD-ES-1',
     category: 'audio',
-    subGroup: { en: 'Spanish Core Fiction · Audio', es: 'Ficción Principal (Español) · Audio' },
+    subGroup: { en: 'La Marca Firme (ES) · Audio', es: 'La Marca Firme (ES) · Audio' },
     title: {
-      en: 'La Marca Firme — Book I (ElevenLabs Spanish Audiobook)',
-      es: 'La Marca Firme — Libro I (Audiolibro ElevenLabs en Español)',
+      en: 'Inquebrantable, Sin Corona (Libro 1 — Audiolibro ElevenLabs ES)',
+      es: 'Inquebrantable, Sin Corona (Libro 1 — Audiolibro ElevenLabs ES)',
     },
     subtitle: {
       en: 'Full Spanish ElevenLabs voice production for instant worldwide download.',
@@ -1684,10 +1705,10 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-ES-2',
     skuCode: 'FIC-AUD-ES-2',
     category: 'audio',
-    subGroup: { en: 'Spanish Core Fiction · Audio', es: 'Ficción Principal (Español) · Audio' },
+    subGroup: { en: 'La Marca Firme (ES) · Audio', es: 'La Marca Firme (ES) · Audio' },
     title: {
-      en: 'La Marca Firme — Book II (ElevenLabs Spanish Audiobook)',
-      es: 'La Marca Firme — Libro II (Audiolibro ElevenLabs en Español)',
+      en: 'Rompocadenas (Libro 2 — Audiolibro ElevenLabs ES)',
+      es: 'Rompocadenas (Libro 2 — Audiolibro ElevenLabs ES)',
     },
     subtitle: {
       en: 'Second Spanish saga volume mastered with ElevenLabs audio.',
@@ -1703,10 +1724,10 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'FIC-AUD-ES-3',
     skuCode: 'FIC-AUD-ES-3',
     category: 'audio',
-    subGroup: { en: 'Spanish Core Fiction · Audio', es: 'Ficción Principal (Español) · Audio' },
+    subGroup: { en: 'La Marca Firme (ES) · Audio', es: 'La Marca Firme (ES) · Audio' },
     title: {
-      en: 'La Marca Firme — Book III (ElevenLabs Spanish Audiobook)',
-      es: 'La Marca Firme — Libro III (Audiolibro ElevenLabs en Español)',
+      en: 'La Marca Limpia (Libro 3 — Audiolibro ElevenLabs ES)',
+      es: 'La Marca Limpia (Libro 3 — Audiolibro ElevenLabs ES)',
     },
     subtitle: {
       en: 'Third Spanish fiction audiobook unlocked globally upon verification.',
@@ -1719,19 +1740,19 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     remainingStock: 3,
   },
 
-  // 3 Spanish Non-Fiction ElevenLabs Audiobooks
+  // 3 Spanish Nonfiction ElevenLabs Audiobooks — Serie Clanker
   {
     id: 'NF-AUD-ES-1',
     skuCode: 'NF-AUD-ES-1',
     category: 'audio',
-    subGroup: { en: 'Spanish Non-Fiction · Audio', es: 'No Ficción (Español) · Audio' },
+    subGroup: { en: 'Serie Clanker (ES) · Audio', es: 'Serie Clanker (ES) · Audio' },
     title: {
-      en: '¡Oye Clanker! — Book I (ElevenLabs Spanish Audiobook)',
-      es: '¡Oye Clanker! — Libro I (Audiolibro ElevenLabs en Español)',
+      en: 'No Culpes al Clanker (Libro 1 — Audiolibro ElevenLabs ES)',
+      es: 'No Culpes al Clanker (Libro 1 — Audiolibro ElevenLabs ES)',
     },
     subtitle: {
-      en: 'Spanish pop-science & AI audiobook for global instant delivery.',
-      es: 'Audiolibro de ciencia pop e IA en español con entrega global instantánea.',
+      en: 'Spanish Book 1 Serie Clanker audiobook for global instant delivery.',
+      es: 'Audiolibro en español del Libro 1 de Serie Clanker con entrega global.',
     },
     language: 'es',
     fulfillment: 'global-instant',
@@ -1743,14 +1764,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-AUD-ES-2',
     skuCode: 'NF-AUD-ES-2',
     category: 'audio',
-    subGroup: { en: 'Spanish Non-Fiction · Audio', es: 'No Ficción (Español) · Audio' },
+    subGroup: { en: 'Serie Clanker (ES) · Audio', es: 'Serie Clanker (ES) · Audio' },
     title: {
-      en: '¡Oye Clanker! — Book II (ElevenLabs Spanish Audiobook)',
-      es: '¡Oye Clanker! — Libro II (Audiolibro ElevenLabs en Español)',
+      en: '¿Oye, Clanker? (Libro 2 — Audiolibro ElevenLabs ES)',
+      es: '¿Oye, Clanker? (Libro 2 — Audiolibro ElevenLabs ES)',
     },
     subtitle: {
-      en: 'Complete Spanish non-fiction audio master delivered worldwide.',
-      es: 'Master completo de no ficción en español entregado a todo el mundo.',
+      en: 'Complete Spanish Book 2 Serie Clanker audio master delivered worldwide.',
+      es: 'Master completo del Libro 2 de Serie Clanker entregado a todo el mundo.',
     },
     language: 'es',
     fulfillment: 'global-instant',
@@ -1762,14 +1783,14 @@ export const SANCTUM_TREASURES: SanctumTreasureSku[] = [
     id: 'NF-AUD-ES-3',
     skuCode: 'NF-AUD-ES-3',
     category: 'audio',
-    subGroup: { en: 'Spanish Non-Fiction · Audio', es: 'No Ficción (Español) · Audio' },
+    subGroup: { en: 'Serie Clanker (ES) · Audio', es: 'Serie Clanker (ES) · Audio' },
     title: {
-      en: 'Unbroken Learning — Spanish Audio Companion (ElevenLabs)',
-      es: 'Unbroken Learning — Guía de Audio en Español (ElevenLabs)',
+      en: 'Oye, Clanker, ¿Cuántas Bellotas Necesita una Sola Ardilla? (Libro 3 — Audiolibro ElevenLabs ES)',
+      es: 'Oye, Clanker, ¿Cuántas Bellotas Necesita una Sola Ardilla? (Libro 3 — Audiolibro ElevenLabs ES)',
     },
     subtitle: {
-      en: 'Instant global Spanish audio guide for classrooms and independent learners.',
-      es: 'Guía global instantánea de audio en español para aulas y lectores.',
+      en: 'Spanish Book 3 Serie Clanker audiobook delivered globally.',
+      es: 'Audiolibro en español del Libro 3 de Serie Clanker con entrega global.',
     },
     language: 'es',
     fulfillment: 'global-instant',
