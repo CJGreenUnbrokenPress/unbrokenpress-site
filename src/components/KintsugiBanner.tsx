@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import act1FractureImg from '../assets/images/kintsugi_act1_fracture_1795855976980.jpg';
@@ -440,22 +441,28 @@ export const KintsugiBanner: React.FC = () => {
             }}
           />
 
-          {/* Crisp 1px Fine-Art Panel Border */}
+          {/* Crisp 1px Fine-Art Panel Border + Corner Art-Deco Gold Brackets */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-2.5 z-20 border border-white/10 sm:inset-3.5"
-          />
+          >
+            <span className="absolute -left-px -top-px h-3 w-3 border-l-2 border-t-2 border-amber-400/60" />
+            <span className="absolute -right-px -top-px h-3 w-3 border-r-2 border-t-2 border-amber-400/60" />
+            <span className="absolute -bottom-px -left-px h-3 w-3 border-b-2 border-l-2 border-amber-400/60" />
+            <span className="absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-amber-400/60" />
+          </div>
 
           {/* Subtle Top-Left Editorial Act Stamp */}
           <div className="pointer-events-none absolute left-5 top-4 z-30 hidden sm:block">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-zinc-400/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-              {activeAct.label}
+            <span className="inline-flex items-center gap-2 rounded-sm border border-amber-400/20 bg-zinc-950/65 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-amber-200/90 backdrop-blur-sm drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.85)]" />
+              <span>{activeAct.label}</span>
             </span>
           </div>
 
           {/* ACT IV Meditative Caption Reveal */}
           <div
-            className="pointer-events-none absolute inset-x-6 bottom-10 z-30 flex justify-center sm:bottom-6"
+            className="pointer-events-none absolute inset-x-6 bottom-12 z-30 flex justify-center sm:bottom-7"
             style={{ opacity: captionOpacity }}
           >
             <p className="max-w-3xl text-center font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-amber-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] sm:text-xs lg:text-sm">
@@ -463,9 +470,9 @@ export const KintsugiBanner: React.FC = () => {
             </p>
           </div>
 
-          {/* Discreet Bottom-Left Interactive 4-Act Film Scrubber */}
+          {/* Discreet Bottom-Left Interactive 4-Act Film Scrubber (44px ergonomic hitboxes) */}
           <div
-            className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 sm:bottom-4 sm:left-5"
+            className="absolute bottom-1 left-2.5 z-30 flex items-center sm:bottom-2 sm:left-4"
             role="group"
             aria-label="Kintsugi film acts"
           >
@@ -478,14 +485,29 @@ export const KintsugiBanner: React.FC = () => {
                   onClick={() => handleJumpToAct(act.index)}
                   aria-label={`Jump to ${act.label}`}
                   title={act.label}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    isCurrent
-                      ? 'w-7 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.65)]'
-                      : 'w-2.5 bg-zinc-600/80 hover:bg-zinc-400'
-                  }`}
-                />
+                  className="group flex min-h-[44px] min-w-[26px] items-center justify-center px-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      isCurrent
+                        ? 'w-7 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.8)]'
+                        : 'w-2.5 bg-zinc-500/80 group-hover:w-4 group-hover:bg-amber-200/85'
+                    }`}
+                  />
+                </button>
               );
             })}
+          </div>
+
+          {/* Subtle Golden Progress Filament along the bottom edge */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[2px] bg-white/5"
+          >
+            <div
+              className="h-full bg-gradient-to-r from-amber-600/70 via-amber-400 to-yellow-200 shadow-[0_0_8px_rgba(245,158,11,0.7)]"
+              style={{ width: `${(timeSec / LOOP_DURATION_SEC) * 100}%` }}
+            />
           </div>
         </div>
       )}
@@ -496,7 +518,7 @@ export const KintsugiBanner: React.FC = () => {
         onClick={handleTogglePlay}
         aria-pressed={isPaused}
         aria-label={isPaused ? 'Play Kintsugi banner animation' : 'Pause Kintsugi banner animation'}
-        className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/85 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider uppercase text-zinc-300 backdrop-blur-sm transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer sm:bottom-4 sm:right-5"
+        className="forge-cta-ghost absolute bottom-3 right-3 z-30 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/85 px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-wider uppercase text-zinc-200 backdrop-blur-md hover:border-amber-400/60 hover:text-amber-200 cursor-pointer sm:bottom-4 sm:right-5"
       >
         {isPaused ? (
           <>

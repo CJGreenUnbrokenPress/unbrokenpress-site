@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -101,6 +102,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
       : 'All Live Vaults';
   const [rawCode, setRawCode] = useState(initialCode);
   const [codeError, setCodeError] = useState('');
+  const [codeShakeKey, setCodeShakeKey] = useState(0);
   const [activeTab, setActiveTab] = useState<PromoFilterTab>(initialTab);
   const [recentCodes, setRecentCodes] = useState<string[]>(
     Array.isArray(savedVaultPrefs.recentCodes) ? savedVaultPrefs.recentCodes.slice(0, 3) : []
@@ -231,10 +233,12 @@ export const VaultView: React.FC<VaultViewProps> = ({
     e.preventDefault();
     if (!cleanCode) {
       setCodeError('Please paste a BookFunnel code or link (for example: 5aynh3jste).');
+      setCodeShakeKey((k) => k + 1);
       return;
     }
     if (!isCodeValid) {
       setCodeError('Codes should be 4–32 letters or numbers (example: 5aynh3jste).');
+      setCodeShakeKey((k) => k + 1);
       return;
     }
     setCodeError('');
@@ -250,7 +254,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
   };
 
   return (
-    <div className="bg-[#0C0D10] text-zinc-100">
+    <div className="bg-[#0C0D10] text-zinc-100 overflow-x-clip">
       {/* 0. TIMES SQUARE LED MARQUEE TICKER & LIVE DEAL COUNTDOWN BAR */}
       <TimesSquareVaultTicker
         stats={vaultStats}
@@ -295,16 +299,16 @@ export const VaultView: React.FC<VaultViewProps> = ({
       )}
 
       {/* HERO SECTION */}
-      <section className="border-b border-white/10 py-14 sm:py-16">
+      <section className="relative overflow-hidden bg-forge-vault-atmosphere py-14 sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/30 bg-amber-500/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-300">
+          <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-300 shadow-[0_0_24px_rgba(245,184,65,0.12)]">
             <Gift className="h-3.5 w-3.5" aria-hidden="true" />
             <span>UNBROKEN PRESS · FREE READER VAULT &amp; INDIE GUILD HALL</span>
           </div>
 
-          <h1 className="mt-5 w-full text-center font-display text-[clamp(2.25rem,5.6vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
+          <h1 className="mt-5 w-full text-center font-display text-[clamp(2.25rem,5.6vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
             <span className="block">The Unbroken Reader Vault</span>
-            <span className="block text-amber-400">&amp; Indie Guild Hall</span>
+            <span className="block text-gold-foil">&amp; Indie Guild Hall</span>
           </h1>
 
           <p className="mx-auto mt-6 max-w-3xl text-center text-base leading-relaxed text-zinc-200 sm:text-lg">
@@ -353,8 +357,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
         </div>
       </section>
 
+      <div className="kintsugi-divider" aria-hidden="true" />
+
       {/* 2. INTERACTIVE BOOKFUNNEL CODE REDEEMER + DIRECT UNBROKEN PRESS FREEBIES */}
-      <section id="vault-downloads" className="border-b border-white/10 py-14 sm:py-16">
+      <section id="vault-downloads" className="py-14 sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -372,7 +378,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Interactive BookFunnel Download Code Redeemer Card */}
-            <div className="flex flex-col justify-between rounded-xl border-2 border-amber-500/45 bg-gradient-to-br from-[#23180E] via-[#15171F] to-[#101218] p-6 shadow-[0_14px_38px_rgba(0,0,0,0.45)] lg:col-span-5">
+            <div className="forge-card flex flex-col justify-between rounded-xl border-2 border-amber-500/45 bg-gradient-to-br from-[#23180E] via-[#15171F] to-[#101218] p-6 shadow-[0_14px_38px_rgba(0,0,0,0.45)] lg:col-span-5">
               <div>
                 <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">
                   <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
@@ -401,17 +407,23 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       if (codeError) setCodeError('');
                     }}
                     placeholder="Enter your BookFunnel code (e.g., 5aynh3jste)"
-                    className="w-full rounded-md border border-white/20 bg-[#0B0D12] px-4 py-3 font-mono text-sm text-white placeholder:font-sans placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                    className={`min-h-[44px] w-full rounded-md border bg-[#0B0D12] px-4 py-3 font-mono text-sm text-white placeholder:font-sans placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none ${
+                      codeError ? 'border-rose-400/75' : 'border-white/20'
+                    }`}
                   />
 
                   {codeError && (
-                    <p className="text-xs font-medium text-rose-400" role="alert">
+                    <p
+                      key={codeShakeKey}
+                      className="forge-error-shake text-xs font-medium text-rose-400"
+                      role="alert"
+                    >
                       {codeError}
                     </p>
                   )}
 
                   {cleanCode && isCodeValid && (
-                    <p className="text-xs text-emerald-300">
+                    <p className="forge-success-pop text-xs text-emerald-300">
                       Ready to open:{' '}
                       <span className="font-mono text-emerald-200">
                         dl.bookfunnel.com/{cleanCode}
@@ -426,7 +438,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => rememberCode(cleanCode)}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-400"
+                        className="forge-cta inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-400"
                       >
                         <span>Redeem Free Book</span>
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -434,7 +446,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     ) : (
                       <button
                         type="submit"
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-400 cursor-pointer"
+                        className="forge-cta inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-400 cursor-pointer"
                       >
                         <span>Redeem Free Book</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -447,7 +459,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                         setRawCode('5aynh3jste');
                         setCodeError('');
                       }}
-                      className="rounded-md border border-white/15 bg-white/5 px-3 py-3 text-xs font-medium text-zinc-200 whitespace-nowrap transition-colors hover:border-amber-400/50 hover:text-white cursor-pointer"
+                      className="forge-cta-ghost min-h-[44px] rounded-md border border-white/15 bg-white/5 px-3.5 py-3 text-xs font-medium text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white cursor-pointer"
                       title="Fill in the free prequel code for The Spill at the High Seam"
                     >
                       Try Prequel Code
@@ -508,7 +520,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 return (
                   <article
                     key={item.id}
-                    className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#13161E] p-5 transition-colors hover:border-amber-400/40"
+                    className="forge-card flex flex-col justify-between rounded-xl border border-white/10 bg-[#13161E] p-5 hover:border-amber-400/45"
                   >
                     <div>
                       <span
@@ -531,7 +543,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                         href={item.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold whitespace-nowrap transition-colors ${buttonClass}`}
+                        className={`forge-cta inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold whitespace-nowrap ${buttonClass}`}
                       >
                         <span>{item.ctaLabel}</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -551,8 +563,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
         initialFeedback={initialPortalFeedback}
       />
 
+      <div className="kintsugi-divider" aria-hidden="true" />
+
       {/* 3. LIVE MULTI-AUTHOR BOOKFUNNEL GIVEAWAYS (AUTO-FILTERED & AUTO-EXPIRED) */}
-      <section className="border-b border-white/10 py-14 sm:py-16">
+      <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -585,10 +599,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleSelectVaultTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                  className={`forge-cta-ghost inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold cursor-pointer sm:text-sm ${
                     isActive
-                      ? 'border-amber-400 bg-amber-500 text-zinc-950'
-                      : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-white/25 hover:text-white'
+                      ? 'border-amber-400 bg-amber-500 text-zinc-950 shadow-[0_6px_18px_-4px_rgba(245,184,65,0.45)]'
+                      : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-amber-400/40 hover:text-white'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -638,7 +652,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       <article
                         key={promo.id}
                         id={`vault-board-${promo.id}`}
-                        className={`flex scroll-mt-36 flex-col justify-between rounded-xl border bg-[#13161E] p-5 transition-all ${
+                        className={`forge-card flex scroll-mt-36 flex-col justify-between rounded-xl border bg-[#13161E] p-5 ${
                           isHighlighted
                             ? 'border-amber-400 ring-2 ring-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.3)]'
                             : isUrgent
@@ -710,7 +724,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                             href={promo.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                            className={`forge-cta inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold whitespace-nowrap ${
                               isNonFiction
                                 ? 'bg-yellow-300 text-zinc-950 hover:bg-yellow-200'
                                 : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
@@ -756,7 +770,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 {upcomingGroupPromos.map((promo) => (
                   <article
                     key={promo.id}
-                    className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#11141C] p-5 transition-colors hover:border-sky-400/40"
+                    className="forge-card flex flex-col justify-between rounded-xl border border-white/10 bg-[#11141C] p-5 hover:border-sky-400/45"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -787,7 +801,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                         href={promo.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap transition-colors hover:border-sky-400/50 hover:text-white"
+                        className="forge-cta-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-sky-400/50 hover:text-white"
                       >
                         <span>Bookmark Promo Page</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -800,6 +814,8 @@ export const VaultView: React.FC<VaultViewProps> = ({
           )}
         </div>
       </section>
+
+      <div className="kintsugi-divider" aria-hidden="true" />
 
       {/* 4. FRIENDS OF THE FORGE, COLLABORATORS & INDIE BOOK SPOTLIGHT PANELS */}
       <section className="py-14 sm:py-16">
@@ -823,7 +839,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
             {activePartners.map((partner) => (
               <article
                 key={partner.id}
-                className="flex flex-col justify-between rounded-xl border border-amber-500/30 bg-[#13161E] p-6 transition-colors hover:border-amber-400/60"
+                className="forge-card flex flex-col justify-between rounded-xl border border-amber-500/30 bg-[#13161E] p-6 hover:border-amber-400/60"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -875,7 +891,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     href={partner.targetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-400"
+                    className="forge-cta inline-flex min-h-[44px] items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-400"
                   >
                     <span>{partner.ctaLabel}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -887,7 +903,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 whitespace-nowrap transition-colors hover:border-amber-400/50 hover:text-white"
+                      className="forge-cta-ghost inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white"
                     >
                       <span>{link.label}</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -898,7 +914,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
             ))}
 
             {/* Ready-to-Activate Showcase Card for Fellow Indie Authors */}
-            <article className="flex flex-col justify-between rounded-xl border border-dashed border-amber-400/40 bg-gradient-to-br from-[#191612] via-[#13161E] to-[#101218] p-6">
+            <article className="forge-card flex flex-col justify-between rounded-xl border border-dashed border-amber-400/40 bg-gradient-to-br from-[#191612] via-[#13161E] to-[#101218] p-6">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
@@ -924,7 +940,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 <button
                   type="button"
                   onClick={() => openPartnerInquiry('Newsletter / Website Swap')}
-                  className="inline-flex items-center gap-2 rounded-md border border-amber-400/45 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 whitespace-nowrap transition-colors hover:bg-amber-500 hover:text-zinc-950 cursor-pointer"
+                  className="forge-cta-ghost inline-flex min-h-[44px] items-center gap-2 rounded-md border border-amber-400/45 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 whitespace-nowrap hover:bg-amber-500 hover:text-zinc-950 cursor-pointer"
                 >
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reserve a Swap or Spotlight Slot</span>
@@ -955,7 +971,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
               <button
                 type="button"
                 onClick={() => openPartnerInquiry('Sponsored Indie Spotlight Panel')}
-                className="inline-flex shrink-0 items-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-400 cursor-pointer"
+                className="forge-cta inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-400 cursor-pointer"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>Inquire About a Partner Panel</span>

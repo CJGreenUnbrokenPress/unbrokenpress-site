@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, ExternalLink, Mail } from 'lucide-react';
 import {
@@ -17,10 +18,136 @@ interface HomeViewProps {
   onOpenSanctum?: () => void;
 }
 
+/**
+ * Bespoke architectural heraldry watermarks carved subtly into each of the 10 Forged Stones.
+ * Pure inline SVG (zero external assets) designed for low-opacity metallic relief.
+ */
+function renderStoneSigil(stoneId: string): React.ReactNode {
+  const commonProps = {
+    viewBox: '0 0 64 64',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    className:
+      'pointer-events-none absolute -right-2 -top-2 h-28 w-28 opacity-[0.09] transition-all duration-300 group-hover:scale-105 group-hover:opacity-[0.19]',
+    'aria-hidden': true as const,
+  };
+
+  switch (stoneId) {
+    case 'gw-fiction':
+      // Living Arch keystone & hearth flame
+      return (
+        <svg {...commonProps}>
+          <path d="M12 52V30a20 20 0 0 1 40 0v22" />
+          <path d="M20 52V32a12 12 0 0 1 24 0v20" />
+          <polygon points="32,6 37,16 32,20 27,16" />
+          <path d="M32 28c4 5 5 9 0 15-5-6-4-10 0-15z" />
+          <line x1="8" y1="52" x2="56" y2="52" />
+        </svg>
+      );
+    case 'gw-nonfiction':
+      // Clanker brass gear & orbital spark
+      return (
+        <svg {...commonProps}>
+          <circle cx="32" cy="32" r="11" />
+          <circle cx="32" cy="32" r="4" />
+          <path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.4 16.4l4.3 4.3M43.3 43.3l4.3 4.3M47.6 16.4l-4.3 4.3M20.7 43.3l-4.3 4.3" />
+          <circle cx="32" cy="32" r="22" strokeDasharray="3 5" />
+        </svg>
+      );
+    case 'gw-learning':
+      // Open science ledger & atomic orbit
+      return (
+        <svg {...commonProps}>
+          <path d="M10 46c8-3 15-2 22 3 7-5 14-6 22-3V20c-8-3-15-2-22 3-7-5-14-6-22-3v26z" />
+          <line x1="32" y1="23" x2="32" y2="49" />
+          <ellipse cx="32" cy="14" rx="12" ry="4" />
+          <circle cx="32" cy="14" r="2" />
+        </svg>
+      );
+    case 'gw-comics':
+      // Sequential art panel grid & sunburst
+      return (
+        <svg {...commonProps}>
+          <rect x="10" y="12" width="44" height="40" rx="2" />
+          <line x1="32" y1="12" x2="26" y2="52" />
+          <line x1="29" y1="32" x2="54" y2="28" />
+          <path d="M41 19l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" />
+        </svg>
+      );
+    case 'gw-games':
+      // Isometric hex die & directional compass
+      return (
+        <svg {...commonProps}>
+          <polygon points="32,8 52,20 52,44 32,56 12,44 12,20" />
+          <path d="M32 8v24m0 0l20-12M32 32L12 20M32 32v24" />
+          <circle cx="32" cy="32" r="4" />
+        </svg>
+      );
+    case 'gw-speaking':
+      // Keynote lectern & acoustic waves
+      return (
+        <svg {...commonProps}>
+          <rect x="26" y="14" width="12" height="18" rx="6" />
+          <path d="M20 27a12 12 0 0 0 24 0" />
+          <line x1="32" y1="39" x2="32" y2="52" />
+          <line x1="22" y1="52" x2="42" y2="52" />
+          <path d="M13 20a18 18 0 0 0 0 14M51 20a18 18 0 0 1 0 14" />
+        </svg>
+      );
+    case 'gw-author-guidance':
+      // Precision fountain nib & compass arc
+      return (
+        <svg {...commonProps}>
+          <path d="M32 10l12 22-8 18H28l-8-18L32 10z" />
+          <line x1="32" y1="10" x2="32" y2="30" />
+          <circle cx="32" cy="32" r="3" />
+          <path d="M14 54h36" />
+        </svg>
+      );
+    case 'gw-vault':
+      // Vault seal & gift chest arch
+      return (
+        <svg {...commonProps}>
+          <rect x="12" y="24" width="40" height="28" rx="2" />
+          <path d="M18 24v-6a14 14 0 0 1 28 0v6" />
+          <line x1="12" y1="34" x2="52" y2="34" />
+          <circle cx="32" cy="34" r="4" />
+        </svg>
+      );
+    case 'gw-about':
+      // Press keystone & mason's square
+      return (
+        <svg {...commonProps}>
+          <polygon points="18,14 46,14 40,50 24,50" />
+          <line x1="12" y1="26" x2="52" y2="26" />
+          <path d="M26 36l6-6 6 6" />
+          <line x1="32" y1="30" x2="32" y2="44" />
+        </svg>
+      );
+    case 'gw-sanctum':
+    default:
+      // Ornate Three-Engine Master Key & tri-seal ring
+      return (
+        <svg {...commonProps}>
+          <circle cx="24" cy="24" r="11" />
+          <circle cx="24" cy="24" r="5" />
+          <path d="M32 32l20 20M44 44l6-6M48 48l5-5" />
+          <circle cx="24" cy="9" r="2" />
+          <circle cx="9" cy="24" r="2" />
+          <circle cx="39" cy="24" r="2" />
+        </svg>
+      );
+  }
+}
+
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [formError, setFormError] = useState('');
+  const [errorShakeKey, setErrorShakeKey] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
   const activeBookVaults = useMemo(() => getActiveBookVaults(), []);
@@ -35,6 +162,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
     const cleaned = email.trim();
     if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
       setFormError('Please enter a valid email address.');
+      setErrorShakeKey((k) => k + 1);
       return;
     }
     setFormError('');
@@ -42,25 +170,70 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
   };
 
   return (
-    <div className="bg-[#0C0D10] text-zinc-100">
+    <div className="bg-[#0C0D10] text-zinc-100 overflow-x-clip">
       {/* 1. Full-Width Kintsugi Graphic-Novel Hero Loop Banner (Very Top Above Title) */}
       <KintsugiBanner />
 
       {/* 2. Streamlined Studio Hub Hero */}
-      <section className="relative overflow-hidden border-b border-white/10">
+      <section className="relative overflow-hidden bg-forge-hero-atmosphere">
         <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
           <div className="text-center">
-            <h1 className="w-full text-center font-display text-[clamp(2.35rem,6.3vw,5.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white">
+            <h1 className="w-full text-center font-display text-[clamp(2.35rem,6.3vw,5.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
               <span className="block">Stories That Hold the Ceiling.</span>{' '}
-              <span className="block text-amber-400">Tools That Sharpen the Mind.</span>
+              <span className="block text-gold-foil">Tools That Sharpen the Mind.</span>
             </h1>
 
             <p className="mx-auto mt-7 max-w-3xl text-center text-base italic leading-relaxed text-zinc-200 sm:text-lg">
               Unbroken Press LLC builds thermodynamics-driven epic fantasy, razor-sharp pop-science non-fiction, sequential art, instant browser games, and AzSCI-ready K–12 study systems—founded by educators and builders.
             </p>
 
-            {/* Studio Creed */}
-            <blockquote className="mx-auto mt-6 max-w-2xl rounded-md border border-amber-500/25 bg-[#13151B] px-6 py-5 text-center font-display text-base italic leading-relaxed text-amber-100 sm:text-lg">
+            {/* Studio Creed — Embossed Kintsugi Architectural Plaque */}
+            <blockquote className="relative mx-auto mt-7 max-w-2xl overflow-hidden rounded-md border border-amber-400/35 bg-gradient-to-b from-[#171921] via-[#12141B] to-[#0E1016] px-7 py-5 text-center font-display text-base italic leading-relaxed text-amber-100 shadow-[inset_0_1px_0_rgba(253,230,138,0.18),0_16px_38px_-14px_rgba(0,0,0,0.75)] sm:text-lg">
+              {/* Art-Deco SVG Corner Filigree Brackets */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="pointer-events-none absolute left-2 top-2 h-4 w-4 text-amber-400/60"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <path d="M2 16V2h14" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="pointer-events-none absolute right-2 top-2 h-4 w-4 text-amber-400/60"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <path d="M22 16V2H8" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 text-amber-400/60"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <path d="M2 8v14h14" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="pointer-events-none absolute bottom-2 right-2 h-4 w-4 text-amber-400/60"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+              >
+                <path d="M22 8v14H8" />
+              </svg>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent"
+              />
               <p>“Lords build thrones. We hold the ceiling.</p>{' '}
               <p className="mt-1">No living being is rubble for another.”</p>
             </blockquote>
@@ -68,8 +241,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
         </div>
       </section>
 
-      {/* 3. Five Interactive Imprint Gateway Stones (Masonry Brick Wall) */}
-      <section className="border-b border-white/10 py-14">
+      <div className="kintsugi-divider" aria-hidden="true" />
+
+      {/* 3. Ten Interactive Imprint Gateway Stones (Masonry Brick Wall) */}
+      <section className="py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -197,14 +372,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                         onNavigate(gw.view);
                       }
                     }}
-                    className={`group relative flex flex-col justify-between rounded-[4px] border-2 p-6 text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.45),0_8px_20px_rgba(0,0,0,0.45)] ${theme.surface} ${theme.border} ${spanClass}`}
+                    className={`forge-stone group relative flex flex-col justify-between rounded-[4px] border-2 p-6 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.45),0_8px_20px_rgba(0,0,0,0.45)] ${theme.surface} ${theme.border} ${spanClass}`}
                   >
-                    <div>
+                    {/* Carved architectural wing sigil watermark */}
+                    <div className={theme.indexColor}>{renderStoneSigil(gw.id)}</div>
+
+                    <div className="relative z-10">
                       <div className="flex items-center justify-between gap-3 text-xs">
                         <span className={`font-semibold tracking-wide ${theme.indexColor}`}>
                           {gw.index}. {gw.imprintName}
                         </span>
-                        <span className="font-mono text-[11px] text-white/40">
+                        <span className="font-mono text-[11px] text-white/45">
                           STONE {gw.index}
                         </span>
                       </div>
@@ -218,11 +396,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       </p>
                     </div>
 
-                    <div className={`mt-6 border-t pt-4 ${theme.divider}`}>
+                    <div className={`relative z-10 mt-6 border-t pt-4 ${theme.divider}`}>
                       <p className="text-xs text-zinc-300/85">{gw.metaLine}</p>
                       <div className="mt-4">
                         <span
-                          className={`inline-flex items-center gap-2 rounded-[4px] px-4 py-2 text-xs font-bold tracking-tight whitespace-nowrap shadow-sm transition-colors ${theme.ctaBg}`}
+                          className={`forge-cta inline-flex min-h-[40px] items-center gap-2 rounded-[4px] px-4 py-2 text-xs font-bold tracking-tight whitespace-nowrap ${theme.ctaBg}`}
                         >
                           <span>{theme.ctaText}</span>
                           <ArrowRight
@@ -240,8 +418,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
         </div>
       </section>
 
+      <div className="kintsugi-divider" aria-hidden="true" />
+
       {/* 3. Featured Launch Spotlight — Marquee Newest Release Ad */}
-      <section className="border-b border-white/10 py-16">
+      <section className="py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -260,13 +440,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           {/* Prominent Full-Width Newest Release Promo Ad: Clanker Book 3 */}
           <article className="mt-8 overflow-hidden rounded-lg border-2 border-yellow-300/45 bg-gradient-to-br from-[#1D1B13] via-[#15161C] to-[#101218] shadow-[0_16px_44px_rgba(0,0,0,0.55)]">
             <div className="grid grid-cols-1 items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
-              {/* Large Uncropped Official Book Cover */}
-              <div className="flex justify-center lg:col-span-4">
+              {/* Large Uncropped Official Book Cover on Lit 3D Pedestal */}
+              <div className="relative flex justify-center lg:col-span-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -m-6 rounded-full bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.18),transparent_66%)]"
+                />
                 <a
                   href="https://www.amazon.com/dp/B0HSKKKY4R"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block w-full max-w-[300px] overflow-hidden rounded-sm border border-yellow-300/35 bg-[#0C0D11] p-2 shadow-[0_14px_34px_rgba(0,0,0,0.65)] transition-transform duration-200 hover:-translate-y-1"
+                  className="forge-cover-pedestal group relative block w-full max-w-[300px] overflow-hidden rounded-sm border border-yellow-300/45 bg-[#0C0D11] p-2 shadow-[0_18px_40px_rgba(0,0,0,0.72)]"
                   aria-label="Order Hey Clanker, How Many Acorns Does One Squirrel Need? on Amazon"
                 >
                   <img
@@ -338,7 +522,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     href="https://www.amazon.com/dp/B0HSKKKY4R"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md bg-yellow-300 px-6 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap shadow-sm hover:bg-yellow-200 transition-colors"
+                    className="forge-cta inline-flex min-h-[44px] items-center gap-2 rounded-md bg-yellow-300 px-6 py-3 text-sm font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200"
                   >
                     <span>Order the Newest Release on Amazon</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -347,7 +531,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <button
                     type="button"
                     onClick={() => onNavigate('nonfiction', 'clanker-3')}
-                    className="inline-flex items-center gap-2 rounded-md border border-yellow-300/40 bg-yellow-300/10 px-5 py-3 text-sm font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/20 transition-colors cursor-pointer"
+                    className="forge-cta-ghost inline-flex min-h-[44px] items-center gap-2 rounded-md border border-yellow-300/40 bg-yellow-300/10 px-5 py-3 text-sm font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/20 cursor-pointer"
                   >
                     <span>Read Opening Excerpt</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -362,7 +546,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             {FEATURED_SPOTLIGHTS.filter((item) => item.id !== 'spot-acorns').map((item) => (
               <article
                 key={item.id}
-                className="group grid grid-cols-1 overflow-hidden rounded-md border border-white/10 bg-[#14161B] transition-colors hover:border-white/20 sm:grid-cols-12"
+                className="forge-card group grid grid-cols-1 overflow-hidden rounded-md border border-white/10 bg-[#14161B] hover:border-amber-400/35 sm:grid-cols-12"
               >
                 <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#0E1016] p-3 sm:col-span-5 sm:aspect-auto">
                   <img
@@ -412,10 +596,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
         </div>
       </section>
 
+      <div className="kintsugi-divider" aria-hidden="true" />
+
       {/* 4. VIP Reader Circle / Newsletter Lead-Magnet Bar */}
       <section className="py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-md border border-amber-500/25 bg-[#14161B] p-6 sm:p-10">
+          <div className="rounded-md border border-amber-500/30 bg-gradient-to-b from-[#161820] to-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-14px_rgba(0,0,0,0.65)] sm:p-10">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <p className="text-xs font-medium text-amber-400">
@@ -432,7 +618,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     href="https://dl.bookfunnel.com/5aynh3jste"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-400"
+                    className="forge-cta inline-flex min-h-[44px] items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-400"
                   >
                     <span>Download Free Prequel (BookFunnel)</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -440,7 +626,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <button
                     type="button"
                     onClick={() => onNavigate('vault')}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200 whitespace-nowrap transition-colors hover:bg-amber-500/20 hover:text-white cursor-pointer"
+                    className="forge-cta-ghost inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20 hover:text-white cursor-pointer"
                   >
                     <span>
                       {activeBookVaults.length > 0
@@ -453,7 +639,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
 
               <div className="lg:col-span-6">
                 {submitted ? (
-                  <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-6">
+                  <div className="forge-success-pop rounded-md border border-emerald-500/35 bg-emerald-500/10 p-6">
                     <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>Welcome to the Unbroken Circle</span>
@@ -499,10 +685,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                           key={opt.id}
                           type="button"
                           onClick={() => setTrack(opt.id)}
-                          className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                          className={`forge-cta-ghost min-h-[40px] rounded-md px-3.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer ${
                             track === opt.id
-                              ? 'bg-amber-500 text-zinc-950'
-                              : 'border border-white/10 bg-[#0E1015] text-zinc-300 hover:border-white/25'
+                              ? 'bg-amber-500 font-semibold text-zinc-950 shadow-sm'
+                              : 'border border-white/10 bg-[#0E1015] text-zinc-300 hover:border-amber-400/40 hover:text-white'
                           }`}
                         >
                           {opt.label}
@@ -523,21 +709,30 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                           id="vip-email"
                           type="email"
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            if (formError) setFormError('');
+                          }}
                           placeholder="you@domain.com"
-                          className="w-full rounded-md border border-white/15 bg-[#0C0D10] py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
+                          className={`min-h-[44px] w-full rounded-md border bg-[#0C0D10] py-3 pl-10 pr-4 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none ${
+                            formError ? 'border-rose-400/70' : 'border-white/15'
+                          }`}
                         />
                       </div>
                       <button
                         type="submit"
-                        className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
+                        className="forge-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 cursor-pointer"
                       >
                         <span>Send Free Pack</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                     {formError && (
-                      <p className="text-xs text-rose-400" role="alert">
+                      <p
+                        key={errorShakeKey}
+                        className="forge-error-shake text-xs font-medium text-rose-400"
+                        role="alert"
+                      >
                         {formError}
                       </p>
                     )}
@@ -575,7 +770,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     return (
                       <article
                         key={vault.id}
-                        className="flex flex-col justify-between rounded-md border border-white/10 bg-[#0E1015] p-4 transition-colors hover:border-amber-400/40"
+                        className="forge-card flex flex-col justify-between rounded-md border border-white/10 bg-[#0E1015] p-4 hover:border-amber-400/45"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -606,7 +801,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                             href={vault.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                            className={`inline-flex min-h-[36px] items-center gap-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
                               isNonFiction
                                 ? 'text-yellow-300 hover:text-yellow-200'
                                 : 'text-emerald-400 hover:text-emerald-300'

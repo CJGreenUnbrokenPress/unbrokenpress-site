@@ -722,9 +722,257 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
   .sanctum-anvil-fusion::after,
   .sanctum-brain-fusion,
   .sanctum-brain-fusion::after,
-  .sanctum-grand-unlock-glow {
+  .sanctum-grand-unlock-glow,
+  .forge-stone::after,
+  .forge-cta::after,
+  .forge-error-shake,
+  .forge-success-pop {
     animation: none !important;
   }
+}
+
+/* ============================================================================
+   COMMERCIAL "TACTILE FORGE & KINTSUGI DEPTH" POLISH SYSTEM
+   Layered atmospheric lighting, burnished gold foil, specular card sheen,
+   snappy 130ms hover lift, active click recoil, and ergonomic micro-juice.
+   ============================================================================ */
+
+.bg-forge-hero-atmosphere {
+  background-image:
+    radial-gradient(ellipse 68% 54% at 50% 8%, rgba(245, 184, 65, 0.13), transparent 68%),
+    radial-gradient(ellipse 52% 48% at 14% 72%, rgba(217, 119, 6, 0.07), transparent 64%),
+    radial-gradient(ellipse 52% 48% at 86% 72%, rgba(56, 189, 248, 0.055), transparent 64%),
+    radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+}
+
+.bg-forge-vault-atmosphere {
+  background-image:
+    radial-gradient(ellipse 64% 52% at 50% 0%, rgba(16, 185, 129, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 82% 24%, rgba(245, 184, 65, 0.1), transparent 64%),
+    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+.text-gold-foil {
+  background-image: linear-gradient(115deg, #fde68a 0%, #f5b841 42%, #fff3c4 62%, #d99124 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.kintsugi-divider {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 184, 65, 0.18) 18%,
+    rgba(253, 224, 138, 0.45) 50%,
+    rgba(245, 184, 65, 0.18) 82%,
+    transparent 100%
+  );
+}
+
+.kintsugi-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(135deg, #fef08a, #d97706);
+  box-shadow: 0 0 12px rgba(245, 184, 65, 0.75);
+}
+
+/* Tactile Masonry Stone with diagonal specular gold sheen & physical press recoil */
+.forge-stone {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.forge-stone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 65%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 245, 214, 0.04) 38%,
+    rgba(255, 248, 225, 0.14) 50%,
+    rgba(255, 245, 214, 0.03) 62%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.forge-stone:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+    0 16px 32px -6px rgba(0, 0, 0, 0.68),
+    0 0 24px -6px rgba(245, 184, 65, 0.22);
+}
+
+.forge-stone:hover::after {
+  transform: translateX(230%) skewX(-18deg);
+}
+
+.forge-stone:active {
+  transform: translateY(0px) scale(0.985);
+  transition-duration: 75ms;
+}
+
+/* Tactile Commercial CTA Button with inner bevel & recoil */
+.forge-cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 6px 18px -4px rgba(0, 0, 0, 0.52);
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms ease,
+    background-color 140ms ease,
+    filter 140ms ease;
+}
+
+.forge-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: translateX(-180%) skewX(-20deg);
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.forge-cta:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 10px 24px -4px rgba(245, 184, 65, 0.32);
+}
+
+.forge-cta:hover::after {
+  transform: translateX(250%) skewX(-20deg);
+}
+
+.forge-cta:active {
+  transform: translateY(1px) scale(0.972);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  transition-duration: 70ms;
+}
+
+/* Tactile Secondary / Ghost Button */
+.forge-cta-ghost {
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.forge-cta-ghost:hover {
+  transform: translateY(-1.5px);
+}
+
+.forge-cta-ghost:active {
+  transform: translateY(1px) scale(0.975);
+  transition-duration: 70ms;
+}
+
+/* Elevated Interactive Content Card */
+.forge-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px -10px rgba(0, 0, 0, 0.62);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.forge-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 214, 0.14),
+    0 18px 34px -10px rgba(0, 0, 0, 0.72);
+}
+
+/* 3D Cover Pedestal for Featured Book Launches */
+.forge-cover-pedestal {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 180ms ease;
+}
+
+.forge-cover-pedestal:hover {
+  transform: translateY(-6px) rotate(-0.8deg) scale(1.018);
+  box-shadow:
+    0 24px 48px -10px rgba(0, 0, 0, 0.85),
+    0 0 36px -6px rgba(250, 204, 21, 0.28);
+}
+
+/* Gentle non-punishing error recoil shake */
+@keyframes forge-error-shake-kf {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+.forge-error-shake {
+  animation: forge-error-shake-kf 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
+}
+
+/* Celebratory milestone / signup confirmation bloom */
+@keyframes forge-success-pop-kf {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.012) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.forge-success-pop {
+  animation: forge-success-pop-kf 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media print {
