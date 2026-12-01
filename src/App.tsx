@@ -26,6 +26,7 @@ import { SanctumModal } from './components/SanctumModal';
 import {
   COOKIE_CHANGE_EVENT,
   ColorMode,
+  getDefaultColorMode,
   loadColorMode,
   saveColorMode,
 } from './utils/cookies';
@@ -335,7 +336,7 @@ export default function App() {
       const saved = loadColorMode('dark');
       return saved === 'light' ? 'light' : 'dark';
     }
-    return loadColorMode('unbroken');
+    return loadColorMode(getDefaultColorMode());
   });
 
   const openSanctum = useCallback(() => {
@@ -371,7 +372,8 @@ export default function App() {
 
   useEffect(() => {
     const syncColorMode = () => {
-      const fallback: ColorMode = activeView === 'learning' ? 'dark' : 'unbroken';
+      const fallback: ColorMode =
+        activeView === 'learning' ? 'dark' : getDefaultColorMode();
       setColorMode(loadColorMode(fallback));
     };
     window.addEventListener(COOKIE_CHANGE_EVENT, syncColorMode);
@@ -454,7 +456,10 @@ export default function App() {
     document.documentElement.dataset.colorMode = colorMode;
     document.documentElement.classList.toggle('dark', !isLightTheme);
 
-    if (colorMode === 'unbroken') {
+    if (colorMode === 'christmas') {
+      document.body.style.backgroundColor = '#071A12';
+      document.body.style.color = '#FDF7EA';
+    } else if (colorMode === 'unbroken') {
       document.body.style.backgroundColor = '#090A0C';
       document.body.style.color = '#EFE9DC';
     } else if (colorMode === 'silly') {
@@ -546,19 +551,21 @@ export default function App() {
   }, []);
 
   const rootShellClass =
-    colorMode === 'unbroken'
-      ? 'bg-[#090A0C] text-[#EFE9DC]'
-      : colorMode === 'silly'
-        ? 'bg-[#162244] text-yellow-50'
-        : colorMode === 'dust'
-          ? 'bg-[#1B110B] text-amber-50'
-          : colorMode === 'psychedelic'
-            ? 'bg-[#130524] text-fuchsia-50'
-            : colorMode === 'synthwave'
-              ? 'bg-[#07081A] text-cyan-50'
-              : isLightTheme
-                ? 'bg-[#F8FAFC] text-slate-900'
-                : 'bg-[#0C0D10] text-zinc-100';
+    colorMode === 'christmas'
+      ? 'bg-[#071A12] text-[#FDF7EA]'
+      : colorMode === 'unbroken'
+        ? 'bg-[#090A0C] text-[#EFE9DC]'
+        : colorMode === 'silly'
+          ? 'bg-[#162244] text-yellow-50'
+          : colorMode === 'dust'
+            ? 'bg-[#1B110B] text-amber-50'
+            : colorMode === 'psychedelic'
+              ? 'bg-[#130524] text-fuchsia-50'
+              : colorMode === 'synthwave'
+                ? 'bg-[#07081A] text-cyan-50'
+                : isLightTheme
+                  ? 'bg-[#F8FAFC] text-slate-900'
+                  : 'bg-[#0C0D10] text-zinc-100';
 
   return (
     <div

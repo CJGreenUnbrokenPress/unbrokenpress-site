@@ -366,7 +366,19 @@ export function saveGamePersonalBest(
   return next;
 }
 
-export function loadColorMode(defaultMode: ColorMode = 'unbroken'): ColorMode {
+// Christmas Mode is the default sitewide theme until January 1, 2027 (local time),
+// after which the site automatically returns to Unbroken Mode as the default.
+export const CHRISTMAS_DEFAULT_END_LOCAL = new Date(2027, 0, 1, 0, 0, 0, 0);
+
+export function isChristmasDefaultWindow(now: Date = new Date()): boolean {
+  return now.getTime() < CHRISTMAS_DEFAULT_END_LOCAL.getTime();
+}
+
+export function getDefaultColorMode(now: Date = new Date()): ColorMode {
+  return isChristmasDefaultWindow(now) ? 'christmas' : 'unbroken';
+}
+
+export function loadColorMode(defaultMode: ColorMode = getDefaultColorMode()): ColorMode {
   const raw = getStringCookie(COOKIE_NAMES.colorMode, '');
   if (
     raw === 'unbroken' ||

@@ -13,7 +13,7 @@ import {
   Wind,
   Zap,
 } from 'lucide-react';
-import { ColorMode } from '../utils/cookies';
+import { ColorMode, isChristmasDefaultWindow } from '../utils/cookies';
 
 interface ThemeOption {
   id: ColorMode;
@@ -23,16 +23,34 @@ interface ThemeOption {
   swatchStyle: React.CSSProperties;
 }
 
-export const COLOR_MODE_OPTIONS: ThemeOption[] = [
-  {
-    id: 'unbroken',
-    label: 'Unbroken Mode',
-    shortLabel: 'Unbroken',
-    description: 'Default underground mine, cave sounds, lamp & pickaxe',
-    swatchStyle: {
-      background: 'linear-gradient(135deg, #0D0F12 45%, #78502A 72%, #F5B841 100%)',
-    },
+const IS_CHRISTMAS_DEFAULT = isChristmasDefaultWindow();
+
+const CHRISTMAS_OPTION: ThemeOption = {
+  id: 'christmas',
+  label: 'Christmas Mode',
+  shortLabel: 'Christmas',
+  description: IS_CHRISTMAS_DEFAULT
+    ? 'Holiday default — evergreen pine, string lights, snowfall & bells'
+    : 'Evergreen pine, twinkling string lights, snowfall & bells',
+  swatchStyle: {
+    background: 'linear-gradient(135deg, #0D3B26 32%, #DC2626 66%, #FACC15 100%)',
   },
+};
+
+const UNBROKEN_OPTION: ThemeOption = {
+  id: 'unbroken',
+  label: 'Unbroken Mode',
+  shortLabel: 'Unbroken',
+  description: IS_CHRISTMAS_DEFAULT
+    ? 'Underground mine, cave sounds, lamp & pickaxe'
+    : 'Default underground mine, cave sounds, lamp & pickaxe',
+  swatchStyle: {
+    background: 'linear-gradient(135deg, #0D0F12 45%, #78502A 72%, #F5B841 100%)',
+  },
+};
+
+export const COLOR_MODE_OPTIONS: ThemeOption[] = [
+  ...(IS_CHRISTMAS_DEFAULT ? [CHRISTMAS_OPTION, UNBROKEN_OPTION] : [UNBROKEN_OPTION]),
   {
     id: 'dark',
     label: 'Obsidian Dark',
@@ -88,15 +106,7 @@ export const COLOR_MODE_OPTIONS: ThemeOption[] = [
       background: 'linear-gradient(135deg, #2A1910 35%, #D98A43 70%, #F7D394 100%)',
     },
   },
-  {
-    id: 'christmas',
-    label: 'Christmas Mode',
-    shortLabel: 'Christmas',
-    description: 'Evergreen pine, twinkling string lights, snowfall & bells',
-    swatchStyle: {
-      background: 'linear-gradient(135deg, #0D3B26 32%, #DC2626 66%, #FACC15 100%)',
-    },
-  },
+  ...(!IS_CHRISTMAS_DEFAULT ? [CHRISTMAS_OPTION] : []),
 ];
 
 function ModeIcon({ mode, className = 'h-3.5 w-3.5' }: { mode: ColorMode; className?: string }) {
