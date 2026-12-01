@@ -153,6 +153,17 @@ interface DustMote {
   driftX: number;
   phase: number;
   alpha: number;
+  kind: 'mote' | 'spark' | 'filament';
+}
+
+interface BurstEmber {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  bornAt: number;
+  life: number;
 }
 
 function createGoldMotes(count: number): DustMote[] {
@@ -166,24 +177,29 @@ function createGoldMotes(count: number): DustMote[] {
     const seed3 = Math.sin(i * 73.156 + 52.891) * 19531.1234;
     const f3 = seed3 - Math.floor(seed3);
 
+    const kind: DustMote['kind'] =
+      i % 6 === 0 ? 'spark' : i % 5 === 0 ? 'filament' : 'mote';
+
     motes.push({
-      x: 0.24 + f1 * 0.52,
+      x: 0.16 + f1 * 0.68,
       y: f2,
-      r: 0.9 + f3 * 2.1,
-      speedY: 0.012 + f1 * 0.018,
-      driftX: (f2 - 0.5) * 0.014,
+      r: kind === 'spark' ? 1.4 + f3 * 1.9 : 0.9 + f3 * 2.1,
+      speedY: kind === 'filament' ? 0.02 + f1 * 0.022 : 0.012 + f1 * 0.018,
+      driftX: (f2 - 0.5) * 0.016,
       phase: f3 * Math.PI * 2,
-      alpha: 0.25 + f1 * 0.55,
+      alpha: kind === 'spark' ? 0.42 + f1 * 0.48 : 0.25 + f1 * 0.55,
+      kind,
     });
   }
   return motes;
 }
 
-const GOLD_DUST_MOTES = createGoldMotes(34);
+const GOLD_DUST_MOTES = createGoldMotes(48);
 
 export const KintsugiBanner: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const burstRef = useRef<BurstEmber[]>([]);
 
   const [useProceduralFallback, setUseProceduralFallback] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -250,7 +266,7 @@ export const KintsugiBanner: React.FC = () => {
           ? 1
           : 1 - smoothstep((timeSec - 22.4) / 1.6);
 
-  // Render delicate warm 24k gold-leaf dust bokeh on HTML5 canvas during Acts III & IV
+  // Render dual-layer 24k gold-leaf dust bokeh, calligraphic diamond micro-sparks & scrubber ember bursts
   useEffect(() => {
     if (videoReady) return;
     const canvas = canvasRef.current;
@@ -271,7 +287,8 @@ export const KintsugiBanner: React.FC = () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    if (goldAtmosphere <= 0.01) return;
+    // Subtle ambient ember whisper even in Acts I & II (0.16 floor), blooming to full 24k radiance in Acts III & IV
+    const effectiveAtmosphere = Math.max(0.16, goldAtmosphere);
 
     for (const mote of GOLD_DUST_MOTES) {
       const yFrac = ((mote.y - timeSec * mote.speedY) % 1 + 1) % 1;
@@ -282,20 +299,86 @@ export const KintsugiBanner: React.FC = () => {
 
       // Soft vertical fade near top & bottom borders
       const edgeFade = Math.sin(yFrac * Math.PI);
-      const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 1.4 + mote.phase);
-      const alpha = mote.alpha * edgeFade * twinkle * goldAtmosphere * 0.85;
+      const twinkle = 0.62 + 0.38 * Math.sin(timeSec * 1.35 + mote.phase);
+      const alpha = mote.alpha * edgeFade * twinkle * effectiveAtmosphere * 0.88;
 
-      if (alpha <= 0.01) continue;
+      if (alpha <= 0.012) continue;
 
-      const grad = ctx.createRadialGradient(px, py, 0, px, py, mote.r * 3.2);
-      grad.addColorStop(0, `rgba(254, 240, 138, ${alpha})`);
-      grad.addColorStop(0.45, `rgba(245, 158, 11, ${alpha * 0.55})`);
-      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      if (mote.kind === 'spark' && goldAtmosphere > 0.15) {
+        // Calligraphic 4-point gold diamond glint
+        const arm = mote.r * 3.1;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(Math.sin(timeSec * 0.4 + mote.phase) * 0.4);
+        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, arm * 1.45);
+        halo.addColorStop(0, `rgba(254, 249, 195, ${alpha})`);
+        halo.addColorStop(0.5, `rgba(245, 158, 11, ${alpha * 0.48})`);
+        halo.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, arm * 1.45, 0, Math.PI * 2);
+        ctx.fill();
 
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(px, py, mote.r * 3.2, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = `rgba(255, 251, 235, ${Math.min(1, alpha * 1.15)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, -arm);
+        ctx.quadraticCurveTo(0.45, -0.45, arm, 0);
+        ctx.quadraticCurveTo(0.45, 0.45, 0, arm);
+        ctx.quadraticCurveTo(-0.45, 0.45, -arm, 0);
+        ctx.quadraticCurveTo(-0.45, -0.45, 0, -arm);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (mote.kind === 'filament') {
+        // Rising fine molten-gold filament streak
+        const len = 7 + mote.r * 3.5;
+        const streakGrad = ctx.createLinearGradient(px, py, px, py + len);
+        streakGrad.addColorStop(0, `rgba(254, 240, 138, ${alpha * 0.9})`);
+        streakGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.strokeStyle = streakGrad;
+        ctx.lineWidth = 1.1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - mote.driftX * 18, py + len);
+        ctx.stroke();
+      } else {
+        const grad = ctx.createRadialGradient(px, py, 0, px, py, mote.r * 3.2);
+        grad.addColorStop(0, `rgba(254, 240, 138, ${alpha})`);
+        grad.addColorStop(0.45, `rgba(245, 158, 11, ${alpha * 0.55})`);
+        grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, mote.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Render any active interactive act-scrubber gold ember bursts
+    if (burstRef.current.length > 0) {
+      const nowMs = performance.now();
+      const alive: BurstEmber[] = [];
+      for (const b of burstRef.current) {
+        const ageSec = (nowMs - b.bornAt) / 1000;
+        if (ageSec >= b.life) continue;
+        alive.push(b);
+        const progress = ageSec / b.life;
+        const fade = (1 - progress) * (1 - progress);
+        const bx = b.x * width + b.vx * ageSec;
+        const by = b.y * height + b.vy * ageSec + 18 * ageSec * ageSec;
+        const radius = b.r * (1 - progress * 0.35);
+
+        const bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, radius * 3.2);
+        bGrad.addColorStop(0, `rgba(254, 249, 195, ${fade * 0.95})`);
+        bGrad.addColorStop(0.5, `rgba(245, 184, 65, ${fade * 0.55})`);
+        bGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.arc(bx, by, radius * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      burstRef.current = alive;
     }
   }, [timeSec, goldAtmosphere, videoReady]);
 
@@ -328,6 +411,24 @@ export const KintsugiBanner: React.FC = () => {
   const handleJumpToAct = (actIdx: number) => {
     // Jump cleanly to the calm center of the chosen act
     setTimeSec(actIdx * ACT_DURATION_SEC + 1.2);
+    if (!prefersReducedMotion) {
+      const nowMs = performance.now();
+      const burst: BurstEmber[] = [];
+      for (let i = 0; i < 16; i += 1) {
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.25;
+        const speed = 36 + Math.random() * 68;
+        burst.push({
+          x: 0.5 + (Math.random() - 0.5) * 0.14,
+          y: 0.54 + (Math.random() - 0.5) * 0.1,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 22,
+          r: 1.5 + Math.random() * 1.8,
+          bornAt: nowMs,
+          life: 0.75 + Math.random() * 0.45,
+        });
+      }
+      burstRef.current = [...burstRef.current.slice(-24), ...burst];
+    }
   };
 
   return (

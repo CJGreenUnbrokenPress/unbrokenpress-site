@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useId } from 'react';
 
 interface BrandMarkProps {
@@ -34,7 +35,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
       viewBox="0 0 64 68"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`transition-transform duration-300 ease-out hover:scale-[1.06] ${isLightTheme ? '' : 'drop-shadow-[0_0_8px_rgba(245,184,65,0.22)] hover:drop-shadow-[0_0_14px_rgba(245,184,65,0.48)]'} ${className}`}
       aria-hidden="true"
     >
       <defs>

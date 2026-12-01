@@ -726,7 +726,13 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
   .forge-stone::after,
   .forge-cta::after,
   .forge-error-shake,
-  .forge-success-pop {
+  .forge-success-pop,
+  .text-gold-foil,
+  .kintsugi-divider::after,
+  .forge-sigil-svg .sigil-orbit,
+  .forge-creed-shimmer,
+  .forge-stone-enter,
+  .forge-celebration-ring {
     animation: none !important;
   }
 }
@@ -754,11 +760,43 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
   background-size: 100% 100%, 100% 100%, 28px 28px;
 }
 
+@keyframes forge-gold-foil-sweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 .text-gold-foil {
-  background-image: linear-gradient(115deg, #fde68a 0%, #f5b841 42%, #fff3c4 62%, #d99124 100%);
+  background-image: linear-gradient(
+    115deg,
+    #fde68a 0%,
+    #f5b841 28%,
+    #fff7d6 48%,
+    #f5b841 68%,
+    #d99124 100%
+  );
+  background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: forge-gold-foil-sweep 9s ease-in-out infinite;
+}
+
+@keyframes forge-divider-breath {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(245, 184, 65, 0.58);
+    transform: translate(-50%, -50%) rotate(45deg) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(254, 240, 138, 0.92), 0 0 32px rgba(245, 158, 11, 0.42);
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.16);
+  }
 }
 
 .kintsugi-divider {
@@ -769,7 +807,7 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
     90deg,
     transparent 0%,
     rgba(245, 184, 65, 0.18) 18%,
-    rgba(253, 224, 138, 0.45) 50%,
+    rgba(253, 224, 138, 0.48) 50%,
     rgba(245, 184, 65, 0.18) 82%,
     transparent 100%
   );
@@ -785,6 +823,7 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
   transform: translate(-50%, -50%) rotate(45deg);
   background: linear-gradient(135deg, #fef08a, #d97706);
   box-shadow: 0 0 12px rgba(245, 184, 65, 0.75);
+  animation: forge-divider-breath 4.6s ease-in-out infinite;
 }
 
 /* Tactile Masonry Stone with diagonal specular gold sheen & physical press recoil */
@@ -973,6 +1012,97 @@ html[data-color-mode="unbroken"] main[data-native-light="true"] > div > section 
 
 .forge-success-pop {
   animation: forge-success-pop-kf 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Custom SVG Sigil hover lift, gentle orbital drift & core illumination */
+@keyframes forge-sigil-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.forge-sigil-svg {
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease,
+    filter 280ms ease;
+}
+
+.forge-sigil-svg .sigil-orbit {
+  transform-origin: 40px 40px;
+  animation: forge-sigil-orbit-spin 34s linear infinite;
+}
+
+.forge-sigil-svg .sigil-core {
+  transition: fill-opacity 260ms ease, filter 260ms ease;
+}
+
+.forge-stone:hover .forge-sigil-svg {
+  transform: scale(1.07) rotate(-3deg);
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+.forge-stone:hover .forge-sigil-svg .sigil-core {
+  fill-opacity: 0.42;
+}
+
+/* Subtle metallic light glint across the Studio Creed top hairline */
+@keyframes forge-creed-glint {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
+.forge-creed-shimmer {
+  animation: forge-creed-glint 7.5s ease-in-out infinite;
+}
+
+/* Staggered calm stone entrance choreography */
+@keyframes forge-stone-enter-kf {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.forge-stone-enter {
+  animation: forge-stone-enter-kf 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Celebratory aura pulse for successful VIP signup / code unlocks */
+@keyframes forge-celebration-ring-kf {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.42), 0 0 0 0 rgba(245, 184, 65, 0.25);
+  }
+  65% {
+    box-shadow: 0 0 0 12px rgba(16, 185, 129, 0), 0 0 26px 2px rgba(245, 184, 65, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 0 0 0 rgba(245, 184, 65, 0);
+  }
+}
+
+.forge-celebration-ring {
+  animation: forge-celebration-ring-kf 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
 @media print {

@@ -12,135 +12,16 @@ import {
   getActiveBookVaults,
 } from '../data/freeBookVaults';
 import { KintsugiBanner } from '../components/KintsugiBanner';
+import { ForgeEmberField } from '../components/ForgeEmberField';
+import {
+  ForgedSparkIcon,
+  ForgeStoneSigil,
+  KintsugiDiamondIcon,
+} from '../components/ForgeIcons';
 
 interface HomeViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
   onOpenSanctum?: () => void;
-}
-
-/**
- * Bespoke architectural heraldry watermarks carved subtly into each of the 10 Forged Stones.
- * Pure inline SVG (zero external assets) designed for low-opacity metallic relief.
- */
-function renderStoneSigil(stoneId: string): React.ReactNode {
-  const commonProps = {
-    viewBox: '0 0 64 64',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.5,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    className:
-      'pointer-events-none absolute -right-2 -top-2 h-28 w-28 opacity-[0.09] transition-all duration-300 group-hover:scale-105 group-hover:opacity-[0.19]',
-    'aria-hidden': true as const,
-  };
-
-  switch (stoneId) {
-    case 'gw-fiction':
-      // Living Arch keystone & hearth flame
-      return (
-        <svg {...commonProps}>
-          <path d="M12 52V30a20 20 0 0 1 40 0v22" />
-          <path d="M20 52V32a12 12 0 0 1 24 0v20" />
-          <polygon points="32,6 37,16 32,20 27,16" />
-          <path d="M32 28c4 5 5 9 0 15-5-6-4-10 0-15z" />
-          <line x1="8" y1="52" x2="56" y2="52" />
-        </svg>
-      );
-    case 'gw-nonfiction':
-      // Clanker brass gear & orbital spark
-      return (
-        <svg {...commonProps}>
-          <circle cx="32" cy="32" r="11" />
-          <circle cx="32" cy="32" r="4" />
-          <path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.4 16.4l4.3 4.3M43.3 43.3l4.3 4.3M47.6 16.4l-4.3 4.3M20.7 43.3l-4.3 4.3" />
-          <circle cx="32" cy="32" r="22" strokeDasharray="3 5" />
-        </svg>
-      );
-    case 'gw-learning':
-      // Open science ledger & atomic orbit
-      return (
-        <svg {...commonProps}>
-          <path d="M10 46c8-3 15-2 22 3 7-5 14-6 22-3V20c-8-3-15-2-22 3-7-5-14-6-22-3v26z" />
-          <line x1="32" y1="23" x2="32" y2="49" />
-          <ellipse cx="32" cy="14" rx="12" ry="4" />
-          <circle cx="32" cy="14" r="2" />
-        </svg>
-      );
-    case 'gw-comics':
-      // Sequential art panel grid & sunburst
-      return (
-        <svg {...commonProps}>
-          <rect x="10" y="12" width="44" height="40" rx="2" />
-          <line x1="32" y1="12" x2="26" y2="52" />
-          <line x1="29" y1="32" x2="54" y2="28" />
-          <path d="M41 19l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" />
-        </svg>
-      );
-    case 'gw-games':
-      // Isometric hex die & directional compass
-      return (
-        <svg {...commonProps}>
-          <polygon points="32,8 52,20 52,44 32,56 12,44 12,20" />
-          <path d="M32 8v24m0 0l20-12M32 32L12 20M32 32v24" />
-          <circle cx="32" cy="32" r="4" />
-        </svg>
-      );
-    case 'gw-speaking':
-      // Keynote lectern & acoustic waves
-      return (
-        <svg {...commonProps}>
-          <rect x="26" y="14" width="12" height="18" rx="6" />
-          <path d="M20 27a12 12 0 0 0 24 0" />
-          <line x1="32" y1="39" x2="32" y2="52" />
-          <line x1="22" y1="52" x2="42" y2="52" />
-          <path d="M13 20a18 18 0 0 0 0 14M51 20a18 18 0 0 1 0 14" />
-        </svg>
-      );
-    case 'gw-author-guidance':
-      // Precision fountain nib & compass arc
-      return (
-        <svg {...commonProps}>
-          <path d="M32 10l12 22-8 18H28l-8-18L32 10z" />
-          <line x1="32" y1="10" x2="32" y2="30" />
-          <circle cx="32" cy="32" r="3" />
-          <path d="M14 54h36" />
-        </svg>
-      );
-    case 'gw-vault':
-      // Vault seal & gift chest arch
-      return (
-        <svg {...commonProps}>
-          <rect x="12" y="24" width="40" height="28" rx="2" />
-          <path d="M18 24v-6a14 14 0 0 1 28 0v6" />
-          <line x1="12" y1="34" x2="52" y2="34" />
-          <circle cx="32" cy="34" r="4" />
-        </svg>
-      );
-    case 'gw-about':
-      // Press keystone & mason's square
-      return (
-        <svg {...commonProps}>
-          <polygon points="18,14 46,14 40,50 24,50" />
-          <line x1="12" y1="26" x2="52" y2="26" />
-          <path d="M26 36l6-6 6 6" />
-          <line x1="32" y1="30" x2="32" y2="44" />
-        </svg>
-      );
-    case 'gw-sanctum':
-    default:
-      // Ornate Three-Engine Master Key & tri-seal ring
-      return (
-        <svg {...commonProps}>
-          <circle cx="24" cy="24" r="11" />
-          <circle cx="24" cy="24" r="5" />
-          <path d="M32 32l20 20M44 44l6-6M48 48l5-5" />
-          <circle cx="24" cy="9" r="2" />
-          <circle cx="9" cy="24" r="2" />
-          <circle cx="39" cy="24" r="2" />
-        </svg>
-      );
-  }
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
@@ -176,7 +57,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
 
       {/* 2. Streamlined Studio Hub Hero */}
       <section className="relative overflow-hidden bg-forge-hero-atmosphere">
-        <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
+        {/* Ambient 24k Gold Ember & Kintsugi Dust Particle Field */}
+        <ForgeEmberField variant="forge" density={34} />
+
+        <div className="relative z-10 mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
           <div className="text-center">
             <h1 className="w-full text-center font-display text-[clamp(2.35rem,6.3vw,5.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
               <span className="block">Stories That Hold the Ceiling.</span>{' '}
@@ -232,8 +116,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               </svg>
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent"
-              />
+                className="pointer-events-none absolute inset-x-10 top-0 h-px overflow-hidden bg-gradient-to-r from-transparent via-amber-300/60 to-transparent"
+              >
+                <span className="forge-creed-shimmer block h-full w-1/2 bg-gradient-to-r from-transparent via-yellow-100 to-transparent" />
+              </div>
               <p>“Lords build thrones. We hold the ceiling.</p>{' '}
               <p className="mt-1">No living being is rubble for another.”</p>
             </blockquote>
@@ -372,10 +258,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                         onNavigate(gw.view);
                       }
                     }}
-                    className={`forge-stone group relative flex flex-col justify-between rounded-[4px] border-2 p-6 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.45),0_8px_20px_rgba(0,0,0,0.45)] ${theme.surface} ${theme.border} ${spanClass}`}
+                    style={{ animationDelay: `${index * 45}ms` }}
+                    className={`forge-stone forge-stone-enter group relative flex flex-col justify-between rounded-[4px] border-2 p-6 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.45),0_8px_20px_rgba(0,0,0,0.45)] ${theme.surface} ${theme.border} ${spanClass}`}
                   >
-                    {/* Carved architectural wing sigil watermark */}
-                    <div className={theme.indexColor}>{renderStoneSigil(gw.id)}</div>
+                    {/* Multi-layered carved architectural wing sigil watermark */}
+                    <div className={theme.indexColor}>
+                      <ForgeStoneSigil stoneId={gw.id} />
+                    </div>
 
                     <div className="relative z-10">
                       <div className="flex items-center justify-between gap-3 text-xs">
@@ -425,8 +314,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-wide text-yellow-300">
-                Newest Release · Featured Launch Promo
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-yellow-300">
+                <KintsugiDiamondIcon className="h-3.5 w-3.5 text-yellow-300" />
+                <span>Newest Release · Featured Launch Promo</span>
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
                 Current Launch Spotlight
@@ -639,7 +529,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
 
               <div className="lg:col-span-6">
                 {submitted ? (
-                  <div className="forge-success-pop rounded-md border border-emerald-500/35 bg-emerald-500/10 p-6">
+                  <div className="forge-success-pop forge-celebration-ring rounded-md border border-emerald-500/35 bg-emerald-500/10 p-6">
                     <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>Welcome to the Unbroken Circle</span>
@@ -746,8 +636,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               <div className="mt-8 border-t border-white/10 pt-7">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-400">
-                      Live Now · {activeBookVaults.length} Verified $0.00 BookFunnel Vaults
+                    <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-400">
+                      <ForgedSparkIcon className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>Live Now · {activeBookVaults.length} Verified $0.00 BookFunnel Vaults</span>
                     </p>
                     <h3 className="mt-1 font-display text-lg font-semibold text-white sm:text-xl">
                       Always-Current Free Fantasy &amp; Non-Fiction Book Bundles

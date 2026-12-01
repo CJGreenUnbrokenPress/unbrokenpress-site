@@ -7,13 +7,11 @@ import {
   Clock,
   ExternalLink,
   Flame,
-  Gift,
   Handshake,
   Headphones,
   HelpCircle,
   KeyRound,
   Mail,
-  Sparkles,
   Tag,
 } from 'lucide-react';
 import {
@@ -33,6 +31,12 @@ import {
   PartnerInquiryType,
 } from '../components/PartnerInquiryModal';
 import { ThreeDoorsHuntSection } from '../components/ThreeDoorsHuntSection';
+import { ForgeEmberField } from '../components/ForgeEmberField';
+import {
+  ForgedSparkIcon,
+  GuildLanternIcon,
+  VaultSealIcon,
+} from '../components/ForgeIcons';
 import { ViewId } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 
@@ -300,9 +304,12 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
       {/* HERO SECTION */}
       <section className="relative overflow-hidden bg-forge-vault-atmosphere py-14 sm:py-16">
-        <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
+        {/* Ambient Emerald & 24k Gold Vault Dust Particle Field */}
+        <ForgeEmberField variant="vault" density={36} />
+
+        <div className="relative z-10 mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-300 shadow-[0_0_24px_rgba(245,184,65,0.12)]">
-            <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+            <VaultSealIcon className="h-4 w-4 text-amber-300" />
             <span>UNBROKEN PRESS · FREE READER VAULT &amp; INDIE GUILD HALL</span>
           </div>
 
@@ -709,11 +716,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
                           </p>
 
                           <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
-                            <Sparkles
+                            <ForgedSparkIcon
                               className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
                                 isNonFiction ? 'text-yellow-300' : 'text-emerald-400'
                               }`}
-                              aria-hidden="true"
                             />
                             <span>{promo.description}</span>
                           </p>
@@ -822,8 +828,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-wide uppercase text-amber-400">
-                Indie Guild Hall · Collaborators &amp; Suggested Reads
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase text-amber-400">
+                <GuildLanternIcon className="h-4 w-4 text-amber-400" />
+                <span>Indie Guild Hall · Collaborators &amp; Suggested Reads</span>
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
                 Friends of the Forge &amp; Indie Book Spotlights
