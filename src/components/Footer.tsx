@@ -158,47 +158,53 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
-    : colorMode === 'unbroken'
-      ? 'text-sm text-amber-100/75 hover:text-amber-300 transition-colors'
-      : colorMode === 'silly'
-        ? 'text-sm text-yellow-100/85 hover:text-yellow-300 transition-colors'
-        : colorMode === 'dust'
-          ? 'text-sm text-amber-200/80 hover:text-amber-300 transition-colors'
-          : colorMode === 'synthwave'
-            ? 'text-sm text-cyan-200/80 hover:text-cyan-300 transition-colors'
-            : colorMode === 'psychedelic'
-              ? 'text-sm text-fuchsia-200/85 hover:text-lime-300 transition-colors'
-              : 'text-sm text-zinc-400 hover:text-amber-300 transition-colors';
+    : colorMode === 'christmas'
+      ? 'text-sm text-emerald-100/80 hover:text-amber-300 transition-colors'
+      : colorMode === 'unbroken'
+        ? 'text-sm text-amber-100/75 hover:text-amber-300 transition-colors'
+        : colorMode === 'silly'
+          ? 'text-sm text-yellow-100/85 hover:text-yellow-300 transition-colors'
+          : colorMode === 'dust'
+            ? 'text-sm text-amber-200/80 hover:text-amber-300 transition-colors'
+            : colorMode === 'synthwave'
+              ? 'text-sm text-cyan-200/80 hover:text-cyan-300 transition-colors'
+              : colorMode === 'psychedelic'
+                ? 'text-sm text-fuchsia-200/85 hover:text-lime-300 transition-colors'
+                : 'text-sm text-zinc-400 hover:text-amber-300 transition-colors';
 
   const footerSurfaceClass =
-    colorMode === 'unbroken'
-      ? 'border-amber-500/35 bg-[#08090B] text-amber-50/90'
-      : colorMode === 'silly'
-        ? 'border-yellow-300/70 bg-[#14203E] text-yellow-50'
-        : colorMode === 'dust'
-          ? 'border-amber-400/35 bg-[#190F09] text-amber-100'
-          : colorMode === 'psychedelic'
-            ? 'border-fuchsia-400/45 bg-[#120522] psychedelic-bar-glow text-fuchsia-50'
-            : colorMode === 'synthwave'
-              ? 'border-cyan-400/35 bg-[#07081B] text-cyan-100'
-              : isLightTheme
-                ? 'border-slate-200 bg-slate-50 text-slate-800'
-                : 'border-white/10 bg-[#090A0D] text-zinc-300';
+    colorMode === 'christmas'
+      ? 'border-red-500/40 bg-[#06140E] text-amber-50/90'
+      : colorMode === 'unbroken'
+        ? 'border-amber-500/35 bg-[#08090B] text-amber-50/90'
+        : colorMode === 'silly'
+          ? 'border-yellow-300/70 bg-[#14203E] text-yellow-50'
+          : colorMode === 'dust'
+            ? 'border-amber-400/35 bg-[#190F09] text-amber-100'
+            : colorMode === 'psychedelic'
+              ? 'border-fuchsia-400/45 bg-[#120522] psychedelic-bar-glow text-fuchsia-50'
+              : colorMode === 'synthwave'
+                ? 'border-cyan-400/35 bg-[#07081B] text-cyan-100'
+                : isLightTheme
+                  ? 'border-slate-200 bg-slate-50 text-slate-800'
+                  : 'border-white/10 bg-[#090A0D] text-zinc-300';
 
   const footerAccentColor =
-    colorMode === 'unbroken'
-      ? '#F5B841'
-      : colorMode === 'silly'
-        ? '#FACC15'
-        : colorMode === 'dust'
-          ? '#E8A855'
-          : colorMode === 'psychedelic'
-            ? '#F472B6'
-            : colorMode === 'synthwave'
-              ? '#22D3EE'
-              : isLightTheme
-                ? '#047857'
-                : '#E5A13B';
+    colorMode === 'christmas'
+      ? '#F5C451'
+      : colorMode === 'unbroken'
+        ? '#F5B841'
+        : colorMode === 'silly'
+          ? '#FACC15'
+          : colorMode === 'dust'
+            ? '#E8A855'
+            : colorMode === 'psychedelic'
+              ? '#F472B6'
+              : colorMode === 'synthwave'
+                ? '#22D3EE'
+                : isLightTheme
+                  ? '#047857'
+                  : '#E5A13B';
 
   return (
     <footer className={`border-t transition-colors ${footerSurfaceClass}`}>

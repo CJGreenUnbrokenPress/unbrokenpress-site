@@ -21,6 +21,7 @@ import { CookieConsent } from './components/CookieConsent';
 import { SillyModeOverlay } from './components/SillyModeOverlay';
 import { DustWindOverlay } from './components/DustWindOverlay';
 import { UnbrokenMineOverlay } from './components/UnbrokenMineOverlay';
+import { ChristmasModeOverlay } from './components/ChristmasModeOverlay';
 import { SanctumModal } from './components/SanctumModal';
 import {
   COOKIE_CHANGE_EVENT,
@@ -692,6 +693,10 @@ export default function App() {
       <UnbrokenMineOverlay
         active={colorMode === 'unbroken'}
         onExitUnbroken={() => handleChangeColorMode('dark')}
+      />
+      <ChristmasModeOverlay
+        active={colorMode === 'christmas'}
+        onExitChristmas={() => handleChangeColorMode('dark')}
       />
       <SanctumModal isOpen={sanctumOpen} onClose={closeSanctum} />
     </div>

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Flame, Volume2, VolumeX, X } from 'lucide-react';
 import {
@@ -66,7 +67,19 @@ interface UnbrokenMineOverlayProps {
   onExitUnbroken: () => void;
 }
 
-const SOUND_CYCLE: CaveSoundKind[] = ['drip', 'pickaxe', 'bat'];
+// Keep cave bats genuinely rare (1-in-10 encounters) so drips & pickaxe work set the calm mine cadence
+const SOUND_CYCLE: CaveSoundKind[] = [
+  'drip',
+  'pickaxe',
+  'drip',
+  'pickaxe',
+  'drip',
+  'pickaxe',
+  'drip',
+  'pickaxe',
+  'drip',
+  'bat',
+];
 
 const SOUND_LABELS: Record<CaveSoundKind, string> = {
   drip: 'Water dripping',
@@ -151,19 +164,18 @@ export const UnbrokenMineOverlay: React.FC<UnbrokenMineOverlayProps> = ({
         });
       }
     } else if (kind === 'bat') {
+      // Spawn at most one lone distant bat so the mine stays atmospheric rather than busy
+      if (batsRef.current.length > 0) return;
       const fromLeft = Math.random() < 0.5;
-      const count = Math.random() < 0.45 ? 2 : 1;
-      for (let i = 0; i < count; i++) {
-        batsRef.current.push({
-          x: fromLeft ? -30 - i * 44 : w + 30 + i * 44,
-          y: 72 + Math.random() * Math.min(180, h * 0.25),
-          vx: (fromLeft ? 1 : -1) * (4.1 + Math.random() * 1.8),
-          vy: (Math.random() - 0.5) * 0.75,
-          flapPhase: Math.random() * Math.PI * 2,
-          scale: 0.75 + Math.random() * 0.4,
-          life: 0,
-        });
-      }
+      batsRef.current.push({
+        x: fromLeft ? -34 : w + 34,
+        y: 68 + Math.random() * Math.min(150, h * 0.2),
+        vx: (fromLeft ? 1 : -1) * (3.8 + Math.random() * 1.4),
+        vy: (Math.random() - 0.5) * 0.55,
+        flapPhase: Math.random() * Math.PI * 2,
+        scale: 0.68 + Math.random() * 0.28,
+        life: 0,
+      });
     }
   }, []);
 

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 // ============================================================================
 // UNBROKEN PRESS — PRIVACY-FIRST FUNCTIONAL COOKIE UTILITIES
 // Zero advertising or third-party tracking. Used strictly for game progress,
@@ -13,7 +14,8 @@ export type ColorMode =
   | 'psychedelic'
   | 'silly'
   | 'dust'
-  | 'unbroken';
+  | 'unbroken'
+  | 'christmas';
 
 export const COOKIE_NAMES = {
   consent: 'up_cookie_consent',
@@ -368,6 +370,7 @@ export function loadColorMode(defaultMode: ColorMode = 'unbroken'): ColorMode {
   const raw = getStringCookie(COOKIE_NAMES.colorMode, '');
   if (
     raw === 'unbroken' ||
+    raw === 'christmas' ||
     raw === 'dark' ||
     raw === 'light' ||
     raw === 'synthwave' ||

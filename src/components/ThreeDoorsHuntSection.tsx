@@ -1,17 +1,16 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  Brain,
   CheckCircle2,
   Eye,
   EyeOff,
-  Flame,
-  Hammer,
   KeyRound,
   Lock,
   LockOpen,
 } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
+import { SanctumEngineIcon } from './ForgeIcons';
 import {
   HUNT_STATE_EVENT,
   HuntEngineId,
@@ -31,9 +30,9 @@ interface ThreeDoorsHuntSectionProps {
 }
 
 const ENGINE_ICONS: Record<HuntEngineId, React.ReactNode> = {
-  heart: <Flame className="h-4 w-4 text-amber-400" aria-hidden="true" />,
-  hand: <Hammer className="h-4 w-4 text-orange-400" aria-hidden="true" />,
-  brain: <Brain className="h-4 w-4 text-sky-400" aria-hidden="true" />,
+  heart: <SanctumEngineIcon engine="heart" className="h-6 w-6 text-rose-400" />,
+  hand: <SanctumEngineIcon engine="hand" className="h-6 w-6 text-amber-400" />,
+  brain: <SanctumEngineIcon engine="brain" className="h-6 w-6 text-sky-400" />,
 };
 
 export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({

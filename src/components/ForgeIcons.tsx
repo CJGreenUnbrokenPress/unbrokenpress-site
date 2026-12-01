@@ -347,3 +347,137 @@ export const ForgeStoneSigil: React.FC<{ stoneId: string }> = ({ stoneId }) => {
       );
   }
 };
+
+/**
+ * Custom Sanctum Engine I — Heart Emblem SVG
+ */
+export const SanctumHeartIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' }) => (
+  <svg
+    className={`sanctum-icon sanctum-icon-heart ${className}`}
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle
+      cx="32"
+      cy="32"
+      r="28"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeDasharray="4 3"
+      opacity="0.55"
+      className="sanctum-icon-orbit"
+    />
+    <circle cx="32" cy="32" r="23.5" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+    <polygon points="32,7 34.5,11.5 32,16 29.5,11.5" fill="currentColor" />
+    <path
+      d="M32 50C32 50 14 37.5 14 24.5C14 18.5 18.8 14 24.5 14C28.1 14 30.8 16.1 32 18.8C33.2 16.1 35.9 14 39.5 14C45.2 14 50 18.5 50 24.5C50 37.5 32 50 32 50Z"
+      fill="currentColor"
+      fillOpacity="0.2"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M18 30H25L28 23L32 37L36 26L39 30H46"
+      stroke="#FFE4E6"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+/**
+ * Custom Sanctum Engine II — Hand Emblem SVG
+ */
+export const SanctumHandsIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' }) => (
+  <svg
+    className={`sanctum-icon sanctum-icon-hands ${className}`}
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle
+      cx="32"
+      cy="32"
+      r="27.5"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeDasharray="6 4"
+      opacity="0.7"
+      className="sanctum-icon-orbit"
+    />
+    <circle cx="32" cy="32" r="23" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+    <path
+      d="M23 35V22.5C23 21.1 24.1 20 25.5 20C26.9 20 28 21.1 28 22.5V30M28 29V18.5C28 17.1 29.1 16 30.5 16C31.9 16 33 17.1 33 18.5V29M33 29V19.5C33 18.1 34.1 17 35.5 17C36.9 17 38 18.1 38 19.5V30M38 30V23.5C38 22.1 39.1 21 40.5 21C41.9 21 43 22.1 43 23.5V36.5C43 43.4 38.2 48 31.5 48C25.5 48 21 44 19.5 38.5L17.5 31.5C17.1 30.1 18 28.7 19.4 28.4C20.8 28.1 22.1 29 22.6 30.4L23 32"
+      fill="currentColor"
+      fillOpacity="0.2"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <polygon points="26,37 38,37 36,41 40,44 24,44 28,41" fill="#FEF3C7" opacity="0.92" />
+  </svg>
+);
+
+/**
+ * Custom Sanctum Engine III — Brain Emblem SVG
+ */
+export const SanctumBrainIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' }) => (
+  <svg
+    className={`sanctum-icon sanctum-icon-brain ${className}`}
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle
+      cx="32"
+      cy="32"
+      r="28"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeDasharray="3 4"
+      opacity="0.6"
+      className="sanctum-icon-orbit"
+    />
+    <circle cx="32" cy="23.5" r="23.5" stroke="currentColor" strokeWidth="0" opacity="0" />
+    <circle cx="32" cy="32" r="23.5" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+    <circle cx="32" cy="10.5" r="2.2" fill="#CFFAFE" />
+    <circle cx="21" cy="14" r="1.8" fill="currentColor" />
+    <circle cx="43" cy="14" r="1.8" fill="currentColor" />
+    <path
+      d="M30.5 18C25 18 21 21 20.5 25.5C17.5 26.8 16 30 16.5 33.5C17 37 19.5 39.5 22 40.5C22.5 44.5 26 47 30.5 47V18Z"
+      fill="currentColor"
+      fillOpacity="0.2"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M33.5 18C39 18 43 21 43.5 25.5C46.5 26.8 48 30 47.5 33.5C47 37 44.5 39.5 42 40.5C41.5 44.5 38 47 33.5 47V18Z"
+      fill="currentColor"
+      fillOpacity="0.2"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M23.5 32Q32 25.5 40.5 32Q32 38.5 23.5 32Z"
+      fill="#082F49"
+      stroke="#CFFAFE"
+      strokeWidth="1.8"
+    />
+    <polygon points="32,28.8 34.6,32 32,35.2 29.4,32" fill="#67E8F9" />
+  </svg>
+);
+
+export const SanctumEngineIcon: React.FC<{
+  engine: 'heart' | 'hand' | 'brain';
+  className?: string;
+}> = ({ engine, className = 'h-9 w-9' }) => {
+  if (engine === 'heart') return <SanctumHeartIcon className={className} />;
+  if (engine === 'hand') return <SanctumHandsIcon className={className} />;
+  return <SanctumBrainIcon className={className} />;
+};

@@ -50,34 +50,38 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   const headerThemeClass =
-    colorMode === 'unbroken'
-      ? 'bg-[#0C0D10]/96 border-amber-500/35 text-amber-50 backdrop-blur-md'
-      : colorMode === 'silly'
-        ? 'bg-[#182747]/95 border-yellow-300/75 text-yellow-50 backdrop-blur-md'
-        : colorMode === 'dust'
-          ? 'bg-[#20140C]/95 border-amber-400/40 text-amber-50 backdrop-blur-md'
-          : colorMode === 'psychedelic'
-            ? 'bg-[#140626]/92 psychedelic-bar-glow border-fuchsia-400/45 text-white backdrop-blur-md'
-            : colorMode === 'synthwave'
-              ? 'bg-[#080A20]/95 border-cyan-400/35 text-cyan-50 backdrop-blur-md'
-              : isLightTheme
-                ? 'bg-white/95 border-slate-200 text-slate-900 backdrop-blur-md'
-                : 'bg-[#0C0D10]/95 border-white/10 text-zinc-100 backdrop-blur-md';
+    colorMode === 'christmas'
+      ? 'bg-[#081A12]/96 border-red-500/45 text-amber-50 backdrop-blur-md'
+      : colorMode === 'unbroken'
+        ? 'bg-[#0C0D10]/96 border-amber-500/35 text-amber-50 backdrop-blur-md'
+        : colorMode === 'silly'
+          ? 'bg-[#182747]/95 border-yellow-300/75 text-yellow-50 backdrop-blur-md'
+          : colorMode === 'dust'
+            ? 'bg-[#20140C]/95 border-amber-400/40 text-amber-50 backdrop-blur-md'
+            : colorMode === 'psychedelic'
+              ? 'bg-[#140626]/92 psychedelic-bar-glow border-fuchsia-400/45 text-white backdrop-blur-md'
+              : colorMode === 'synthwave'
+                ? 'bg-[#080A20]/95 border-cyan-400/35 text-cyan-50 backdrop-blur-md'
+                : isLightTheme
+                  ? 'bg-white/95 border-slate-200 text-slate-900 backdrop-blur-md'
+                  : 'bg-[#0C0D10]/95 border-white/10 text-zinc-100 backdrop-blur-md';
 
   const brandAccentColor =
-    colorMode === 'unbroken'
-      ? '#F5B841'
-      : colorMode === 'silly'
-        ? '#FACC15'
-        : colorMode === 'dust'
-          ? '#E8A855'
-          : colorMode === 'psychedelic'
-            ? '#F472B6'
-            : colorMode === 'synthwave'
-              ? '#22D3EE'
-              : isLightTheme
-                ? '#047857'
-                : '#E5A13B';
+    colorMode === 'christmas'
+      ? '#F5C451'
+      : colorMode === 'unbroken'
+        ? '#F5B841'
+        : colorMode === 'silly'
+          ? '#FACC15'
+          : colorMode === 'dust'
+            ? '#E8A855'
+            : colorMode === 'psychedelic'
+              ? '#F472B6'
+              : colorMode === 'synthwave'
+                ? '#22D3EE'
+                : isLightTheme
+                  ? '#047857'
+                  : '#E5A13B';
 
   return (
     <header
@@ -198,19 +202,21 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={onOpenSearch}
             className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
-              colorMode === 'unbroken'
-                ? 'border-amber-500/40 bg-[#15171C] text-amber-100 hover:border-amber-300 hover:text-white'
-                : colorMode === 'silly'
-                  ? 'border-yellow-300/70 bg-yellow-300/15 text-yellow-100 hover:border-rose-300 hover:bg-yellow-300/25'
-                  : colorMode === 'dust'
-                    ? 'border-amber-400/45 bg-[#2A1B10] text-amber-100 hover:border-amber-300 hover:text-white'
-                    : colorMode === 'psychedelic'
-                      ? 'border-cyan-300/50 bg-white/10 text-white hover:border-fuchsia-300'
-                      : colorMode === 'synthwave'
-                        ? 'border-cyan-400/40 bg-[#101436] text-cyan-100 hover:border-fuchsia-400 hover:text-white'
-                        : isLightTheme
-                          ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                          : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50 hover:text-white'
+              colorMode === 'christmas'
+                ? 'border-red-400/50 bg-[#0D271B] text-amber-100 hover:border-amber-300 hover:text-white'
+                : colorMode === 'unbroken'
+                  ? 'border-amber-500/40 bg-[#15171C] text-amber-100 hover:border-amber-300 hover:text-white'
+                  : colorMode === 'silly'
+                    ? 'border-yellow-300/70 bg-yellow-300/15 text-yellow-100 hover:border-rose-300 hover:bg-yellow-300/25'
+                    : colorMode === 'dust'
+                      ? 'border-amber-400/45 bg-[#2A1B10] text-amber-100 hover:border-amber-300 hover:text-white'
+                      : colorMode === 'psychedelic'
+                        ? 'border-cyan-300/50 bg-white/10 text-white hover:border-fuchsia-300'
+                        : colorMode === 'synthwave'
+                          ? 'border-cyan-400/40 bg-[#101436] text-cyan-100 hover:border-fuchsia-400 hover:text-white'
+                          : isLightTheme
+                            ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                            : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50 hover:text-white'
             }`}
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

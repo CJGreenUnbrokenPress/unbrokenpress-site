@@ -64,6 +64,7 @@ import { HandScrollReward } from './HandScrollReward';
 import { BrainForgeDrawer } from './BrainForgeDrawer';
 import { BrainScrollReward } from './BrainScrollReward';
 import { VaultBreakerTrophyGenerator } from './VaultBreakerTrophyGenerator';
+import { SanctumEngineIcon } from './ForgeIcons';
 
 interface SanctumModalProps {
   isOpen: boolean;
@@ -1304,10 +1305,13 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded border text-xl ${meta.emblemBg}`}
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded border ${meta.emblemBg}`}
                           aria-hidden="true"
                         >
-                          {meta.emoji}
+                          <SanctumEngineIcon
+                            engine={engine}
+                            className={`h-10 w-10 ${meta.accentText}`}
+                          />
                         </div>
                         <div>
                           <p
