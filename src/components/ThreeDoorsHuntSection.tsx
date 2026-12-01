@@ -44,21 +44,21 @@ const DOOR_STYLE_META: Record<
   }
 > = {
   heart: {
-    doorClass: 'sanctum-door-heart',
+    doorClass: 'engine-heart sanctum-door-heart',
     accentText: 'text-[#FB7185]',
     medallionRing:
       'border-[#FB7185]/75 bg-[radial-gradient(circle_at_center,rgba(225,29,72,0.32),rgba(17,8,12,0.96))] shadow-[0_0_20px_rgba(225,29,72,0.32)]',
     unlockedPill: 'border-[#FB7185]/60 bg-[#E11D48]/20 text-rose-100',
   },
   hand: {
-    doorClass: 'sanctum-door-hand',
+    doorClass: 'engine-hands sanctum-door-hand',
     accentText: 'text-[#FBBF24]',
     medallionRing:
       'border-[#FBBF24]/75 bg-[radial-gradient(circle_at_center,rgba(217,119,6,0.34),rgba(18,12,6,0.96))] shadow-[0_0_20px_rgba(217,119,6,0.34)]',
     unlockedPill: 'border-[#FBBF24]/65 bg-[#D97706]/22 text-amber-100',
   },
   brain: {
-    doorClass: 'sanctum-door-brain',
+    doorClass: 'engine-brain sanctum-door-brain',
     accentText: 'text-[#22D3EE]',
     medallionRing:
       'border-[#22D3EE]/75 bg-[radial-gradient(circle_at_center,rgba(2,132,199,0.34),rgba(6,16,28,0.96))] shadow-[0_0_20px_rgba(2,132,199,0.36)]',
@@ -197,15 +197,17 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
               return (
                 <article
                   key={engine.id}
-                  className={`sanctum-vault-door group/door relative flex flex-col justify-between overflow-hidden px-5 pb-4 pt-4 ${
+                  className={`sanctum-engine-door sanctum-vault-door group/door relative flex flex-col justify-between overflow-hidden ${
                     styleMeta.doorClass
                   } ${unlocked ? 'sanctum-door-unlocked' : ''}`}
                 >
                   <SanctumDoorVeins engine={engine.id} unlocked={unlocked} />
 
-                  <div className="relative z-10">
+                  <div className="relative z-10 w-full flex-1">
                     <div className="flex flex-col items-center text-center">
-                      <SanctumArchKeystoneEmblem engine={engine.id} unlocked={unlocked} />
+                      <div className="mt-1">
+                        <SanctumArchKeystoneEmblem engine={engine.id} unlocked={unlocked} />
+                      </div>
 
                       <span
                         className={`mt-1.5 text-xs font-semibold tracking-wide ${styleMeta.accentText}`}
@@ -214,13 +216,10 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
                       </span>
 
                       <div
-                        className={`mt-3 flex h-20 w-20 items-center justify-center rounded-full border-2 transition-transform duration-200 group-hover/door:scale-[1.04] ${styleMeta.medallionRing}`}
+                        className={`mt-3 flex h-24 w-24 items-center justify-center rounded-full border-2 transition-transform duration-200 group-hover/door:scale-[1.04] ${styleMeta.medallionRing}`}
                         aria-hidden="true"
                       >
-                        <SanctumEngineIcon
-                          engine={engine.id}
-                          className={`h-14 w-14 ${styleMeta.accentText}`}
-                        />
+                        <SanctumEngineIcon engine={engine.id} className={styleMeta.accentText} />
                       </div>
 
                       <span
@@ -250,7 +249,7 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
                     )}
                   </div>
 
-                  <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+                  <div className="relative z-10 mt-4 flex w-full flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
                     {unlocked ? (
                       <a
                         href={href}

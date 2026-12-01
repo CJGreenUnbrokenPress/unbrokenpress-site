@@ -380,23 +380,6 @@ export const Footer: React.FC<FooterProps> = ({
           <p>© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-3">
             <span>Founded by CJ Green &amp; Sandra Green · unbrokenpress.com</span>
-            {onOpenSanctum && (
-              <>
-                <span aria-hidden="true" className="opacity-40">·</span>
-                <button
-                  type="button"
-                  onClick={onOpenSanctum}
-                  className={`sanctum-trigger-btn group inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-semibold transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                    isLightTheme
-                      ? 'border-amber-600/45 bg-amber-50 text-amber-950 hover:border-amber-700 hover:bg-amber-100'
-                      : 'border-amber-400/40 bg-[#110F0C] text-amber-200 hover:border-amber-300/85 hover:bg-[#1B160D] hover:text-amber-100 hover:shadow-[0_0_16px_rgba(251,191,36,0.22)]'
-                  }`}
-                >
-                  <SanctumTripleKeyArchCrest className="h-4 w-4" />
-                  <span>The Three Engines Sanctum</span>
-                </button>
-              </>
-            )}
             {onOpenCookiePrefs && (
               <>
                 <span aria-hidden="true" className="opacity-40">·</span>

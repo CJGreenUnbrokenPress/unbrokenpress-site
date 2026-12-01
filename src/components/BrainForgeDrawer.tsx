@@ -20,6 +20,7 @@ import {
   SanctumLang,
   verifyBrainShard,
 } from '../data/sanctumData';
+import { SanctumMiniEngineBadgeIcon, SanctumRealmTrailIcon } from './ForgeIcons';
 
 interface BrainForgeDrawerProps {
   lang: SanctumLang;
@@ -48,16 +49,16 @@ const COPY = {
     statusInvalid: 'INVALID SEAL',
     statusWrongSlot: (detected: number) => `Belongs in Slot ${detected}`,
     shardsCount: (n: number) => `${n} of 3 Brain Shards Socketed`,
-    forgeCta: '🧠 FORGE THE MASTER BRAIN KEY',
+    forgeCta: 'FORGE THE MASTER BRAIN KEY',
     forgingCta: 'Fusing Cobalt Synapses…',
     forgeLockedHint:
       'Socket all 3 valid shards (BRN1, BRN2, BRN3) to ignite the Room C105 Synapse Crown.',
     masterKeyHeading: 'Portable Master Brain Key Forged',
     masterKeySub:
       'Save this cryptographic backup key. You can paste it directly into Socket 3 on any device to re-verify your Brain Engine seal.',
-    copyBtn: '📋 Copy Master Backup Key',
+    copyBtn: 'Copy Master Backup Key',
     copiedBtn: 'Copied to Clipboard!',
-    unlockedBanner: '🧠 BRAIN ENGINE UNLOCKED — Master Seal Permanently Aligned',
+    unlockedBanner: 'BRAIN ENGINE UNLOCKED — Master Seal Permanently Aligned',
   },
   es: {
     kicker: 'SUB-BÓVEDA III · COMBINADOR WEB CRYPTO DE 3 FRAGMENTOS',
@@ -74,16 +75,16 @@ const COPY = {
     statusInvalid: 'SELLO INVÁLIDO',
     statusWrongSlot: (detected: number) => `Pertenece a la Ranura ${detected}`,
     shardsCount: (n: number) => `${n} de 3 Fragmentos Encajados`,
-    forgeCta: '🧠 FORJAR LA LLAVE DE LA MENTE',
+    forgeCta: 'FORJAR LA LLAVE DE LA MENTE',
     forgingCta: 'Fundiendo Sinapsis Cobalto…',
     forgeLockedHint:
       'Encaja los 3 fragmentos válidos (BRN1, BRN2, BRN3) para encender la Corona Sináptica del Aula C105.',
     masterKeyHeading: 'Llave Maestra Portátil de la Mente Forjada',
     masterKeySub:
       'Guarda esta llave criptográfica de respaldo. Puedes pegarla directamente en la Cerradura 3 en cualquier dispositivo para re-verificar tu sello.',
-    copyBtn: '📋 Copiar Llave Maestra de Respaldo',
+    copyBtn: 'Copiar Llave Maestra de Respaldo',
     copiedBtn: '¡Copiada al Portapapeles!',
-    unlockedBanner: '🧠 MOTOR DE LA MENTE DESBLOQUEADO — Sello Maestro Alineado',
+    unlockedBanner: 'MOTOR DE LA MENTE DESBLOQUEADO — Sello Maestro Alineado',
   },
 } as const;
 
@@ -225,8 +226,9 @@ export const BrainForgeDrawer: React.FC<BrainForgeDrawerProps> = ({
       {/* Drawer Header */}
       <div className="flex flex-col gap-3 border-b border-blue-500/25 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="font-mono text-[10px] font-semibold tracking-[0.18em] text-sky-300 uppercase">
-            🧠 {t.kicker}
+          <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-sky-300 uppercase">
+            <SanctumMiniEngineBadgeIcon engine="brain" className="h-3.5 w-3.5 shrink-0" />
+            <span>{t.kicker}</span>
           </p>
           <h3 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
             {t.title}
@@ -270,11 +272,11 @@ export const BrainForgeDrawer: React.FC<BrainForgeDrawerProps> = ({
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-sky-300 uppercase">
                       {t.slotLabel(slot.slotNumber)} · {slot.prefix}-…
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
-                      <span aria-hidden="true" className="mr-1.5">
-                        {slot.emoji}
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <SanctumRealmTrailIcon realm={slot.siteCode} className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {t.fromPrefix} <span className="italic">{slot.realmName}</span>
                       </span>
-                      {t.fromPrefix} <span className="italic">{slot.realmName}</span>
                     </p>
                   </div>
 
@@ -346,8 +348,15 @@ export const BrainForgeDrawer: React.FC<BrainForgeDrawerProps> = ({
       <div className="mt-5 flex flex-col gap-4 rounded-md border border-blue-400/35 bg-[#070B14]/90 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-mono text-xs font-semibold text-sky-300">
-              {brainUnlocked ? t.unlockedBanner : t.shardsCount(validCount)}
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-sky-300">
+              {brainUnlocked ? (
+                <>
+                  <SanctumMiniEngineBadgeIcon engine="brain" className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t.unlockedBanner}</span>
+                </>
+              ) : (
+                t.shardsCount(validCount)
+              )}
             </p>
             {!allThreeReady && !brainUnlocked && (
               <p className="mt-0.5 text-xs text-zinc-400">{t.forgeLockedHint}</p>

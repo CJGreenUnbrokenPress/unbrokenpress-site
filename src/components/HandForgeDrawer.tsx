@@ -20,6 +20,7 @@ import {
   SanctumLang,
   verifyHandShard,
 } from '../data/sanctumData';
+import { SanctumMiniEngineBadgeIcon, SanctumRealmTrailIcon } from './ForgeIcons';
 
 interface HandForgeDrawerProps {
   lang: SanctumLang;
@@ -48,15 +49,15 @@ const COPY = {
     statusInvalid: 'INVALID SEAL',
     statusWrongSlot: (detected: number) => `Belongs in Slot ${detected}`,
     shardsCount: (n: number) => `${n} of 3 Hand Shards Socketed`,
-    forgeCta: '⚒️ FORGE THE MASTER HAND KEY',
+    forgeCta: 'FORGE THE MASTER HAND KEY',
     forgingCta: 'Tempering Brass & Iron…',
     forgeLockedHint: 'Socket all 3 valid shards (HND1, HND2, HND3) to strike the Thunder Anvil.',
     masterKeyHeading: 'Portable Master Hand Key Forged',
     masterKeySub:
       'Save this cryptographic backup key. You can paste it directly into Socket 2 on any device to re-verify your Hand Engine seal.',
-    copyBtn: '📋 Copy Master Backup Key',
+    copyBtn: 'Copy Master Backup Key',
     copiedBtn: 'Copied to Clipboard!',
-    unlockedBanner: '🛠️ HAND ENGINE UNLOCKED — Master Seal Permanently Tempered',
+    unlockedBanner: 'HAND ENGINE UNLOCKED — Master Seal Permanently Tempered',
   },
   es: {
     kicker: 'SUB-BÓVEDA II · COMBINADOR WEB CRYPTO DE 3 FRAGMENTOS',
@@ -73,16 +74,16 @@ const COPY = {
     statusInvalid: 'SELLO INVÁLIDO',
     statusWrongSlot: (detected: number) => `Pertenece a la Ranura ${detected}`,
     shardsCount: (n: number) => `${n} de 3 Fragmentos Encajados`,
-    forgeCta: '⚒️ FORJAR LA LLAVE DE LA MANO',
+    forgeCta: 'FORJAR LA LLAVE DE LA MANO',
     forgingCta: 'Templando Bronce y Hierro…',
     forgeLockedHint:
       'Encaja los 3 fragmentos válidos (HND1, HND2, HND3) para golpear el Yunque del Trueno.',
     masterKeyHeading: 'Llave Maestra Portátil de la Mano Forjada',
     masterKeySub:
       'Guarda esta llave criptográfica de respaldo. Puedes pegarla directamente en la Cerradura 2 en cualquier dispositivo para re-verificar tu sello.',
-    copyBtn: '📋 Copiar Llave Maestra de Respaldo',
+    copyBtn: 'Copiar Llave Maestra de Respaldo',
     copiedBtn: '¡Copiada al Portapapeles!',
-    unlockedBanner: '🛠️ MOTOR DE LA MANO DESBLOQUEADO — Sello Maestro Templado',
+    unlockedBanner: 'MOTOR DE LA MANO DESBLOQUEADO — Sello Maestro Templado',
   },
 } as const;
 
@@ -225,8 +226,9 @@ export const HandForgeDrawer: React.FC<HandForgeDrawerProps> = ({
       {/* Drawer Header */}
       <div className="flex flex-col gap-3 border-b border-amber-500/25 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-300 uppercase">
-            🛠️ {t.kicker}
+          <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-300 uppercase">
+            <SanctumMiniEngineBadgeIcon engine="hand" className="h-3.5 w-3.5 shrink-0" />
+            <span>{t.kicker}</span>
           </p>
           <h3 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
             {t.title}
@@ -270,11 +272,11 @@ export const HandForgeDrawer: React.FC<HandForgeDrawerProps> = ({
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
                       {t.slotLabel(slot.slotNumber)} · {slot.prefix}-…
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
-                      <span aria-hidden="true" className="mr-1.5">
-                        {slot.emoji}
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <SanctumRealmTrailIcon realm={slot.siteCode} className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {t.fromPrefix} <span className="italic">{slot.realmName}</span>
                       </span>
-                      {t.fromPrefix} <span className="italic">{slot.realmName}</span>
                     </p>
                   </div>
 
@@ -346,8 +348,15 @@ export const HandForgeDrawer: React.FC<HandForgeDrawerProps> = ({
       <div className="mt-5 flex flex-col gap-4 rounded-md border border-amber-400/35 bg-[#0A0806]/90 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-mono text-xs font-semibold text-amber-300">
-              {handUnlocked ? t.unlockedBanner : t.shardsCount(validCount)}
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300">
+              {handUnlocked ? (
+                <>
+                  <SanctumMiniEngineBadgeIcon engine="hand" className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t.unlockedBanner}</span>
+                </>
+              ) : (
+                t.shardsCount(validCount)
+              )}
             </p>
             {!allThreeReady && !handUnlocked && (
               <p className="mt-0.5 text-xs text-zinc-400">{t.forgeLockedHint}</p>

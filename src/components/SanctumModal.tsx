@@ -65,9 +65,13 @@ import { BrainScrollReward } from './BrainScrollReward';
 import { VaultBreakerTrophyGenerator } from './VaultBreakerTrophyGenerator';
 import {
   SanctumArchKeystoneEmblem,
+  SanctumCrownMiniIcon,
   SanctumDoorVeins,
   SanctumEngineIcon,
+  SanctumGiftChestMiniIcon,
+  SanctumRealmTrailIcon,
   SanctumTripleKeyArchCrest,
+  SanctumTrophyMiniIcon,
 } from './ForgeIcons';
 
 interface SanctumModalProps {
@@ -101,7 +105,7 @@ const ENGINE_META: Record<
   }
 > = {
   heart: {
-    doorClass: 'sanctum-door-heart',
+    doorClass: 'engine-heart sanctum-door-heart',
     accentHex: '#E11D48',
     glowHex: '#FB7185',
     accentText: 'text-[#FB7185]',
@@ -115,7 +119,7 @@ const ENGINE_META: Record<
     } as React.CSSProperties,
   },
   hand: {
-    doorClass: 'sanctum-door-hand',
+    doorClass: 'engine-hands sanctum-door-hand',
     accentHex: '#D97706',
     glowHex: '#FBBF24',
     accentText: 'text-[#FBBF24]',
@@ -129,7 +133,7 @@ const ENGINE_META: Record<
     } as React.CSSProperties,
   },
   brain: {
-    doorClass: 'sanctum-door-brain',
+    doorClass: 'engine-brain sanctum-door-brain',
     accentHex: '#0284C7',
     glowHex: '#22D3EE',
     accentText: 'text-[#22D3EE]',
@@ -1330,7 +1334,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     onClick={() =>
                       setActiveForgeDrawer((curr) => (curr === engine ? null : engine))
                     }
-                    className={`sanctum-vault-door group/door relative flex cursor-pointer flex-col justify-between overflow-hidden px-5 pb-5 pt-4 ${
+                    className={`sanctum-engine-door sanctum-vault-door group/door relative flex cursor-pointer flex-col justify-between overflow-hidden ${
                       meta.doorClass
                     } ${isUnlocked ? 'sanctum-door-unlocked' : ''} ${
                       isHeart && heartFusing ? 'sanctum-kintsugi-fusion' : ''
@@ -1349,10 +1353,10 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                       </div>
                     )}
 
-                    <div className="relative z-10">
+                    <div className="relative z-10 w-full flex-1">
                       {/* Glowing Apex Keystone Crown at the top of the obsidian arch */}
                       <div className="flex flex-col items-center text-center">
-                        <div className="relative -mt-1 flex items-center justify-center drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
+                        <div className="relative mt-1 flex items-center justify-center drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
                           <SanctumArchKeystoneEmblem engine={engine} unlocked={isUnlocked} />
                         </div>
 
@@ -1371,10 +1375,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                           aria-hidden="true"
                         >
                           <div className="pointer-events-none absolute inset-1.5 rounded-full border border-white/10" />
-                          <SanctumEngineIcon
-                            engine={engine}
-                            className={`h-16 w-16 ${meta.accentText}`}
-                          />
+                          <SanctumEngineIcon engine={engine} className={meta.accentText} />
                         </div>
 
                         {/* Standardized Shard Counter & Seal Status Strip */}
@@ -1488,7 +1489,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     </div>
 
                     {/* Interactive Forge Toggle Strips on Sockets 1, 2 & 3 */}
-                    <div className="relative z-10">
+                    <div className="relative z-10 w-full">
                       {isHeart && (
                         <div className="mt-3.5 border-t border-[#E11D48]/25 pt-2.5">
                           <button
@@ -1660,7 +1661,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-sm font-semibold text-white group-hover:text-amber-200">
-                      <span aria-hidden="true">{trail.emoji}</span>
+                      <SanctumRealmTrailIcon realm={trail.id} className="h-4 w-4" />
                       <span className="truncate">{trail.name}</span>
                     </div>
                     <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-400">
@@ -1729,13 +1730,14 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(filterId)}
-                  className={`rounded border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? 'border-amber-300 bg-amber-400 text-zinc-950'
                       : 'border-white/15 bg-[#0D1016] text-zinc-300 hover:border-amber-400/50 hover:text-amber-100'
                   }`}
                 >
-                  {copy.filters[filterId]}
+                  {filterId === 'mythic' && <SanctumCrownMiniIcon className="h-3.5 w-3.5" />}
+                  <span>{copy.filters[filterId]}</span>
                 </button>
               );
             })}
@@ -1894,14 +1896,14 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                     </span>
                                   ) : (
                                     <span
-                                      className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+                                      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
                                         sku.isMythic
                                           ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
                                           : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
                                       }`}
                                     >
-                                      {sku.isMythic ? '👑 ' : ''}
-                                      {copy.remainingLabel(remaining, totalStock)}
+                                      {sku.isMythic && <SanctumCrownMiniIcon className="h-3 w-3" />}
+                                      <span>{copy.remainingLabel(remaining, totalStock)}</span>
                                     </span>
                                   )}
                                 </div>
@@ -1931,7 +1933,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                   type="button"
                                   disabled={!canClaim}
                                   onClick={() => handleOpenClaimDrawer(sku)}
-                                  className={`shrink-0 rounded px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                                  className={`inline-flex shrink-0 items-center gap-1.5 rounded px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                                     isThisUsersClaim
                                       ? 'border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 cursor-default'
                                       : canClaim
@@ -1939,23 +1941,36 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                                         : 'border border-white/12 bg-white/5 text-zinc-500 cursor-not-allowed'
                                   }`}
                                 >
-                                  {isThisUsersClaim
-                                    ? lang === 'en'
-                                      ? '✓ Your Claim'
-                                      : '✓ Tu Reclamo'
-                                    : isSoldOut
-                                      ? lang === 'en'
-                                        ? 'Claimed in Wave 1'
-                                        : 'Agotado Fase 1'
-                                      : existingClaimForProof
-                                        ? lang === 'en'
-                                          ? '1 Claim Used'
-                                          : '1 Reclamo Usado'
-                                        : allThreeUnlocked
-                                          ? lang === 'en'
-                                            ? '🎁 Select & Claim 1 Treasure'
-                                            : '🎁 Seleccionar y Reclamar 1 Tesoro'
-                                          : copy.lockedItemBtn}
+                                  {isThisUsersClaim ? (
+                                    lang === 'en' ? (
+                                      'Your Claim'
+                                    ) : (
+                                      'Tu Reclamo'
+                                    )
+                                  ) : isSoldOut ? (
+                                    lang === 'en' ? (
+                                      'Claimed in Wave 1'
+                                    ) : (
+                                      'Agotado Fase 1'
+                                    )
+                                  ) : existingClaimForProof ? (
+                                    lang === 'en' ? (
+                                      '1 Claim Used'
+                                    ) : (
+                                      '1 Reclamo Usado'
+                                    )
+                                  ) : allThreeUnlocked ? (
+                                    <>
+                                      <SanctumGiftChestMiniIcon className="h-3.5 w-3.5" />
+                                      <span>
+                                        {lang === 'en'
+                                          ? 'Select & Claim 1 Treasure'
+                                          : 'Seleccionar y Reclamar 1 Tesoro'}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    copy.lockedItemBtn
+                                  )}
                                 </button>
                               </div>
                             </article>
@@ -1977,8 +1992,9 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                   <Award className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-amber-300 uppercase">
-                    🏆 {copy.prestigeBadge}
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-amber-300 uppercase">
+                    <SanctumTrophyMiniIcon className="h-3.5 w-3.5" />
+                    <span>{copy.prestigeBadge}</span>
                   </p>
                   <h3 className="font-display text-xl font-semibold text-white">
                     {copy.prestigeHeading}

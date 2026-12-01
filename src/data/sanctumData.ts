@@ -1955,7 +1955,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       'All three World Engine seals are verified. Select any available SKU below to prepare your claim alongside the Vault Breaker Prestige Pack.',
     filters: {
       all: 'All 41 Treasures',
-      mythic: '👑 1-of-1 Mythic',
+      mythic: '1-of-1 Mythic',
       en: 'English',
       es: 'Español',
       print: 'Signed Print (US)',
@@ -2100,7 +2100,7 @@ export const SANCTUM_COPY: Record<SanctumLang, SanctumCopyBundle> = {
       'Los tres sellos están verificados. Selecciona cualquier artículo disponible abajo junto con tu Paquete de Prestigio Rompebóvedas.',
     filters: {
       all: 'Los 41 Tesoros',
-      mythic: '👑 Mítico 1-de-1',
+      mythic: 'Mítico 1-de-1',
       en: 'Inglés',
       es: 'Español',
       print: 'Impreso Firmado (EE. UU.)',

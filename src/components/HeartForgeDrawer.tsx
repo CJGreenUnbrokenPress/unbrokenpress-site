@@ -20,6 +20,7 @@ import {
   SanctumLang,
   verifyHeartShard,
 } from '../data/sanctumData';
+import { SanctumMiniEngineBadgeIcon, SanctumRealmTrailIcon } from './ForgeIcons';
 
 interface HeartForgeDrawerProps {
   lang: SanctumLang;
@@ -48,15 +49,15 @@ const COPY = {
     statusInvalid: 'INVALID SEAL',
     statusWrongSlot: (detected: number) => `Belongs in Slot ${detected}`,
     shardsCount: (n: number) => `${n} of 3 Heart Shards Socketed`,
-    forgeCta: '🔥 FORGE THE MASTER HEART KEY',
+    forgeCta: 'FORGE THE MASTER HEART KEY',
     forgingCta: 'Fusing Kintsugi Gold…',
     forgeLockedHint: 'Socket all 3 valid shards (HRT1, HRT2, HRT3) to ignite the Heart Forge.',
     masterKeyHeading: 'Portable Master Heart Key Forged',
     masterKeySub:
       'Save this cryptographic backup key. You can paste it directly into Socket 1 on any device to re-verify your Heart Engine seal.',
-    copyBtn: '📋 Copy Master Backup Key',
+    copyBtn: 'Copy Master Backup Key',
     copiedBtn: 'Copied to Clipboard!',
-    unlockedBanner: '❤️ HEART ENGINE UNLOCKED — Master Seal Permanently Latched',
+    unlockedBanner: 'HEART ENGINE UNLOCKED — Master Seal Permanently Latched',
   },
   es: {
     kicker: 'SUB-BÓVEDA I · COMBINADOR WEB CRYPTO DE 3 FRAGMENTOS',
@@ -73,16 +74,16 @@ const COPY = {
     statusInvalid: 'SELLO INVÁLIDO',
     statusWrongSlot: (detected: number) => `Pertenece a la Ranura ${detected}`,
     shardsCount: (n: number) => `${n} de 3 Fragmentos Encajados`,
-    forgeCta: '🔥 FORJAR LA LLAVE DEL CORAZÓN',
+    forgeCta: 'FORJAR LA LLAVE DEL CORAZÓN',
     forgingCta: 'Fundiendo Oro Kintsugi…',
     forgeLockedHint:
       'Encaja los 3 fragmentos válidos (HRT1, HRT2, HRT3) para encender la Fragua del Corazón.',
     masterKeyHeading: 'Llave Maestra Portátil del Corazón Forjada',
     masterKeySub:
       'Guarda esta llave criptográfica de respaldo. Puedes pegarla directamente en la Cerradura 1 en cualquier dispositivo para re-verificar tu sello.',
-    copyBtn: '📋 Copiar Llave Maestra de Respaldo',
+    copyBtn: 'Copiar Llave Maestra de Respaldo',
     copiedBtn: '¡Copiada al Portapapeles!',
-    unlockedBanner: '❤️ MOTOR DEL CORAZÓN DESBLOQUEADO — Sello Maestro Asegurado',
+    unlockedBanner: 'MOTOR DEL CORAZÓN DESBLOQUEADO — Sello Maestro Asegurado',
   },
 } as const;
 
@@ -226,8 +227,9 @@ export const HeartForgeDrawer: React.FC<HeartForgeDrawerProps> = ({
       {/* Drawer Header */}
       <div className="flex flex-col gap-3 border-b border-rose-500/25 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-300/95 uppercase">
-            ❤️ {t.kicker}
+          <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-300/95 uppercase">
+            <SanctumMiniEngineBadgeIcon engine="heart" className="h-3.5 w-3.5 shrink-0" />
+            <span>{t.kicker}</span>
           </p>
           <h3 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
             {t.title}
@@ -271,11 +273,11 @@ export const HeartForgeDrawer: React.FC<HeartForgeDrawerProps> = ({
                     <p className="font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
                       {t.slotLabel(slot.slotNumber)} · {slot.prefix}-…
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
-                      <span aria-hidden="true" className="mr-1.5">
-                        {slot.emoji}
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <SanctumRealmTrailIcon realm={slot.siteCode} className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {t.fromPrefix} <span className="italic">{slot.realmName}</span>
                       </span>
-                      {t.fromPrefix} <span className="italic">{slot.realmName}</span>
                     </p>
                   </div>
 
@@ -348,8 +350,15 @@ export const HeartForgeDrawer: React.FC<HeartForgeDrawerProps> = ({
       <div className="mt-5 flex flex-col gap-4 rounded-md border border-amber-400/30 bg-[#0A080C]/90 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-mono text-xs font-semibold text-amber-300">
-              {heartUnlocked ? t.unlockedBanner : t.shardsCount(validCount)}
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300">
+              {heartUnlocked ? (
+                <>
+                  <SanctumMiniEngineBadgeIcon engine="heart" className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t.unlockedBanner}</span>
+                </>
+              ) : (
+                t.shardsCount(validCount)
+              )}
             </p>
             {!allThreeReady && !heartUnlocked && (
               <p className="mt-0.5 text-xs text-zinc-400">{t.forgeLockedHint}</p>
