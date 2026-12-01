@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, ExternalLink, Mail } from 'lucide-react';
 import {
   FEATURED_SPOTLIGHTS,
@@ -6,17 +6,29 @@ import {
   STUDIO_INFO,
   ViewId,
 } from '../data/catalogData';
+import {
+  formatVaultCloseDate,
+  getActiveBookVaults,
+} from '../data/freeBookVaults';
 import { KintsugiBanner } from '../components/KintsugiBanner';
 
 interface HomeViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
+  onOpenSanctum?: () => void;
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
+export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [formError, setFormError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const activeBookVaults = useMemo(() => getActiveBookVaults(), []);
+  const featuredHomeVaults = useMemo(() => {
+    const fantasy = activeBookVaults.filter((v) => v.category === 'fantasy');
+    const nonfiction = activeBookVaults.filter((v) => v.category === 'nonfiction');
+    return [...fantasy.slice(0, 2), ...nonfiction.slice(0, 1)].slice(0, 3);
+  }, [activeBookVaults]);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +79,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
               </h2>
             </div>
             <p className="text-sm text-zinc-400">
-              Nine forged stones in one wall—click any wing to enter directly.
+              Ten forged stones in one wall—click any wing to enter directly.
             </p>
           </div>
 
@@ -75,8 +87,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           <div className="mt-8 rounded-lg border border-white/10 bg-[#060709] p-3 sm:p-4 shadow-inner">
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-6">
               {IMPRINT_GATEWAYS.map((gw, index) => {
+                // Balanced 10-stone masonry bond (3+3, 2+2+2, 2+2+2, 3+3) placing Stone 10
+                // right next to About & Wholesale (09) and directly beneath Free Vault & Friends (08).
                 const spanClass =
-                  index >= 2 && index <= 4 ? 'md:col-span-2' : 'md:col-span-3';
+                  index >= 2 && index <= 7 ? 'md:col-span-2' : 'md:col-span-3';
                 const stoneThemes: Record<
                   string,
                   {
@@ -160,6 +174,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                     ctaText: 'Meet Founders & Wholesale',
                     divider: 'border-zinc-400/20',
                   },
+                  'gw-sanctum': {
+                    surface: 'bg-gradient-to-br from-[#2E200B] via-[#1E160B] to-[#110D08]',
+                    border: 'border-amber-400/60 hover:border-amber-300',
+                    indexColor: 'text-amber-300',
+                    ctaBg: 'bg-amber-400 group-hover:bg-amber-300 text-zinc-950',
+                    ctaText: 'Enter Three Engines Sanctum',
+                    divider: 'border-amber-400/25',
+                  },
                 };
 
                 const theme = stoneThemes[gw.id] || stoneThemes['gw-fiction'];
@@ -168,7 +190,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                   <button
                     key={gw.id}
                     type="button"
-                    onClick={() => onNavigate(gw.view)}
+                    onClick={() => {
+                      if (gw.isSanctumModal && onOpenSanctum) {
+                        onOpenSanctum();
+                      } else {
+                        onNavigate(gw.view);
+                      }
+                    }}
                     className={`group relative flex flex-col justify-between rounded-[4px] border-2 p-6 text-left transition-all duration-200 hover:-translate-y-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.45),0_8px_20px_rgba(0,0,0,0.45)] ${theme.surface} ${theme.border} ${spanClass}`}
                   >
                     <div>
@@ -414,7 +442,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                     onClick={() => onNavigate('vault')}
                     className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200 whitespace-nowrap transition-colors hover:bg-amber-500/20 hover:text-white cursor-pointer"
                   >
-                    <span>Explore All Live Free Book Bundles →</span>
+                    <span>
+                      {activeBookVaults.length > 0
+                        ? `Explore All ${activeBookVaults.length} Live Free Book Bundles →`
+                        : 'Explore All Live Free Book Bundles →'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -513,6 +545,83 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 )}
               </div>
             </div>
+
+            {/* Auto-Date-Gated Live BookFunnel Free Book Bundles Preview Strip */}
+            {featuredHomeVaults.length > 0 && (
+              <div className="mt-8 border-t border-white/10 pt-7">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-400">
+                      Live Now · {activeBookVaults.length} Verified $0.00 BookFunnel Vaults
+                    </p>
+                    <h3 className="mt-1 font-display text-lg font-semibold text-white sm:text-xl">
+                      Always-Current Free Fantasy &amp; Non-Fiction Book Bundles
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('vault')}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 transition-colors hover:text-amber-200 whitespace-nowrap cursor-pointer"
+                  >
+                    <span>View All {activeBookVaults.length} Live Vaults in Stone 08</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {featuredHomeVaults.map((vault) => {
+                    const isNonFiction = vault.category === 'nonfiction';
+                    return (
+                      <article
+                        key={vault.id}
+                        className="flex flex-col justify-between rounded-md border border-white/10 bg-[#0E1015] p-4 transition-colors hover:border-amber-400/40"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span
+                              className={`font-semibold ${
+                                isNonFiction ? 'text-yellow-300' : 'text-emerald-300'
+                              }`}
+                            >
+                              {vault.badge}
+                            </span>
+                            <span className="font-mono text-zinc-500">
+                              Ends {formatVaultCloseDate(vault.expiresAt)}
+                            </span>
+                          </div>
+                          <h4 className="mt-2 font-display text-base font-semibold leading-snug text-white">
+                            {vault.title}
+                          </h4>
+                          <p className="mt-1 text-xs font-medium text-amber-200/90">
+                            {vault.featuredUnbrokenTitle}
+                          </p>
+                          <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                            {vault.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 border-t border-white/8 pt-3">
+                          <a
+                            href={vault.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                              isNonFiction
+                                ? 'text-yellow-300 hover:text-yellow-200'
+                                : 'text-emerald-400 hover:text-emerald-300'
+                            }`}
+                          >
+                            <span>Open Free Vault ($0.00)</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

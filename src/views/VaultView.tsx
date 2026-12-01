@@ -20,8 +20,11 @@ import {
   formatShortDate,
   PartnerBadgeType,
   partnerSpotlights,
-  VaultGenreBucket,
 } from '../data/vaultData';
+import {
+  formatVaultCloseDate,
+  formatVaultOpenDate,
+} from '../data/freeBookVaults';
 import { useLiveVaultStats } from '../hooks/useLiveVaultStats';
 import { TimesSquareVaultTicker } from '../components/TimesSquareVaultTicker';
 import {
@@ -45,9 +48,17 @@ interface VaultViewProps {
 }
 
 type PromoFilterTab =
-  | 'All Live Bundles'
-  | VaultGenreBucket
-  | 'Opening Soon (Dec / Jan)';
+  | 'All Live Vaults'
+  | 'Epic & Dark Fantasy'
+  | 'Non-Fiction & Clanker Guides'
+  | 'Opening Soon (Dec 15 & Jan 1)';
+
+const VALID_VAULT_TABS: PromoFilterTab[] = [
+  'All Live Vaults',
+  'Epic & Dark Fantasy',
+  'Non-Fiction & Clanker Guides',
+  'Opening Soon (Dec 15 & Jan 1)',
+];
 
 function extractCleanBookFunnelCode(raw: string): string {
   const trimmed = raw.trim();
@@ -84,11 +95,13 @@ export const VaultView: React.FC<VaultViewProps> = ({
   initialPortalFeedback = '',
 }) => {
   const savedVaultPrefs = getJsonCookie<SavedVaultPrefs>(COOKIE_NAMES.vaultPrefs, {});
+  const initialTab: PromoFilterTab =
+    savedVaultPrefs.activeTab && VALID_VAULT_TABS.includes(savedVaultPrefs.activeTab)
+      ? savedVaultPrefs.activeTab
+      : 'All Live Vaults';
   const [rawCode, setRawCode] = useState(initialCode);
   const [codeError, setCodeError] = useState('');
-  const [activeTab, setActiveTab] = useState<PromoFilterTab>(
-    savedVaultPrefs.activeTab || 'All Live Bundles'
-  );
+  const [activeTab, setActiveTab] = useState<PromoFilterTab>(initialTab);
   const [recentCodes, setRecentCodes] = useState<string[]>(
     Array.isArray(savedVaultPrefs.recentCodes) ? savedVaultPrefs.recentCodes.slice(0, 3) : []
   );
@@ -160,7 +173,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
   }, [boardBreakdowns]);
 
   const handleSelectBoardFromTicker = (promoId: string) => {
-    setActiveTab('All Live Bundles');
+    setActiveTab('All Live Vaults');
     setHighlightedBoardId(promoId);
     window.setTimeout(() => {
       const el = document.getElementById(`vault-board-${promoId}`);
@@ -174,32 +187,32 @@ export const VaultView: React.FC<VaultViewProps> = ({
   };
 
   const filteredLivePromos = useMemo(() => {
-    if (activeTab === 'All Live Bundles') return liveGroupPromos;
-    if (activeTab === 'Opening Soon (Dec / Jan)') return [];
-    return liveGroupPromos.filter((p) => p.buckets.includes(activeTab));
+    if (activeTab === 'All Live Vaults') return liveGroupPromos;
+    if (activeTab === 'Epic & Dark Fantasy') {
+      return liveGroupPromos.filter((p) => p.category === 'fantasy');
+    }
+    if (activeTab === 'Non-Fiction & Clanker Guides') {
+      return liveGroupPromos.filter((p) => p.category === 'nonfiction');
+    }
+    return [];
   }, [activeTab, liveGroupPromos]);
 
   const filterTabs: { id: PromoFilterTab; label: string; count: number }[] = useMemo(
     () => [
-      { id: 'All Live Bundles', label: 'All Live Bundles', count: liveGroupPromos.length },
+      { id: 'All Live Vaults', label: 'All Live Vaults', count: liveGroupPromos.length },
       {
-        id: 'Dark & Epic Fantasy',
-        label: 'Dark & Epic Fantasy',
-        count: liveGroupPromos.filter((p) => p.buckets.includes('Dark & Epic Fantasy')).length,
+        id: 'Epic & Dark Fantasy',
+        label: 'Epic & Dark Fantasy',
+        count: liveGroupPromos.filter((p) => p.category === 'fantasy').length,
       },
       {
-        id: 'Found Family',
-        label: 'Found Family',
-        count: liveGroupPromos.filter((p) => p.buckets.includes('Found Family')).length,
+        id: 'Non-Fiction & Clanker Guides',
+        label: 'Non-Fiction & Clanker Guides',
+        count: liveGroupPromos.filter((p) => p.category === 'nonfiction').length,
       },
       {
-        id: 'Non-Fiction & Science',
-        label: 'Non-Fiction & Science',
-        count: liveGroupPromos.filter((p) => p.buckets.includes('Non-Fiction & Science')).length,
-      },
-      {
-        id: 'Opening Soon (Dec / Jan)',
-        label: 'Opening Soon (Dec / Jan)',
+        id: 'Opening Soon (Dec 15 & Jan 1)',
+        label: 'Opening Soon (Dec 15 & Jan 1)',
         count: upcomingGroupPromos.length,
       },
     ],
@@ -592,7 +605,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
           </div>
 
           {/* LIVE BUNDLES GRID */}
-          {activeTab !== 'Opening Soon (Dec / Jan)' && (
+          {activeTab !== 'Opening Soon (Dec 15 & Jan 1)' && (
             <div className="mt-8">
               {filteredLivePromos.length === 0 ? (
                 <div className="rounded-xl border border-white/10 bg-[#13161E] p-8 text-center">
@@ -600,12 +613,12 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     No active bundles in this category right now—check{' '}
                     <button
                       type="button"
-                      onClick={() => handleSelectVaultTab('Opening Soon (Dec / Jan)')}
+                      onClick={() => handleSelectVaultTab('Opening Soon (Dec 15 & Jan 1)')}
                       className="font-semibold text-amber-400 underline cursor-pointer"
                     >
-                      Opening Soon (Dec / Jan)
+                      Opening Soon (Dec 15 &amp; Jan 1)
                     </button>{' '}
-                    to preview next month&rsquo;s drops!
+                    to preview the next scheduled drops!
                   </p>
                 </div>
               ) : (
@@ -618,6 +631,8 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       Math.max(0, promo.rawEntryCount - promo.ownBooksIncluded);
                     const isUrgent = daysLeft >= 0 && daysLeft <= 5;
                     const isHighlighted = highlightedBoardId === promo.id;
+                    const isNonFiction = promo.category === 'nonfiction';
+                    const closeDateLabel = formatVaultCloseDate(promo.expiresAt);
 
                     return (
                       <article
@@ -628,24 +643,32 @@ export const VaultView: React.FC<VaultViewProps> = ({
                             ? 'border-amber-400 ring-2 ring-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.3)]'
                             : isUrgent
                               ? 'border-amber-400/50 hover:border-amber-300'
-                              : 'border-white/10 hover:border-emerald-400/45'
+                              : isNonFiction
+                                ? 'border-yellow-400/25 hover:border-yellow-300/60'
+                                : 'border-white/10 hover:border-emerald-400/45'
                         }`}
                       >
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                isNonFiction
+                                  ? 'border-yellow-300/35 bg-yellow-400/10 text-yellow-200'
+                                  : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+                              }`}
+                            >
                               <Tag className="h-3 w-3" aria-hidden="true" />
-                              <span>{promo.genre}</span>
+                              <span>{promo.badge}</span>
                             </span>
 
                             {isUrgent ? (
                               <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
-                                <span>⏳ Ends {promo.endDate} — Last Chance!</span>
+                                <span>⏳ Ends {closeDateLabel} — Last Chance!</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
                                 <Clock className="h-3 w-3" aria-hidden="true" />
-                                <span>Ends {promo.endDate}</span>
+                                <span>Ends {closeDateLabel}</span>
                               </span>
                             )}
                           </div>
@@ -656,7 +679,8 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
                           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
                             <span>
-                              Hosted by <span className="text-zinc-200">{promo.organizer}</span>
+                              {isNonFiction ? 'Non-Fiction · ' : 'Fantasy & SFF · '}
+                              <span className="text-zinc-200">{promo.organizer}</span>
                             </span>
                             <span className="rounded border border-white/10 bg-[#0D1017] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
                               {partnerCount} partner books
@@ -667,15 +691,17 @@ export const VaultView: React.FC<VaultViewProps> = ({
                             <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                               Unbroken Press Feature
                             </span>
-                            {promo.featured}
+                            {promo.featuredUnbrokenTitle}
                           </p>
 
-                          <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-300">
+                          <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
                             <Sparkles
-                              className="h-3.5 w-3.5 shrink-0 text-emerald-400"
+                              className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                                isNonFiction ? 'text-yellow-300' : 'text-emerald-400'
+                              }`}
                               aria-hidden="true"
                             />
-                            <span>{promo.highlight}</span>
+                            <span>{promo.description}</span>
                           </p>
                         </div>
 
@@ -684,7 +710,11 @@ export const VaultView: React.FC<VaultViewProps> = ({
                             href={promo.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 whitespace-nowrap transition-colors hover:bg-emerald-400"
+                            className={`inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                              isNonFiction
+                                ? 'bg-yellow-300 text-zinc-950 hover:bg-yellow-200'
+                                : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                            }`}
                           >
                             <span>Browse Free Bundle ($0.00)</span>
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -698,21 +728,27 @@ export const VaultView: React.FC<VaultViewProps> = ({
             </div>
           )}
 
-          {/* OPENING SOON (DEC / JAN) GRID */}
-          {(activeTab === 'Opening Soon (Dec / Jan)' ||
-            (activeTab === 'All Live Bundles' && upcomingGroupPromos.length > 0)) && (
-            <div className={activeTab === 'All Live Bundles' ? 'mt-12 border-t border-white/10 pt-10' : 'mt-8'}>
+          {/* OPENING SOON (DEC 15 & JAN 1 AUTO-UNLOCK) GRID */}
+          {(activeTab === 'Opening Soon (Dec 15 & Jan 1)' ||
+            (activeTab === 'All Live Vaults' && upcomingGroupPromos.length > 0)) && (
+            <div
+              className={
+                activeTab === 'All Live Vaults'
+                  ? 'mt-12 border-t border-white/10 pt-10'
+                  : 'mt-8'
+              }
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold tracking-wide uppercase text-sky-300">
-                    Upcoming Vault Drops
+                    Pre-Scheduled Auto-Unlock Vaults
                   </p>
                   <h3 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
-                    Opening Soon — December &amp; January Multi-Author Vaults
+                    Opening Soon — Dec 15 &amp; Jan 1 Multi-Author Vaults
                   </h3>
                 </div>
                 <p className="text-xs text-zinc-400">
-                  These boards move automatically to &ldquo;Live Right Now&rdquo; on their opening date.
+                  These vaults unlock automatically at 00:01 UTC on their scheduled launch date.
                 </p>
               </div>
 
@@ -725,9 +761,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-                          Opens {promo.startDate}
+                          Auto-unlocks {formatVaultOpenDate(promo.liveFrom)}
                         </span>
-                        <span className="text-[11px] text-zinc-400">{promo.genre}</span>
+                        <span className="text-[11px] text-zinc-400">{promo.badge}</span>
                       </div>
 
                       <h4 className="mt-3 font-display text-base font-bold leading-snug text-white">
@@ -735,14 +771,15 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       </h4>
                       <p className="mt-1 text-xs text-zinc-400">
                         Organizer: <span className="text-zinc-300">{promo.organizer}</span> · Runs
-                        through {promo.endDate}
+                        through {formatVaultCloseDate(promo.expiresAt)}
                       </p>
 
-                      <p className="mt-2.5 text-xs text-amber-200/90">
-                        <span className="text-zinc-500">Featuring: </span>
-                        {promo.featured}
+                      <p className="mt-2.5 text-xs font-medium text-amber-200/90">
+                        {promo.featuredUnbrokenTitle}
                       </p>
-                      <p className="mt-1.5 text-xs text-zinc-300">{promo.highlight}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                        {promo.description}
+                      </p>
                     </div>
 
                     <div className="mt-4 border-t border-white/10 pt-3.5">

@@ -14,7 +14,9 @@ interface FooterProps {
 }
 
 interface ImprintBrick {
+  id: string;
   view: ViewId;
+  isSanctumModal?: boolean;
   href: string;
   label: string;
   spanClass: string;
@@ -25,6 +27,7 @@ interface ImprintBrick {
 
 const IMPRINT_BRICKS: ImprintBrick[] = [
   {
+    id: 'brick-fiction',
     view: 'fiction',
     href: '/fiction',
     label: 'Fiction & Worlds',
@@ -36,6 +39,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-amber-400',
   },
   {
+    id: 'brick-nonfiction',
     view: 'nonfiction',
     href: '/nonfiction',
     label: 'The Clanker Series',
@@ -47,6 +51,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-yellow-300',
   },
   {
+    id: 'brick-learning',
     view: 'learning',
     href: '/learning',
     label: 'Unbroken Learning',
@@ -58,10 +63,11 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-sky-400',
   },
   {
+    id: 'brick-speaking',
     view: 'speaking',
     href: '/speaking',
     label: 'Speaking & Keynotes',
-    spanClass: 'lg:col-span-6',
+    spanClass: 'lg:col-span-4',
     darkClasses:
       'bg-gradient-to-br from-[#232D42] via-[#192336] to-[#0F172A] border-[#C99E4C]/85 text-amber-100 hover:border-[#E5C37C] hover:text-white',
     lightClasses:
@@ -69,10 +75,11 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-[#C99E4C]',
   },
   {
+    id: 'brick-comics',
     view: 'comics',
     href: '/comics',
     label: 'Comics & Visuals',
-    spanClass: 'lg:col-span-6',
+    spanClass: 'lg:col-span-4',
     darkClasses:
       'bg-gradient-to-br from-[#431D20] via-[#2F1417] to-[#200E10] border-orange-400/80 text-orange-100 hover:border-orange-200 hover:text-white',
     lightClasses:
@@ -80,10 +87,11 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-orange-400',
   },
   {
+    id: 'brick-games',
     view: 'games',
     href: '/games',
     label: 'Unbroken Interactive',
-    spanClass: 'lg:col-span-6',
+    spanClass: 'lg:col-span-4',
     darkClasses:
       'bg-gradient-to-br from-[#123A2E] via-[#0E2920] to-[#091C16] border-emerald-400/80 text-emerald-100 hover:border-emerald-200 hover:text-white',
     lightClasses:
@@ -91,6 +99,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-emerald-400',
   },
   {
+    id: 'brick-author-guidance',
     view: 'author-guidance',
     href: '/author-guidance',
     label: 'For Fellow Authors',
@@ -102,6 +111,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-[#C99E4C]',
   },
   {
+    id: 'brick-vault',
     view: 'vault',
     href: '/vault',
     label: 'Free Vault & Friends',
@@ -113,6 +123,7 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     accentDot: 'text-amber-300',
   },
   {
+    id: 'brick-about',
     view: 'about',
     href: '/about',
     label: 'About & Wholesale',
@@ -122,6 +133,19 @@ const IMPRINT_BRICKS: ImprintBrick[] = [
     lightClasses:
       'bg-gradient-to-br from-slate-100 to-slate-200/90 border-slate-500/70 text-slate-900 hover:border-slate-700',
     accentDot: 'text-zinc-300',
+  },
+  {
+    id: 'brick-sanctum',
+    view: 'home',
+    isSanctumModal: true,
+    href: '#sanctum',
+    label: 'The Three Engines Sanctum',
+    spanClass: 'lg:col-span-6',
+    darkClasses:
+      'bg-gradient-to-br from-[#33230C] via-[#22180A] to-[#140F08] border-amber-400/85 text-amber-100 hover:border-amber-200 hover:text-white',
+    lightClasses:
+      'bg-gradient-to-br from-amber-50 to-amber-100 border-amber-600/80 text-amber-950 hover:border-amber-800',
+    accentDot: 'text-amber-300',
   },
 ];
 
@@ -237,13 +261,17 @@ export const Footer: React.FC<FooterProps> = ({
             >
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
                 {IMPRINT_BRICKS.map((brick) => (
-                  <li key={brick.view} className={brick.spanClass}>
+                  <li key={brick.id} className={brick.spanClass}>
                     <a
                       href={brick.href}
                       onClick={(e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                         e.preventDefault();
-                        onNavigate(brick.view);
+                        if (brick.isSanctumModal && onOpenSanctum) {
+                          onOpenSanctum();
+                        } else {
+                          onNavigate(brick.view);
+                        }
                       }}
                       className={`group flex w-full items-center justify-between gap-2 rounded-[3px] border-2 px-3.5 py-2.5 text-left text-xs font-semibold tracking-tight transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
                         isLightTheme
@@ -355,27 +383,6 @@ export const Footer: React.FC<FooterProps> = ({
                   <Cookie className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Cookie Preferences</span>
                 </button>
-              </>
-            )}
-            {onOpenSanctum && (
-              <>
-                <span aria-hidden="true" className="opacity-40">·</span>
-                <a
-                  href="#sanctum"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onOpenSanctum();
-                  }}
-                  title="The Three Engines Sanctum"
-                  className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-medium transition-colors cursor-pointer ${
-                    isLightTheme
-                      ? 'border-amber-600/35 bg-amber-50/70 text-amber-900 hover:border-amber-700 hover:bg-amber-100'
-                      : 'border-amber-500/30 bg-amber-500/5 text-amber-300/85 hover:border-amber-400/70 hover:bg-amber-500/15 hover:text-amber-200'
-                  }`}
-                >
-                  <span aria-hidden="true">🗝️</span>
-                  <span>The Three Engines Sanctum</span>
-                </a>
               </>
             )}
           </div>

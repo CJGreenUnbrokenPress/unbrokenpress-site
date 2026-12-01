@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
-const VAULT_DATA_PATH = path.join(ROOT_DIR, 'src', 'data', 'vaultData.ts');
+const VAULT_DATA_PATH = path.join(ROOT_DIR, 'src', 'data', 'freeBookVaults.ts');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'vault-live-stats.json');
 
 const POLITE_DELAY_MS = 500;
@@ -95,15 +95,15 @@ function shortHash(input) {
 }
 
 /**
- * Parses bookFunnelGroupPromos entries directly from src/data/vaultData.ts
+ * Parses BOOKFUNNEL_VAULTS entries directly from src/data/freeBookVaults.ts
  * without requiring a TypeScript compiler at runtime.
  */
 function parsePromosFromVaultData(sourceText) {
   const sectionMatch = sourceText.match(
-    /export const bookFunnelGroupPromos[\s\S]*?=\s*\[([\s\S]*?)\n\];/
+    /export const BOOKFUNNEL_VAULTS[\s\S]*?=\s*\[([\s\S]*?)\n\];/
   );
   if (!sectionMatch) {
-    throw new Error('Could not locate bookFunnelGroupPromos array in src/data/vaultData.ts');
+    throw new Error('Could not locate BOOKFUNNEL_VAULTS array in src/data/freeBookVaults.ts');
   }
 
   const body = sectionMatch[1];
@@ -113,13 +113,12 @@ function parsePromosFromVaultData(sourceText) {
   for (const block of objectBlocks) {
     const id = block.match(/id:\s*['"]([^'"]+)['"]/)?.[1];
     const title = block.match(/title:\s*(['"])(.*?)\1/)?.[2];
-    const startDate = block.match(/startDate:\s*['"]([^'"]+)['"]/)?.[1];
-    const endDate = block.match(/endDate:\s*['"]([^'"]+)['"]/)?.[1];
+    const liveFrom = block.match(/liveFrom:\s*['"]([^'"]+)['"]/)?.[1];
+    const expiresAt = block.match(/expiresAt:\s*['"]([^'"]+)['"]/)?.[1];
     const url = block.match(/url:\s*['"]([^'"]+)['"]/)?.[1];
-    const ownBooksIncluded = Number(block.match(/ownBooksIncluded:\s*(\d+)/)?.[1] || 1);
 
-    if (id && startDate && endDate && url && url.includes('books.bookfunnel.com')) {
-      promos.push({ id, title: title || id, startDate, endDate, url, ownBooksIncluded });
+    if (id && liveFrom && expiresAt && url && url.includes('books.bookfunnel.com')) {
+      promos.push({ id, title: title || id, liveFrom, expiresAt, url, ownBooksIncluded: 1 });
     }
   }
 
@@ -195,10 +194,11 @@ function extractBookFingerprints(html) {
 async function main() {
   const sourceText = await fs.readFile(VAULT_DATA_PATH, 'utf8');
   const promos = parsePromosFromVaultData(sourceText);
-  const todayIso = getLocalTodayIso();
+  const now = new Date();
+  const todayIso = getLocalTodayIso(now);
 
   // Scan active & non-expired boards; skip already expired promos
-  const eligiblePromos = promos.filter((p) => p.endDate >= todayIso);
+  const eligiblePromos = promos.filter((p) => now <= new Date(p.expiresAt));
   console.log(
     `[sync:vault] Found ${promos.length} total boards (${eligiblePromos.length} non-expired as of ${todayIso}).`
   );
@@ -210,7 +210,7 @@ async function main() {
   for (let i = 0; i < eligiblePromos.length; i += 1) {
     const promo = eligiblePromos[i];
     const { slug, publicUrl } = stripTrackingCode(promo.url);
-    const isCurrentlyLive = promo.startDate <= todayIso && todayIso <= promo.endDate;
+    const isCurrentlyLive = now >= new Date(promo.liveFrom) && now <= new Date(promo.expiresAt);
 
     try {
       const response = await fetch(publicUrl, {

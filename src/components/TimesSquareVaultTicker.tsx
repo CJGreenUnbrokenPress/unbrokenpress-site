@@ -431,7 +431,7 @@ export const TimesSquareVaultTicker: React.FC<TimesSquareVaultTickerProps> = ({
                               {row.promo.title}
                             </button>
                             <span className="block text-[11px] text-zinc-500">
-                              {row.promo.organizer} · {row.promo.genre}
+                              {row.promo.organizer} · {row.promo.badge}
                             </span>
                           </td>
                           <td className="px-3 py-2.5 text-right font-mono font-bold text-emerald-400 tabular-nums">

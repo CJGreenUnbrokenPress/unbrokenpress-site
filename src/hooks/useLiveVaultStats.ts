@@ -1,10 +1,13 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   BookFunnelGroupPromo,
   bookFunnelGroupPromos,
   EVERGREEN_UNBROKEN_FREE_COUNT,
   getDateWindowStatus,
-  getDaysRemaining,
+  getDaysRemainingUntilIso,
+  getVaultIsoWindowStatus,
   LimitedFreeKindleRun,
   limitedFreeKindleRuns,
   OVERLAP_DEDUPE_FACTOR,
@@ -103,11 +106,23 @@ export function formatClockSegment(n: number): string {
   return String(Math.max(0, Math.floor(n))).padStart(2, '0');
 }
 
+function findSyncedBoard(
+  syncedData: VaultLiveStatsJson | null,
+  promo: BookFunnelGroupPromo
+): SyncedBoardStats | undefined {
+  if (!syncedData?.boards) return undefined;
+  const direct = syncedData.boards[promo.id];
+  if (direct) return direct;
+  return Object.values(syncedData.boards).find(
+    (entry) => entry.slug && promo.slug && entry.slug === promo.slug
+  );
+}
+
 export function useLiveVaultStats(): LiveVaultStats {
   const [now, setNow] = useState<Date>(() => new Date());
   const [syncedData, setSyncedData] = useState<VaultLiveStatsJson | null>(null);
 
-  // Tick every 1 second so deals & bundles expire live at midnight without page reload
+  // Tick every 1 second so deals & UTC-gated BookFunnel vaults activate/expire live without reload
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(new Date());
@@ -151,13 +166,16 @@ export function useLiveVaultStats(): LiveVaultStats {
       .filter((run) => getDateWindowStatus(run.startDate, run.endDate, now) === 'upcoming')
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
+    // Strict UTC ISO date-gating: now >= new Date(v.liveFrom) && now <= new Date(v.expiresAt)
     const activeBoards = bookFunnelGroupPromos
-      .filter((promo) => getDateWindowStatus(promo.startDate, promo.endDate, now) === 'live')
-      .sort((a, b) => a.endDate.localeCompare(b.endDate));
+      .filter((promo) => getVaultIsoWindowStatus(promo.liveFrom, promo.expiresAt, now) === 'live')
+      .sort((a, b) => new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime());
 
     const upcomingBoards = bookFunnelGroupPromos
-      .filter((promo) => getDateWindowStatus(promo.startDate, promo.endDate, now) === 'upcoming')
-      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+      .filter(
+        (promo) => getVaultIsoWindowStatus(promo.liveFrom, promo.expiresAt, now) === 'upcoming'
+      )
+      .sort((a, b) => new Date(a.liveFrom).getTime() - new Date(b.liveFrom).getTime());
 
     const unbrokenFreeCount = EVERGREEN_UNBROKEN_FREE_COUNT + activeKindleRuns.length;
 
@@ -168,9 +186,9 @@ export function useLiveVaultStats(): LiveVaultStats {
     let totalRawPartnerSum = 0;
 
     const boardBreakdowns: BoardBreakdownRow[] = activeBoards.map((promo) => {
-      const syncedBoard = syncedData?.boards?.[promo.id];
-      const endMs = parseLocalEndOfDay(promo.endDate).getTime();
-      const daysLeft = getDaysRemaining(promo.endDate, now);
+      const syncedBoard = findSyncedBoard(syncedData, promo);
+      const endMs = new Date(promo.expiresAt).getTime();
+      const daysLeft = getDaysRemainingUntilIso(promo.expiresAt, now);
 
       if (syncedData?.exactVerified && syncedBoard && Array.isArray(syncedBoard.bookIds)) {
         syncedActiveBoardCount += 1;
@@ -217,7 +235,7 @@ export function useLiveVaultStats(): LiveVaultStats {
 
     const totalUniqueFreeCount = unbrokenFreeCount + uniquePartnerCount;
 
-    // Compute Urgent <72h expiring BookFunnel bundles summary (e.g., 5 November boards closing Nov 30)
+    // Compute Urgent <72h expiring BookFunnel bundles summary
     const urgentBoards = boardBreakdowns.filter(
       (b) => b.endMs - nowMs > 0 && b.endMs - nowMs <= 72 * 60 * 60 * 1000
     );
@@ -236,7 +254,7 @@ export function useLiveVaultStats(): LiveVaultStats {
       if (isExactVerified) {
         const closingSet = new Set<string>();
         for (const row of sameDayBoards) {
-          const syncedBoard = syncedData?.boards?.[row.promo.id];
+          const syncedBoard = findSyncedBoard(syncedData, row.promo);
           if (syncedBoard) {
             for (const id of syncedBoard.bookIds) closingSet.add(id);
           }
@@ -293,7 +311,7 @@ export function useLiveVaultStats(): LiveVaultStats {
         if (isExactVerified) {
           const set = new Set<string>();
           for (const row of sameDateBoards) {
-            const sb = syncedData?.boards?.[row.promo.id];
+            const sb = findSyncedBoard(syncedData, row.promo);
             if (sb) sb.bookIds.forEach((id) => set.add(id));
           }
           expiringBooksCount += set.size;

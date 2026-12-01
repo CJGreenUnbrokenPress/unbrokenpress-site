@@ -34,6 +34,7 @@ export interface OmnibusSampleTab {
 export interface ImprintGateway {
   id: string;
   view: ViewId;
+  isSanctumModal?: boolean;
   index: string;
   imprintName: string;
   title: string;
@@ -339,6 +340,18 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
       'Meet CJ & Sandra Green, explore our Kintsugi press philosophy, and access Bowker ISBN prefixes and IngramSpark wholesale details.',
     metaLine: 'Phoenix, AZ · Bowker ISBN 979-8-953160 · IngramSpark Trade',
     accentClass: 'text-zinc-300',
+  },
+  {
+    id: 'gw-sanctum',
+    view: 'home',
+    isSanctumModal: true,
+    index: '10',
+    imprintName: 'The Three Engines Sanctum',
+    title: 'Three-Engine Vault & Candy Shop',
+    description:
+      'Unlock the Heart, Hand, and Brain keyholes—forge 3-shard master keys to claim 1-of-1 omnibus editions, digital gift cards, and printable archival seals.',
+    metaLine: 'Heart · Hand · Brain Keyholes · 41 Live Prize Claims · EN | ES',
+    accentClass: 'text-amber-300',
   },
 ];
 

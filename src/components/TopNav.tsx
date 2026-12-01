@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import { KeyRound, Menu, Search, X } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
@@ -9,6 +9,7 @@ interface TopNavProps {
   activeView: ViewId;
   onNavigate: (view: ViewId) => void;
   onOpenSearch: () => void;
+  onOpenSanctum?: () => void;
   isLightTheme: boolean;
   colorMode: ColorMode;
   onChangeColorMode: (mode: ColorMode) => void;
@@ -31,6 +32,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   activeView,
   onNavigate,
   onOpenSearch,
+  onOpenSanctum,
   isLightTheme,
   colorMode,
   onChangeColorMode,
@@ -40,6 +42,11 @@ export const TopNav: React.FC<TopNavProps> = ({
   const handleSelect = (view: ViewId) => {
     onNavigate(view);
     setMobileOpen(false);
+  };
+
+  const handleOpenSanctum = () => {
+    setMobileOpen(false);
+    onOpenSanctum?.();
   };
 
   const headerThemeClass =
@@ -158,6 +165,25 @@ export const TopNav: React.FC<TopNavProps> = ({
               </a>
             );
           })}
+          {onOpenSanctum && (
+            <a
+              href="#sanctum"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleOpenSanctum();
+              }}
+              title="The Three Engines Sanctum"
+              className={`relative inline-flex items-center gap-1 py-1 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
+                isLightTheme
+                  ? 'text-amber-800 hover:text-amber-950'
+                  : 'text-amber-300 hover:text-amber-200'
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Sanctum</span>
+            </a>
+          )}
         </nav>
 
         {/* Zone 3: Theme Switcher + Search + Mobile Drawer Toggle */}
@@ -267,6 +293,28 @@ export const TopNav: React.FC<TopNavProps> = ({
                   </li>
                 );
               })}
+              {onOpenSanctum && (
+                <li>
+                  <a
+                    href="#sanctum"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      handleOpenSanctum();
+                    }}
+                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                      isLightTheme
+                        ? 'text-amber-900 hover:bg-amber-50'
+                        : 'text-amber-300 hover:bg-amber-500/10'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>The Three Engines Sanctum</span>
+                    </span>
+                  </a>
+                </li>
+              )}
             </ul>
 
             <div

@@ -567,13 +567,16 @@ export default function App() {
         activeView={activeView}
         onNavigate={(view) => navigateTo(view)}
         onOpenSearch={() => setSearchOpen(true)}
+        onOpenSanctum={openSanctum}
         isLightTheme={isLightTheme}
         colorMode={colorMode}
         onChangeColorMode={handleChangeColorMode}
       />
 
       <main className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
-        {activeView === 'home' && <HomeView onNavigate={navigateTo} />}
+        {activeView === 'home' && (
+          <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
+        )}
         {activeView === 'fiction' && (
           <FictionView
             onNavigate={navigateTo}
