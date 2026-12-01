@@ -4,6 +4,7 @@ import { ArrowUpRight, Cookie } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
+import { SanctumTripleKeyArchCrest } from './ForgeIcons';
 
 interface FooterProps {
   onNavigate: (view: ViewId) => void;
@@ -285,7 +286,12 @@ export const Footer: React.FC<FooterProps> = ({
                           : `${brick.darkClasses} shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.5),0_3px_8px_rgba(0,0,0,0.45)]`
                       }`}
                     >
-                      <span className="truncate">{brick.label}</span>
+                      <span className="inline-flex min-w-0 items-center gap-2">
+                        {brick.isSanctumModal && (
+                          <SanctumTripleKeyArchCrest className="h-4 w-4" />
+                        )}
+                        <span className="truncate">{brick.label}</span>
+                      </span>
                       <ArrowUpRight
                         className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
                           isLightTheme ? 'opacity-70 group-hover:opacity-100' : brick.accentDot
@@ -374,6 +380,23 @@ export const Footer: React.FC<FooterProps> = ({
           <p>© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-3">
             <span>Founded by CJ Green &amp; Sandra Green · unbrokenpress.com</span>
+            {onOpenSanctum && (
+              <>
+                <span aria-hidden="true" className="opacity-40">·</span>
+                <button
+                  type="button"
+                  onClick={onOpenSanctum}
+                  className={`sanctum-trigger-btn group inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-semibold transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                    isLightTheme
+                      ? 'border-amber-600/45 bg-amber-50 text-amber-950 hover:border-amber-700 hover:bg-amber-100'
+                      : 'border-amber-400/40 bg-[#110F0C] text-amber-200 hover:border-amber-300/85 hover:bg-[#1B160D] hover:text-amber-100 hover:shadow-[0_0_16px_rgba(251,191,36,0.22)]'
+                  }`}
+                >
+                  <SanctumTripleKeyArchCrest className="h-4 w-4" />
+                  <span>The Three Engines Sanctum</span>
+                </button>
+              </>
+            )}
             {onOpenCookiePrefs && (
               <>
                 <span aria-hidden="true" className="opacity-40">·</span>

@@ -755,7 +755,10 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
 .sanctum-calm .sanctum-anvil-fusion::after,
 .sanctum-calm .sanctum-brain-fusion,
 .sanctum-calm .sanctum-brain-fusion::after,
-.sanctum-calm .sanctum-grand-unlock-glow {
+.sanctum-calm .sanctum-grand-unlock-glow,
+.sanctum-calm .sanctum-light-rift-beam,
+.sanctum-calm .sanctum-light-rift-ring,
+.sanctum-calm .sanctum-claim-rift::before {
   animation: none !important;
 }
 
@@ -767,6 +770,10 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   .sanctum-brain-fusion,
   .sanctum-brain-fusion::after,
   .sanctum-grand-unlock-glow,
+  .sanctum-light-rift-beam,
+  .sanctum-light-rift-ring,
+  .sanctum-claim-rift::before,
+  .sanctum-crest-glint,
   .forge-stone::after,
   .forge-cta::after,
   .forge-error-shake,
@@ -871,14 +878,14 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   animation: forge-divider-breath 4.6s ease-in-out infinite;
 }
 
-/* Tactile Masonry Stone with diagonal specular gold sheen & physical press recoil */
+/* Tactile Masonry Stone with 120ms lift, gold-lacquer Kintsugi hover seam & warm rim glow */
 .forge-stone {
   position: relative;
   overflow: hidden;
   transition:
-    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 160ms ease,
-    box-shadow 180ms ease;
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    box-shadow 150ms ease;
 }
 
 .forge-stone::after {
@@ -899,13 +906,36 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.forge-kintsugi-seam {
+  opacity: 0.1;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.forge-kintsugi-path,
+.forge-kintsugi-highlight {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 140;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.forge-stone:hover .forge-kintsugi-seam {
+  opacity: 0.62;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+}
+
+.forge-stone:hover .forge-kintsugi-path,
+.forge-stone:hover .forge-kintsugi-highlight {
+  stroke-dashoffset: 0;
+}
+
 .forge-stone:hover {
   transform: translateY(-4px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(254, 243, 199, 0.3),
     inset 0 -2px 0 rgba(0, 0, 0, 0.55),
     0 16px 32px -6px rgba(0, 0, 0, 0.68),
-    0 0 24px -6px rgba(245, 184, 65, 0.22);
+    0 0 0 1px rgba(251, 191, 36, 0.24),
+    0 0 28px -4px rgba(251, 191, 36, 0.32);
 }
 
 .forge-stone:hover::after {
@@ -1150,7 +1180,7 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   animation: forge-celebration-ring-kf 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-/* Custom Sanctum Engine SVG Emblem subtle orbital motion & glow */
+/* Custom Sanctum Engine SVG Emblem subtle orbital motion & exact locked palette glow */
 .sanctum-icon {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
 }
@@ -1161,15 +1191,207 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
 }
 
 .sanctum-icon-heart {
-  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.38));
+  filter: drop-shadow(0 0 8px rgba(225, 29, 72, 0.52));
 }
 
 .sanctum-icon-hands {
-  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.38));
+  filter: drop-shadow(0 0 8px rgba(217, 119, 6, 0.52));
 }
 
 .sanctum-icon-brain {
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.42));
+  filter: drop-shadow(0 0 8px rgba(2, 132, 199, 0.56));
+}
+
+/* Global Sanctum Triple-Key & Arch Mini-Crest soft hover glint */
+.sanctum-crest-svg {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
+}
+
+.sanctum-crest-glint {
+  opacity: 0;
+  transform: translate(-12px, 12px);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.sanctum-trigger-btn:hover .sanctum-crest-svg,
+.group:hover .sanctum-crest-svg {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.62));
+}
+
+.sanctum-trigger-btn:hover .sanctum-crest-glint,
+.group:hover .sanctum-crest-glint {
+  opacity: 0.9;
+  transform: translate(14px, -14px);
+}
+
+/* ============================================================================
+   STANDARDIZED SANCTUM VAULT ARCHED OBSIDIAN STONE DOORWAYS
+   Tall Romanesque stone arches (border-radius: 999px 999px 14px 14px),
+   carved inset bevels, glowing apex keystones, central Sanctum Medallion seals,
+   and celebratory light-rift unlock bursts.
+   ============================================================================ */
+.sanctum-vault-door {
+  position: relative;
+  border-radius: 999px 999px 14px 14px;
+  border-width: 2px;
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% 18%, var(--door-glow, rgba(251, 191, 36, 0.14)), transparent 70%),
+    linear-gradient(180deg, #161922 0%, #0E1017 34%, #090B10 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 5px rgba(8, 10, 15, 0.88),
+    inset 0 0 0 6px var(--door-inner-bevel, rgba(255, 255, 255, 0.12)),
+    inset 0 -14px 28px rgba(0, 0, 0, 0.72),
+    0 18px 36px -12px rgba(0, 0, 0, 0.78);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.sanctum-vault-door:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 5px rgba(8, 10, 15, 0.88),
+    inset 0 0 0 6px var(--door-rim-hover, rgba(251, 191, 36, 0.45)),
+    inset 0 -14px 28px rgba(0, 0, 0, 0.72),
+    0 22px 42px -12px rgba(0, 0, 0, 0.82),
+    0 0 28px -4px var(--door-glow-strong, rgba(251, 191, 36, 0.28));
+}
+
+.sanctum-door-heart {
+  --door-glow: rgba(225, 29, 72, 0.22);
+  --door-glow-strong: rgba(251, 113, 133, 0.36);
+  --door-inner-bevel: rgba(225, 29, 72, 0.32);
+  --door-rim-hover: rgba(251, 113, 133, 0.68);
+  border-color: rgba(225, 29, 72, 0.58);
+}
+
+.sanctum-door-hand {
+  --door-glow: rgba(217, 119, 6, 0.22);
+  --door-glow-strong: rgba(251, 191, 36, 0.38);
+  --door-inner-bevel: rgba(217, 119, 6, 0.34);
+  --door-rim-hover: rgba(251, 191, 36, 0.72);
+  border-color: rgba(217, 119, 6, 0.62);
+}
+
+.sanctum-door-brain {
+  --door-glow: rgba(2, 132, 199, 0.24);
+  --door-glow-strong: rgba(34, 211, 238, 0.38);
+  --door-inner-bevel: rgba(2, 132, 199, 0.34);
+  --door-rim-hover: rgba(34, 211, 238, 0.72);
+  border-color: rgba(2, 132, 199, 0.62);
+}
+
+.sanctum-door-unlocked.sanctum-door-heart {
+  border-color: #fb7185;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 228, 230, 0.28),
+    inset 0 0 0 5px rgba(24, 8, 14, 0.86),
+    inset 0 0 0 6px rgba(251, 113, 133, 0.65),
+    0 0 34px rgba(225, 29, 72, 0.32),
+    0 18px 36px -12px rgba(0, 0, 0, 0.78);
+}
+
+.sanctum-door-unlocked.sanctum-door-hand {
+  border-color: #fbbf24;
+  box-shadow:
+    inset 0 2px 0 rgba(254, 243, 199, 0.3),
+    inset 0 0 0 5px rgba(24, 16, 6, 0.86),
+    inset 0 0 0 6px rgba(251, 191, 36, 0.68),
+    0 0 34px rgba(217, 119, 6, 0.34),
+    0 18px 36px -12px rgba(0, 0, 0, 0.78);
+}
+
+.sanctum-door-unlocked.sanctum-door-brain {
+  border-color: #22d3ee;
+  box-shadow:
+    inset 0 2px 0 rgba(207, 250, 254, 0.3),
+    inset 0 0 0 5px rgba(7, 19, 32, 0.86),
+    inset 0 0 0 6px rgba(34, 211, 238, 0.68),
+    0 0 34px rgba(2, 132, 199, 0.36),
+    0 18px 36px -12px rgba(0, 0, 0, 0.78);
+}
+
+/* Celebratory Light-Rift Unlock Animation (WCAG 2.3.1 seizure-safe, single smooth <1 Hz bloom) */
+@keyframes sanctum-light-rift-split {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.15) scaleX(0.35);
+  }
+  28% {
+    opacity: 0.95;
+    transform: scaleY(1.04) scaleX(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.12) scaleX(2.4);
+  }
+}
+
+@keyframes sanctum-light-rift-shockwave {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+
+.sanctum-light-rift-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 34%,
+      var(--rift-outer, rgba(251, 191, 36, 0.25)) 46%,
+      var(--rift-core, rgba(254, 249, 195, 0.88)) 50%,
+      var(--rift-outer, rgba(251, 191, 36, 0.25)) 54%,
+      transparent 66%
+    );
+  animation: sanctum-light-rift-split 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sanctum-light-rift-ring {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 140px;
+  height: 140px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 25;
+  border: 2px solid var(--rift-core, #fef08a);
+  box-shadow: 0 0 28px var(--rift-outer, rgba(251, 191, 36, 0.65));
+  animation: sanctum-light-rift-shockwave 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sanctum-claim-rift {
+  position: relative;
+  overflow: hidden;
+}
+
+.sanctum-claim-rift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(251, 191, 36, 0.14) 44%,
+    rgba(254, 249, 195, 0.52) 50%,
+    rgba(251, 191, 36, 0.14) 56%,
+    transparent 80%
+  );
+  animation: sanctum-kintsugi-seam-sweep 1.85s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
 }
 
 @media print {

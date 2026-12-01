@@ -349,7 +349,273 @@ export const ForgeStoneSigil: React.FC<{ stoneId: string }> = ({ stoneId }) => {
 };
 
 /**
- * Custom Sanctum Engine I — Heart Emblem SVG
+ * Forged-Gold & Obsidian Triple-Key & Arch Mini-Crest SVG for global Sanctum triggers.
+ * Softly glints on parent hover via `.sanctum-crest-glint`.
+ */
+export const SanctumTripleKeyArchCrest: React.FC<IconProps> = ({ className = 'h-4 w-4' }) => (
+  <svg
+    viewBox="0 0 28 28"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`sanctum-crest-svg shrink-0 ${className}`}
+    aria-hidden="true"
+  >
+    {/* Obsidian arched stone shield with forged-gold bevel */}
+    <path
+      d="M5 24.5V12.2C5 7.23 9.03 3.2 14 3.2C18.97 3.2 23 7.23 23 12.2V24.5H5Z"
+      fill="#0D1017"
+      stroke="#F5B841"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7.6 24.5V12.5C7.6 8.97 10.47 6.1 14 6.1C17.53 6.1 20.4 8.97 20.4 12.5V24.5"
+      stroke="#FBBF24"
+      strokeOpacity="0.45"
+      strokeWidth="1"
+    />
+    {/* Glowing apex keystone diamond */}
+    <polygon points="14,1.3 16.3,3.9 14,6.2 11.7,3.9" fill="#FDE68A" stroke="#92400E" strokeWidth="0.7" />
+    {/* Three Engine Crown Nodes: Heart Crimson, Hands Gold, Brain Cyan */}
+    <circle cx="9.6" cy="11.2" r="1.45" fill="#FB7185" />
+    <circle cx="14" cy="9.2" r="1.65" fill="#FBBF24" />
+    <circle cx="18.4" cy="11.2" r="1.45" fill="#22D3EE" />
+    {/* Central Forged Master Key silhouette */}
+    <circle cx="14" cy="14.4" r="2.6" fill="#1C1917" stroke="#FDE68A" strokeWidth="1.4" />
+    <path
+      d="M14 17V22.4M14 19.6H16.5M14 21.6H15.8"
+      stroke="#FBBF24"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Diagonal specular glint sweep on hover */}
+    <path
+      d="M3 19L19 3"
+      stroke="#FEF9C3"
+      strokeOpacity="0.65"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      className="sanctum-crest-glint"
+    />
+  </svg>
+);
+
+/**
+ * Delicate 24k gold-lacquer Kintsugi vein seam overlay for the House of Imprints stone cards.
+ */
+export const KintsugiStoneSeamOverlay: React.FC<{ variant?: number }> = ({ variant = 0 }) => {
+  const paths = [
+    'M0 24 L42 30 L74 16 L118 36 L160 22',
+    'M160 18 L122 34 L86 20 L48 40 L0 28',
+    'M0 44 L36 28 L82 38 L126 18 L160 32',
+  ];
+  const d = paths[variant % paths.length];
+
+  return (
+    <svg
+      viewBox="0 0 160 56"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+      className="forge-kintsugi-seam pointer-events-none absolute inset-x-0 top-0 h-14 w-full"
+    >
+      <path
+        d={d}
+        stroke="#FBBF24"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="forge-kintsugi-path"
+      />
+      <path
+        d={d}
+        stroke="#FEF3C7"
+        strokeWidth="0.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="forge-kintsugi-highlight"
+      />
+    </svg>
+  );
+};
+
+/**
+ * Carved Stone Arch Apex Keystone Emblem matching the 3 Sanctum Doorway reference images.
+ */
+export const SanctumArchKeystoneEmblem: React.FC<{
+  engine: 'heart' | 'hand' | 'brain';
+  unlocked?: boolean;
+}> = ({ engine, unlocked = false }) => {
+  const palette =
+    engine === 'heart'
+      ? { stroke: '#FB7185', fill: '#E11D48', core: '#FFE4E6', stone: '#1B0E14' }
+      : engine === 'hand'
+        ? { stroke: '#FBBF24', fill: '#D97706', core: '#FEF3C7', stone: '#1B140A' }
+        : { stroke: '#22D3EE', fill: '#0284C7', core: '#CFFAFE', stone: '#091826' };
+
+  return (
+    <svg
+      viewBox="0 0 46 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`h-11 w-11 transition-transform duration-200 ${
+        unlocked ? 'scale-105' : ''
+      }`}
+      aria-hidden="true"
+    >
+      {/* Carved tapered obsidian keystone shield */}
+      <path
+        d="M5 7C5 5.34 6.34 4 8 4H38C39.66 4 41 5.34 41 7L36.5 38.5C36.2 40.3 34.8 41.7 33 42.1L23 44.5L13 42.1C11.2 41.7 9.8 40.3 9.5 38.5L5 7Z"
+        fill={palette.stone}
+        stroke={palette.stroke}
+        strokeWidth={unlocked ? '2.1' : '1.6'}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.5 9.5H35.5L32.2 35.5L23 37.8L13.8 35.5L10.5 9.5Z"
+        fill={palette.fill}
+        fillOpacity={unlocked ? '0.28' : '0.16'}
+        stroke={palette.stroke}
+        strokeOpacity="0.45"
+        strokeWidth="1"
+      />
+      {engine === 'heart' && (
+        <>
+          <path
+            d="M23 32C23 32 14.5 26 14.5 19.8C14.5 16.9 16.8 14.8 19.5 14.8C21.1 14.8 22.3 15.7 23 17C23.7 15.7 24.9 14.8 26.5 14.8C29.2 14.8 31.5 16.9 31.5 19.8C31.5 26 23 32 23 32Z"
+            fill={palette.fill}
+            fillOpacity="0.45"
+            stroke={palette.stroke}
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M16.5 21.5H19.6L21 18.4L23 25L24.8 20L26.2 21.5H29.5"
+            stroke={palette.core}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+      {engine === 'hand' && (
+        <>
+          <circle
+            cx="23"
+            cy="22.5"
+            r="9.2"
+            stroke={palette.stroke}
+            strokeWidth="1.8"
+            strokeDasharray="3.2 2.4"
+          />
+          <polygon
+            points="16.5,20 29.5,20 27.6,23.5 30.2,26.8 15.8,26.8 18.4,23.5"
+            fill={palette.fill}
+            fillOpacity="0.45"
+            stroke={palette.core}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M20.5 19.5V16.8C20.5 15.9 21.2 15.2 22 15.2H24C24.8 15.2 25.5 15.9 25.5 16.8V19.5"
+            stroke={palette.core}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+      {engine === 'brain' && (
+        <>
+          {/* Synapse Crown above brain lobes */}
+          <path
+            d="M16 15.5L18.5 12.2L23 14.2L27.5 12.2L30 15.5"
+            stroke={palette.core}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="23" cy="11.2" r="1.3" fill={palette.core} />
+          <path
+            d="M22.2 17.2C18.5 17.2 16 19.5 16 22.8C16 26.2 18.5 29.2 22.2 29.2V17.2Z"
+            fill={palette.fill}
+            fillOpacity="0.45"
+            stroke={palette.stroke}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M23.8 17.2C27.5 17.2 30 19.5 30 22.8C30 26.2 27.5 29.2 23.8 29.2V17.2Z"
+            fill={palette.fill}
+            fillOpacity="0.45"
+            stroke={palette.stroke}
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+};
+
+/**
+ * Radiating arcane stone panel veins behind the central Sanctum Doorway Medallion,
+ * inspired by the carved glowing fissures in the 3 Sanctum Doorway reference images.
+ */
+export const SanctumDoorVeins: React.FC<{
+  engine: 'heart' | 'hand' | 'brain';
+  unlocked?: boolean;
+}> = ({ engine, unlocked = false }) => {
+  const color =
+    engine === 'heart' ? '#FB7185' : engine === 'hand' ? '#FBBF24' : '#22D3EE';
+  const secondary =
+    engine === 'heart' ? '#E11D48' : engine === 'hand' ? '#D97706' : '#0284C7';
+
+  return (
+    <svg
+      viewBox="0 0 260 220"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-x-0 top-0 h-[230px] w-full transition-opacity duration-300 ${
+        unlocked ? 'opacity-55' : 'opacity-28 group-hover/door:opacity-45'
+      }`}
+    >
+      {/* Central twin door seam & rivets */}
+      <line x1="130" y1="22" x2="130" y2="215" stroke={secondary} strokeWidth="1.2" strokeOpacity="0.55" />
+      <circle cx="123" cy="54" r="1.4" fill={color} fillOpacity="0.45" />
+      <circle cx="137" cy="54" r="1.4" fill={color} fillOpacity="0.45" />
+      <circle cx="123" cy="186" r="1.4" fill={color} fillOpacity="0.45" />
+      <circle cx="137" cy="186" r="1.4" fill={color} fillOpacity="0.45" />
+
+      {/* Left-side branching energy fissures */}
+      <path
+        d="M104 118 C88 104, 72 86, 56 58 M76 92 C60 94, 46 88, 34 74 M98 134 C76 144, 58 164, 44 192 M68 154 C54 156, 40 162, 28 174"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeOpacity="0.7"
+      />
+      {/* Right-side branching energy fissures */}
+      <path
+        d="M156 118 C172 104, 188 86, 204 58 M184 92 C200 94, 214 88, 226 74 M162 134 C184 144, 202 164, 216 192 M192 154 C206 156, 220 162, 232 174"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeOpacity="0.7"
+      />
+      {/* Subtle floating ember / synapse motes */}
+      <circle cx="64" cy="72" r="2" fill={color} fillOpacity="0.75" />
+      <circle cx="196" cy="72" r="2" fill={color} fillOpacity="0.75" />
+      <circle cx="52" cy="166" r="1.6" fill={color} fillOpacity="0.65" />
+      <circle cx="208" cy="166" r="1.6" fill={color} fillOpacity="0.65" />
+    </svg>
+  );
+};
+
+/**
+ * Custom Sanctum Engine I — Heart Emblem SVG (Crimson #E11D48 / Ember Glow #FB7185)
+ * Pulse-Heart & Molten Ember seal.
  */
 export const SanctumHeartIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' }) => (
   <svg
@@ -362,26 +628,31 @@ export const SanctumHeartIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' })
       cx="32"
       cy="32"
       r="28"
-      stroke="currentColor"
+      stroke="#FB7185"
       strokeWidth="1.5"
       strokeDasharray="4 3"
-      opacity="0.55"
+      opacity="0.65"
       className="sanctum-icon-orbit"
     />
-    <circle cx="32" cy="32" r="23.5" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
-    <polygon points="32,7 34.5,11.5 32,16 29.5,11.5" fill="currentColor" />
+    <circle cx="32" cy="32" r="23.5" stroke="#E11D48" strokeWidth="1.3" opacity="0.5" />
+    {/* Apex Molten Ember Flame Diamond */}
+    <polygon points="32,6.5 34.8,11.5 32,16 29.2,11.5" fill="#FB7185" />
+    {/* Flanking molten ember sparks */}
+    <circle cx="15" cy="15.5" r="1.5" fill="#FDA4AF" opacity="0.85" />
+    <circle cx="49" cy="15.5" r="1.5" fill="#FDA4AF" opacity="0.85" />
+    <circle cx="32" cy="54.5" r="1.4" fill="#FB7185" opacity="0.75" />
     <path
       d="M32 50C32 50 14 37.5 14 24.5C14 18.5 18.8 14 24.5 14C28.1 14 30.8 16.1 32 18.8C33.2 16.1 35.9 14 39.5 14C45.2 14 50 18.5 50 24.5C50 37.5 32 50 32 50Z"
-      fill="currentColor"
-      fillOpacity="0.2"
-      stroke="currentColor"
+      fill="#E11D48"
+      fillOpacity="0.28"
+      stroke="#FB7185"
       strokeWidth="2.4"
       strokeLinejoin="round"
     />
     <path
       d="M18 30H25L28 23L32 37L36 26L39 30H46"
       stroke="#FFE4E6"
-      strokeWidth="2"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -389,7 +660,8 @@ export const SanctumHeartIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' })
 );
 
 /**
- * Custom Sanctum Engine II — Hand Emblem SVG
+ * Custom Sanctum Engine II — Hands Emblem SVG (Forged Brass #D97706 / Burnished Gold #FBBF24)
+ * Anvil-Hand & Interlocking Gear seal.
  */
 export const SanctumHandsIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' }) => (
   <svg
@@ -398,32 +670,42 @@ export const SanctumHandsIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' })
     fill="none"
     aria-hidden="true"
   >
+    {/* Interlocking brass gear teeth outer ring */}
     <circle
       cx="32"
       cy="32"
       r="27.5"
-      stroke="currentColor"
-      strokeWidth="2.4"
+      stroke="#FBBF24"
+      strokeWidth="2.6"
       strokeDasharray="6 4"
-      opacity="0.7"
+      opacity="0.8"
       className="sanctum-icon-orbit"
     />
-    <circle cx="32" cy="32" r="23" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+    <circle cx="32" cy="32" r="23" stroke="#D97706" strokeWidth="1.4" opacity="0.55" />
     <path
       d="M23 35V22.5C23 21.1 24.1 20 25.5 20C26.9 20 28 21.1 28 22.5V30M28 29V18.5C28 17.1 29.1 16 30.5 16C31.9 16 33 17.1 33 18.5V29M33 29V19.5C33 18.1 34.1 17 35.5 17C36.9 17 38 18.1 38 19.5V30M38 30V23.5C38 22.1 39.1 21 40.5 21C41.9 21 43 22.1 43 23.5V36.5C43 43.4 38.2 48 31.5 48C25.5 48 21 44 19.5 38.5L17.5 31.5C17.1 30.1 18 28.7 19.4 28.4C20.8 28.1 22.1 29 22.6 30.4L23 32"
-      fill="currentColor"
-      fillOpacity="0.2"
-      stroke="currentColor"
+      fill="#D97706"
+      fillOpacity="0.26"
+      stroke="#FBBF24"
       strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
-    <polygon points="26,37 38,37 36,41 40,44 24,44 28,41" fill="#FEF3C7" opacity="0.92" />
+    {/* Forged Golden Anvil emblem in palm */}
+    <polygon
+      points="25,36.5 39,36.5 36.4,41 40.5,44.2 23.5,44.2 27.6,41"
+      fill="#FEF3C7"
+      stroke="#D97706"
+      strokeWidth="0.9"
+      strokeLinejoin="round"
+      opacity="0.96"
+    />
   </svg>
 );
 
 /**
- * Custom Sanctum Engine III — Brain Emblem SVG
+ * Custom Sanctum Engine III — Brain Emblem SVG (Cobalt-Teal #0284C7 / Electric Cyan #22D3EE)
+ * Synapse-Crown & Compass-Eye seal.
  */
 export const SanctumBrainIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' }) => (
   <svg
@@ -436,40 +718,50 @@ export const SanctumBrainIcon: React.FC<IconProps> = ({ className = 'h-9 w-9' })
       cx="32"
       cy="32"
       r="28"
-      stroke="currentColor"
+      stroke="#22D3EE"
       strokeWidth="1.5"
       strokeDasharray="3 4"
-      opacity="0.6"
+      opacity="0.72"
       className="sanctum-icon-orbit"
     />
-    <circle cx="32" cy="23.5" r="23.5" stroke="currentColor" strokeWidth="0" opacity="0" />
-    <circle cx="32" cy="32" r="23.5" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
-    <circle cx="32" cy="10.5" r="2.2" fill="#CFFAFE" />
-    <circle cx="21" cy="14" r="1.8" fill="currentColor" />
-    <circle cx="43" cy="14" r="1.8" fill="currentColor" />
+    <circle cx="32" cy="32" r="23.5" stroke="#0284C7" strokeWidth="1.3" opacity="0.55" />
+    {/* Synapse Crown arc & nodes */}
+    <path
+      d="M21 14L26.5 16L32 10.5L37.5 16L43 14"
+      stroke="#22D3EE"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity="0.85"
+    />
+    <circle cx="32" cy="10.5" r="2.3" fill="#CFFAFE" />
+    <circle cx="21" cy="14" r="1.9" fill="#22D3EE" />
+    <circle cx="43" cy="14" r="1.9" fill="#22D3EE" />
+    {/* Brain hemispheres */}
     <path
       d="M30.5 18C25 18 21 21 20.5 25.5C17.5 26.8 16 30 16.5 33.5C17 37 19.5 39.5 22 40.5C22.5 44.5 26 47 30.5 47V18Z"
-      fill="currentColor"
-      fillOpacity="0.2"
-      stroke="currentColor"
+      fill="#0284C7"
+      fillOpacity="0.28"
+      stroke="#22D3EE"
       strokeWidth="2.2"
       strokeLinejoin="round"
     />
     <path
       d="M33.5 18C39 18 43 21 43.5 25.5C46.5 26.8 48 30 47.5 33.5C47 37 44.5 39.5 42 40.5C41.5 44.5 38 47 33.5 47V18Z"
-      fill="currentColor"
-      fillOpacity="0.2"
-      stroke="currentColor"
+      fill="#0284C7"
+      fillOpacity="0.28"
+      stroke="#22D3EE"
       strokeWidth="2.2"
       strokeLinejoin="round"
     />
+    {/* Central Compass-Eye */}
     <path
       d="M23.5 32Q32 25.5 40.5 32Q32 38.5 23.5 32Z"
       fill="#082F49"
       stroke="#CFFAFE"
       strokeWidth="1.8"
     />
-    <polygon points="32,28.8 34.6,32 32,35.2 29.4,32" fill="#67E8F9" />
+    <polygon points="32,28.5 35,32 32,35.5 29,32" fill="#22D3EE" />
   </svg>
 );
 

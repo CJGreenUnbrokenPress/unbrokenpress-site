@@ -16,7 +16,6 @@ import {
   Globe,
   Hammer,
   Headphones,
-  KeyRound,
   Lock,
   MapPin,
   Moon,
@@ -64,7 +63,12 @@ import { HandScrollReward } from './HandScrollReward';
 import { BrainForgeDrawer } from './BrainForgeDrawer';
 import { BrainScrollReward } from './BrainScrollReward';
 import { VaultBreakerTrophyGenerator } from './VaultBreakerTrophyGenerator';
-import { SanctumEngineIcon } from './ForgeIcons';
+import {
+  SanctumArchKeystoneEmblem,
+  SanctumDoorVeins,
+  SanctumEngineIcon,
+  SanctumTripleKeyArchCrest,
+} from './ForgeIcons';
 
 interface SanctumModalProps {
   isOpen: boolean;
@@ -86,40 +90,57 @@ const SHELF_ORDER: SanctumShelfCategory[] = ['mythic', 'giftcard', 'print', 'aud
 const ENGINE_META: Record<
   SanctumEngineId,
   {
-    emoji: string;
-    borderLocked: string;
-    borderUnlocked: string;
+    doorClass: string;
+    accentHex: string;
+    glowHex: string;
     accentText: string;
     buttonBg: string;
-    emblemBg: string;
+    medallionRing: string;
+    shardFilled: string;
+    riftVars: React.CSSProperties;
   }
 > = {
   heart: {
-    emoji: '❤️',
-    borderLocked: 'border-rose-500/45 hover:border-amber-400/75',
-    borderUnlocked:
-      'border-amber-400/90 bg-gradient-to-b from-[#1E0C12]/95 to-[#0E0B0E]/95 shadow-[0_0_28px_rgba(244,63,94,0.22),0_0_16px_rgba(245,184,65,0.16)]',
-    accentText: 'text-rose-300',
-    buttonBg: 'bg-rose-700/85 hover:bg-rose-600 text-rose-50',
-    emblemBg: 'bg-rose-950/80 border-rose-500/45',
+    doorClass: 'sanctum-door-heart',
+    accentHex: '#E11D48',
+    glowHex: '#FB7185',
+    accentText: 'text-[#FB7185]',
+    buttonBg: 'bg-[#E11D48] hover:bg-[#F43F5E] text-rose-50',
+    medallionRing:
+      'border-[#FB7185]/75 bg-[radial-gradient(circle_at_center,rgba(225,29,72,0.32),rgba(17,8,12,0.96))] shadow-[0_0_24px_rgba(225,29,72,0.34),inset_0_0_14px_rgba(251,113,133,0.22)]',
+    shardFilled: 'bg-[#FB7185] border-[#FFE4E6] shadow-[0_0_8px_rgba(251,113,133,0.85)]',
+    riftVars: {
+      '--rift-core': '#FFE4E6',
+      '--rift-outer': 'rgba(225, 29, 72, 0.45)',
+    } as React.CSSProperties,
   },
   hand: {
-    emoji: '🛠️',
-    borderLocked: 'border-amber-500/45 hover:border-yellow-300/75',
-    borderUnlocked:
-      'border-amber-400/95 bg-gradient-to-b from-[#211507]/95 to-[#0F0C08]/95 shadow-[0_0_28px_rgba(245,158,11,0.25),0_0_16px_rgba(253,224,71,0.14)]',
-    accentText: 'text-amber-300',
-    buttonBg: 'bg-amber-600/90 hover:bg-amber-500 text-zinc-950',
-    emblemBg: 'bg-amber-950/75 border-amber-500/45',
+    doorClass: 'sanctum-door-hand',
+    accentHex: '#D97706',
+    glowHex: '#FBBF24',
+    accentText: 'text-[#FBBF24]',
+    buttonBg: 'bg-[#D97706] hover:bg-[#F59E0B] text-zinc-950',
+    medallionRing:
+      'border-[#FBBF24]/75 bg-[radial-gradient(circle_at_center,rgba(217,119,6,0.34),rgba(18,12,6,0.96))] shadow-[0_0_24px_rgba(217,119,6,0.36),inset_0_0_14px_rgba(251,191,36,0.24)]',
+    shardFilled: 'bg-[#FBBF24] border-[#FEF3C7] shadow-[0_0_8px_rgba(251,191,36,0.85)]',
+    riftVars: {
+      '--rift-core': '#FEF3C7',
+      '--rift-outer': 'rgba(217, 119, 6, 0.48)',
+    } as React.CSSProperties,
   },
   brain: {
-    emoji: '🧠',
-    borderLocked: 'border-sky-500/45 hover:border-amber-400/75',
-    borderUnlocked:
-      'border-sky-400/95 bg-gradient-to-b from-[#0A192F]/95 to-[#0B0E14]/95 shadow-[0_0_28px_rgba(56,189,248,0.28),0_0_16px_rgba(245,184,65,0.18)]',
-    accentText: 'text-sky-300',
-    buttonBg: 'bg-sky-600/90 hover:bg-sky-500 text-white',
-    emblemBg: 'bg-sky-950/80 border-sky-400/45',
+    doorClass: 'sanctum-door-brain',
+    accentHex: '#0284C7',
+    glowHex: '#22D3EE',
+    accentText: 'text-[#22D3EE]',
+    buttonBg: 'bg-[#0284C7] hover:bg-[#0EA5E9] text-white',
+    medallionRing:
+      'border-[#22D3EE]/75 bg-[radial-gradient(circle_at_center,rgba(2,132,199,0.34),rgba(6,16,28,0.96))] shadow-[0_0_24px_rgba(2,132,199,0.38),inset_0_0_14px_rgba(34,211,238,0.24)]',
+    shardFilled: 'bg-[#22D3EE] border-[#CFFAFE] shadow-[0_0_8px_rgba(34,211,238,0.85)]',
+    riftVars: {
+      '--rift-core': '#CFFAFE',
+      '--rift-outer': 'rgba(2, 132, 199, 0.5)',
+    } as React.CSSProperties,
   },
 };
 
@@ -1066,8 +1087,8 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       <header className="sticky top-0 z-30 border-b border-amber-500/25 bg-[#08090D]/92 backdrop-blur-md print:hidden">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-amber-400/45 bg-amber-500/10 text-amber-300">
-              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded border border-amber-400/45 bg-[#120F0A]">
+              <SanctumTripleKeyArchCrest className="h-5 w-5" />
             </span>
             <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-amber-300/95 uppercase">
               UNBROKEN PRESS · #SANCTUM
@@ -1278,251 +1299,309 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                         : 'opacity-100'
               }`}
             />
-            <div className="relative z-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {(['heart', 'hand', 'brain'] as SanctumEngineId[]).map((engine) => {
-              const meta = ENGINE_META[engine];
-              const socketCopy = copy.sockets[engine];
-              const isUnlocked = seals[engine];
-              const fb = feedback[engine];
-              const isHeart = engine === 'heart';
-              const isHand = engine === 'hand';
-              const isBrain = engine === 'brain';
-              const isDrawerOpen = activeForgeDrawer === engine;
+                const meta = ENGINE_META[engine];
+                const socketCopy = copy.sockets[engine];
+                const isUnlocked = seals[engine];
+                const fb = feedback[engine];
+                const isHeart = engine === 'heart';
+                const isHand = engine === 'hand';
+                const isBrain = engine === 'brain';
+                const isDrawerOpen = activeForgeDrawer === engine;
+                const isFusing =
+                  (isHeart && heartFusing) || (isHand && handFusing) || (isBrain && brainFusing);
 
-              return (
-                <div
-                  key={engine}
-                  onClick={() =>
-                    setActiveForgeDrawer((curr) => (curr === engine ? null : engine))
-                  }
-                  className={`relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-md border bg-[#0C0E13]/92 p-5 transition-all ${
-                    isUnlocked ? meta.borderUnlocked : meta.borderLocked
-                  } ${isHeart && heartFusing ? 'sanctum-kintsugi-fusion' : ''} ${
-                    isHand && handFusing ? 'sanctum-anvil-fusion' : ''
-                  } ${isBrain && brainFusing ? 'sanctum-brain-fusion' : ''}`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
+                const engineShards = isHeart
+                  ? heartShards
+                  : isHand
+                    ? handShards
+                    : brainShards;
+                const shardSlots = [
+                  Boolean(engineShards.slot1?.trim()),
+                  Boolean(engineShards.slot2?.trim()),
+                  Boolean(engineShards.slot3?.trim()),
+                ];
+                const shardCount = isUnlocked ? 3 : shardSlots.filter(Boolean).length;
+
+                return (
+                  <div
+                    key={engine}
+                    onClick={() =>
+                      setActiveForgeDrawer((curr) => (curr === engine ? null : engine))
+                    }
+                    className={`sanctum-vault-door group/door relative flex cursor-pointer flex-col justify-between overflow-hidden px-5 pb-5 pt-4 ${
+                      meta.doorClass
+                    } ${isUnlocked ? 'sanctum-door-unlocked' : ''} ${
+                      isHeart && heartFusing ? 'sanctum-kintsugi-fusion' : ''
+                    } ${isHand && handFusing ? 'sanctum-anvil-fusion' : ''} ${
+                      isBrain && brainFusing ? 'sanctum-brain-fusion' : ''
+                    }`}
+                  >
+                    {/* Radiating arcane stone panel veins behind the central medallion */}
+                    <SanctumDoorVeins engine={engine} unlocked={isUnlocked} />
+
+                    {/* Celebratory Light-Rift burst when this engine's Master Key unlocks */}
+                    {isFusing && !calmLights && (
+                      <div aria-hidden="true" style={meta.riftVars}>
+                        <div className="sanctum-light-rift-beam" />
+                        <div className="sanctum-light-rift-ring" />
+                      </div>
+                    )}
+
+                    <div className="relative z-10">
+                      {/* Glowing Apex Keystone Crown at the top of the obsidian arch */}
+                      <div className="flex flex-col items-center text-center">
+                        <div className="relative -mt-1 flex items-center justify-center drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
+                          <SanctumArchKeystoneEmblem engine={engine} unlocked={isUnlocked} />
+                        </div>
+
+                        <p
+                          className={`mt-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${meta.accentText}`}
+                        >
+                          {socketCopy.roman}
+                        </p>
+                        <h3 className="mt-0.5 font-display text-lg font-semibold text-white">
+                          {socketCopy.title}
+                        </h3>
+
+                        {/* Central Sanctum Medallion Seal */}
                         <div
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded border ${meta.emblemBg}`}
+                          className={`relative mt-3.5 flex h-24 w-24 items-center justify-center rounded-full border-2 transition-transform duration-200 group-hover/door:scale-[1.04] ${meta.medallionRing}`}
                           aria-hidden="true"
                         >
+                          <div className="pointer-events-none absolute inset-1.5 rounded-full border border-white/10" />
                           <SanctumEngineIcon
                             engine={engine}
-                            className={`h-10 w-10 ${meta.accentText}`}
+                            className={`h-16 w-16 ${meta.accentText}`}
                           />
                         </div>
-                        <div>
-                          <p
-                            className={`font-mono text-[10px] font-semibold tracking-wider uppercase ${meta.accentText}`}
+
+                        {/* Standardized Shard Counter & Seal Status Strip */}
+                        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                          <div
+                            className="inline-flex items-center gap-1.5 rounded border border-white/12 bg-[#07090E]/90 px-2.5 py-1"
+                            aria-label={`${shardCount} of 3 shards forged`}
                           >
-                            {socketCopy.roman}
-                          </p>
-                          <h3 className="mt-0.5 font-display text-base font-semibold text-white">
-                            {socketCopy.title}
-                          </h3>
+                            <div className="flex items-center gap-1">
+                              {shardSlots.map((filled, idx) => {
+                                const lit = isUnlocked || filled;
+                                return (
+                                  <span
+                                    key={idx}
+                                    className={`h-2 w-2 rotate-45 border transition-all duration-200 ${
+                                      lit
+                                        ? meta.shardFilled
+                                        : 'border-white/25 bg-white/10'
+                                    }`}
+                                  />
+                                );
+                              })}
+                            </div>
+                            <span className="font-mono text-[10px] font-bold tracking-wider text-zinc-200 tabular-nums">
+                              {shardCount} / 3 {lang === 'en' ? 'SHARDS' : 'FRAGM.'}
+                            </span>
+                          </div>
+
+                          <span
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase ${
+                              isUnlocked
+                                ? 'border-amber-400/75 bg-amber-400/18 text-amber-200'
+                                : 'border-white/15 bg-[#07090E]/85 text-zinc-400'
+                            }`}
+                          >
+                            {isUnlocked ? (
+                              <Unlock className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <Lock className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {isUnlocked ? socketCopy.unlockedBadge : socketCopy.lockedBadge}
+                          </span>
                         </div>
                       </div>
 
-                      <span
-                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${
-                          isUnlocked
-                            ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-                            : 'border-white/15 bg-white/5 text-zinc-400'
-                        }`}
+                      {/* Permanent Unlock Ribbon */}
+                      {isHeart && isUnlocked && (
+                        <div className="mt-3.5 rounded border border-[#FB7185]/60 bg-[#E11D48]/20 px-3 py-1.5 text-center font-mono text-[10px] font-bold tracking-wider text-rose-100 uppercase">
+                          {lang === 'en'
+                            ? `HEART ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
+                            : `MOTOR DEL CORAZÓN DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
+                        </div>
+                      )}
+
+                      {isHand && isUnlocked && (
+                        <div className="mt-3.5 rounded border border-[#FBBF24]/70 bg-[#D97706]/22 px-3 py-1.5 text-center font-mono text-[10px] font-bold tracking-wider text-amber-100 uppercase">
+                          {lang === 'en'
+                            ? `HAND ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
+                            : `MOTOR DE LA MANO DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
+                        </div>
+                      )}
+
+                      {isBrain && isUnlocked && (
+                        <div className="mt-3.5 rounded border border-[#22D3EE]/70 bg-[#0284C7]/24 px-3 py-1.5 text-center font-mono text-[10px] font-bold tracking-wider text-cyan-100 uppercase">
+                          {lang === 'en'
+                            ? `BRAIN ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
+                            : `MOTOR DEL CEREBRO DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
+                        </div>
+                      )}
+
+                      {/* Direct Input Form (Socket 1: HEART-…, Socket 2: HAND-…, Socket 3: BRAIN-…) */}
+                      <form
+                        onClick={(e) => e.stopPropagation()}
+                        onSubmit={(e) => handleVerifyEngine(engine, e)}
+                        className="mt-4 flex flex-col gap-2 sm:flex-row"
                       >
-                        {isUnlocked ? (
-                          <Unlock className="h-3 w-3" aria-hidden="true" />
-                        ) : (
-                          <Lock className="h-3 w-3" aria-hidden="true" />
-                        )}
-                        {isUnlocked ? socketCopy.unlockedBadge : socketCopy.lockedBadge}
-                      </span>
+                        <label htmlFor={`sanctum-key-${engine}`} className="sr-only">
+                          {socketCopy.title}
+                        </label>
+                        <input
+                          id={`sanctum-key-${engine}`}
+                          type="text"
+                          autoComplete="off"
+                          spellCheck={false}
+                          disabled={isUnlocked || verifying[engine]}
+                          value={inputs[engine]}
+                          onChange={(e) =>
+                            setInputs((prev) => ({ ...prev, [engine]: e.target.value }))
+                          }
+                          placeholder={
+                            isUnlocked
+                              ? isHeart && masterHeartKey
+                                ? masterHeartKey
+                                : isHand && masterHandKey
+                                  ? masterHandKey
+                                  : isBrain && masterBrainKey
+                                    ? masterBrainKey
+                                    : socketCopy.unlockedBadge
+                              : socketCopy.placeholder
+                          }
+                          className="min-w-0 flex-1 rounded border border-white/15 bg-[#07080B]/95 px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/80 focus:outline-none disabled:opacity-65"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isUnlocked || verifying[engine] || !inputs[engine].trim()}
+                          className={`forge-cta shrink-0 rounded px-3.5 py-2 text-xs font-bold tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${meta.buttonBg}`}
+                        >
+                          {verifying[engine] ? socketCopy.verifyingBtn : socketCopy.verifyBtn}
+                        </button>
+                      </form>
                     </div>
 
-                    {/* Permanent Heart Unlock Ribbon on Socket 1 */}
-                    {isHeart && isUnlocked && (
-                      <div className="mt-3 rounded border border-amber-400/60 bg-amber-400/15 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-amber-200 uppercase">
-                        {lang === 'en'
-                          ? `❤️ HEART ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
-                          : `❤️ MOTOR DEL CORAZÓN DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
-                      </div>
-                    )}
+                    {/* Interactive Forge Toggle Strips on Sockets 1, 2 & 3 */}
+                    <div className="relative z-10">
+                      {isHeart && (
+                        <div className="mt-3.5 border-t border-[#E11D48]/25 pt-2.5">
+                          <button
+                            type="button"
+                            aria-expanded={isDrawerOpen}
+                            aria-controls="sanctum-heart-forge-drawer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveForgeDrawer((curr) => (curr === 'heart' ? null : 'heart'));
+                            }}
+                            className="flex w-full items-center justify-between gap-2 rounded border border-[#FB7185]/40 bg-[#E11D48]/15 px-3 py-1.5 text-left text-[11px] font-semibold text-rose-100 transition-colors hover:border-[#FB7185] hover:bg-[#E11D48]/28 cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Flame className="h-3.5 w-3.5 text-[#FB7185]" aria-hidden="true" />
+                              <span>
+                                {lang === 'en'
+                                  ? isDrawerOpen
+                                    ? 'Hide 3-Shard Forge of the Heart'
+                                    : 'Open 3-Shard Forge (HRT1 + HRT2 + HRT3)'
+                                  : isDrawerOpen
+                                    ? 'Ocultar Fragua del Corazón'
+                                    : 'Abrir Fragua (HRT1 + HRT2 + HRT3)'}
+                              </span>
+                            </span>
+                            {isDrawerOpen ? (
+                              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      )}
 
-                    {/* Permanent Hand Unlock Ribbon on Socket 2 */}
-                    {isHand && isUnlocked && (
-                      <div className="mt-3 rounded border border-amber-400/70 bg-amber-500/20 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-amber-200 uppercase">
-                        {lang === 'en'
-                          ? `🛠️ HAND ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
-                          : `🛠️ MOTOR DE LA MANO DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
-                      </div>
-                    )}
+                      {isHand && (
+                        <div className="mt-3.5 border-t border-[#D97706]/25 pt-2.5">
+                          <button
+                            type="button"
+                            aria-expanded={isDrawerOpen}
+                            aria-controls="sanctum-hand-forge-drawer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveForgeDrawer((curr) => (curr === 'hand' ? null : 'hand'));
+                            }}
+                            className="flex w-full items-center justify-between gap-2 rounded border border-[#FBBF24]/40 bg-[#D97706]/16 px-3 py-1.5 text-left text-[11px] font-semibold text-amber-100 transition-colors hover:border-[#FBBF24] hover:bg-[#D97706]/30 cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Hammer className="h-3.5 w-3.5 text-[#FBBF24]" aria-hidden="true" />
+                              <span>
+                                {lang === 'en'
+                                  ? isDrawerOpen
+                                    ? 'Hide 3-Shard Forge of the Hand'
+                                    : 'Open 3-Shard Forge (HND1 + HND2 + HND3)'
+                                  : isDrawerOpen
+                                    ? 'Ocultar Fragua de la Mano'
+                                    : 'Abrir Fragua (HND1 + HND2 + HND3)'}
+                              </span>
+                            </span>
+                            {isDrawerOpen ? (
+                              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[#FBBF24]" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#FBBF24]" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      )}
 
-                    {/* Permanent Brain Unlock Ribbon on Socket 3 */}
-                    {isBrain && isUnlocked && (
-                      <div className="mt-3 rounded border border-sky-400/70 bg-sky-500/20 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-sky-200 uppercase">
-                        {lang === 'en'
-                          ? `🧠 BRAIN ENGINE UNLOCKED — ${unlockedCount} OF 3 SEALS OPEN`
-                          : `🧠 MOTOR DEL CEREBRO DESBLOQUEADO — ${unlockedCount} DE 3 SELLOS ABIERTOS`}
-                      </div>
-                    )}
+                      {isBrain && (
+                        <div className="mt-3.5 border-t border-[#0284C7]/25 pt-2.5">
+                          <button
+                            type="button"
+                            aria-expanded={isDrawerOpen}
+                            aria-controls="sanctum-brain-forge-drawer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveForgeDrawer((curr) => (curr === 'brain' ? null : 'brain'));
+                            }}
+                            className="flex w-full items-center justify-between gap-2 rounded border border-[#22D3EE]/40 bg-[#0284C7]/16 px-3 py-1.5 text-left text-[11px] font-semibold text-cyan-100 transition-colors hover:border-[#22D3EE] hover:bg-[#0284C7]/30 cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <Brain className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
+                              <span>
+                                {lang === 'en'
+                                  ? isDrawerOpen
+                                    ? 'Hide 3-Shard Forge of the Brain'
+                                    : 'Open 3-Shard Forge (BRN1 + BRN2 + BRN3)'
+                                  : isDrawerOpen
+                                    ? 'Ocultar Fragua de la Mente'
+                                    : 'Abrir Fragua (BRN1 + BRN2 + BRN3)'}
+                              </span>
+                            </span>
+                            {isDrawerOpen ? (
+                              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[#22D3EE]" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#22D3EE]" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      )}
 
-                    {/* Direct Input Form (Socket 1: HEART-…, Socket 2: HAND-…, Socket 3: BRAIN-…) */}
-                    <form
-                      onClick={(e) => e.stopPropagation()}
-                      onSubmit={(e) => handleVerifyEngine(engine, e)}
-                      className="mt-4 flex flex-col gap-2.5 sm:flex-row"
-                    >
-                      <label htmlFor={`sanctum-key-${engine}`} className="sr-only">
-                        {socketCopy.title}
-                      </label>
-                      <input
-                        id={`sanctum-key-${engine}`}
-                        type="text"
-                        autoComplete="off"
-                        spellCheck={false}
-                        disabled={isUnlocked || verifying[engine]}
-                        value={inputs[engine]}
-                        onChange={(e) =>
-                          setInputs((prev) => ({ ...prev, [engine]: e.target.value }))
-                        }
-                        placeholder={
-                          isUnlocked
-                            ? isHeart && masterHeartKey
-                              ? masterHeartKey
-                              : isHand && masterHandKey
-                                ? masterHandKey
-                                : isBrain && masterBrainKey
-                                  ? masterBrainKey
-                                  : socketCopy.unlockedBadge
-                            : socketCopy.placeholder
-                        }
-                        className="min-w-0 flex-1 rounded border border-white/15 bg-[#07080B] px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/80 focus:outline-none disabled:opacity-65"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isUnlocked || verifying[engine] || !inputs[engine].trim()}
-                        className={`shrink-0 rounded px-3.5 py-2 text-xs font-bold tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${meta.buttonBg}`}
-                      >
-                        {verifying[engine] ? socketCopy.verifyingBtn : socketCopy.verifyBtn}
-                      </button>
-                    </form>
+                      {fb.kind !== 'idle' && (
+                        <p
+                          role="status"
+                          className={`mt-3 text-center text-xs font-medium ${
+                            fb.kind === 'ok' ? 'text-emerald-300' : 'text-rose-300'
+                          }`}
+                        >
+                          {fb.text}
+                        </p>
+                      )}
+                    </div>
                   </div>
-
-                  {/* Interactive Forge Toggle Strips on Sockets 1, 2 & 3 */}
-                  {isHeart && (
-                    <div className="mt-3.5 border-t border-rose-500/20 pt-2.5">
-                      <button
-                        type="button"
-                        aria-expanded={isDrawerOpen}
-                        aria-controls="sanctum-heart-forge-drawer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveForgeDrawer((curr) => (curr === 'heart' ? null : 'heart'));
-                        }}
-                        className="flex w-full items-center justify-between gap-2 rounded border border-rose-400/35 bg-rose-950/35 px-3 py-1.5 text-left text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-400/70 hover:bg-rose-950/55 cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <Flame className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                          <span>
-                            {lang === 'en'
-                              ? isDrawerOpen
-                                ? 'Hide 3-Shard Forge of the Heart'
-                                : 'Open 3-Shard Forge of the Heart (HRT1 + HRT2 + HRT3)'
-                              : isDrawerOpen
-                                ? 'Ocultar Fragua del Corazón'
-                                : 'Abrir Fragua del Corazón (HRT1 + HRT2 + HRT3)'}
-                          </span>
-                        </span>
-                        {isDrawerOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-                  )}
-
-                  {isHand && (
-                    <div className="mt-3.5 border-t border-amber-500/20 pt-2.5">
-                      <button
-                        type="button"
-                        aria-expanded={isDrawerOpen}
-                        aria-controls="sanctum-hand-forge-drawer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveForgeDrawer((curr) => (curr === 'hand' ? null : 'hand'));
-                        }}
-                        className="flex w-full items-center justify-between gap-2 rounded border border-amber-400/35 bg-amber-950/35 px-3 py-1.5 text-left text-[11px] font-semibold text-amber-200 transition-colors hover:border-yellow-300/75 hover:bg-amber-950/55 cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <Hammer className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                          <span>
-                            {lang === 'en'
-                              ? isDrawerOpen
-                                ? 'Hide 3-Shard Forge of the Hand'
-                                : 'Open 3-Shard Forge of the Hand (HND1 + HND2 + HND3)'
-                              : isDrawerOpen
-                                ? 'Ocultar Fragua de la Mano'
-                                : 'Abrir Fragua de la Mano (HND1 + HND2 + HND3)'}
-                          </span>
-                        </span>
-                        {isDrawerOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-                  )}
-
-                  {isBrain && (
-                    <div className="mt-3.5 border-t border-sky-500/20 pt-2.5">
-                      <button
-                        type="button"
-                        aria-expanded={isDrawerOpen}
-                        aria-controls="sanctum-brain-forge-drawer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveForgeDrawer((curr) => (curr === 'brain' ? null : 'brain'));
-                        }}
-                        className="flex w-full items-center justify-between gap-2 rounded border border-sky-400/35 bg-sky-950/35 px-3 py-1.5 text-left text-[11px] font-semibold text-sky-200 transition-colors hover:border-amber-400/75 hover:bg-sky-950/55 cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <Brain className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
-                          <span>
-                            {lang === 'en'
-                              ? isDrawerOpen
-                                ? 'Hide 3-Shard Forge of the Brain'
-                                : 'Open 3-Shard Forge of the Brain (BRN1 + BRN2 + BRN3)'
-                              : isDrawerOpen
-                                ? 'Ocultar Fragua de la Mente'
-                                : 'Abrir Fragua de la Mente (BRN1 + BRN2 + BRN3)'}
-                          </span>
-                        </span>
-                        {isDrawerOpen ? (
-                          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-sky-300" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-                  )}
-
-                  {fb.kind !== 'idle' && (
-                    <p
-                      role="status"
-                      className={`mt-3 text-xs font-medium ${
-                        fb.kind === 'ok' ? 'text-emerald-300' : 'text-rose-300'
-                      }`}
-                    >
-                      {fb.text}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
             </div>
           </div>
 
@@ -1670,6 +1749,21 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                 : 'sanctum-armored-glass border-slate-500/40 bg-[#0A0D14]/88'
             } ${grandUnlocking ? 'sanctum-grand-unlock-glow' : ''}`}
           >
+            {/* Celebratory Golden Light-Rift parting the Armored Glass when all 3 Master Keys unlock */}
+            {grandUnlocking && !calmLights && (
+              <div
+                aria-hidden="true"
+                style={
+                  {
+                    '--rift-core': '#FEF08A',
+                    '--rift-outer': 'rgba(251, 191, 36, 0.45)',
+                  } as React.CSSProperties
+                }
+              >
+                <div className="sanctum-light-rift-beam" />
+                <div className="sanctum-light-rift-ring" />
+              </div>
+            )}
             {/* Armored Glass Top Seal Banner */}
             <div
               className={`mb-5 flex flex-col gap-2 rounded border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
@@ -1926,9 +2020,13 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       {/* Vault Breaker Live / Sandbox Claim Drawer (Only accessible once all 3 Engine Keys are unlocked) */}
       {selectedSku && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/82 p-4 backdrop-blur-sm print:hidden">
-          <div className="my-8 w-full max-w-lg rounded-lg border border-amber-400/60 bg-[#0C0E14] p-6 text-zinc-100 shadow-2xl">
+          <div
+            className={`my-8 w-full max-w-lg rounded-lg border border-amber-400/60 bg-[#0C0E14] p-6 text-zinc-100 shadow-2xl ${
+              claimResult ? 'sanctum-claim-rift forge-celebration-ring' : ''
+            }`}
+          >
             {claimResult ? (
-              <div>
+              <div className="forge-success-pop">
                 <div className="flex items-center gap-2.5 text-emerald-300">
                   <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <h3 className="font-display text-xl font-semibold text-white">

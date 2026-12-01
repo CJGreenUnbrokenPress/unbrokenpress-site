@@ -17,6 +17,8 @@ import {
   ForgedSparkIcon,
   ForgeStoneSigil,
   KintsugiDiamondIcon,
+  KintsugiStoneSeamOverlay,
+  SanctumTripleKeyArchCrest,
 } from '../components/ForgeIcons';
 
 interface HomeViewProps {
@@ -261,6 +263,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     style={{ animationDelay: `${index * 45}ms` }}
                     className={`forge-stone forge-stone-enter group relative flex flex-col justify-between rounded-[4px] border-2 p-6 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.45),0_8px_20px_rgba(0,0,0,0.45)] ${theme.surface} ${theme.border} ${spanClass}`}
                   >
+                    {/* Subtle gold-lacquer Kintsugi seam revealed on stone hover */}
+                    <KintsugiStoneSeamOverlay variant={index} />
+
                     {/* Multi-layered carved architectural wing sigil watermark */}
                     <div className={theme.indexColor}>
                       <ForgeStoneSigil stoneId={gw.id} />
@@ -291,6 +296,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                         <span
                           className={`forge-cta inline-flex min-h-[40px] items-center gap-2 rounded-[4px] px-4 py-2 text-xs font-bold tracking-tight whitespace-nowrap ${theme.ctaBg}`}
                         >
+                          {gw.isSanctumModal && (
+                            <SanctumTripleKeyArchCrest className="h-4 w-4" />
+                          )}
                           <span>{theme.ctaText}</span>
                           <ArrowRight
                             className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"

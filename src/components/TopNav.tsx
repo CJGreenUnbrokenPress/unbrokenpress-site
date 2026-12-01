@@ -1,9 +1,11 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useState } from 'react';
-import { KeyRound, Menu, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { SanctumTripleKeyArchCrest } from './ForgeIcons';
 
 interface TopNavProps {
   activeView: ViewId;
@@ -178,13 +180,13 @@ export const TopNav: React.FC<TopNavProps> = ({
                 handleOpenSanctum();
               }}
               title="The Three Engines Sanctum"
-              className={`relative inline-flex items-center gap-1 py-1 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
+              className={`sanctum-trigger-btn group relative inline-flex items-center gap-1.5 py-1 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
                 isLightTheme
                   ? 'text-amber-800 hover:text-amber-950'
                   : 'text-amber-300 hover:text-amber-200'
               }`}
             >
-              <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <SanctumTripleKeyArchCrest className="h-4 w-4" />
               <span>Sanctum</span>
             </a>
           )}
@@ -314,8 +316,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                         : 'text-amber-300 hover:bg-amber-500/10'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <KeyRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="sanctum-trigger-btn inline-flex items-center gap-2">
+                      <SanctumTripleKeyArchCrest className="h-4 w-4" />
                       <span>The Three Engines Sanctum</span>
                     </span>
                   </a>
