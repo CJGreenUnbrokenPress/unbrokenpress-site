@@ -275,6 +275,19 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     []
   );
 
+  useEffect(() => {
+    const syncFromStorage = () => {
+      setPersisted(loadSanctumState());
+    };
+    if (isOpen) {
+      syncFromStorage();
+    }
+    window.addEventListener('unbroken:masterBypassUnlocked', syncFromStorage);
+    return () => {
+      window.removeEventListener('unbroken:masterBypassUnlocked', syncFromStorage);
+    };
+  }, [isOpen]);
+
   const triggerHeartFusionCelebration = useCallback(() => {
     if (!calmLights) {
       setHeartFusing(true);

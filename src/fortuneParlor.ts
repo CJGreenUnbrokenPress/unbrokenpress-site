@@ -20,6 +20,7 @@ declare global {
   interface Window {
     __UNBROKEN_FORTUNE_PARLOR__?: boolean;
     openBrassSeerWaystation?: () => void;
+    openCarnivalMidway?: (startBooth?: number, from?: string) => void;
     webkitAudioContext?: typeof AudioContext;
   }
 }
@@ -416,6 +417,15 @@ declare global {
       color: rgba(196, 181, 253, 0.72);
       margin-bottom: 12px;
     }
+    .up-subcellar-doors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 640px;
+    }
     .up-injected-decoy {
       width: min(100%, 290px);
       min-height: 155px !important;
@@ -436,6 +446,30 @@ declare global {
       text-transform: uppercase;
       color: #c4b5fd;
       z-index: 2;
+    }
+    .up-parlor-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .up-midway-arch-btn {
+      background: linear-gradient(180deg, #9f1239, #4c0519);
+      color: #fef3c7;
+      border: 1.5px solid #fbbf24;
+      border-radius: 999px 999px 8px 8px;
+      padding: 8px 15px;
+      cursor: pointer;
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.34), inset 0 1px 0 rgba(254, 243, 199, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .up-midway-arch-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.56);
     }
 
     .up-parlor-backdrop {
@@ -635,7 +669,10 @@ declare global {
           <h2 class="up-parlor-title">The Brass Seer’s Waystation</h2>
           <div class="up-parlor-sub">Hidden Under-Arch Penny Arcade • Cross-Domain Decoy Junction (1 Fortune Issued Per Area)</div>
         </div>
-        <button type="button" class="up-parlor-close" id="upParlorClose">← Step Back to Current Realm</button>
+        <div class="up-parlor-actions">
+          <button type="button" class="up-midway-arch-btn" id="upEnterMidwayBtn">🎪 Enter the 6-Booth Rigged Midway →</button>
+          <button type="button" class="up-parlor-close" id="upParlorClose">← Step Back to Current Realm</button>
+        </div>
       </div>
 
       <div class="up-parlor-grid">
@@ -914,6 +951,12 @@ declare global {
   }
 
   backdrop.querySelector('#upParlorClose')?.addEventListener('click', closeParlor);
+  backdrop.querySelector('#upEnterMidwayBtn')?.addEventListener('click', () => {
+    closeParlor();
+    if (window.openCarnivalMidway) {
+      window.openCarnivalMidway(1, "Zorvak's Fortune Parlor");
+    }
+  });
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) closeParlor();
   });
@@ -928,6 +971,7 @@ declare global {
     const decoys = document.querySelectorAll<HTMLElement>('.sanctum-decoy-door, [data-decoy-door]');
     decoys.forEach((el) => {
       if (backdrop.contains(el)) return;
+      if (el.hasAttribute('data-midway-door')) return;
       if (el.dataset.parlorBound) return;
       el.dataset.parlorBound = '1';
       el.addEventListener('click', (e) => {
@@ -952,24 +996,40 @@ declare global {
     const strip = document.createElement('section');
     strip.id = 'up-waystation-subcellar';
     strip.className = 'up-subcellar-strip';
-    strip.setAttribute('aria-label', 'Unmarked Penny-Arcade Passage');
+    strip.setAttribute('aria-label', 'Unmarked Sub-Cellar Detour Passages');
     strip.innerHTML = `
-      <span class="up-subcellar-kicker">Sub-Cellar Detour · Unmarked Side Corridor</span>
-      <button
-        type="button"
-        data-decoy-door="true"
-        class="sanctum-decoy-door sanctum-decoy-rift up-injected-decoy"
-        aria-label="Open Unmarked Penny-Arcade Passage to The Brass Seer's Waystation"
-      >
-        <svg class="sanctum-decoy-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <polygon points="32,5 59,32 32,59 5,32" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2"/>
-          <path d="M32 46V33M32 33L22 24M32 33L42 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          <polyline points="22,29 22,24 27,24" stroke="#DDD6FE" stroke-width="2"/>
-          <polyline points="37,24 42,24 42,29" stroke="#DDD6FE" stroke-width="2"/>
-        </svg>
-        <span class="up-injected-decoy-title">Unmarked Penny-Arcade Passage</span>
-        <span class="up-injected-decoy-sub">Detour Door · Brass Seer</span>
-      </button>
+      <span class="up-subcellar-kicker">Sub-Cellar Detour · Unmarked Side Corridors</span>
+      <div class="up-subcellar-doors">
+        <button
+          type="button"
+          data-decoy-door="true"
+          class="sanctum-decoy-door sanctum-decoy-rift up-injected-decoy"
+          aria-label="Open Unmarked Penny-Arcade Passage to The Brass Seer's Waystation"
+        >
+          <svg class="sanctum-decoy-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <polygon points="32,5 59,32 32,59 5,32" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2"/>
+            <path d="M32 46V33M32 33L22 24M32 33L42 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <polyline points="22,29 22,24 27,24" stroke="#DDD6FE" stroke-width="2"/>
+            <polyline points="37,24 42,24 42,29" stroke="#DDD6FE" stroke-width="2"/>
+          </svg>
+          <span class="up-injected-decoy-title">Unmarked Penny-Arcade Passage</span>
+          <span class="up-injected-decoy-sub">Detour Door · Brass Seer</span>
+        </button>
+        <button
+          type="button"
+          data-midway-door="1"
+          class="sanctum-decoy-door sanctum-decoy-shaft up-injected-decoy"
+          aria-label="Enter the 6-Booth Rigged Carnival Midway"
+        >
+          <svg class="sanctum-decoy-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <polygon points="21,7 43,7 57,21 57,43 43,57 21,57 7,43 7,21" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2"/>
+            <path d="M24 18V46M32 16V48M40 18V46M19 26H45M19 38H45" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <rect x="28.5" y="28.5" width="7" height="7" rx="1" fill="#0B0D13" stroke="#ECFCCB" stroke-width="1.8"/>
+          </svg>
+          <span class="up-injected-decoy-title" style="color:#ecfccb;">Service Shaft · Rigged Midway</span>
+          <span class="up-injected-decoy-sub" style="color:#bef264;">6-Booth Maze · 1-in-10,000 Bypass</span>
+        </button>
+      </div>
     `;
     document.body.insertBefore(strip, backdrop);
     bindDecoyDoors();
