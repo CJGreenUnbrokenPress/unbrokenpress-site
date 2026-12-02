@@ -32,6 +32,7 @@ import {
   fetchLiveSanctumInventory,
   HandShardSlotId,
   HeartShardSlotId,
+  loadMidwayMasterBypasses,
   loadSanctumState,
   SANCTUM_COPY,
   SANCTUM_LEDGER_URL,
@@ -275,16 +276,25 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     []
   );
 
+  const [crownBypasses, setCrownBypasses] = useState<Record<SanctumEngineId, boolean>>(() =>
+    typeof window === 'undefined'
+      ? { heart: false, hand: false, brain: false }
+      : loadMidwayMasterBypasses()
+  );
+
   useEffect(() => {
     const syncFromStorage = () => {
       setPersisted(loadSanctumState());
+      setCrownBypasses(loadMidwayMasterBypasses());
     };
     if (isOpen) {
       syncFromStorage();
     }
     window.addEventListener('unbroken:masterBypassUnlocked', syncFromStorage);
+    window.addEventListener('storage', syncFromStorage);
     return () => {
       window.removeEventListener('unbroken:masterBypassUnlocked', syncFromStorage);
+      window.removeEventListener('storage', syncFromStorage);
     };
   }, [isOpen]);
 
@@ -1392,7 +1402,15 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                         </div>
 
                         {/* Standardized Shard Counter & Seal Status Strip */}
-                        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                          {crownBypasses[engine] && (
+                            <span className="inline-flex items-center gap-1 rounded border border-yellow-300/80 bg-amber-500/20 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-yellow-200 uppercase shadow-[0_0_12px_rgba(251,191,36,0.35)]">
+                              <SanctumCrownMiniIcon className="h-3.5 w-3.5 text-yellow-300" />
+                              <span>
+                                {lang === 'en' ? 'Midway Crown Bypass' : 'Corona de Feria'}
+                              </span>
+                            </span>
+                          )}
                           <div
                             className="inline-flex items-center gap-1.5 rounded border border-white/12 bg-[#07090E]/90 px-2.5 py-1"
                             aria-label={`${shardCount} of 3 shards forged`}

@@ -557,12 +557,51 @@ export async function sha256Hex(rawInput: string): Promise<string> {
   return unbrokenSha256(normalizeSanctumInput(rawInput));
 }
 
+export function loadMidwayMasterBypasses(): Record<SanctumEngineId, boolean> {
+  const result: Record<SanctumEngineId, boolean> = { heart: false, hand: false, brain: false };
+  try {
+    const raw = window.localStorage.getItem('unbroken_midway_master_bypasses_v1');
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    result.heart = Boolean(
+      parsed.heart || window.localStorage.getItem('unbroken_master_key_heart') === 'true'
+    );
+    result.hand = Boolean(
+      parsed.hands ||
+        parsed.hand ||
+        window.localStorage.getItem('unbroken_master_key_hands') === 'true' ||
+        window.localStorage.getItem('unbroken_master_key_hand') === 'true'
+    );
+    result.brain = Boolean(
+      parsed.brain || window.localStorage.getItem('unbroken_master_key_brain') === 'true'
+    );
+  } catch {
+    // Ignore storage parse failures
+  }
+  return result;
+}
+
 export function loadSanctumState(): SanctumPersistedState {
+  const bypasses = loadMidwayMasterBypasses();
+  const applyBypasses = (state: SanctumPersistedState): SanctumPersistedState => ({
+    ...state,
+    seals: {
+      heart: state.seals.heart || bypasses.heart,
+      hand: state.seals.hand || bypasses.hand,
+      brain: state.seals.brain || bypasses.brain,
+    },
+    masterHeartKey:
+      state.masterHeartKey || (bypasses.heart ? 'HEART-MDWY-7777-LUCK-BYPASS' : null),
+    masterHandKey:
+      state.masterHandKey || (bypasses.hand ? 'HAND-MDWY-7777-LUCK-BYPASS' : null),
+    masterBrainKey:
+      state.masterBrainKey || (bypasses.brain ? 'BRAIN-MDWY-7777-LUCK-BYPASS' : null),
+  });
+
   try {
     const raw = window.localStorage.getItem(SANCTUM_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SanctumPersistedState>;
-      return {
+      return applyBypasses({
         seals: {
           heart: Boolean(parsed.seals?.heart),
           hand: Boolean(parsed.seals?.hand),
@@ -604,25 +643,25 @@ export function loadSanctumState(): SanctumPersistedState {
           parsed.sandboxStockOverrides && typeof parsed.sandboxStockOverrides === 'object'
             ? parsed.sandboxStockOverrides
             : {},
-      };
+      });
     }
 
     // Seamless one-way read of any prior seals saved under the v0 key
     const legacyRaw = window.localStorage.getItem(LEGACY_SANCTUM_STORAGE_KEY);
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw) as Partial<SanctumSealState>;
-      return {
+      return applyBypasses({
         ...DEFAULT_PERSISTED_STATE,
         seals: {
           heart: Boolean(legacy.heart),
           hand: Boolean(legacy.hand),
           brain: Boolean(legacy.brain),
         },
-      };
+      });
     }
-    return DEFAULT_PERSISTED_STATE;
+    return applyBypasses(DEFAULT_PERSISTED_STATE);
   } catch {
-    return DEFAULT_PERSISTED_STATE;
+    return applyBypasses(DEFAULT_PERSISTED_STATE);
   }
 }
 

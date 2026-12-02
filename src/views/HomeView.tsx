@@ -29,6 +29,7 @@ interface HomeViewProps {
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
+  const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es'>('all');
   const [formError, setFormError] = useState('');
   const [errorShakeKey, setErrorShakeKey] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -330,12 +331,83 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 Current Launch Spotlight
               </h2>
             </div>
-            <p className="text-sm text-zinc-400">
-              Start with our newest release—fresh off the press from The Clanker Series.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                className="inline-flex items-center rounded-md border border-amber-400/35 bg-[#0F1117] p-1 text-xs font-semibold"
+                role="group"
+                aria-label="Catalog Language Highlight"
+              >
+                {(
+                  [
+                    { id: 'all', label: 'English | Español' },
+                    { id: 'en', label: 'English' },
+                    { id: 'es', label: 'Español' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setCatalogLang(tab.id)}
+                    aria-pressed={catalogLang === tab.id}
+                    className={`rounded px-2.5 py-1 transition-colors cursor-pointer whitespace-nowrap ${
+                      catalogLang === tab.id
+                        ? 'bg-amber-400 text-zinc-950 font-bold'
+                        : 'text-zinc-300 hover:text-amber-200'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
+          {/* Bilingual Edición en Español Highlight Bar — La Marca Firme */}
+          {catalogLang !== 'en' && (
+            <div className="mt-6 rounded-lg border border-amber-400/40 bg-gradient-to-r from-[#1A120A] via-[#131218] to-[#0E1118] p-4 shadow-[inset_0_1px_0_rgba(253,230,138,0.16)] sm:p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold tracking-wider text-amber-300 uppercase">
+                    <span>English | Español · Bilingual Catalog Spotlight</span>
+                    <span aria-hidden="true" className="text-zinc-600">·</span>
+                    <span className="text-emerald-300">La Marca Firme</span>
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-200">
+                    Read the official Spanish editions{' '}
+                    <strong className="font-semibold text-amber-200">
+                      Inquebrantable, Sin Corona
+                    </strong>{' '}
+                    (Libro 1 · Live in Kindle, Paperback &amp; Hardcover) and{' '}
+                    <strong className="font-semibold text-amber-200">Rompocadenas</strong> (Libro 2)
+                    alongside our flagship English titles <em>Unbroken, Uncrowned</em>,{' '}
+                    <em>The Living Arch</em>, and <em>Hey Clanker?</em>.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('fiction', 'trans-es-1')}
+                    className="forge-cta inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-amber-400 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300 cursor-pointer"
+                  >
+                    <span>Explore Inquebrantable, Sin Corona</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <a
+                    href="https://www.amazon.com/dp/B0HKHH7FRB"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20"
+                  >
+                    <span>Amazon ES</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Prominent Full-Width Newest Release Promo Ad: Clanker Book 3 */}
+          {catalogLang !== 'es' && (
           <article className="mt-8 overflow-hidden rounded-lg border-2 border-yellow-300/45 bg-gradient-to-br from-[#1D1B13] via-[#15161C] to-[#101218] shadow-[0_16px_44px_rgba(0,0,0,0.55)]">
             <div className="grid grid-cols-1 items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
               {/* Large Uncropped Official Book Cover on Lit 3D Pedestal */}
@@ -438,8 +510,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               </div>
             </div>
           </article>
+          )}
 
           {/* Supporting Current Launches */}
+          {catalogLang !== 'es' && (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {FEATURED_SPOTLIGHTS.filter((item) => item.id !== 'spot-acorns').map((item) => (
               <article
@@ -491,6 +565,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               </article>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -716,6 +791,54 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Below-the-Fold Obsidian & Kintsugi-Gold Cross-Realm World Bridge */}
+      <section className="border-t border-amber-400/20 bg-gradient-to-b from-[#0A0B10] via-[#100E0C] to-[#08090C] py-10">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-5 rounded-lg border border-amber-400/35 bg-[#0D0E14]/95 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(253,230,138,0.16)] lg:flex-row lg:items-center lg:justify-between sm:p-6">
+            <div>
+              <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-amber-300 uppercase">
+                Unbroken Press 4-Site Network · Books, Classroom Tools &amp; Interactive Realms
+              </p>
+              <h3 className="mt-1 font-display text-lg font-semibold text-white sm:text-xl">
+                Carry Your Sanctum Shards Across All Three Companion Worlds
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                Forged in Room C105 by <strong className="text-zinc-200">C.J. Green &amp; Sandra Green</strong> — explore our English &amp; Español books (<em>Unbroken, Uncrowned</em>, <em>Inquebrantable, Sin Corona</em>, <em>Rompocadenas</em>, <em>Hey Clanker?</em>, and Arizona Science Flip-Books) or jump straight into the live browser games.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <a
+                href="https://brainsblaster.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/40 bg-sky-500/10 px-3.5 py-2 text-xs font-bold text-sky-200 transition-colors hover:border-sky-300 hover:bg-sky-500/20"
+              >
+                <span>BrainsBlaster.com</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://evocrush.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-200 transition-colors hover:border-emerald-300 hover:bg-emerald-500/20"
+              >
+                <span>EvoCrush.com</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://living-arch.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200 transition-colors hover:border-amber-300 hover:bg-amber-500/25"
+              >
+                <span>Living-Arch.com</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
