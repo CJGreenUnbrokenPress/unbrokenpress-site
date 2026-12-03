@@ -520,6 +520,82 @@ export interface SanctumRecordedClaim {
   mode: 'live-ledger' | 'sandbox-preview';
 }
 
+export type SanctumFortuneKind =
+  | 'brainsblaster'
+  | 'evocrush'
+  | 'livingarch'
+  | 'forge-ready'
+  | 'golden-master';
+
+export interface SanctumFortuneRecord {
+  kind: SanctumFortuneKind;
+  missingCodes: string[];
+  dispensedAt: string;
+  slipNumber: number;
+}
+
+export interface SanctumFortuneState {
+  dropsCount: number;
+  lastFortune: SanctumFortuneRecord | null;
+  goldenAcornSeal: boolean;
+  goldenSealEarnedAt: string | null;
+}
+
+export const DEFAULT_SANCTUM_FORTUNE_STATE: SanctumFortuneState = {
+  dropsCount: 0,
+  lastFortune: null,
+  goldenAcornSeal: false,
+  goldenSealEarnedAt: null,
+};
+
+const VALID_FORTUNE_KINDS: readonly SanctumFortuneKind[] = [
+  'brainsblaster',
+  'evocrush',
+  'livingarch',
+  'forge-ready',
+  'golden-master',
+];
+
+function sanitizeFortuneState(raw: unknown): SanctumFortuneState {
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_SANCTUM_FORTUNE_STATE };
+  const obj = raw as Partial<SanctumFortuneState>;
+  const dropsCount =
+    typeof obj.dropsCount === 'number' && Number.isFinite(obj.dropsCount) && obj.dropsCount >= 0
+      ? Math.floor(obj.dropsCount)
+      : 0;
+
+  let lastFortune: SanctumFortuneRecord | null = null;
+  if (obj.lastFortune && typeof obj.lastFortune === 'object') {
+    const lf = obj.lastFortune as Partial<SanctumFortuneRecord>;
+    if (lf.kind && VALID_FORTUNE_KINDS.includes(lf.kind)) {
+      lastFortune = {
+        kind: lf.kind,
+        missingCodes: Array.isArray(lf.missingCodes)
+          ? lf.missingCodes.filter((c): c is string => typeof c === 'string').slice(0, 9)
+          : [],
+        dispensedAt:
+          typeof lf.dispensedAt === 'string' && lf.dispensedAt
+            ? lf.dispensedAt
+            : new Date().toISOString(),
+        slipNumber:
+          typeof lf.slipNumber === 'number' && Number.isFinite(lf.slipNumber) && lf.slipNumber > 0
+            ? Math.floor(lf.slipNumber)
+            : Math.max(1, dropsCount),
+      };
+    }
+  }
+
+  return {
+    dropsCount,
+    lastFortune,
+    goldenAcornSeal: Boolean(obj.goldenAcornSeal),
+    goldenSealEarnedAt:
+      typeof obj.goldenSealEarnedAt === 'string' && obj.goldenSealEarnedAt
+        ? obj.goldenSealEarnedAt
+        : null,
+  };
+}
+
 export interface SanctumPersistedState {
   seals: SanctumSealState;
   heartShards: SanctumHeartShardsState;
@@ -531,6 +607,7 @@ export interface SanctumPersistedState {
   canonName: string;
   claimedByProof: Record<string, SanctumRecordedClaim>;
   sandboxStockOverrides: Record<string, number>;
+  fortuneState: SanctumFortuneState;
 }
 
 const DEFAULT_PERSISTED_STATE: SanctumPersistedState = {
@@ -544,6 +621,7 @@ const DEFAULT_PERSISTED_STATE: SanctumPersistedState = {
   canonName: '',
   claimedByProof: {},
   sandboxStockOverrides: {},
+  fortuneState: { ...DEFAULT_SANCTUM_FORTUNE_STATE },
 };
 
 export function normalizeSanctumInput(value: string): string {
@@ -643,6 +721,7 @@ export function loadSanctumState(): SanctumPersistedState {
           parsed.sandboxStockOverrides && typeof parsed.sandboxStockOverrides === 'object'
             ? parsed.sandboxStockOverrides
             : {},
+        fortuneState: sanitizeFortuneState(parsed.fortuneState),
       });
     }
 

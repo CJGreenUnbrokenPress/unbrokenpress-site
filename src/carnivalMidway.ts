@@ -41,7 +41,7 @@ declare global {
   interface Window {
     __UNBROKEN_CARNIVAL_MIDWAY__?: boolean;
     openCarnivalMidway?: (startBooth?: number, from?: string) => void;
-    openBrassSeerWaystation?: () => void;
+    openSanctumFortuneSeer?: () => void;
     webkitAudioContext?: typeof AudioContext;
   }
 }
@@ -253,7 +253,7 @@ declare global {
       doors: [
         { type: 'booth', target: 3, style: 'shaft', name: 'Left Passage: Soda-Bottle Ring Toss' },
         { type: 'booth', target: 5, style: 'rift', name: 'Center Passage: Lead Milk-Bottle Stack' },
-        { type: 'parlor', style: 'shaft', name: 'Right Passage: Zorvak’s Fortune Parlor' },
+        { type: 'parlor', style: 'shaft', name: 'Right Passage: Kintsugi Barn-Midway Seer (#sanctum)' },
       ],
     },
     3: {
@@ -295,7 +295,7 @@ declare global {
       doors: [
         { type: 'booth', target: 5, style: 'shaft', name: 'Left Passage: Lead Milk-Bottle Stack' },
         { type: 'booth', target: 1, style: 'rift', name: 'Center Passage: Blunt-Tip Balloon Bust' },
-        { type: 'parlor', style: 'rift', name: 'Right Passage: Zorvak’s Fortune Parlor' },
+        { type: 'parlor', style: 'rift', name: 'Right Passage: Kintsugi Barn-Midway Seer (#sanctum)' },
       ],
     },
     5: {
@@ -487,7 +487,7 @@ declare global {
           <h2 class="up-midway-h2" id="upMidwayTitle"></h2>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="up-midway-exitbtn" id="upToParlorBtn">🔮 Zorvak’s Parlor</button>
+          <button type="button" class="up-midway-exitbtn" id="upToParlorBtn">Barn-Midway Seer (#sanctum)</button>
           <button type="button" class="up-midway-exitbtn" id="upMidwayClose">← Leave Midway</button>
         </div>
       </div>
@@ -726,9 +726,9 @@ declare global {
         btn.className = `up-maze-door ${d.style}`;
         btn.innerHTML = `<span class="up-maze-door-tag">${slotNames[idx]} • Maze Tunnel</span><span class="up-maze-door-name">${d.name} →</span>`;
         btn.addEventListener('click', () => {
-          if (d.type === 'parlor' && window.openBrassSeerWaystation) {
+          if (d.type === 'parlor') {
             closeMidway();
-            window.openBrassSeerWaystation();
+            openCanonicalSeer();
           } else {
             renderBooth(d.target || 1, booth.title);
           }
@@ -798,10 +798,19 @@ declare global {
     document.body.style.overflow = '';
   }
 
+  function openCanonicalSeer(): void {
+    if (window.openSanctumFortuneSeer) {
+      window.openSanctumFortuneSeer();
+    } else {
+      window.dispatchEvent(new CustomEvent('unbroken:openSanctumSeer'));
+      window.location.hash = '#sanctum';
+    }
+  }
+
   modal.querySelector('#upMidwayClose')?.addEventListener('click', closeMidway);
   modal.querySelector('#upToParlorBtn')?.addEventListener('click', () => {
     closeMidway();
-    if (window.openBrassSeerWaystation) window.openBrassSeerWaystation();
+    openCanonicalSeer();
   });
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeMidway();

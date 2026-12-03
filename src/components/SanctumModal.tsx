@@ -29,6 +29,7 @@ import {
 import {
   BrainShardSlotId,
   computeGrandVaultProof,
+  DEFAULT_SANCTUM_FORTUNE_STATE,
   fetchLiveSanctumInventory,
   HandShardSlotId,
   HeartShardSlotId,
@@ -43,6 +44,7 @@ import {
   SanctumClaimResult,
   SanctumEngineId,
   SanctumFilterId,
+  SanctumFortuneState,
   SanctumHandShardsState,
   SanctumHeartShardsState,
   SanctumLang,
@@ -57,6 +59,7 @@ import {
 } from '../data/sanctumData';
 import { SanctumMusicBoxEngine } from '../utils/sanctumAudio';
 import { SanctumCrtTv } from './SanctumCrtTv';
+import { GoldenAcornSeerSealBadge, SanctumFortuneSeer } from './SanctumFortuneSeer';
 import { HeartForgeDrawer } from './HeartForgeDrawer';
 import { HeartScrollReward } from './HeartScrollReward';
 import { HandForgeDrawer } from './HandForgeDrawer';
@@ -78,6 +81,7 @@ import {
 interface SanctumModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialExpandSeer?: boolean;
 }
 
 const FILTER_ORDER: SanctumFilterId[] = [
@@ -168,7 +172,11 @@ function readVerifyProofFromHash(): string | null {
   return /^[A-F0-9]{8,24}$/.test(raw) ? raw : null;
 }
 
-export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) => {
+export const SanctumModal: React.FC<SanctumModalProps> = ({
+  isOpen,
+  onClose,
+  initialExpandSeer = false,
+}) => {
   const [lang, setLang] = useState<SanctumLang>('en');
   const [calmLights, setCalmLights] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -176,6 +184,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
   });
   const [audioEnabled, setAudioEnabled] = useState<boolean>(false);
   const [audioExplicitlyMuted, setAudioExplicitlyMuted] = useState<boolean>(false);
+  const [seerExpanded, setSeerExpanded] = useState<boolean>(initialExpandSeer);
 
   const [persisted, setPersisted] = useState<SanctumPersistedState>(() =>
     typeof window === 'undefined'
@@ -190,6 +199,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           canonName: '',
           claimedByProof: {},
           sandboxStockOverrides: {},
+          fortuneState: { ...DEFAULT_SANCTUM_FORTUNE_STATE },
         }
       : loadSanctumState()
   );
@@ -257,6 +267,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     canonName,
     claimedByProof,
     sandboxStockOverrides,
+    fortuneState,
   } = persisted;
 
   const isLiveLedgerMode = Boolean(SANCTUM_LEDGER_URL);
@@ -297,6 +308,17 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
       window.removeEventListener('storage', syncFromStorage);
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && initialExpandSeer) {
+      setSeerExpanded(true);
+      window.setTimeout(() => {
+        document
+          .getElementById('sanctum-barn-midway-seer')
+          ?.scrollIntoView({ behavior: calmLights ? 'auto' : 'smooth', block: 'center' });
+      }, 120);
+    }
+  }, [calmLights, initialExpandSeer, isOpen]);
 
   const triggerHeartFusionCelebration = useCallback(() => {
     if (!calmLights) {
@@ -568,6 +590,32 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
     }
     audioEngineRef.current.playRubberDuckSqueak();
   }, [audioExplicitlyMuted]);
+
+  const handleSeerAcornDropSound = useCallback(() => {
+    if (audioExplicitlyMuted) return;
+    if (!audioEngineRef.current) {
+      audioEngineRef.current = new SanctumMusicBoxEngine();
+    }
+    audioEngineRef.current.playSeerAcornDrop();
+  }, [audioExplicitlyMuted]);
+
+  const handleSeerGoldenChimeSound = useCallback(() => {
+    if (audioExplicitlyMuted) return;
+    if (!audioEngineRef.current) {
+      audioEngineRef.current = new SanctumMusicBoxEngine();
+    }
+    audioEngineRef.current.playSeerGoldenChime();
+  }, [audioExplicitlyMuted]);
+
+  const handleUpdateFortuneState = useCallback(
+    (nextFortuneState: SanctumFortuneState) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        fortuneState: nextFortuneState,
+      }));
+    },
+    [updatePersisted]
+  );
 
   const handleHeartShardValidChange = useCallback(
     (slotId: HeartShardSlotId, normalizedShard: string) => {
@@ -1263,6 +1311,14 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                     ? 'Sandbox / Preview Verification Mode'
                     : 'Modo Sandbox / Vista Previa de Verificación'}
               </span>
+              {fortuneState.goldenAcornSeal && (
+                <>
+                  <span aria-hidden="true" className="text-zinc-600">
+                    |
+                  </span>
+                  <GoldenAcornSeerSealBadge lang={lang} compact />
+                </>
+              )}
             </div>
 
             {/* Scanned Trophy QR Code Archival Verification Notice */}
@@ -1709,6 +1765,22 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
           </div>
         </section>
 
+        {/* THE KINTSUGI BARN-MIDWAY SEER — SINGLE CANONICAL STATE-CONNECTED FORTUNE CABINET */}
+        <SanctumFortuneSeer
+          lang={lang}
+          calmLights={calmLights}
+          seals={seals}
+          heartShards={heartShards}
+          handShards={handShards}
+          brainShards={brainShards}
+          fortuneState={fortuneState}
+          isExpanded={seerExpanded}
+          onToggleExpanded={() => setSeerExpanded((prev) => !prev)}
+          onUpdateFortuneState={handleUpdateFortuneState}
+          onAcornDropSound={handleSeerAcornDropSound}
+          onGoldenChimeSound={handleSeerGoldenChimeSound}
+        />
+
         {/* SUB-VAULT I, II & III MILESTONE REWARD SCROLLS */}
         {seals.heart && (
           <HeartScrollReward lang={lang} masterHeartKey={masterHeartKey} />
@@ -2023,10 +2095,15 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({ isOpen, onClose }) =
                   <Award className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-amber-300 uppercase">
-                    <SanctumTrophyMiniIcon className="h-3.5 w-3.5" />
-                    <span>{copy.prestigeBadge}</span>
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-amber-300 uppercase">
+                      <SanctumTrophyMiniIcon className="h-3.5 w-3.5" />
+                      <span>{copy.prestigeBadge}</span>
+                    </p>
+                    {fortuneState.goldenAcornSeal && (
+                      <GoldenAcornSeerSealBadge lang={lang} compact />
+                    )}
+                  </div>
                   <h3 className="font-display text-xl font-semibold text-white">
                     {copy.prestigeHeading}
                   </h3>

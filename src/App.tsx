@@ -233,7 +233,20 @@ function resolveRouteString(
 
 function isSanctumHash(rawHash: string): boolean {
   const normalized = rawHash.trim().toLowerCase().split('?')[0];
-  return normalized === '#sanctum' || normalized === '#three-engines';
+  return (
+    normalized === '#sanctum' ||
+    normalized === '#three-engines' ||
+    normalized === '#waystation'
+  );
+}
+
+function isWaystationSeerLocation(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.get('room') === 'waystation' ||
+    window.location.hash.trim().toLowerCase().split('?')[0] === '#waystation'
+  );
 }
 
 function parseLocationState(): ParsedRouteState {
@@ -329,7 +342,12 @@ export default function App() {
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
   const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
   const [sanctumOpen, setSanctumOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? isSanctumHash(window.location.hash) : false
+    typeof window !== 'undefined'
+      ? isSanctumHash(window.location.hash) || isWaystationSeerLocation()
+      : false
+  );
+  const [sanctumExpandSeer, setSanctumExpandSeer] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? isWaystationSeerLocation() : false
   );
   const [colorMode, setColorMode] = useState<ColorMode>(() => {
     if (initialRoute.view === 'learning') {
@@ -350,8 +368,21 @@ export default function App() {
     }
   }, []);
 
+  const openSanctumToSeer = useCallback(() => {
+    setSanctumOpen(true);
+    setSanctumExpandSeer(true);
+    if (!isSanctumHash(window.location.hash)) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}#sanctum`
+      );
+    }
+  }, []);
+
   const closeSanctum = useCallback(() => {
     setSanctumOpen(false);
+    setSanctumExpandSeer(false);
     if (isSanctumHash(window.location.hash)) {
       window.history.replaceState(
         null,
@@ -360,6 +391,15 @@ export default function App() {
       );
     }
   }, []);
+
+  useEffect(() => {
+    window.addEventListener('unbroken:openSanctumSeer', openSanctumToSeer);
+    (window as unknown as { openSanctumFortuneSeer?: () => void }).openSanctumFortuneSeer =
+      openSanctumToSeer;
+    return () => {
+      window.removeEventListener('unbroken:openSanctumSeer', openSanctumToSeer);
+    };
+  }, [openSanctumToSeer]);
 
   const isNativeLightView = activeView === 'learning';
   const isLightTheme =
@@ -423,11 +463,13 @@ export default function App() {
   // Keep browser history (Back/Forward) and legacy hash links synchronized with active view
   useEffect(() => {
     const handleLocationChange = () => {
-      if (isSanctumHash(window.location.hash)) {
+      if (isSanctumHash(window.location.hash) || isWaystationSeerLocation()) {
         setSanctumOpen(true);
+        if (isWaystationSeerLocation()) setSanctumExpandSeer(true);
         return;
       }
       setSanctumOpen(false);
+      setSanctumExpandSeer(false);
       if (handleDirectHuntKey()) return;
       const parsed = parseLocationState();
       if (parsed.fromLegacyHash) {
@@ -705,7 +747,11 @@ export default function App() {
         active={colorMode === 'christmas'}
         onExitChristmas={() => handleChangeColorMode('dark')}
       />
-      <SanctumModal isOpen={sanctumOpen} onClose={closeSanctum} />
+      <SanctumModal
+        isOpen={sanctumOpen}
+        onClose={closeSanctum}
+        initialExpandSeer={sanctumExpandSeer}
+      />
     </div>
   );
 }

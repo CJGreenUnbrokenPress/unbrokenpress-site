@@ -596,6 +596,119 @@ export class SanctumMusicBoxEngine {
     overtone.stop(now + 0.175);
   }
 
+  public playSeerAcornDrop(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.01;
+
+    // 1. Warm brass token clink into coin chute (two soft metallic partials)
+    [1318.5, 1975.5].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      const onset = now + idx * 0.045;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, onset);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.03, onset + 0.14);
+      env.gain.setValueAtTime(0.0001, onset);
+      env.gain.linearRampToValueAtTime(idx === 0 ? 0.095 : 0.075, onset + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, onset + 0.22);
+      osc.connect(env);
+      env.connect(ctx.destination);
+      osc.start(onset);
+      osc.stop(onset + 0.24);
+    });
+
+    // 2. Gentle clockwork brass escapement ticks (3 soft wooden/brass clicks)
+    [0.14, 0.25, 0.36].forEach((delay) => {
+      const tickOsc = ctx.createOscillator();
+      const tickEnv = ctx.createGain();
+      tickOsc.type = 'triangle';
+      tickOsc.frequency.setValueAtTime(240, now + delay);
+      tickOsc.frequency.exponentialRampToValueAtTime(95, now + delay + 0.032);
+      tickEnv.gain.setValueAtTime(0.0001, now + delay);
+      tickEnv.gain.linearRampToValueAtTime(0.07, now + delay + 0.004);
+      tickEnv.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.04);
+      tickOsc.connect(tickEnv);
+      tickEnv.connect(ctx.destination);
+      tickOsc.start(now + delay);
+      tickOsc.stop(now + delay + 0.045);
+    });
+  }
+
+  public playSeerGoldenChime(): void {
+    if (typeof window === 'undefined') return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime + 0.02;
+
+    // Gentle 24k Kintsugi golden harmonic celesta chime (D4 -> A4 -> D5 -> F#5 -> A5 -> D6)
+    const notes = [293.66, 440.0, 587.33, 739.99, 880.0, 1174.66];
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.2, now + 0.08);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(2900, now);
+    lowpass.frequency.exponentialRampToValueAtTime(1150, now + 3.0);
+
+    master.connect(lowpass);
+    lowpass.connect(ctx.destination);
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const env = ctx.createGain();
+      const onset = now + idx * 0.085;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, onset);
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(freq * 2, onset);
+
+      env.gain.setValueAtTime(0.0001, onset);
+      env.gain.linearRampToValueAtTime(idx < 2 ? 0.16 : 0.12, onset + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, onset + 2.4);
+
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.setValueAtTime(0.14, onset);
+
+      osc.connect(env);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(env);
+      env.connect(master);
+
+      osc.start(onset);
+      overtone.start(onset);
+      osc.stop(onset + 2.55);
+      overtone.stop(onset + 2.55);
+    });
+  }
+
   public dispose(): void {
     this.stop();
     if (this.ctx && this.ctx.state !== 'closed') {
