@@ -966,8 +966,9 @@ export const SanctumFortuneSeer: React.FC<SanctumFortuneSeerProps> = ({
   return (
     <section
       id="sanctum-barn-midway-seer"
+      tabIndex={-1}
       aria-labelledby="sanctum-seer-heading"
-      className="mt-6 print:hidden"
+      className="mt-6 focus:outline-none print:hidden"
     >
       <div
         className={`overflow-hidden rounded-lg border transition-colors ${
@@ -1116,6 +1117,7 @@ export const SanctumFortuneSeer: React.FC<SanctumFortuneSeerProps> = ({
                 {/* Clickable Brass Coin Slot Apron */}
                 <div className="mt-3 flex flex-col items-center gap-2 rounded-lg border border-amber-500/30 bg-gradient-to-b from-[#1a130c] to-[#100b07] px-3 py-3">
                   <button
+                    id="sanctum-seer-drop-btn"
                     type="button"
                     onClick={handleDropAcornToken}
                     disabled={isDispensing}

@@ -310,14 +310,42 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen && initialExpandSeer) {
+    let focusTimerId: number | null = null;
+    const focusCanonicalSeer = () => {
       setSeerExpanded(true);
-      window.setTimeout(() => {
-        document
-          .getElementById('sanctum-barn-midway-seer')
-          ?.scrollIntoView({ behavior: calmLights ? 'auto' : 'smooth', block: 'center' });
-      }, 120);
+      if (focusTimerId !== null) {
+        window.clearTimeout(focusTimerId);
+      }
+      focusTimerId = window.setTimeout(() => {
+        focusTimerId = null;
+        const sectionEl = document.getElementById('sanctum-barn-midway-seer');
+        sectionEl?.scrollIntoView({
+          behavior: calmLights ? 'auto' : 'smooth',
+          block: 'center',
+        });
+        const focusTarget =
+          (document.getElementById('sanctum-seer-drop-btn') as HTMLElement | null) ||
+          sectionEl;
+        focusTarget?.focus({ preventScroll: true });
+      }, 140);
+    };
+
+    if (isOpen && initialExpandSeer) {
+      focusCanonicalSeer();
     }
+
+    const onOpenSeerEvent = () => {
+      if (isOpen) {
+        focusCanonicalSeer();
+      }
+    };
+    window.addEventListener('unbroken:openSanctumSeer', onOpenSeerEvent);
+    return () => {
+      if (focusTimerId !== null) {
+        window.clearTimeout(focusTimerId);
+      }
+      window.removeEventListener('unbroken:openSanctumSeer', onOpenSeerEvent);
+    };
   }, [calmLights, initialExpandSeer, isOpen]);
 
   const triggerHeartFusionCelebration = useCallback(() => {
