@@ -111,7 +111,7 @@ export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
   },
   {
     id: 'dc-sci-6-azsci',
-    title: '6th Grade Science 8.5"x11" AZSci Prep 2-in-1 Flip-Book',
+    title: '6th Grade Science 8.5"×11" AzSCI Prep 2-in-1 Flip-Book',
     category: 'flip-books',
     gradeBand: 'Grade 6 · 8.5" × 11" Workbook',
     isbn: '979-8-953160-48-3',
@@ -177,6 +177,7 @@ export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
     isbn: '979-8-953160-02-5',
     hardcoverIsbn: '979-8-953160-03-2',
     copyTitleEnabled: true,
+    statusNote: 'Print Paperback ASIN: B0HKGK33L7 (Kindle: B0HKGK33JF)',
     amazonUrl: 'https://www.amazon.com/dp/B0HKGK33L7',
   },
   {

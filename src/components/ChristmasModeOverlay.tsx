@@ -413,13 +413,13 @@ export const ChristmasModeOverlay: React.FC<ChristmasModeOverlayProps> = ({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[45]"
+        className="pointer-events-none fixed inset-0 z-[38]"
       />
 
       {/* Compact Holiday Hearth & Snow Flurry HUD */}
       <div
         data-christmas-hud="true"
-        className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 rounded-full border border-red-400/50 bg-[#081A12]/95 px-2.5 py-1.5 text-xs text-amber-50 shadow-[0_12px_32px_rgba(0,0,0,0.65),0_0_20px_rgba(245,196,81,0.16)] backdrop-blur-md sm:bottom-5 sm:right-5"
+        className="fixed bottom-4 right-4 z-[44] flex items-center gap-1.5 rounded-full border border-red-400/50 bg-[#081A12]/95 px-2.5 py-1.5 text-xs text-amber-50 shadow-[0_12px_32px_rgba(0,0,0,0.65),0_0_20px_rgba(245,196,81,0.16)] backdrop-blur-md transition-all duration-200 sm:bottom-5 sm:right-5"
       >
         <span className="inline-flex items-center gap-1.5 pl-1 font-mono text-[11px] font-semibold text-amber-200">
           <Snowflake className="h-3.5 w-3.5 text-sky-200" aria-hidden="true" />

@@ -194,24 +194,55 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   compact = false,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = React.useRef<HTMLImageElement | null>(null);
   const style = VARIANT_STYLES[variant];
   const showImage = Boolean(imageUrl) && !imgFailed;
   const hideOverlayText =
     isFinishedCover || (typeof imageUrl === 'string' && /^https?:\/\//i.test(imageUrl));
 
+  React.useEffect(() => {
+    setImgFailed(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [imageUrl]);
+
   if (showImage) {
     return (
       <div
-        className={`relative w-full ${aspectClass} overflow-hidden rounded-sm border ${style.border} bg-[#0D0F14] select-none`}
+        className={`relative w-full ${aspectClass} overflow-hidden rounded-sm border ${style.border} bg-gradient-to-br ${style.bg} select-none`}
       >
+        {!imgLoaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 flex flex-col justify-between p-4 animate-pulse"
+          >
+            <span className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${style.accent} opacity-80`}>
+              {kicker}
+            </span>
+            <div>
+              <p className={`font-display text-sm font-semibold leading-snug ${style.text} opacity-85`}>
+                {title}
+              </p>
+              <p className={`mt-1 text-[11px] ${style.muted} opacity-70`}>{author}</p>
+            </div>
+          </div>
+        )}
         <img
+          ref={imgRef}
           src={imageUrl}
           alt={title}
+          loading="eager"
+          decoding="async"
           referrerPolicy="no-referrer"
+          onLoad={() => setImgLoaded(true)}
           onError={() => setImgFailed(true)}
-          className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.02] ${
+          className={`relative z-10 h-full w-full transition-all duration-300 group-hover:scale-[1.02] ${
             hideOverlayText ? 'object-contain' : 'object-cover'
-          }`}
+          } ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
         />
         {/* Subtle book spine groove */}
         <div

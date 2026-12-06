@@ -1934,9 +1934,9 @@ export const SanctumCrtTv: React.FC<SanctumCrtTvProps> = ({
           </div>
         </div>
 
-        {/* Micro Easter Egg #2: Realistic CRT TV Icon + Engraved Brass Maker's Tag */}
-        <div className="relative mt-2 flex items-center justify-between gap-1.5 border-t border-amber-500/20 pt-1.5">
-          <div className="flex min-w-0 items-center gap-1.5">
+        {/* Micro Easter Egg #2: Realistic CRT TV Icon + Engraved Brass Maker's Tag stacked cleanly above channel title */}
+        <div className="relative mt-2 flex flex-col gap-1 border-t border-amber-500/20 pt-1.5">
+          <div className="flex items-center gap-1.5">
             <SanctumCrtTvIcon size={17} />
             <button
               type="button"
@@ -1952,7 +1952,10 @@ export const SanctumCrtTv: React.FC<SanctumCrtTvProps> = ({
             </button>
           </div>
 
-          <span className="truncate font-mono text-[8px] text-zinc-400" title={channelTitle}>
+          <span
+            className="font-mono text-[9px] leading-snug text-zinc-300 break-words"
+            title={channelTitle}
+          >
             {channelTitle}
           </span>
 
@@ -1960,7 +1963,7 @@ export const SanctumCrtTv: React.FC<SanctumCrtTvProps> = ({
           {makerTipOpen && (
             <div
               role="tooltip"
-              className="pointer-events-none absolute right-0 bottom-7 z-30 w-[244px] rounded border border-amber-400/50 bg-[#110f0c]/96 px-2.5 py-1.5 text-[10px] leading-snug text-amber-100 shadow-[0_10px_24px_rgba(0,0,0,0.85)]"
+              className="pointer-events-none absolute right-0 bottom-10 z-30 w-[244px] rounded border border-amber-400/50 bg-[#110f0c]/96 px-2.5 py-1.5 text-[10px] leading-snug text-amber-100 shadow-[0_10px_24px_rgba(0,0,0,0.85)]"
             >
               {copy.makerQuip}
             </div>

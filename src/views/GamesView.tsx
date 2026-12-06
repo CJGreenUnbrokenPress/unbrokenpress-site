@@ -402,33 +402,39 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate 
                 <div
                   className={`relative aspect-[21/9] w-full overflow-hidden border-b border-white/10 bg-gradient-to-br ${game.accentGradient}`}
                 >
-                  {!showFallback ? (
+                  {/* Persistent themed artwork backdrop while high-res banner decodes (or if fallback triggers) */}
+                  <div
+                    aria-hidden={!showFallback}
+                    className="absolute inset-0 flex h-full w-full flex-col items-center justify-center p-6 text-center"
+                  >
+                    <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-white/15 bg-black/35 backdrop-blur-sm sm:h-20 sm:w-20">
+                      <FallbackIcon
+                        className={`h-8 w-8 sm:h-10 sm:w-10 ${accentText}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-4 font-display text-2xl font-bold text-white sm:text-4xl">
+                      {game.title}
+                    </p>
+                    <p className={`mt-1 text-xs font-semibold uppercase tracking-widest ${accentText}`}>
+                      {game.domainLabel} · {game.category}
+                    </p>
+                  </div>
+
+                  {!showFallback && (
                     <img
                       src={game.bannerUrl}
                       alt={`${game.title} — ${game.subtitle}`}
+                      loading="eager"
+                      decoding="async"
                       onError={() =>
                         setFailedBanners((prev) => ({ ...prev, [game.id]: true }))
                       }
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      className="relative z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-white/15 bg-black/35 backdrop-blur-sm sm:h-20 sm:w-20">
-                        <FallbackIcon
-                          className={`h-8 w-8 sm:h-10 sm:w-10 ${accentText}`}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="mt-4 font-display text-2xl font-bold text-white sm:text-4xl">
-                        {game.title}
-                      </p>
-                      <p className={`mt-1 text-xs font-semibold uppercase tracking-widest ${accentText}`}>
-                        {game.domainLabel} · {game.category}
-                      </p>
-                    </div>
                   )}
 
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#12151E]/85 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#12151E]/85 to-transparent" />
 
                   {cookiesEnabled && (
                     <button
@@ -440,7 +446,7 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate 
                           ? `Remove ${game.title} from pinned favorites`
                           : `Pin ${game.title} to favorites`
                       }
-                      className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm transition-colors cursor-pointer sm:left-4 sm:top-4 ${
+                      className={`absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm transition-colors cursor-pointer sm:left-4 sm:top-4 ${
                         isFavorite
                           ? 'border-amber-400/70 bg-amber-500/90 text-zinc-950'
                           : 'border-white/20 bg-black/65 text-zinc-200 hover:border-amber-400/60 hover:text-amber-200'
@@ -454,7 +460,7 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate 
                     </button>
                   )}
 
-                  <div className="absolute right-3 top-3 rounded-md border border-white/15 bg-black/70 px-3 py-1 font-mono text-[11px] font-medium text-zinc-100 backdrop-blur-sm sm:right-4 sm:top-4">
+                  <div className="absolute right-3 top-3 z-20 rounded-md border border-white/15 bg-black/70 px-3 py-1 font-mono text-[11px] font-medium text-zinc-100 backdrop-blur-sm sm:right-4 sm:top-4">
                     {game.domainLabel}
                   </div>
                 </div>

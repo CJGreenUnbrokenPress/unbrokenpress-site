@@ -68,16 +68,29 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({
     window.setTimeout(() => setClearedFeedback(false), 2500);
   };
 
+  const bannerVisible = consent === 'unset' && !modalOpen;
+
+  useEffect(() => {
+    if (bannerVisible) {
+      document.body.dataset.cookieBanner = 'open';
+    } else {
+      delete document.body.dataset.cookieBanner;
+    }
+    return () => {
+      delete document.body.dataset.cookieBanner;
+    };
+  }, [bannerVisible]);
+
   return (
     <>
       {/* Subtle First-Visit Functional Cookie Banner */}
-      {consent === 'unset' && !modalOpen && (
+      {bannerVisible && (
         <aside
           aria-label="Cookie notice"
-          className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pointer-events-none"
+          className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pointer-events-none lg:right-auto lg:max-w-[calc(100vw-320px)]"
         >
           <div
-            className={`pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 rounded-lg border px-4 py-3.5 shadow-2xl backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-5 ${
+            className={`pointer-events-auto flex max-w-3xl flex-col gap-3 rounded-lg border px-4 py-3.5 shadow-2xl backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-5 ${
               isLightTheme
                 ? 'border-slate-300 bg-white/95 text-slate-900'
                 : 'border-amber-500/35 bg-[#12151E]/95 text-zinc-100'

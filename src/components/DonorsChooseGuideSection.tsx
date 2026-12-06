@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
+  ChevronDown,
   ClipboardCopy,
   ExternalLink,
   ShieldCheck,
@@ -17,8 +18,11 @@ import {
   DONORS_CHOOSE_TEACHERS_URL,
 } from '../data/donorsChooseData';
 
+type DonorsChooseTabId = (typeof DONORS_CHOOSE_GROUPS)[number]['id'];
+
 interface DonorsChooseGuideSectionProps {
   onJumpToDirectQuote: () => void;
+  expandWalkthroughSignal?: number;
 }
 
 async function copyTextWithFallback(text: string): Promise<boolean> {
@@ -52,10 +56,19 @@ async function copyTextWithFallback(text: string): Promise<boolean> {
 
 export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> = ({
   onJumpToDirectQuote,
+  expandWalkthroughSignal = 0,
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const [activeDirectoryTab, setActiveDirectoryTab] = useState<DonorsChooseTabId>('flip-books');
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (expandWalkthroughSignal > 0) {
+      setWalkthroughOpen(true);
+    }
+  }, [expandWalkthroughSignal]);
 
   useEffect(() => {
     return () => {
@@ -140,60 +153,81 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
             </div>
           </div>
 
-          {/* B. Interactive 4-Step Teacher Walkthrough */}
-          <div className="mt-8 border-t border-[#C99E4C]/30 pt-8">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          {/* B. Collapsible 4-Step Teacher Walkthrough Accordion */}
+          <div className="mt-8 border-t border-[#C99E4C]/30 pt-6">
+            <button
+              type="button"
+              onClick={() => setWalkthroughOpen((prev) => !prev)}
+              aria-expanded={walkthroughOpen}
+              aria-controls="donorschoose-walkthrough-panel"
+              className="flex w-full items-center justify-between gap-4 rounded-md border border-[#C99E4C]/45 bg-white px-4 py-3.5 text-left shadow-xs transition-colors hover:border-[#0F1E3A]/45 hover:bg-[#FBF8F1] cursor-pointer sm:px-5"
+            >
               <div>
-                <p className="text-xs font-semibold tracking-wide text-[#047857]">
-                  Classroom Crowdfunding: DonorsChoose Guide
+                <p className="text-[11px] font-semibold tracking-wide text-[#047857] uppercase">
+                  Classroom Crowdfunding Guide · Takes under 15 minutes
                 </p>
-                <h3 className="mt-0.5 font-display text-xl font-semibold text-[#0F1E3A] sm:text-2xl">
-                  4-Step Teacher Walkthrough
+                <h3 className="mt-0.5 font-display text-lg font-semibold text-[#0F1E3A] sm:text-xl">
+                  4-Step DonorsChoose Walkthrough &amp; Screener Tips
                 </h3>
               </div>
-              <p className="text-xs text-slate-600">
-                Takes under 15 minutes for public &amp; charter school educators nationwide.
-              </p>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#0F1E3A] shrink-0">
+                <span>{walkthroughOpen ? 'Hide Steps' : 'Show 4 Steps'}</span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#047857] transition-transform duration-200 ${
+                    walkthroughOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+
+            <div
+              id="donorschoose-walkthrough-panel"
+              data-open={walkthroughOpen ? 'true' : 'false'}
+              aria-hidden={!walkthroughOpen}
+              className="disclosure-grid"
+            >
+              <div className="disclosure-inner">
+                <ol className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                  {DONORS_CHOOSE_STEPS.map((step) => (
+                    <li
+                      key={step.number}
+                      className="flex flex-col justify-between rounded-md border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-[#C99E4C]/70"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex h-7 w-9 items-center justify-center rounded-sm border border-[#C99E4C]/55 bg-[#0F1E3A] font-mono text-xs font-bold text-[#F5CF7A] tabular-nums">
+                            {step.number}
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-400">
+                            STEP {step.number} OF 04
+                          </span>
+                        </div>
+
+                        <h4 className="mt-3.5 font-display text-base font-semibold leading-snug text-[#0F1E3A]">
+                          {step.title}
+                        </h4>
+
+                        <p className="mt-2 text-xs leading-relaxed text-slate-700">{step.body}</p>
+                      </div>
+
+                      {step.tipText && (
+                        <div className="mt-4 rounded-sm border-l-2 border-[#C99E4C] bg-[#FBF8F1] px-3 py-2 text-[11px] leading-relaxed text-slate-700">
+                          <strong className="font-semibold text-[#8A5D12]">
+                            {step.tipLabel}:
+                          </strong>{' '}
+                          {step.tipText}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-
-            <ol className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {DONORS_CHOOSE_STEPS.map((step) => (
-                <li
-                  key={step.number}
-                  className="flex flex-col justify-between rounded-md border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-[#C99E4C]/70"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-7 w-9 items-center justify-center rounded-sm border border-[#C99E4C]/55 bg-[#0F1E3A] font-mono text-xs font-bold text-[#F5CF7A] tabular-nums">
-                        {step.number}
-                      </span>
-                      <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-400">
-                        STEP {step.number} OF 04
-                      </span>
-                    </div>
-
-                    <h4 className="mt-3.5 font-display text-base font-semibold leading-snug text-[#0F1E3A]">
-                      {step.title}
-                    </h4>
-
-                    <p className="mt-2 text-xs leading-relaxed text-slate-700">{step.body}</p>
-                  </div>
-
-                  {step.tipText && (
-                    <div className="mt-4 rounded-sm border-l-2 border-[#C99E4C] bg-[#FBF8F1] px-3 py-2 text-[11px] leading-relaxed text-slate-700">
-                      <strong className="font-semibold text-[#8A5D12]">
-                        {step.tipLabel}:
-                      </strong>{' '}
-                      {step.tipText}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
           </div>
 
-          {/* C. Interactive 1-Click Copy ASIN / ISBN Catalog Grid for Teachers */}
-          <div className="mt-10 border-t border-[#C99E4C]/30 pt-8">
+          {/* C. Interactive Tabbed 1-Click Copy ASIN / ISBN Catalog Directory for Teachers */}
+          <div className="mt-8 border-t border-[#C99E4C]/30 pt-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#047857]">
@@ -204,7 +238,7 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
                   Classroom-Ready Print Catalog for Amazon Business
                 </h3>
                 <p className="mt-1 text-xs text-slate-600">
-                  Copy an exact ASIN, ISBN, or book title below, then paste it into the Amazon
+                  Copy an exact Print ASIN, ISBN-13, or book title below, then paste it into the Amazon
                   Business search bar inside your DonorsChoose cart.
                 </p>
               </div>
@@ -223,23 +257,60 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
               </div>
             </div>
 
-            <div className="mt-6 space-y-7">
+            {/* 3 Horizontal Category Tabs */}
+            <div
+              role="tablist"
+              aria-label="DonorsChoose catalog categories"
+              className="mt-5 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3"
+            >
               {DONORS_CHOOSE_GROUPS.map((group) => {
-                const items = DONORS_CHOOSE_CATALOG.filter(
+                const count = DONORS_CHOOSE_CATALOG.filter(
                   (item) => item.category === group.id
-                );
-
+                ).length;
+                const active = activeDirectoryTab === group.id;
+                const shortLabel =
+                  group.id === 'flip-books'
+                    ? 'Science 2-in-1 Flip-Books'
+                    : group.id === 'stem-shelf'
+                      ? 'AI Literacy & STEM'
+                      : 'Bilingual Library Pair';
                 return (
-                  <div key={group.id}>
-                    <div className="flex flex-col gap-0.5 border-b border-slate-200 pb-2 sm:flex-row sm:items-baseline sm:justify-between">
-                      <h4 className="font-display text-base font-semibold text-[#0F1E3A]">
-                        {group.heading}
-                      </h4>
-                      <span className="text-xs text-slate-500">{group.subheading}</span>
-                    </div>
+                  <button
+                    key={group.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveDirectoryTab(group.id)}
+                    className={`rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                      active
+                        ? 'border-[#0F1E3A] bg-[#0F1E3A] text-white shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-[#0F1E3A]/40 hover:text-[#0F1E3A]'
+                    }`}
+                  >
+                    {shortLabel} ({count})
+                  </button>
+                );
+              })}
+            </div>
 
-                    <div className="mt-3.5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                      {items.map((item) => {
+            <div className="mt-5">
+              {DONORS_CHOOSE_GROUPS.filter((group) => group.id === activeDirectoryTab).map(
+                (group) => {
+                  const items = DONORS_CHOOSE_CATALOG.filter(
+                    (item) => item.category === group.id
+                  );
+
+                  return (
+                    <div key={group.id} role="tabpanel">
+                      <div className="flex flex-col gap-0.5 pb-2 sm:flex-row sm:items-baseline sm:justify-between">
+                        <h4 className="font-display text-base font-semibold text-[#0F1E3A]">
+                          {group.heading}
+                        </h4>
+                        <span className="text-xs text-slate-500">{group.subheading}</span>
+                      </div>
+
+                      <div className="mt-2.5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                        {items.map((item) => {
                         const asinKey = `${item.id}-asin`;
                         const isbnKey = `${item.id}-isbn`;
                         const hcIsbnKey = `${item.id}-hc-isbn`;
@@ -271,7 +342,7 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
                                   {item.asin && (
                                     <span>
                                       <strong className="font-semibold text-slate-800">
-                                        ASIN:
+                                        Print ASIN:
                                       </strong>{' '}
                                       {item.asin}
                                     </span>
@@ -300,7 +371,7 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
                               {item.asin && (
                                 <button
                                   type="button"
-                                  onClick={() => handleCopy(asinKey, item.asin!, 'ASIN')}
+                                  onClick={() => handleCopy(asinKey, item.asin!, 'Print ASIN')}
                                   className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                                     copiedKey === asinKey
                                       ? 'border-[#047857] bg-[#047857] text-white'
@@ -315,7 +386,7 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
                                   ) : (
                                     <>
                                       <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Copy ASIN</span>
+                                      <span>Copy Print ASIN</span>
                                     </>
                                   )}
                                 </button>
@@ -420,10 +491,11 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
                           </article>
                         );
                       })}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                }
+              )}
             </div>
           </div>
 

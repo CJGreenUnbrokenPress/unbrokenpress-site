@@ -273,9 +273,26 @@ declare global {
       50% { box-shadow: 0 0 18px rgba(253,224,71,0.9), inset 0 0 12px rgba(251,191,36,0.6); }
     }
     .up-satchel-wrap {
-      position: fixed; bottom: 68px; right: 16px; z-index: 9995;
+      position: fixed; bottom: 68px; right: 16px; z-index: 45;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      transition: opacity 0.2s ease, transform 0.2s ease, bottom 0.2s ease;
+    }
+    .up-satchel-wrap:has(.up-satchel-drawer.open) {
+      z-index: 65;
+    }
+    body[data-modal-open="true"] .up-satchel-wrap,
+    body[data-sanctum-open="true"] .up-satchel-wrap,
+    body:has([role="dialog"][aria-modal="true"]) .up-satchel-wrap {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      z-index: 10;
+    }
+    @media (max-width: 1023px) {
+      body[data-cookie-banner="open"] .up-satchel-wrap {
+        bottom: 168px;
+      }
     }
     .up-satchel-pill {
       display: flex; align-items: center; gap: 10px;

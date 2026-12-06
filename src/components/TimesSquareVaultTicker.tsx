@@ -175,7 +175,7 @@ export const TimesSquareVaultTicker: React.FC<TimesSquareVaultTickerProps> = ({
                     ⚡ {stats.totalUniqueFreeCount} FREE READS LIVE NOW
                   </p>
                 </div>
-                <p className="mt-0.5 truncate font-mono text-[10px] tracking-wide text-zinc-400">
+                <p className="mt-0.5 font-mono text-[10px] leading-snug tracking-wide text-zinc-400 break-words">
                   ({stats.unbrokenFreeCount} Unbroken Press Originals + {stats.uniquePartnerCount}{' '}
                   Non-Repeating Partner Books &amp; Samples)
                 </p>
@@ -292,7 +292,7 @@ export const TimesSquareVaultTicker: React.FC<TimesSquareVaultTickerProps> = ({
                     </span>
                   </div>
 
-                  <p className="mt-1 truncate font-mono text-[10px] text-zinc-400">
+                  <p className="mt-1 font-mono text-[10px] leading-snug text-zinc-400 break-words">
                     {nextDeal.title}
                   </p>
                 </div>

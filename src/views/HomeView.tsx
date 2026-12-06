@@ -292,7 +292,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </div>
 
                     {/* Resting Row: Clickable Stone Body + Dedicated Mobile/Touch Preview Button */}
-                    <div className="relative z-10 flex h-full items-center justify-between gap-2">
+                    <div className="forge-stone-resting relative z-10 flex h-full items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={openWing}
@@ -341,14 +341,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                           <span
                             className={`inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase ${meta.accentText}`}
                           >
-                            <span className="font-mono opacity-80">{gw.index}</span>
+                            <span className="font-mono opacity-85">{gw.index}</span>
                             <span>·</span>
                             <span>{meta.imprintBadge}</span>
                           </span>
                           <span className={meta.accentText}>{renderStoneIcon(gw.id)}</span>
                         </div>
 
-                        <p className="mt-2.5 text-[13px] leading-snug text-zinc-200">
+                        <p className="mt-2.5 text-[13px] font-medium leading-snug text-amber-50">
                           {meta.hook}
                         </p>
                       </div>

@@ -111,7 +111,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Category Filter Bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-white/10 bg-[#0E1015] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 bg-[#0E1015] px-4 py-2.5">
           {CATEGORY_FILTERS.map((cat) => {
             const active = selectedCategory === cat;
             return (
@@ -190,7 +190,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         {/* Footer Count */}
         <div className="flex items-center justify-between border-t border-white/10 bg-[#0E1015] px-4 py-2.5 text-xs text-zinc-500">
           <span className="tabular-nums">
-            Showing {results.length} of {allItems.length} catalog releases
+            Showing {results.length} of {allItems.length} books, workbooks, comics &amp; games
           </span>
           <span>Press Esc to close</span>
         </div>

@@ -179,7 +179,7 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                       <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
                         {item.status}
                       </span>
-                      {item.price && (
+                      {item.price && !item.status.includes('$') && (
                         <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300 tabular-nums">
                           ${item.price.toFixed(2)} USD
                         </span>
@@ -188,7 +188,7 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                     <h3 className="mt-2.5 font-display text-xl font-semibold text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-300 line-clamp-2">
+                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
                       {item.subtitle}
                     </p>
 

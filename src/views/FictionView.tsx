@@ -26,6 +26,10 @@ interface FictionViewProps {
 }
 
 type SeriesFilter = 'all' | 'unbroken-mark' | 'sister-sagas' | 'translations';
+type AvailabilityFilter = 'all' | 'available' | 'upcoming';
+
+const isBookAvailableNow = (book: FictionTitle): boolean =>
+  book.status.toLowerCase().includes('available now');
 
 const SERIES_TABS: { id: SeriesFilter; label: string }[] = [
   { id: 'all', label: 'All Fiction Worlds' },
@@ -68,10 +72,28 @@ export const FictionView: React.FC<FictionViewProps> = ({
     );
   }, [seriesFilter, selectedRoadmapNum]);
 
-  const filteredBooks = useMemo(() => {
+  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
+
+  const seriesScopedBooks = useMemo(() => {
     if (seriesFilter === 'all') return FICTION_CATALOG;
     return FICTION_CATALOG.filter((b) => b.series === seriesFilter);
   }, [seriesFilter]);
+
+  const availabilityCounts = useMemo(() => {
+    const available = seriesScopedBooks.filter(isBookAvailableNow).length;
+    const upcoming = seriesScopedBooks.length - available;
+    return { all: seriesScopedBooks.length, available, upcoming };
+  }, [seriesScopedBooks]);
+
+  const filteredBooks = useMemo(() => {
+    if (availabilityFilter === 'available') {
+      return seriesScopedBooks.filter(isBookAvailableNow);
+    }
+    if (availabilityFilter === 'upcoming') {
+      return seriesScopedBooks.filter((b) => !isBookAvailableNow(b));
+    }
+    return seriesScopedBooks;
+  }, [seriesScopedBooks, availabilityFilter]);
 
   const activeRoadmap =
     UNBROKEN_ROADMAP.find((r) => r.number === selectedRoadmapNum) ||
@@ -107,7 +129,10 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setSeriesFilter(tab.id)}
+                  onClick={() => {
+                    setSeriesFilter(tab.id);
+                    setAvailabilityFilter('all');
+                  }}
                   className={`rounded px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? 'bg-amber-500 text-zinc-950'
@@ -115,6 +140,37 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   }`}
                 >
                   {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Secondary Availability Pill Toggle */}
+          <div
+            role="group"
+            aria-label="Filter by availability"
+            className="mx-auto mt-3 flex flex-wrap items-center justify-center gap-2"
+          >
+            {(
+              [
+                { id: 'all', label: `All (${availabilityCounts.all})` },
+                { id: 'available', label: `Available Now (${availabilityCounts.available})` },
+                { id: 'upcoming', label: `Pre-Orders & Upcoming (${availabilityCounts.upcoming})` },
+              ] as const
+            ).map((pill) => {
+              const active = availabilityFilter === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setAvailabilityFilter(pill.id)}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
+                    active
+                      ? 'border-amber-400/75 bg-amber-500/20 text-amber-200'
+                      : 'border-white/12 bg-[#13151B]/80 text-zinc-300 hover:border-white/25 hover:text-white'
+                  }`}
+                >
+                  {pill.label}
                 </button>
               );
             })}
@@ -185,7 +241,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
           )}
 
           {/* Clean Progressive-Disclosure Book Cards */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredBooks.map((book) => (
               <article
                 key={book.id}
@@ -361,8 +417,14 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 </span>
                 <span aria-hidden="true" className="text-zinc-600">·</span>
                 <span className="text-zinc-200">{activeRoadmap.status}</span>
-                <span aria-hidden="true" className="text-zinc-600">·</span>
-                <span className="font-mono text-zinc-400">{activeRoadmap.releaseWindow}</span>
+                {activeRoadmap.releaseWindow &&
+                  activeRoadmap.releaseWindow.toLowerCase() !== activeRoadmap.status.toLowerCase() &&
+                  !activeRoadmap.status.includes(activeRoadmap.releaseWindow) && (
+                    <>
+                      <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <span className="font-mono text-zinc-400">{activeRoadmap.releaseWindow}</span>
+                    </>
+                  )}
               </div>
               <h3 className="mt-1.5 font-display text-xl font-semibold text-white">
                 {activeRoadmap.title}

@@ -400,7 +400,7 @@ export const FEATURED_SPOTLIGHTS = [
 // Verbatim Chapter One Excerpts shared between standalone novels & Omnibus One (The Living Arch)
 const EXCERPT_BOOK_1: string[] = [
   'PART ONE: HOLDING THE CEILING',
-  '«Lords build thrones. We hold the ceiling.»',
+  '“Lords build thrones. We hold the ceiling.”',
   'Rain turned the mud at High Divide Turnout into gray axle-grease, and forty mule-teams were steaming in it while Bailiff Malakar Hurn tapped his brass scale-weight against Danek Wainwright’s lead wagon wheel.',
   '“Three hundred pounds over the autumn road-limit, Wainwright,” Hurn said. He didn\'t even bother stepping down off his dry cedar counting-platform into the mire. His yellow High Council surcoat was buttoned tight to his chin against the mountain mist, and two hired pike-guards in greased iron helmets stood behind his elbow with their thumbs hooked in their belts. “Pay the four-silver road-wear surcharge on the spot, or leave the fortieth cart sitting in the ditch until the next ore-inspector comes up from Veladhur on Tuesday.”',
   'Eleven-year-old Elisander Wainwright, sitting high on the wet pine box of the fortieth wagon at the tail of the line, stuck his tongue out the gap in his front teeth and squinted through the drizzle at the bailiff’s brass scale.',
@@ -472,8 +472,9 @@ export const FICTION_CATALOG: FictionTitle[] = [
     formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
     narrator: 'EC Hart',
     isbn: '979-8-953160-02-5',
-    asin: 'B0HKGK33JF',
+    asin: 'B0HKGK33L7',
     isbns: [
+      { label: 'Print Paperback ASIN', value: 'B0HKGK33L7' },
       { label: 'Kindle / KU ASIN', value: 'B0HKGK33JF' },
       { label: 'Paperback ISBN-13', value: '979-8-953160-02-5' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-03-2' },
@@ -485,7 +486,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     imageUrl: '/src/assets/images/cover_unbroken_uncrowned.jpg',
     isFinishedCover: true,
     coverStyle: 'forge',
-    tagline: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+    tagline: '“Lords build thrones. We hold the ceiling. No living being is rubble for another.”',
     synopsis:
       'On the rain-slicked mountain grades of the Iron Ridge, rich councilmen and banking syndicates rule through rigged scales, lead-cored silver, and inherited debt-slavery. When eleven-year-old teamster boy Elisander ("Eli") Wainwright rides out of the fog with a bandit spear through his shoulder begging for hands to save his kidnapped sister Milicent from the Crown Cut quarry pit, everyone on the dry tavern porch looks away—except four bruised outcasts: disgraced prince and conduit-healer Grimslam Goldvain, seven-foot half-orc hauler Grok, one-eyed dwarven master mason Brom Ironhand, and Mudskip street-thief Isadora ("Izzy").',
     worldEngineNote:
@@ -518,7 +519,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     imageUrl: '/src/assets/images/cover_chainbreak.jpg',
     isFinishedCover: true,
     coverStyle: 'iron',
-    tagline: '«No living being is rubble for another.»',
+    tagline: '“No living being is rubble for another.”',
     synopsis:
       'Trapped beneath a shattered mountain after the Crown Cut quarry blast with a dying enemy, a terrified halfling tally-clerk named Pipwick, a rescued gargoyle-bat named Chop, and starving deep-dwellers in the sumps below, the bruised survivors carve a new name above the door: CHAINBREAK. As Councilman Orin Stonehand drives alchemical stone-acid toward the bedrock conduits, four outcasts must wade into drowned Shaft Seven and lock hands over a sea of magma to become the living Fourth Chain of the Heart of the Mountain.',
     worldEngineNote:
@@ -549,7 +550,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     imageUrl: '/src/assets/images/cover_the_honest_mark.jpg',
     isFinishedCover: true,
     coverStyle: 'ember',
-    tagline: '«The scale is level. The siege begins. No wagon rolls alone.»',
+    tagline: '“The scale is level. The siege begins. No wagon rolls alone.”',
     synopsis:
       "Forty wagons of ridge-forged steel, sweet cedar, and Shaft Nine salt roll down from Chainbreak into the Starview Basin—not to tax the farmers, but to trade honest iron for winter wheat and expose the High Council's lead-cored counterfeit silver. Beneath the granite vaults, six hundred free souls ratify the Charter of Fifty Percent, burn the debt ledgers, and strike the Honest Mark: pure river silver locked inside a star-iron collar that never lies. When Councilman Orin Stonehand marches nearly a thousand soldiers and siege engines onto the snowy slopes, human builders and the deep-dwelling Klak-Vorr stand shoulder to shoulder across four gates to hold the mountain.",
     worldEngineNote:
@@ -827,7 +828,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     imageUrl: '/src/assets/images/cover_the_living_hearth.jpg',
     isFinishedCover: true,
     coverStyle: 'forge',
-    tagline: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+    tagline: '“Lords build thrones. We hold the ceiling. No living being is rubble for another.”',
     synopsis:
       'The sweeping ten-book Labor Day Weekend culmination of The Unbroken Mark. With the three anchors seated and the imperial debt-ledgers broken, the vaulted halls beneath the mountain open to sunrise—as dwarves, half-orcs, humans, and free working crews build a lasting compact where the ceiling shelters every table equally.',
     worldEngineNote:
@@ -1060,7 +1061,7 @@ export const UNBROKEN_ROADMAP: RoadmapBook[] = [
   { number: 1, title: 'Unbroken, Uncrowned', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Iron Ridge rigged scales, Crown Cut quarry rescue & the founding vow', isbns: 'PB 979-8-953160-02-5 · HC 979-8-953160-03-2 · Audio 979-8-953160-20-9', bookId: 'um-book-1' },
   { number: 2, title: 'Chainbreak', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Trapped beneath the shattered mountain, Shaft Seven & the living Fourth Chain', isbns: 'PB 979-8-953160-08-7 · HC 979-8-953160-01-8 · Audio 979-8-953160-21-6', bookId: 'um-book-2' },
   { number: 3, title: 'The Honest Mark', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Forty-wagon grain convoy, Charter of Fifty Percent & four-gate siege', isbns: 'PB 979-8-953160-05-6 · HC 979-8-953160-06-3', bookId: 'um-book-3' },
-  { number: 4, title: 'Cold Iron Road', releaseWindow: 'Dec 24, 2026', status: 'Pre-Order — Dec 24, 2026', focus: 'Sun-Shorn Waste & Glass Spine expedition toward the runaway northern World Engine', isbns: 'HC 979-8-953160-00-1', bookId: 'um-book-4' },
+  { number: 4, title: 'Cold Iron Road', releaseWindow: 'Dec 24, 2026', status: 'Pre-Order Live', focus: 'Sun-Shorn Waste & Glass Spine expedition toward the runaway northern World Engine', isbns: 'HC 979-8-953160-00-1', bookId: 'um-book-4' },
   { number: 5, title: "Thunder's Anvil", releaseWindow: 'Feb 5, 2027', status: 'Pre-Order Live', focus: 'Volcanic Dragonborn smith revolt & barricades of the Lazy Door', isbns: 'PB 979-8-953160-09-4 · HC 979-8-953160-10-0', bookId: 'um-book-5' },
   { number: 6, title: 'The Star-Iron Cable', releaseWindow: 'Mar 19, 2027', status: 'Pre-Order Live', focus: 'High-span braided star-iron suspension cable uniting two World Engines', isbns: 'PB 979-8-953160-11-7 · HC 979-8-953160-12-4', bookId: 'um-book-6' },
   { number: 7, title: 'The Sunken Needle', releaseWindow: 'Apr 30, 2027', status: 'Pre-Order Live', focus: 'Drowned western marshes, obsidian spire & chained silver steward Silyra', isbns: 'PB 979-8-953160-18-6 · HC 979-8-953160-19-3', bookId: 'um-book-7' },
@@ -1300,7 +1301,7 @@ export const COMICS_CATALOG: ComicTitle[] = [
     title: 'Hey Clanker! The Official Workshop & Science Coloring Companion',
     subtitle: '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
     creators: 'Author & Creator: C. J. Green · Unbroken Press (Phoenix, Arizona)',
-    status: '8.5" x 11" Trade Paperback · 126 Pages · $14.99 USD',
+    status: '8.5" × 11" Trade Paperback · 126 Pages',
     isbn: '979-8-953160-53-7',
     price: 14.99,
     formatSpec: '8.5" x 11" Paperback · 126 Pages · $14.99 USD · Family, Homeschool & Classroom Permission',
@@ -1472,7 +1473,7 @@ export const COMICS_CATALOG: ComicTitle[] = [
         pageNumber: 4,
         title: 'Page 4 — The Unbroken Vow',
         sceneLabel: 'THE LIVING ARCH · DAWN SHIFT',
-        caption: '«Lords build thrones. We hold the ceiling. No living being is rubble for another.»',
+        caption: '“Lords build thrones. We hold the ceiling. No living being is rubble for another.”',
         dialogue: [
           { speaker: 'BROM', line: 'Count every helmet. Every last one comes up.' },
         ],
@@ -1776,7 +1777,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     editionType: 'student',
     grade: '6th Grade',
     subject: 'Science',
-    title: '6th Grade Science 2-in-1 Reversible Flip-Book · AZSci Prep Edition',
+    title: '6th Grade Science 2-in-1 Reversible Flip-Book · AzSCI Prep Edition',
     subtitle: '152 Pages · 50 CER Labs, 28 Flashcards, 38-Standard AzSCI Roadmap & Cosmo Gecko Flip-Toons',
     authors: 'C.J. Green & Sandra Green',
     trimSize: '8.5" × 11" Reversible',

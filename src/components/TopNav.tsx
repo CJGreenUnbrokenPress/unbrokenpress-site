@@ -56,7 +56,7 @@ function isViewMatch(itemId: ViewId, activeView: ViewId): boolean {
   return (
     activeView === itemId ||
     (itemId === 'fiction' && activeView === 'gilded-ledger') ||
-    (itemId === 'nonfiction' && activeView === 'clanker-coloring') ||
+    (itemId === 'comics' && activeView === 'clanker-coloring') ||
     (itemId === 'author-guidance' && activeView === 'partners') ||
     (itemId === 'vault' &&
       (activeView === 'chamber-heart' ||

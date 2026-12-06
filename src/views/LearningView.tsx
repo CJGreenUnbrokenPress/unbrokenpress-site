@@ -103,14 +103,38 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     );
   }, [flipSide, counts, buyerName, schoolName, purchaseType]);
 
+  const [studentGradeFilter, setStudentGradeFilter] = useState<
+    'all' | '8th' | '7th' | '6th' | 'math'
+  >('all');
+  const [donorsWalkthroughSignal, setDonorsWalkthroughSignal] = useState(0);
+
   const studentEditions = useMemo(
     () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'student'),
     []
   );
+  const filteredStudentEditions = useMemo(() => {
+    if (studentGradeFilter === 'all') return studentEditions;
+    if (studentGradeFilter === '8th') {
+      return studentEditions.filter((w) => w.grade.includes('8th'));
+    }
+    if (studentGradeFilter === '7th') {
+      return studentEditions.filter((w) => w.grade.includes('7th'));
+    }
+    if (studentGradeFilter === '6th') {
+      return studentEditions.filter((w) => w.grade.includes('6th'));
+    }
+    return studentEditions.filter((w) => w.subject.toLowerCase().includes('math'));
+  }, [studentEditions, studentGradeFilter]);
+
   const teacherGuides = useMemo(
     () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'teacher'),
     []
   );
+
+  const jumpToDonorsChoose = () => {
+    setDonorsWalkthroughSignal((n) => n + 1);
+    document.getElementById('donorschoose-guide')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const quoteMath = useMemo(() => {
     const totalCopies =
@@ -257,7 +281,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   href="#donorschoose-guide"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById('donorschoose-guide')?.scrollIntoView({ behavior: 'smooth' });
+                    jumpToDonorsChoose();
                   }}
                   className="inline-flex items-center gap-2 rounded-md border border-[#C99E4C] bg-[#FBF8F1] px-4 py-3 text-sm font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-[#F5EDD9] transition-colors"
                 >
@@ -318,8 +342,45 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
+      {/* Sticky Educator Quick-Jump Bar */}
+      <nav
+        aria-label="Educator section quick-jump"
+        className="sticky top-16 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-xs"
+      >
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+          <span className="mr-1 font-mono text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            Quick Jump:
+          </span>
+          {(
+            [
+              { id: 'flip-simulator', label: 'Flip-Book Simulator' },
+              { id: 'student-editions', label: 'Student Editions' },
+              { id: 'teacher-guides', label: "Teacher's Guides" },
+              { id: 'quote-generator', label: 'Instant PO / ESA Quote' },
+              { id: 'donorschoose-guide', label: 'DonorsChoose Tool', openWalkthrough: true },
+            ] as const
+          ).map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                if ('openWalkthrough' in link && link.openWalkthrough) {
+                  jumpToDonorsChoose();
+                } else {
+                  document.getElementById(link.id)?.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#0F1E3A] whitespace-nowrap transition-colors hover:border-[#047857] hover:bg-emerald-50 hover:text-[#047857]"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
       {/* 2. Interactive 2-in-1 Flip-Book Simulator Widget */}
-      <section id="flip-simulator" className="border-b border-slate-200 py-16">
+      <section id="flip-simulator" className="scroll-mt-28 border-b border-slate-200 py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
@@ -551,19 +612,54 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
       </section>
 
       {/* 3. Student Editions & Expanded 192-Page Master Teacher's Guides */}
-      <section className="border-b border-slate-200 bg-white py-16">
+      <section id="student-editions" className="scroll-mt-28 border-b border-slate-200 bg-white py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div>
-            <p className="text-xs font-semibold text-[#047857]">
-              Student Editions · 8.5" × 11" &amp; 6" × 9"
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
-              2-in-1 Science &amp; Mathematics Flip-Books
-            </h2>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-xs font-semibold text-[#047857]">
+                Student Editions · 8.5" × 11" &amp; 6" × 9"
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
+                2-in-1 Science &amp; Mathematics Flip-Books
+              </h2>
+            </div>
+
+            {/* Grade Filter Pills */}
+            <div
+              role="group"
+              aria-label="Filter student flip-books by grade or subject"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {(
+                [
+                  { id: 'all', label: `All (${studentEditions.length})` },
+                  { id: '8th', label: '8th Grade' },
+                  { id: '7th', label: '7th Grade' },
+                  { id: '6th', label: '6th Grade' },
+                  { id: 'math', label: 'Math' },
+                ] as const
+              ).map((pill) => {
+                const active = studentGradeFilter === pill.id;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setStudentGradeFilter(pill.id)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
+                      active
+                        ? 'border-[#0F1E3A] bg-[#0F1E3A] text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0F1E3A]/40 hover:text-[#0F1E3A]'
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {studentEditions.map((wb) => (
+          <div className="mt-8 grid grid-cols-1 items-start gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {filteredStudentEditions.map((wb) => (
               <article
                 key={wb.id}
                 className="group flex flex-col justify-between rounded-md border border-slate-200 bg-[#F8FAFC] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F1E3A]/45"
@@ -587,16 +683,17 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     />
                   </button>
 
-                  {/* Clean unboxed metadata matching Fiction catalog */}
-                  <div className="mt-4 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="font-semibold text-[#047857]">{wb.grade}</span>
-                      <span aria-hidden="true" className="text-slate-300">·</span>
-                      <span className="text-slate-600">
+                  {/* Clean non-dangling metadata row */}
+                  <div className="mt-4 flex items-start justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] whitespace-nowrap">
+                        {wb.grade}
+                      </span>
+                      <span className="text-xs font-medium leading-snug text-slate-600">
                         {wb.status || (wb.amazonUrl ? 'Available Now' : 'Institutional Edition')}
                       </span>
                     </div>
-                    <span className="font-mono font-semibold tabular-nums text-[#0F1E3A] shrink-0">
+                    <span className="font-mono font-semibold tabular-nums text-[#0F1E3A] shrink-0 pt-0.5">
                       ${wb.price.toFixed(2)}
                     </span>
                   </div>
@@ -663,7 +760,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
           </div>
 
           {/* Expanded 192-Page Master Teacher's Guides */}
-          <div className="mt-14 border-t border-slate-200 pt-12">
+          <div id="teacher-guides" className="scroll-mt-28 mt-14 border-t border-slate-200 pt-12">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-[#047857]">
@@ -877,13 +974,14 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
       {/* 4. Classroom Crowdfunding: DonorsChoose Guide (Amazon Business) */}
       <DonorsChooseGuideSection
+        expandWalkthroughSignal={donorsWalkthroughSignal}
         onJumpToDirectQuote={() => {
           document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' });
         }}
       />
 
       {/* 5. Institutional POs, Arizona ESA / ClassWallet & Instant Quote Calculator */}
-      <section id="quote-generator" className="py-16">
+      <section id="quote-generator" className="scroll-mt-28 py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Left Institutional Assurance & ESA Box */}

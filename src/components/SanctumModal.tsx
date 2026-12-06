@@ -1278,7 +1278,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({
       </header>
 
       {/* Main Sanctum Content Container */}
-      <div className="relative z-10 mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <div className="relative z-10 mx-auto max-w-[1240px] px-4 pt-8 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-28">
         {/* Hero Header + Corner Vintage B&W CRT Television */}
         <section className="flex flex-col justify-between gap-6 border-b border-amber-500/25 pb-8 lg:flex-row lg:items-start print:hidden">
           <div className="max-w-3xl">
@@ -1305,7 +1305,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({
                 |
               </span>
               <span className="font-mono text-zinc-300 tabular-nums">
-                {SANCTUM_TOTAL_SKUS} SKUs · {totalRemainingClaims}{' '}
+                {SANCTUM_TOTAL_SKUS} {lang === 'en' ? 'Sanctum Archive SKUs' : 'SKUs del Archivo Sanctum'} · {totalRemainingClaims}{' '}
                 {lang === 'en' ? 'Wave 1 Claims Remaining' : 'Reclamos Fase 1 Disponibles'}
               </span>
               <span aria-hidden="true" className="text-zinc-600">

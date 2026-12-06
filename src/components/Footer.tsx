@@ -212,7 +212,7 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <div className="flex items-center gap-2.5">
               <BrandMark
                 className="h-7 w-7 shrink-0"
@@ -251,7 +251,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Imprints Masonry Brick Wall Column */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6">
             <h3
               className={`text-xs font-semibold tracking-wide ${
                 isLightTheme ? 'text-[#0F1E3A]' : 'text-zinc-200'
@@ -266,9 +266,9 @@ export const Footer: React.FC<FooterProps> = ({
                   : 'border-white/10 bg-[#040507] shadow-inner'
               }`}
             >
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-12">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {IMPRINT_BRICKS.map((brick) => (
-                  <li key={brick.id} className={brick.spanClass}>
+                  <li key={brick.id}>
                     <a
                       href={brick.href}
                       onClick={(e) => {
@@ -280,7 +280,7 @@ export const Footer: React.FC<FooterProps> = ({
                           onNavigate(brick.view);
                         }
                       }}
-                      className={`group flex w-full items-center justify-between gap-2 rounded-[3px] border-2 px-3.5 py-2.5 text-left text-xs font-semibold tracking-tight transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                      className={`group flex w-full items-center justify-between gap-2 rounded-[3px] border-2 px-3 py-2.5 text-left text-xs font-semibold leading-snug tracking-tight transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
                         isLightTheme
                           ? `${brick.lightClasses} shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-2px_0_rgba(15,23,42,0.12),0_2px_4px_rgba(15,23,42,0.08)]`
                           : `${brick.darkClasses} shadow-[inset_0_1px_0_rgba(255,255,255,0.2),inset_0_-2px_0_rgba(0,0,0,0.5),0_3px_8px_rgba(0,0,0,0.45)]`
@@ -288,9 +288,9 @@ export const Footer: React.FC<FooterProps> = ({
                     >
                       <span className="inline-flex min-w-0 items-center gap-2">
                         {brick.isSanctumModal && (
-                          <SanctumTripleKeyArchCrest className="h-4 w-4" />
+                          <SanctumTripleKeyArchCrest className="h-4 w-4 shrink-0" />
                         )}
-                        <span className="truncate">{brick.label}</span>
+                        <span>{brick.label}</span>
                       </span>
                       <ArrowUpRight
                         className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${

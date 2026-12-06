@@ -64,9 +64,9 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
             return (
               <article
                 key={book.id}
-                className="grid grid-cols-1 gap-6 rounded-lg border border-white/10 bg-[#15181F] p-5 sm:p-7 lg:grid-cols-12"
+                className="grid grid-cols-1 gap-6 rounded-lg border border-white/10 bg-[#15181F] p-5 sm:p-7 lg:grid-cols-12 lg:items-center"
               >
-                <div className="lg:col-span-3">
+                <div className="mx-auto w-full max-w-[230px] lg:col-span-3 lg:mx-0 lg:max-w-none">
                   <button
                     type="button"
                     onClick={() => onInspectBook(book)}
@@ -85,7 +85,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                   </button>
                 </div>
 
-                <div className="flex flex-col justify-between lg:col-span-9">
+                <div className="flex flex-col gap-5 lg:col-span-9">
                   <div>
                     {/* Max 3 Compact Chips */}
                     <div className="flex flex-wrap items-center gap-2">
@@ -173,8 +173,8 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
           })}
 
           {/* Official Companion: Hey Clanker! Workshop & Science Coloring Companion */}
-          <article className="grid grid-cols-1 gap-6 rounded-lg border-2 border-[#FCC224]/45 bg-gradient-to-br from-[#0E224A] via-[#153166] to-[#0E224A] p-5 sm:p-7 lg:grid-cols-12">
-            <div className="lg:col-span-3">
+          <article className="grid grid-cols-1 gap-6 rounded-lg border-2 border-[#FCC224]/45 bg-gradient-to-br from-[#0E224A] via-[#153166] to-[#0E224A] p-5 sm:p-7 lg:grid-cols-12 lg:items-center">
+            <div className="mx-auto w-full max-w-[230px] lg:col-span-3 lg:mx-0 lg:max-w-none">
               <button
                 type="button"
                 onClick={() => onNavigate('clanker-coloring')}
@@ -185,6 +185,8 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                   <img
                     src={CLANKER_COLORING_COVER_URL}
                     alt="Hey Clanker! The Official Workshop & Science Coloring Companion Front Cover"
+                    loading="eager"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                   />
@@ -192,7 +194,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
               </button>
             </div>
 
-            <div className="flex flex-col justify-between lg:col-span-9">
+            <div className="flex flex-col gap-5 lg:col-span-9">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-[#FCC224]/40 bg-[#FCC224]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#FCC224]">

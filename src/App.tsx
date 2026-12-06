@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   COMICS_CATALOG,
   ComicTitle,
@@ -524,6 +524,59 @@ export default function App() {
       document.body.style.color = '#F4F4F5';
     }
   }, [activeView, partnerSlug, colorMode, isLightTheme]);
+
+  // Global scroll-to-top on route change (preserving explicit hash anchors like /about#sanctum or deep anchors)
+  const hasMountedRouteRef = useRef(false);
+  useEffect(() => {
+    if (!hasMountedRouteRef.current) {
+      hasMountedRouteRef.current = true;
+      return;
+    }
+    const rawHash = window.location.hash || '';
+    const hasExplicitAnchor =
+      rawHash.length > 1 &&
+      (isSanctumHash(rawHash) ||
+        Boolean(document.getElementById(rawHash.slice(1))));
+    if (hasExplicitAnchor || gildedSection || vaultScrollToPortal) {
+      if (rawHash.length > 1 && !isSanctumHash(rawHash)) {
+        const anchorEl = document.getElementById(rawHash.slice(1));
+        if (anchorEl) {
+          anchorEl.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeView, partnerSlug, gildedSection, vaultScrollToPortal]);
+
+  // Sync modal/drawer open states onto document.body so floating HUDs tuck cleanly behind or hide
+  useEffect(() => {
+    const anyOverlayOpen =
+      searchOpen ||
+      Boolean(inspectedBook) ||
+      Boolean(preOrderBook) ||
+      Boolean(activeComic) ||
+      Boolean(activeGameModal) ||
+      cookiePrefsOpen;
+    if (anyOverlayOpen) {
+      document.body.dataset.modalOpen = 'true';
+    } else {
+      delete document.body.dataset.modalOpen;
+    }
+    if (sanctumOpen) {
+      document.body.dataset.sanctumOpen = 'true';
+    } else {
+      delete document.body.dataset.sanctumOpen;
+    }
+  }, [
+    searchOpen,
+    inspectedBook,
+    preOrderBook,
+    activeComic,
+    activeGameModal,
+    cookiePrefsOpen,
+    sanctumOpen,
+  ]);
 
   // Keyboard shortcut Cmd/Ctrl + K for global catalog search
   useEffect(() => {
