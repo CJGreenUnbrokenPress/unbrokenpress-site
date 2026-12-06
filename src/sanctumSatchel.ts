@@ -281,9 +281,12 @@ declare global {
     .up-satchel-wrap:has(.up-satchel-drawer.open) {
       z-index: 65;
     }
+    body[data-sanctum-open="true"] .up-satchel-wrap {
+      z-index: 95;
+    }
     body[data-modal-open="true"] .up-satchel-wrap,
-    body[data-sanctum-open="true"] .up-satchel-wrap,
-    body:has([role="dialog"][aria-modal="true"]) .up-satchel-wrap {
+    body:has([role="dialog"][aria-modal="true"]:not(.up-midway-modal):not(.sanctum-modal-root)) .up-satchel-wrap,
+    body:has(.up-midway-modal.open) .up-satchel-wrap {
       opacity: 0;
       pointer-events: none;
       transform: translateY(16px);

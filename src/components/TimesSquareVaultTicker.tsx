@@ -159,12 +159,12 @@ export const TimesSquareVaultTicker: React.FC<TimesSquareVaultTickerProps> = ({
     <>
       <section
         aria-label="Live Free Vault LED Ticker and Deal Countdown"
-        className="sticky top-16 z-30 border-y-2 border-amber-500/70 bg-zinc-950 bg-led-matrix text-zinc-100 shadow-[0_0_25px_rgba(245,158,11,0.25)]"
+        className="sticky top-16 z-30 border-y-2 border-amber-500/70 bg-stone-950/95 bg-led-matrix text-zinc-100 backdrop-blur-md shadow-[0_0_25px_rgba(245,158,11,0.25)]"
       >
         <div className="mx-auto max-w-[1440px]">
           <div className="grid grid-cols-1 divide-y divide-amber-500/25 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
             {/* LEFT PINNED MODULE: LIVE FREE VAULT TOTAL */}
-            <div className="flex items-center justify-between gap-3 bg-zinc-950/90 px-4 py-2.5 lg:col-span-4 xl:col-span-3">
+            <div className="flex items-center justify-between gap-3 bg-stone-950/95 px-4 py-2.5 lg:col-span-4 xl:col-span-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
@@ -195,7 +195,7 @@ export const TimesSquareVaultTicker: React.FC<TimesSquareVaultTickerProps> = ({
 
             {/* CENTER CONTINUOUS SCROLLING MARQUEE RIBBON */}
             <div
-              className={`vault-marquee-container relative flex items-center overflow-hidden bg-black/55 py-2.5 lg:col-span-5 xl:col-span-6 ${
+              className={`vault-marquee-container relative flex items-center overflow-hidden bg-stone-950/95 py-2.5 lg:col-span-5 xl:col-span-6 ${
                 paused ? 'vault-marquee-paused' : ''
               }`}
             >
@@ -233,7 +233,7 @@ export const TimesSquareVaultTicker: React.FC<TimesSquareVaultTickerProps> = ({
             </div>
 
             {/* RIGHT PINNED MODULE: NEXT DEAL EXPIRES IN */}
-            <div className="flex items-center justify-between gap-3 bg-zinc-950/95 px-4 py-2 lg:col-span-3">
+            <div className="flex items-center justify-between gap-3 bg-stone-950/95 px-4 py-2 lg:col-span-3">
               {nextDeal && countdown ? (
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">

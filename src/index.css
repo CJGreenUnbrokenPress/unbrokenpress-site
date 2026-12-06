@@ -1766,7 +1766,8 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
 /* Floating Christmas HUD modal & cookie-banner collision prevention */
 body[data-modal-open="true"] [data-christmas-hud="true"],
 body[data-sanctum-open="true"] [data-christmas-hud="true"],
-body:has([role="dialog"][aria-modal="true"]) [data-christmas-hud="true"] {
+body:has([role="dialog"][aria-modal="true"]:not(.up-midway-modal):not(.sanctum-modal-root)) [data-christmas-hud="true"],
+body:has(.up-midway-modal.open) [data-christmas-hud="true"] {
   opacity: 0;
   pointer-events: none;
   transform: translateY(16px);

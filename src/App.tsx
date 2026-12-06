@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   COMICS_CATALOG,
   ComicTitle,
@@ -482,7 +482,9 @@ export default function App() {
       setPartnerSlug(parsed.partnerSlug);
       if (parsed.code) setVaultCode(parsed.code);
       if (!parsed.sectionId) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
       }
     };
     window.addEventListener('popstate', handleLocationChange);
@@ -525,9 +527,28 @@ export default function App() {
     }
   }, [activeView, partnerSlug, colorMode, isLightTheme]);
 
-  // Global scroll-to-top on route change (preserving explicit hash anchors like /about#sanctum or deep anchors)
+  // Global instant scroll-to-top on route change (preserving explicit hash anchors like /about#sanctum or deep anchors)
   const hasMountedRouteRef = useRef(false);
-  useEffect(() => {
+  const appShellRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  const resetScrollInstant = useCallback(() => {
+    const html = document.documentElement;
+    const prevBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const rootEl = document.getElementById('root');
+    if (rootEl) rootEl.scrollTop = 0;
+    if (appShellRef.current) appShellRef.current.scrollTop = 0;
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+    window.requestAnimationFrame(() => {
+      html.style.scrollBehavior = prevBehavior;
+    });
+  }, []);
+
+  useLayoutEffect(() => {
     if (!hasMountedRouteRef.current) {
       hasMountedRouteRef.current = true;
       return;
@@ -546,8 +567,8 @@ export default function App() {
       }
       return;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeView, partnerSlug, gildedSection, vaultScrollToPortal]);
+    resetScrollInstant();
+  }, [activeView, partnerSlug, gildedSection, vaultScrollToPortal, resetScrollInstant]);
 
   // Sync modal/drawer open states onto document.body so floating HUDs tuck cleanly behind or hide
   useEffect(() => {
@@ -601,7 +622,7 @@ export default function App() {
         window.history.pushState(null, '', targetPath);
       }
       if (!anchor) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        resetScrollInstant();
       }
       return;
     }
@@ -614,7 +635,7 @@ export default function App() {
       if (window.location.pathname !== targetPath || window.location.hash) {
         window.history.pushState(null, '', targetPath);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      resetScrollInstant();
       return;
     }
 
@@ -626,7 +647,7 @@ export default function App() {
     if (window.location.pathname !== targetPath || window.location.hash) {
       window.history.pushState(null, '', targetPath);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    resetScrollInstant();
 
     if (!itemId) return;
 
@@ -664,6 +685,7 @@ export default function App() {
 
   return (
     <div
+      ref={appShellRef}
       className={`min-h-screen flex flex-col transition-colors duration-200 ${rootShellClass}`}
     >
       <TopNav
@@ -676,7 +698,7 @@ export default function App() {
         onChangeColorMode={handleChangeColorMode}
       />
 
-      <main className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
+      <main ref={mainRef} className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
         {activeView === 'home' && (
           <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
         )}
