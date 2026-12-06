@@ -16,7 +16,8 @@ export type ViewId =
   | 'chamber-brain'
   | 'author-guidance'
   | 'partners'
-  | 'about';
+  | 'about'
+  | 'ducks';
 
 export interface IsbnEntry {
   label: string;

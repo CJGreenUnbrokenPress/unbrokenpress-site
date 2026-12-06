@@ -282,6 +282,9 @@ declare global {
       z-index: 65;
     }
     .up-satchel-wrap.up-satchel-hidden-sanctum,
+    body[data-standalone-store="ducks"] #sanctum-satchel,
+    body[data-standalone-store="ducks"] .sanctum-satchel-root,
+    body[data-standalone-store="ducks"] .up-satchel-wrap,
     body[data-sanctum-active="true"] #sanctum-satchel,
     body[data-sanctum-active="true"] [id*="satchel-hud"],
     body[data-sanctum-active="true"] .sanctum-satchel-root,
@@ -509,8 +512,17 @@ declare global {
     );
   }
 
+  function isStandaloneDuckStoreActive(): boolean {
+    const cleanPath = (window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+    return (
+      cleanPath === '/ducks' ||
+      document.body.getAttribute('data-standalone-store') === 'ducks'
+    );
+  }
+
   function syncSanctumHudVisibility(): void {
     const shouldHide =
+      isStandaloneDuckStoreActive() ||
       isSanctumHashActive() ||
       sanctumIntersecting ||
       document.body.getAttribute('data-sanctum-active') === 'true' ||
@@ -559,7 +571,7 @@ declare global {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['data-sanctum-active', 'data-sanctum-open'],
+    attributeFilter: ['data-sanctum-active', 'data-sanctum-open', 'data-standalone-store'],
   });
 
   window.addEventListener('hashchange', syncSanctumHudVisibility);

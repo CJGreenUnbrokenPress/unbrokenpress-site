@@ -120,6 +120,13 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Meet Phoenix founders CJ & Sandra Green, explore Unbroken Press wholesale and library ordering details via IngramSpark, and contact our direct desk.',
     indexable: true,
   },
+  ducks: {
+    path: '/ducks',
+    title: "Sandra's Duck Trading House | Collector Rubber Ducks",
+    description:
+      "Browse Sandra's curated collector rubber ducks — Target Bullseye, Five Below, Jeep & Cruise, Holiday, and Rare finds — with instant combined USPS shipping.",
+    indexable: false,
+  },
 };
 
 export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] = [

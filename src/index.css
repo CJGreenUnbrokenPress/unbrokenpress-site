@@ -1419,6 +1419,25 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   .sanctum-print-scope button {
     display: none !important;
   }
+
+  .duck-print-scope,
+  .duck-print-scope * {
+    visibility: visible !important;
+  }
+
+  .duck-print-scope {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    background: #ffffff !important;
+    color: #143036 !important;
+    overflow: visible !important;
+  }
+
+  .duck-print-scope button {
+    display: none !important;
+  }
 }
 
 /* === UNBROKEN SANCTUM STANDARDIZED PORTAL SYSTEM === */
@@ -1761,7 +1780,12 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   background-color: #0c0a09 !important;
 }
 
-/* Hide external floating Sanctum Satchel HUD completely whenever Sanctum is active */
+/* Hide external floating Sanctum Satchel & Holiday HUDs completely on Sanctum and standalone /ducks storefront */
+body[data-standalone-store="ducks"] #sanctum-satchel,
+body[data-standalone-store="ducks"] [id*="satchel-hud"],
+body[data-standalone-store="ducks"] .sanctum-satchel-root,
+body[data-standalone-store="ducks"] .up-satchel-wrap,
+body[data-standalone-store="ducks"] [data-christmas-hud="true"],
 body[data-sanctum-active="true"] #sanctum-satchel,
 body[data-sanctum-active="true"] [id*="satchel-hud"],
 body[data-sanctum-active="true"] .sanctum-satchel-root,

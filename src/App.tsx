@@ -44,6 +44,7 @@ import { AboutView } from './views/AboutView';
 import { AuthorGuidanceView } from './views/AuthorGuidanceView';
 import { PartnerPressView } from './views/PartnerPressView';
 import { SpeakingView } from './views/SpeakingView';
+import { DuckHouseView } from './views/DuckHouseView';
 import {
   resolveInternalChamberView,
   verifyUnbrokenPhrase,
@@ -66,6 +67,7 @@ const VALID_VIEWS: ViewId[] = [
   'author-guidance',
   'partners',
   'about',
+  'ducks',
 ];
 
 const GILDED_BOOK_ANCHORS = new Set([
@@ -422,9 +424,12 @@ export default function App() {
     };
   }, [openSanctumToSeer]);
 
-  const isNativeLightView = activeView === 'learning';
+  const isStandaloneDuckHouse = activeView === 'ducks';
+  const isNativeLightView = activeView === 'learning' || isStandaloneDuckHouse;
   const isLightTheme =
-    colorMode === 'light' || (colorMode === 'dark' && isNativeLightView);
+    isStandaloneDuckHouse ||
+    colorMode === 'light' ||
+    (colorMode === 'dark' && isNativeLightView);
 
   const handleChangeColorMode = useCallback((nextMode: ColorMode) => {
     setColorMode(nextMode);
@@ -518,6 +523,14 @@ export default function App() {
 
   useEffect(() => {
     syncHeadSeoMeta(activeView, partnerSlug);
+    if (isStandaloneDuckHouse) {
+      document.documentElement.dataset.colorMode = 'ducks';
+      document.documentElement.classList.remove('dark');
+      document.body.style.backgroundColor = '#FAF6EE';
+      document.body.style.color = '#143036';
+      return;
+    }
+
     document.documentElement.dataset.colorMode = colorMode;
     document.documentElement.classList.toggle('dark', !isLightTheme);
 
@@ -546,7 +559,7 @@ export default function App() {
       document.body.style.backgroundColor = '#0C0D10';
       document.body.style.color = '#F4F4F5';
     }
-  }, [activeView, partnerSlug, colorMode, isLightTheme]);
+  }, [activeView, partnerSlug, colorMode, isLightTheme, isStandaloneDuckHouse]);
 
   // Global instant scroll-to-top on route change (preserving explicit hash anchors like /about#sanctum or deep anchors)
   const hasMountedRouteRef = useRef(false);
@@ -591,7 +604,7 @@ export default function App() {
     resetScrollInstant();
   }, [activeView, partnerSlug, gildedSection, vaultScrollToPortal, resetScrollInstant]);
 
-  // Sync modal/drawer & Sanctum open states synchronously onto document.body so floating HUDs hide immediately
+  // Sync modal/drawer, Sanctum, and standalone store states synchronously onto document.body so floating HUDs hide immediately
   useLayoutEffect(() => {
     const anyOverlayOpen =
       searchOpen ||
@@ -605,12 +618,17 @@ export default function App() {
     } else {
       delete document.body.dataset.modalOpen;
     }
-    if (sanctumOpen) {
+    if (sanctumOpen && !isStandaloneDuckHouse) {
       document.body.setAttribute('data-sanctum-active', 'true');
       document.body.setAttribute('data-sanctum-open', 'true');
     } else {
       document.body.removeAttribute('data-sanctum-active');
       document.body.removeAttribute('data-sanctum-open');
+    }
+    if (isStandaloneDuckHouse) {
+      document.body.setAttribute('data-standalone-store', 'ducks');
+    } else {
+      document.body.removeAttribute('data-standalone-store');
     }
     window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
   }, [
@@ -621,10 +639,12 @@ export default function App() {
     activeGameModal,
     cookiePrefsOpen,
     sanctumOpen,
+    isStandaloneDuckHouse,
   ]);
 
-  // Keyboard shortcut Cmd/Ctrl + K for global catalog search
+  // Keyboard shortcut Cmd/Ctrl + K for global catalog search (main site only)
   useEffect(() => {
+    if (isStandaloneDuckHouse) return;
     const handleShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -633,7 +653,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
+  }, [isStandaloneDuckHouse]);
 
   const navigateTo = useCallback((view: ViewId, itemId?: string) => {
     setSanctumOpen(false);
@@ -694,8 +714,9 @@ export default function App() {
     }
   }, []);
 
-  const rootShellClass =
-    colorMode === 'christmas'
+  const rootShellClass = isStandaloneDuckHouse
+    ? 'bg-[#FAF6EE] text-[#143036]'
+    : colorMode === 'christmas'
       ? 'bg-[#071A12] text-[#FDF7EA]'
       : colorMode === 'unbroken'
         ? 'bg-[#090A0C] text-[#EFE9DC]'
@@ -716,17 +737,20 @@ export default function App() {
       ref={appShellRef}
       className={`min-h-screen flex flex-col transition-colors duration-200 ${rootShellClass}`}
     >
-      <TopNav
-        activeView={activeView}
-        onNavigate={(view) => navigateTo(view)}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenSanctum={openSanctum}
-        isLightTheme={isLightTheme}
-        colorMode={colorMode}
-        onChangeColorMode={handleChangeColorMode}
-      />
+      {!isStandaloneDuckHouse && (
+        <TopNav
+          activeView={activeView}
+          onNavigate={(view) => navigateTo(view)}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenSanctum={openSanctum}
+          isLightTheme={isLightTheme}
+          colorMode={colorMode}
+          onChangeColorMode={handleChangeColorMode}
+        />
+      )}
 
       <main ref={mainRef} className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
+        {activeView === 'ducks' && <DuckHouseView onNavigate={navigateTo} />}
         {activeView === 'home' && (
           <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
         )}
@@ -793,69 +817,73 @@ export default function App() {
         {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
       </main>
 
-      <Footer
-        onNavigate={(v) => navigateTo(v)}
-        onOpenCookiePrefs={() => setCookiePrefsOpen(true)}
-        onOpenSanctum={openSanctum}
-        isLightTheme={isLightTheme}
-        colorMode={colorMode}
-      />
+      {!isStandaloneDuckHouse && (
+        <>
+          <Footer
+            onNavigate={(v) => navigateTo(v)}
+            onOpenCookiePrefs={() => setCookiePrefsOpen(true)}
+            onOpenSanctum={openSanctum}
+            isLightTheme={isLightTheme}
+            colorMode={colorMode}
+          />
 
-      {/* Interactive Modals & Drawers */}
-      <GlobalSearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelectResult={navigateTo}
-      />
-      <BookDetailModal
-        book={inspectedBook}
-        onClose={() => setInspectedBook(null)}
-        onPreOrderBook={(item) => setPreOrderBook(item)}
-      />
-      <PreOrderModal
-        book={preOrderBook}
-        onClose={() => setPreOrderBook(null)}
-      />
-      <ComicReaderModal
-        comic={activeComic}
-        onClose={() => setActiveComic(null)}
-      />
-      <GameLaunchModal
-        game={activeGameModal}
-        onClose={() => setActiveGameModal(null)}
-        onOpenThreeDoors={() => {
-          setActiveView('vault');
-          setVaultScrollToPortal(true);
-          window.history.pushState(null, '', '/three-doors');
-        }}
-      />
-      <CookieConsent
-        isLightTheme={isLightTheme}
-        modalOpen={cookiePrefsOpen}
-        onCloseModal={() => setCookiePrefsOpen(false)}
-      />
-      <SillyModeOverlay
-        active={colorMode === 'silly'}
-        onExitSilly={() => handleChangeColorMode('dark')}
-      />
-      <DustWindOverlay
-        active={colorMode === 'dust'}
-        onExitDust={() => handleChangeColorMode('dark')}
-      />
-      <UnbrokenMineOverlay
-        active={colorMode === 'unbroken'}
-        onExitUnbroken={() => handleChangeColorMode('dark')}
-      />
-      <ChristmasModeOverlay
-        active={colorMode === 'christmas'}
-        onExitChristmas={() => handleChangeColorMode('dark')}
-      />
-      {sanctumOpen && (
-        <SanctumModal
-          isOpen={sanctumOpen}
-          onClose={closeSanctum}
-          initialExpandSeer={sanctumExpandSeer}
-        />
+          {/* Interactive Modals & Drawers */}
+          <GlobalSearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelectResult={navigateTo}
+          />
+          <BookDetailModal
+            book={inspectedBook}
+            onClose={() => setInspectedBook(null)}
+            onPreOrderBook={(item) => setPreOrderBook(item)}
+          />
+          <PreOrderModal
+            book={preOrderBook}
+            onClose={() => setPreOrderBook(null)}
+          />
+          <ComicReaderModal
+            comic={activeComic}
+            onClose={() => setActiveComic(null)}
+          />
+          <GameLaunchModal
+            game={activeGameModal}
+            onClose={() => setActiveGameModal(null)}
+            onOpenThreeDoors={() => {
+              setActiveView('vault');
+              setVaultScrollToPortal(true);
+              window.history.pushState(null, '', '/three-doors');
+            }}
+          />
+          <CookieConsent
+            isLightTheme={isLightTheme}
+            modalOpen={cookiePrefsOpen}
+            onCloseModal={() => setCookiePrefsOpen(false)}
+          />
+          <SillyModeOverlay
+            active={colorMode === 'silly'}
+            onExitSilly={() => handleChangeColorMode('dark')}
+          />
+          <DustWindOverlay
+            active={colorMode === 'dust'}
+            onExitDust={() => handleChangeColorMode('dark')}
+          />
+          <UnbrokenMineOverlay
+            active={colorMode === 'unbroken'}
+            onExitUnbroken={() => handleChangeColorMode('dark')}
+          />
+          <ChristmasModeOverlay
+            active={colorMode === 'christmas'}
+            onExitChristmas={() => handleChangeColorMode('dark')}
+          />
+          {sanctumOpen && (
+            <SanctumModal
+              isOpen={sanctumOpen}
+              onClose={closeSanctum}
+              initialExpandSeer={sanctumExpandSeer}
+            />
+          )}
+        </>
       )}
     </div>
   );
