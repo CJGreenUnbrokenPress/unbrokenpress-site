@@ -1,13 +1,19 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   Camera,
   Check,
   Edit3,
+  Eye,
+  EyeOff,
   Lock,
   Minus,
   Plus,
   RotateCcw,
+  Ruler,
+  Scale,
   Trash2,
   Unlock,
   Upload,
@@ -16,13 +22,15 @@ import {
 import {
   compressDuckPhotoFile,
   DUCK_CATEGORIES,
+  DUCK_DEFAULT_SPECS,
   DUCK_HOUSE_API_URL,
-  DUCK_WEIGHT_TIERS,
+  DUCK_SHIPPING_PRESETS,
   DuckCategory,
   DuckListing,
   DuckWeightTierId,
+  formatDimensionsCompact,
   formatDuckUsd,
-  getWeightTierShortLabel,
+  GuestDuckListing,
   syncLiveDuckAdminMutation,
 } from '../data/duckHouseData';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -31,10 +39,13 @@ interface DuckBoothManagerDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   ducks: DuckListing[];
+  guestDucks: GuestDuckListing[];
   onSaveDuck: (duck: DuckListing, isEdit: boolean) => void;
   onAdjustStock: (duckId: string, nextQty: number) => void;
   onDeleteDuck: (duckId: string) => void;
   onResetSamples: () => void;
+  onToggleApproveGuestDuck: (guestId: string, approved: boolean) => void;
+  onDeleteGuestDuck: (guestId: string) => void;
 }
 
 interface DuckFormState {
@@ -44,7 +55,10 @@ interface DuckFormState {
   qtyAvailable: number;
   priceText: string;
   weightTier: DuckWeightTierId;
-  customWeightText: string;
+  weightOzText: string;
+  lengthInText: string;
+  widthInText: string;
+  heightInText: string;
   description: string;
   imageUrl: string;
 }
@@ -56,28 +70,38 @@ const INITIAL_FORM: DuckFormState = {
   qtyAvailable: 1,
   priceText: '4.50',
   weightTier: 'standard',
-  customWeightText: '3.0',
+  weightOzText: String(DUCK_DEFAULT_SPECS.weightOz),
+  lengthInText: String(DUCK_DEFAULT_SPECS.lengthIn),
+  widthInText: String(DUCK_DEFAULT_SPECS.widthIn),
+  heightInText: String(DUCK_DEFAULT_SPECS.heightIn),
   description: '',
   imageUrl: '',
 };
+
+const QUICK_PRICE_SUGGESTIONS = ['3.50', '4.50', '5.00', '6.50', '8.00', '12.00'];
 
 export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   isOpen,
   onClose,
   ducks,
+  guestDucks,
   onSaveDuck,
   onAdjustStock,
   onDeleteDuck,
   onResetSamples,
+  onToggleApproveGuestDuck,
+  onDeleteGuestDuck,
 }) => {
   const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
 
-  // Kept strictly in React memory — never persisted to localStorage/sessionStorage
+  // Kept strictly in React memory — never written to localStorage/sessionStorage
   const [adminToken, setAdminToken] = useState('');
   const [passcodeInput, setPasscodeInput] = useState('');
   const [previewUnlocked, setPreviewUnlocked] = useState(false);
   const [authError, setAuthError] = useState('');
 
+  const [drawerTab, setDrawerTab] = useState<'shelf' | 'moderation'>('shelf');
+  const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
   const [form, setForm] = useState<DuckFormState>(INITIAL_FORM);
   const [photoStatus, setPhotoStatus] = useState('');
   const [photoCompressing, setPhotoCompressing] = useState(false);
@@ -90,6 +114,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   const formTopRef = useRef<HTMLDivElement | null>(null);
 
   const isUnlocked = isLiveBackend ? Boolean(adminToken) : previewUnlocked;
+  const isEditingExisting = Boolean(form.id);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -120,6 +145,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     setPasscodeInput('');
     setAuthError('');
     setForm(INITIAL_FORM);
+    setWizardStep(1);
     setPhotoStatus('');
     setFormError('');
   };
@@ -154,19 +180,32 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     void processSelectedFile(file);
   };
 
-  const handleTierSelect = (tierId: DuckWeightTierId) => {
-    const tierObj = DUCK_WEIGHT_TIERS.find((t) => t.id === tierId);
+  const handleApplyPreset = (presetId: Exclude<DuckWeightTierId, 'custom'>) => {
+    const preset = DUCK_SHIPPING_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
     setForm((prev) => ({
       ...prev,
-      weightTier: tierId,
-      customWeightText:
-        tierId === 'custom'
-          ? prev.customWeightText
-          : String(tierObj ? tierObj.defaultOz : 3.0),
+      weightTier: preset.id,
+      weightOzText: String(preset.weightOz),
+      lengthInText: String(preset.lengthIn),
+      widthInText: String(preset.widthIn),
+      heightInText: String(preset.heightIn),
+    }));
+  };
+
+  const handleManualSpecChange = (
+    field: 'weightOzText' | 'lengthInText' | 'widthInText' | 'heightInText',
+    val: string
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: val,
+      weightTier: 'custom',
     }));
   };
 
   const handleStartEdit = (duck: DuckListing) => {
+    setDrawerTab('shelf');
     setForm({
       id: duck.id,
       title: duck.title,
@@ -174,7 +213,10 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       qtyAvailable: duck.qtyAvailable,
       priceText: duck.price.toFixed(2),
       weightTier: duck.weightTier,
-      customWeightText: duck.weightOz.toFixed(1),
+      weightOzText: String(duck.weightOz),
+      lengthInText: String(duck.lengthIn),
+      widthInText: String(duck.widthIn),
+      heightInText: String(duck.heightIn),
       description: duck.description,
       imageUrl: duck.imageUrl,
     });
@@ -186,8 +228,63 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
 
   const handleCancelEdit = () => {
     setForm(INITIAL_FORM);
+    setWizardStep(1);
     setPhotoStatus('');
     setFormError('');
+  };
+
+  const validateStep = (stepNum: 1 | 2 | 3 | 4): boolean => {
+    setFormError('');
+    if (stepNum === 1) {
+      if (!form.title.trim()) {
+        setFormError('Please enter a Duck Name before moving to Step 2.');
+        return false;
+      }
+      return true;
+    }
+    if (stepNum === 2) {
+      if (!form.description.trim()) {
+        setFormError('Add a short collector note (condition, store find, or fun detail).');
+        return false;
+      }
+      return true;
+    }
+    if (stepNum === 3) {
+      const parsedPrice = Number.parseFloat(form.priceText);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0.5 || parsedPrice > 999.99) {
+        setFormError('Enter an asking price between $0.50 and $999.99.');
+        return false;
+      }
+      return true;
+    }
+    const w = Number.parseFloat(form.weightOzText);
+    const l = Number.parseFloat(form.lengthInText);
+    const wi = Number.parseFloat(form.widthInText);
+    const h = Number.parseFloat(form.heightInText);
+    if (!Number.isFinite(w) || w < 0.2 || w > 160) {
+      setFormError('Enter a valid weight between 0.2 oz and 160 oz.');
+      return false;
+    }
+    if (
+      !Number.isFinite(l) ||
+      l < 1 ||
+      l > 36 ||
+      !Number.isFinite(wi) ||
+      wi < 1 ||
+      wi > 36 ||
+      !Number.isFinite(h) ||
+      h < 1 ||
+      h > 36
+    ) {
+      setFormError('Enter realistic dimensions (Length, Width, and Height between 1" and 36").');
+      return false;
+    }
+    return true;
+  };
+
+  const handleNextStep = () => {
+    if (!validateStep(wizardStep)) return;
+    setWizardStep((prev) => (prev < 4 ? ((prev + 1) as 1 | 2 | 3 | 4) : prev));
   };
 
   const handleSubmitDuck = async (e: React.FormEvent) => {
@@ -195,46 +292,29 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     setFormError('');
     setSaveNotice('');
 
-    const cleanTitle = form.title.trim();
-    if (!cleanTitle) {
-      setFormError('Please enter a Duck Name / Title.');
+    if (!validateStep(1) || !validateStep(2) || !validateStep(3) || !validateStep(4)) {
       return;
     }
 
-    const parsedPrice = Number.parseFloat(form.priceText);
-    if (!Number.isFinite(parsedPrice) || parsedPrice < 0.5 || parsedPrice > 999.99) {
-      setFormError('Enter an asking price between $0.50 and $999.99.');
-      return;
-    }
-
-    const tierDefault =
-      DUCK_WEIGHT_TIERS.find((t) => t.id === form.weightTier)?.defaultOz ?? 3.0;
-    const parsedWeight =
-      form.weightTier === 'custom'
-        ? Number.parseFloat(form.customWeightText)
-        : tierDefault;
-
-    if (!Number.isFinite(parsedWeight) || parsedWeight < 0.5 || parsedWeight > 160) {
-      setFormError('Enter a valid duck weight between 0.5 oz and 160 oz.');
-      return;
-    }
-
-    const cleanDesc = form.description.trim().slice(0, 160);
-    if (!cleanDesc) {
-      setFormError('Add a short collector description (condition, store find, or series note).');
-      return;
-    }
+    const parsedPrice = Math.round(Number.parseFloat(form.priceText) * 100) / 100;
+    const parsedWeight = Math.round(Number.parseFloat(form.weightOzText) * 10) / 10;
+    const parsedL = Math.round(Number.parseFloat(form.lengthInText) * 100) / 100;
+    const parsedW = Math.round(Number.parseFloat(form.widthInText) * 100) / 100;
+    const parsedH = Math.round(Number.parseFloat(form.heightInText) * 100) / 100;
 
     const isEdit = Boolean(form.id);
     const nextListing: DuckListing = {
       id: form.id || `duck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      title: cleanTitle,
+      title: form.title.trim().slice(0, 80),
       category: form.category,
-      price: Math.round(parsedPrice * 100) / 100,
+      price: parsedPrice,
       qtyAvailable: Math.max(0, Math.min(99, Math.floor(form.qtyAvailable))),
       weightTier: form.weightTier,
-      weightOz: Math.round(parsedWeight * 10) / 10,
-      description: cleanDesc,
+      weightOz: parsedWeight,
+      lengthIn: parsedL,
+      widthIn: parsedW,
+      heightIn: parsedH,
+      description: form.description.trim().slice(0, 160),
       imageUrl: form.imageUrl,
       isStarterDemo: false,
       createdAt: new Date().toISOString(),
@@ -259,11 +339,12 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       }
 
       setForm(INITIAL_FORM);
+      setWizardStep(1);
       setPhotoStatus('');
       setSaveNotice(
         isEdit
-          ? `Updated "${nextListing.title}" in the Trading House.`
-          : `Posted "${nextListing.title}" to the Trading House!`
+          ? `Saved updates for "${nextListing.title}".`
+          : `Posted "${nextListing.title}" to Sandra's Verified Shelf!`
       );
     } finally {
       setSaving(false);
@@ -320,8 +401,402 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     onDeleteDuck(duck.id);
     if (form.id === duck.id) {
       setForm(INITIAL_FORM);
+      setWizardStep(1);
     }
   };
+
+  const handleModerateApprove = async (guest: GuestDuckListing) => {
+    const nextApproved = !guest.approved;
+    if (isLiveBackend) {
+      const res = await syncLiveDuckAdminMutation(
+        'PATCH',
+        `/guest-listings/${encodeURIComponent(guest.id)}`,
+        adminToken,
+        { approved: nextApproved }
+      );
+      if (!res.ok) {
+        setFormError(res.error || 'Unable to update guest post visibility.');
+        return;
+      }
+    }
+    onToggleApproveGuestDuck(guest.id, nextApproved);
+  };
+
+  const handleModerateDelete = async (guest: GuestDuckListing) => {
+    if (isLiveBackend) {
+      const res = await syncLiveDuckAdminMutation(
+        'DELETE',
+        `/guest-listings/${encodeURIComponent(guest.id)}`,
+        adminToken
+      );
+      if (!res.ok) {
+        setFormError(res.error || 'Unable to remove guest post.');
+        return;
+      }
+    }
+    onDeleteGuestDuck(guest.id);
+  };
+
+  const renderPhotoAndIdentityFields = () => (
+    <div className="space-y-4">
+      {/* Large Mobile Camera / Photo Library Uploader */}
+      <div>
+        <span className="block text-xs font-bold text-[#143036]">
+          Duck Photo (Phone Camera or Photo Library)
+        </span>
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragOver(true);
+          }}
+          onDragLeave={() => setIsDragOver(false)}
+          onDrop={handleDrop}
+          className={`mt-2 flex flex-col items-center gap-4 rounded-xl border-2 border-dashed p-4 text-center transition-colors sm:flex-row sm:text-left ${
+            isDragOver
+              ? 'border-[#0E4B52] bg-[#0E4B52]/5'
+              : 'border-[#D4C7AD] bg-[#FAF6EE]/80'
+          }`}
+        >
+          <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-[#DFD5BE] bg-white flex items-center justify-center shadow-xs">
+            {form.imageUrl ? (
+              <img
+                src={resolveAssetUrl(form.imageUrl)}
+                alt="Duck upload preview"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Camera className="h-8 w-8 text-[#8FA1A4]" aria-hidden="true" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <p className="text-xs leading-relaxed text-[#4C6469]">
+              Snap right from your phone camera or pick from your photo library. Auto-crops square &amp; compresses fast!
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="sr-only"
+              />
+              <button
+                type="button"
+                disabled={photoCompressing}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0E4B52] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#09363C] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {photoCompressing
+                    ? 'Optimizing Photo…'
+                    : form.imageUrl
+                      ? 'Replace Duck Photo'
+                      : 'Take / Pick Duck Photo'}
+                </span>
+              </button>
+              {form.imageUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm((prev) => ({ ...prev, imageUrl: '' }));
+                    setPhotoStatus('');
+                  }}
+                  className="text-xs font-semibold text-[#5A7175] hover:text-rose-700 cursor-pointer"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            {photoStatus && (
+              <p className="font-mono text-[11px] font-medium text-emerald-700">{photoStatus}</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Duck Name */}
+      <div>
+        <label htmlFor="duck-title-input" className="block text-xs font-bold text-[#143036]">
+          Duck Name *
+        </label>
+        <input
+          id="duck-title-input"
+          type="text"
+          required
+          maxLength={80}
+          value={form.title}
+          onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+          placeholder="e.g., Target Bullseye Summer Lifeguard Duck"
+          className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-3 text-sm text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
+        />
+      </div>
+
+      {/* Category / Retail Store Selector Pills */}
+      <div>
+        <span className="block text-xs font-bold text-[#143036]">
+          Category / Retail Store *
+        </span>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {DUCK_CATEGORIES.map((cat) => {
+            const active = form.category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, category: cat }))}
+                className={`min-h-[38px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#0E4B52] text-white shadow-xs'
+                    : 'border border-[#D4C7AD] bg-[#FAF6EE] text-[#143036] hover:border-[#0E4B52]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderStockAndNoteFields = () => (
+    <div className="space-y-4">
+      <div>
+        <span className="block text-sm font-bold text-[#143036]">
+          How many do you have available to sell?
+        </span>
+        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-[#D4C7AD] bg-[#FAF6EE] p-2">
+          <button
+            type="button"
+            aria-label="Decrease available quantity"
+            onClick={() =>
+              setForm((prev) => ({
+                ...prev,
+                qtyAvailable: Math.max(0, prev.qtyAvailable - 1),
+              }))
+            }
+            className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-[#D4C7AD] text-[#143036] hover:bg-[#ECE3CE] cursor-pointer"
+          >
+            <Minus className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <input
+            type="number"
+            min={0}
+            max={99}
+            aria-label="Quantity available"
+            value={form.qtyAvailable}
+            onChange={(e) =>
+              setForm((prev) => ({
+                ...prev,
+                qtyAvailable: Math.max(
+                  0,
+                  Math.min(99, Number.parseInt(e.target.value || '0', 10) || 0)
+                ),
+              }))
+            }
+            className="w-24 bg-transparent text-center font-mono text-2xl font-bold tabular-nums text-[#0E4B52] focus:outline-none"
+          />
+          <button
+            type="button"
+            aria-label="Increase available quantity"
+            onClick={() =>
+              setForm((prev) => ({
+                ...prev,
+                qtyAvailable: Math.min(99, prev.qtyAvailable + 1),
+              }))
+            }
+            className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-white border border-[#D4C7AD] text-[#143036] hover:bg-[#ECE3CE] cursor-pointer"
+          >
+            <Plus className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="duck-desc-input" className="text-xs font-bold text-[#143036]">
+            Short Collector Note *
+          </label>
+          <span className="font-mono text-[11px] tabular-nums text-[#5A7175]">
+            {form.description.length}/160
+          </span>
+        </div>
+        <textarea
+          id="duck-desc-input"
+          rows={3}
+          maxLength={160}
+          required
+          value={form.description}
+          onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+          placeholder="Condition, tag status, store find, or fun details collectors love..."
+          className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-2.5 text-sm leading-relaxed text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
+        />
+      </div>
+    </div>
+  );
+
+  const renderPriceFields = () => (
+    <div className="space-y-4">
+      <div>
+        <label htmlFor="duck-price-input" className="block text-sm font-bold text-[#143036]">
+          What price would you like to sell each duck at? ($ USD) *
+        </label>
+        <div className="relative mt-2.5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-2xl font-bold text-[#0E4B52]"
+          >
+            $
+          </span>
+          <input
+            id="duck-price-input"
+            type="number"
+            step="0.25"
+            min="0.50"
+            max="999.99"
+            required
+            value={form.priceText}
+            onChange={(e) => setForm((prev) => ({ ...prev, priceText: e.target.value }))}
+            className="w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/70 py-3.5 pl-10 pr-4 font-mono text-2xl font-bold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
+          />
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {QUICK_PRICE_SUGGESTIONS.map((val) => (
+            <button
+              key={val}
+              type="button"
+              onClick={() => setForm((prev) => ({ ...prev, priceText: val }))}
+              className={`min-h-[34px] rounded-lg px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                form.priceText === val
+                  ? 'bg-[#0E4B52] text-white'
+                  : 'border border-[#D4C7AD] bg-white text-[#143036] hover:border-[#0E4B52]'
+              }`}
+            >
+              ${val}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderShippingSpecsFields = () => (
+    <div className="space-y-4">
+      <div>
+        <div className="flex items-center gap-2 text-sm font-bold text-[#143036]">
+          <Scale className="h-4 w-4 text-[#0E4B52]" aria-hidden="true" />
+          <span>Shipping Weight &amp; Dimensions</span>
+        </div>
+        <p className="mt-1 text-xs leading-relaxed text-[#4C6469]">
+          Pre-filled for a Standard Bathtub Rubber Duck. Tap any preset below—or type exact scale weight &amp; ruler measurements anytime to feed the shipping calculator automatically.
+        </p>
+
+        {/* 4 One-Tap Quick-Preset Chips */}
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {DUCK_SHIPPING_PRESETS.map((preset) => {
+            const isSelected = form.weightTier === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleApplyPreset(preset.id)}
+                className={`rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'border-[#0E4B52] bg-[#0E4B52] text-white'
+                    : 'border-[#D4C7AD] bg-[#FAF6EE] text-[#143036] hover:border-[#0E4B52]'
+                }`}
+              >
+                <p className="text-xs font-bold leading-snug">{preset.label}</p>
+                <p
+                  className={`mt-0.5 font-mono text-[11px] tabular-nums ${
+                    isSelected ? 'text-[#FCD475]' : 'text-[#5A7175]'
+                  }`}
+                >
+                  {preset.specLabel}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4 Fully Unlocked, Directly Editable Numeric Fields */}
+      <div className="rounded-xl border border-[#E5DAC2] bg-[#FAF6EE]/70 p-3.5 space-y-2.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0E4B52]">
+          <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Exact Per-Duck Measurements (Editable)</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div>
+            <label htmlFor="duck-weight-oz" className="block text-[11px] font-bold text-[#143036]">
+              Weight (oz)
+            </label>
+            <input
+              id="duck-weight-oz"
+              type="number"
+              step="0.1"
+              min="0.2"
+              max="160"
+              required
+              value={form.weightOzText}
+              onChange={(e) => handleManualSpecChange('weightOzText', e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label htmlFor="duck-length-in" className="block text-[11px] font-bold text-[#143036]">
+              Length (in)
+            </label>
+            <input
+              id="duck-length-in"
+              type="number"
+              step="0.1"
+              min="1"
+              max="36"
+              required
+              value={form.lengthInText}
+              onChange={(e) => handleManualSpecChange('lengthInText', e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label htmlFor="duck-width-in" className="block text-[11px] font-bold text-[#143036]">
+              Width (in)
+            </label>
+            <input
+              id="duck-width-in"
+              type="number"
+              step="0.1"
+              min="1"
+              max="36"
+              required
+              value={form.widthInText}
+              onChange={(e) => handleManualSpecChange('widthInText', e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label htmlFor="duck-height-in" className="block text-[11px] font-bold text-[#143036]">
+              Height (in)
+            </label>
+            <input
+              id="duck-height-in"
+              type="number"
+              step="0.1"
+              min="1"
+              max="36"
+              required
+              value={form.heightInText}
+              onChange={(e) => handleManualSpecChange('heightInText', e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -370,6 +845,34 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           </div>
         </div>
 
+        {/* Unlocked Sub-Tab Switcher: Shelf vs Community Moderation */}
+        {isUnlocked && (
+          <div className="grid grid-cols-2 border-b border-[#DFD5BE] bg-white text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setDrawerTab('shelf')}
+              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                drawerTab === 'shelf'
+                  ? 'border-[#0E4B52] bg-[#FAF6EE]/60 text-[#0E4B52]'
+                  : 'border-transparent text-[#5A7175] hover:text-[#143036]'
+              }`}
+            >
+              Sandra&rsquo;s Shelf ({ducks.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerTab('moderation')}
+              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                drawerTab === 'moderation'
+                  ? 'border-[#B45309] bg-amber-50/70 text-[#92400E]'
+                  : 'border-transparent text-[#5A7175] hover:text-[#143036]'
+              }`}
+            >
+              Guest Board Moderation ({guestDucks.length})
+            </button>
+          </div>
+        )}
+
         {/* Scrollable Drawer Body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
           {!isUnlocked ? (
@@ -380,10 +883,10 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 </span>
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#143036]">
-                    Booth Inventory Access
+                    Booth Inventory &amp; Moderation Access
                   </h3>
                   <p className="text-xs text-[#4C6469]">
-                    Upload phone photos, update quantities, and manage listings in seconds.
+                    Guided 4-step duck posting wizard, quick stock updates, and guest board moderation.
                   </p>
                 </div>
               </div>
@@ -407,7 +910,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                       className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE] px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#0E4B52] focus:outline-none"
                     />
                     <p className="mt-1.5 text-xs text-[#5A7175]">
-                      Sent securely via Authorization header to your Duck House API and kept only in memory for this session.
+                      Verified by your backend via Authorization header and held strictly in memory for this session.
                     </p>
                   </div>
                   {authError && (
@@ -430,8 +933,8 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                       Preview Mode Active (No Backend URL Connected Yet)
                     </p>
                     <p className="mt-1">
-                      Changes save directly to your browser so you and Sandra can test snapping photos, posting ducks, and managing stock right now. Once{' '}
-                      <span className="font-mono">VITE_DUCK_HOUSE_API_URL</span> is set, this gate switches automatically to server-verified passcode authentication.
+                      Changes save locally so Sandra can test the 4-step photo wizard, custom weight/dimensions, and guest board moderation immediately. Once{' '}
+                      <span className="font-mono">VITE_DUCK_HOUSE_API_URL</span> is configured, this gate enforces server-verified passcode login.
                     </p>
                   </div>
                   <button
@@ -445,19 +948,140 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 </div>
               )}
             </div>
+          ) : drawerTab === 'moderation' ? (
+            /* COMMUNITY GUEST POST MODERATION TAB */
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#143036]">
+                  Community Bulletin Board Moderation
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#4C6469]">
+                  1-tap approve, hide, or remove unverified guest posts from the Community Duck Bulletin Board. Guest contact emails are always kept hidden from the public site.
+                </p>
+              </div>
+
+              {formError && (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" role="alert">
+                  {formError}
+                </p>
+              )}
+
+              {guestDucks.length === 0 ? (
+                <div className="rounded-xl border border-[#DFD5BE] bg-white p-8 text-center text-sm text-[#5A7175]">
+                  No community guest posts on the board right now.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {guestDucks.map((guest) => (
+                    <div
+                      key={guest.id}
+                      className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
+                          {guest.imageUrl ? (
+                            <img
+                              src={resolveAssetUrl(guest.imageUrl)}
+                              alt={guest.title}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8FA1A4]">
+                              No Photo
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-bold text-[#143036]">
+                              {guest.title}
+                            </p>
+                            <span
+                              className={`text-[11px] font-bold ${
+                                guest.approved ? 'text-emerald-700' : 'text-amber-800'
+                              }`}
+                            >
+                              {guest.approved ? 'Visible on Board' : 'Hidden'}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-[#5A7175] tabular-nums">
+                            {formatDuckUsd(guest.price)} · Qty {guest.qtyAvailable} · {guest.city},{' '}
+                            {guest.state}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#4C6469]">
+                            Found at {guest.retailStoreFound} · Posted by {guest.facebookName}
+                            {guest.openToSandra ? ' · Open to Sandra!' : ''}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFE7D6] pt-2.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleModerateApprove(guest)}
+                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${
+                            guest.approved
+                              ? 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                              : 'bg-emerald-700 text-white hover:bg-emerald-800'
+                          }`}
+                        >
+                          {guest.approved ? (
+                            <>
+                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Hide Guest Post</span>
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Approve Guest Post</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleModerateDelete(guest)}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Remove Guest Post</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
+            /* SANDRA'S VERIFIED SHELF: 4-STEP GUIDED WIZARD OR 1-SCREEN QUICK EDIT */
             <>
               <div ref={formTopRef} />
-              {/* Add / Edit Duck Form */}
+
               <form
                 onSubmit={handleSubmitDuck}
-                className="rounded-xl border border-[#DFD5BE] bg-white p-5 shadow-sm space-y-4"
+                className="rounded-xl border border-[#DFD5BE] bg-white p-5 shadow-sm space-y-5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-lg font-bold text-[#143036]">
-                    {form.id ? 'Edit Duck Listing' : 'Post a New Duck'}
-                  </h3>
-                  {form.id && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE7D6] pb-3">
+                  <div>
+                    <p className="text-[11px] font-bold text-[#0E4B52]">
+                      {isEditingExisting
+                        ? '1-Screen Quick Edit Mode'
+                        : `Step ${wizardStep} of 4 · Guided Duck Upload`}
+                    </p>
+                    <h3 className="font-display text-lg font-bold text-[#143036]">
+                      {isEditingExisting
+                        ? `Editing: ${form.title || 'Duck Listing'}`
+                        : wizardStep === 1
+                          ? 'Step 1 — Attach Duck Photo'
+                          : wizardStep === 2
+                            ? 'Step 2 — Stock Count & Short Note'
+                            : wizardStep === 3
+                              ? 'Step 3 — Asking Price'
+                              : 'Step 4 — Shipping Weight & Dimensions'}
+                    </h3>
+                  </div>
+
+                  {isEditingExisting && (
                     <button
                       type="button"
                       onClick={handleCancelEdit}
@@ -468,281 +1092,67 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   )}
                 </div>
 
-                {/* Photo Uploader */}
-                <div>
-                  <span className="block text-xs font-semibold text-[#143036]">
-                    Duck Photo (Snap from Phone or Choose Library)
-                  </span>
-                  <div
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setIsDragOver(true);
-                    }}
-                    onDragLeave={() => setIsDragOver(false)}
-                    onDrop={handleDrop}
-                    className={`mt-1.5 flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-4 text-center transition-colors sm:flex-row sm:text-left ${
-                      isDragOver
-                        ? 'border-[#0E4B52] bg-[#0E4B52]/5'
-                        : 'border-[#D4C7AD] bg-[#FAF6EE]/80'
-                    }`}
-                  >
-                    <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-[#DFD5BE] bg-white flex items-center justify-center">
-                      {form.imageUrl ? (
-                        <img
-                          src={resolveAssetUrl(form.imageUrl)}
-                          alt="Duck upload preview"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <Camera className="h-7 w-7 text-[#8FA1A4]" aria-hidden="true" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <p className="text-xs text-[#4C6469]">
-                        Auto-crops square &amp; optimizes up to 900×900px so phone photos post fast.
-                      </p>
-                      <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileChange}
-                          className="sr-only"
-                        />
+                {/* 4-Step Progress Indicator (New Duck Wizard Only) */}
+                {!isEditingExisting && (
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {(
+                      [
+                        { id: 1, label: '1. Photo' },
+                        { id: 2, label: '2. Stock' },
+                        { id: 3, label: '3. Price' },
+                        { id: 4, label: '4. Shipping' },
+                      ] as const
+                    ).map((s) => {
+                      const active = wizardStep === s.id;
+                      const done = wizardStep > s.id;
+                      return (
                         <button
+                          key={s.id}
                           type="button"
-                          disabled={photoCompressing}
-                          onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#0E4B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#09363C] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                          onClick={() => {
+                            if (s.id < wizardStep) {
+                              setFormError('');
+                              setWizardStep(s.id);
+                            }
+                          }}
+                          className={`rounded-lg px-2 py-2 text-center text-[11px] font-bold transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-[#0E4B52] text-white'
+                              : done
+                                ? 'bg-emerald-100 text-emerald-900 cursor-pointer hover:bg-emerald-200'
+                                : 'bg-[#F4EFE4] text-[#7A8F93]'
+                          }`}
                         >
-                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {photoCompressing
-                              ? 'Optimizing…'
-                              : form.imageUrl
-                                ? 'Replace Photo'
-                                : 'Take / Pick Photo'}
-                          </span>
+                          {s.label}
                         </button>
-                        {form.imageUrl && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setForm((prev) => ({ ...prev, imageUrl: '' }));
-                              setPhotoStatus('');
-                            }}
-                            className="text-xs font-medium text-[#5A7175] hover:text-rose-700 cursor-pointer"
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                      {photoStatus && (
-                        <p className="font-mono text-[11px] text-emerald-700">{photoStatus}</p>
-                      )}
-                    </div>
+                      );
+                    })}
                   </div>
-                </div>
+                )}
 
-                {/* Duck Title */}
-                <div>
-                  <label
-                    htmlFor="duck-title-input"
-                    className="block text-xs font-semibold text-[#143036]"
-                  >
-                    Duck Name / Title *
-                  </label>
-                  <input
-                    id="duck-title-input"
-                    type="text"
-                    required
-                    maxLength={80}
-                    value={form.title}
-                    onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-                    placeholder="e.g., Target Bullseye Summer Lifeguard Duck"
-                    className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                {/* Category + Price + Quantity Row */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                  <div className="sm:col-span-5">
-                    <label
-                      htmlFor="duck-category-select"
-                      className="block text-xs font-semibold text-[#143036]"
-                    >
-                      Category / Find Source
-                    </label>
-                    <select
-                      id="duck-category-select"
-                      value={form.category}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          category: e.target.value as DuckCategory,
-                        }))
-                      }
-                      className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2.5 text-sm text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
-                    >
-                      {DUCK_CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+                {/* Form Content: Either Full 1-Screen Quick Edit OR Active Wizard Step */}
+                {isEditingExisting ? (
+                  <div className="space-y-6">
+                    {renderPhotoAndIdentityFields()}
+                    <div className="border-t border-[#EFE7D6] pt-5">{renderStockAndNoteFields()}</div>
+                    <div className="border-t border-[#EFE7D6] pt-5">{renderPriceFields()}</div>
+                    <div className="border-t border-[#EFE7D6] pt-5">{renderShippingSpecsFields()}</div>
                   </div>
-
-                  <div className="sm:col-span-3">
-                    <label
-                      htmlFor="duck-price-input"
-                      className="block text-xs font-semibold text-[#143036]"
-                    >
-                      Price ($ USD) *
-                    </label>
-                    <input
-                      id="duck-price-input"
-                      type="number"
-                      step="0.25"
-                      min="0.50"
-                      max="999.99"
-                      required
-                      value={form.priceText}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, priceText: e.target.value }))
-                      }
-                      className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2.5 font-mono text-sm tabular-nums text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-4">
-                    <span className="block text-xs font-semibold text-[#143036]">
-                      Number Available
-                    </span>
-                    <div className="mt-1.5 flex items-center overflow-hidden rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60">
-                      <button
-                        type="button"
-                        aria-label="Decrease available quantity"
-                        onClick={() =>
-                          setForm((prev) => ({
-                            ...prev,
-                            qtyAvailable: Math.max(0, prev.qtyAvailable - 1),
-                          }))
-                        }
-                        className="inline-flex h-[42px] w-10 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] cursor-pointer"
-                      >
-                        <Minus className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <input
-                        type="number"
-                        min={0}
-                        max={99}
-                        aria-label="Number available"
-                        value={form.qtyAvailable}
-                        onChange={(e) =>
-                          setForm((prev) => ({
-                            ...prev,
-                            qtyAvailable: Math.max(
-                              0,
-                              Math.min(99, Number.parseInt(e.target.value || '0', 10) || 0)
-                            ),
-                          }))
-                        }
-                        className="w-full bg-transparent text-center font-mono text-sm font-semibold tabular-nums text-[#143036] focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Increase available quantity"
-                        onClick={() =>
-                          setForm((prev) => ({
-                            ...prev,
-                            qtyAvailable: Math.min(99, prev.qtyAvailable + 1),
-                          }))
-                        }
-                        className="inline-flex h-[42px] w-10 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] cursor-pointer"
-                      >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Weight Tier for Shipping */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                  <div className={form.weightTier === 'custom' ? 'sm:col-span-8' : 'sm:col-span-12'}>
-                    <label
-                      htmlFor="duck-weight-tier"
-                      className="block text-xs font-semibold text-[#143036]"
-                    >
-                      Duck Weight Tier for Shipping
-                    </label>
-                    <select
-                      id="duck-weight-tier"
-                      value={form.weightTier}
-                      onChange={(e) => handleTierSelect(e.target.value as DuckWeightTierId)}
-                      className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2.5 text-sm text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
-                    >
-                      {DUCK_WEIGHT_TIERS.map((tier) => (
-                        <option key={tier.id} value={tier.id}>
-                          {tier.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {form.weightTier === 'custom' && (
-                    <div className="sm:col-span-4">
-                      <label
-                        htmlFor="duck-custom-oz"
-                        className="block text-xs font-semibold text-[#143036]"
-                      >
-                        Weight (oz)
-                      </label>
-                      <input
-                        id="duck-custom-oz"
-                        type="number"
-                        step="0.1"
-                        min="0.5"
-                        max="160"
-                        value={form.customWeightText}
-                        onChange={(e) =>
-                          setForm((prev) => ({ ...prev, customWeightText: e.target.value }))
-                        }
-                        className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2.5 font-mono text-sm tabular-nums text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Collector Description (160 chars) */}
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="duck-desc-input"
-                      className="text-xs font-semibold text-[#143036]"
-                    >
-                      Small Collector Description *
-                    </label>
-                    <span className="font-mono text-[11px] tabular-nums text-[#5A7175]">
-                      {form.description.length}/160
-                    </span>
-                  </div>
-                  <textarea
-                    id="duck-desc-input"
-                    rows={3}
-                    maxLength={160}
-                    required
-                    value={form.description}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, description: e.target.value }))
-                    }
-                    placeholder="Condition, tag status, series year, or fun details collectors love..."
-                    className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-2.5 text-sm leading-relaxed text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
-                  />
-                </div>
+                ) : wizardStep === 1 ? (
+                  renderPhotoAndIdentityFields()
+                ) : wizardStep === 2 ? (
+                  renderStockAndNoteFields()
+                ) : wizardStep === 3 ? (
+                  renderPriceFields()
+                ) : (
+                  renderShippingSpecsFields()
+                )}
 
                 {formError && (
-                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" role="alert">
+                  <p
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                    role="alert"
+                  >
                     {formError}
                   </p>
                 )}
@@ -754,19 +1164,64 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   </p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={saving || photoCompressing}
-                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
-                >
-                  <span>
-                    {saving
-                      ? 'Saving…'
-                      : form.id
-                        ? 'Save Duck Changes'
-                        : 'Post Duck to Trading House'}
-                  </span>
-                </button>
+                {/* Wizard Navigation / Save CTA */}
+                {isEditingExisting ? (
+                  <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#D4C7AD] bg-white px-5 py-2.5 text-sm font-semibold text-[#143036] hover:border-[#0E4B52] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving || photoCompressing}
+                      className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
+                    >
+                      <span>{saving ? 'Saving…' : 'Save Duck Changes'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2.5 pt-1">
+                    {wizardStep > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormError('');
+                          setWizardStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4) : s));
+                        }}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[#D4C7AD] bg-white px-4 py-2.5 text-sm font-semibold text-[#143036] hover:border-[#0E4B52] cursor-pointer"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>Back</span>
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+
+                    {wizardStep < 4 ? (
+                      <button
+                        type="button"
+                        disabled={photoCompressing}
+                        onClick={handleNextStep}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#0E4B52] px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#09363C] disabled:opacity-60 cursor-pointer"
+                      >
+                        <span>Next Step</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={saving || photoCompressing}
+                        className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
+                      >
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>{saving ? 'Posting…' : 'Post Duck to Verified Shelf'}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </form>
 
               {/* Quick Inventory List */}
@@ -774,10 +1229,10 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h3 className="font-display text-base font-bold text-[#143036]">
-                      Current Shelf Inventory ({ducks.length})
+                      Sandra&rsquo;s Verified Shelf ({ducks.length})
                     </h3>
                     <p className="text-xs text-[#5A7175]">
-                      1-tap stock updates, quick edits, or mark claimed ducks sold out.
+                      1-tap stock updates, quick 1-screen edit, or mark sold out.
                     </p>
                   </div>
                   {!isLiveBackend && (
@@ -822,17 +1277,16 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                               {formatDuckUsd(duck.price)}
                             </span>
                             {' · '}
-                            <span>{duck.category}</span>
+                            <span>{duck.weightOz.toFixed(1)} oz</span>
                             {' · '}
                             <span>
-                              {getWeightTierShortLabel(duck.weightTier)} ({duck.weightOz.toFixed(1)} oz)
+                              {formatDimensionsCompact(duck.lengthIn, duck.widthIn, duck.heightIn)}
                             </span>
                           </p>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                        {/* Quick Stock Stepper */}
                         <div className="inline-flex items-center overflow-hidden rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]">
                           <button
                             type="button"

@@ -1,8 +1,9 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Box,
   Check,
   CheckCircle2,
   Copy,
@@ -12,28 +13,59 @@ import {
   Package,
   Plus,
   Printer,
+  RefreshCw,
   ShieldCheck,
   ShoppingBag,
   Trash2,
   Truck,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
   buildSandraOrderEmailPayload,
-  calculateLocalCommercialShippingQuotes,
-  createLiveDuckCheckoutSession,
+  calculateLocalMultiCarrierQuotes,
+  capturePayPalDuckOrder,
+  computeSmartParcelSpec,
+  createPayPalDuckOrder,
+  createStripeDuckCheckoutSession,
   DUCK_HOUSE_API_URL,
+  DUCK_ORIGIN_DISPLAY,
   DUCK_PACKAGING_TARE_OZ,
+  DUCK_PAYPAL_CLIENT_ID,
   DuckBasketItem,
+  DuckCarrierName,
   DuckListing,
   DuckOrderConfirmation,
+  DuckPaymentChannel,
   DuckShippingAddress,
   DuckShippingQuote,
   fetchDuckShippingQuotes,
+  formatDimensionsCompact,
   formatDuckUsd,
+  LiveCheckoutPayload,
   US_STATES,
 } from '../data/duckHouseData';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+
+interface PayPalButtonsInstance {
+  render: (container: HTMLElement) => Promise<void>;
+  close?: () => Promise<void>;
+}
+
+interface PayPalNamespace {
+  Buttons?: (options: {
+    style?: Record<string, string | number>;
+    createOrder: () => Promise<string>;
+    onApprove: (data: { orderID: string }) => Promise<void>;
+    onError?: (err: unknown) => void;
+  }) => PayPalButtonsInstance;
+}
+
+declare global {
+  interface Window {
+    paypal?: PayPalNamespace;
+  }
+}
 
 interface DuckCheckoutModalProps {
   isOpen: boolean;
@@ -42,7 +74,7 @@ interface DuckCheckoutModalProps {
   basket: DuckBasketItem[];
   onUpdateBasketQty: (duckId: string, nextQty: number) => void;
   onRemoveBasketItem: (duckId: string) => void;
-  onCompleteDemoOrder: (
+  onCompleteOrder: (
     order: DuckOrderConfirmation,
     purchasedQuantities: Record<string, number>
   ) => void;
@@ -62,14 +94,17 @@ const EMPTY_ADDRESS: DuckShippingAddress = {
   packingNote: '',
 };
 
-const PAYMENT_METHODS = [
-  'Credit / Debit Card',
-  'Apple Pay',
-  'Google Pay',
-  'PayPal',
-  'Venmo',
-  'Cash App Pay',
-];
+const VALID_PAYPAL_CLIENT_ID_REGEX = /^[A-Za-z0-9_-]{10,128}$/;
+
+function getCarrierBadgeStyle(carrier: DuckCarrierName): string {
+  if (carrier === 'USPS') {
+    return 'bg-[#0E4B52] text-white';
+  }
+  if (carrier === 'UPS') {
+    return 'bg-[#4E2A12] text-[#FCD475]';
+  }
+  return 'bg-[#3B1E6D] text-white';
+}
 
 export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
   isOpen,
@@ -78,22 +113,29 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
   basket,
   onUpdateBasketQty,
   onRemoveBasketItem,
-  onCompleteDemoOrder,
+  onCompleteOrder,
   externalConfirmation,
   onClearExternalConfirmation,
 }) => {
   const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
+  const hasValidPayPalClientId =
+    Boolean(DUCK_PAYPAL_CLIENT_ID) && VALID_PAYPAL_CLIENT_ID_REGEX.test(DUCK_PAYPAL_CLIENT_ID);
+  const isPayPalLiveReady = isLiveBackend && hasValidPayPalClientId;
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [address, setAddress] = useState<DuckShippingAddress>(EMPTY_ADDRESS);
   const [addressError, setAddressError] = useState('');
   const [quotes, setQuotes] = useState<DuckShippingQuote[]>([]);
   const [quotesLoading, setQuotesLoading] = useState(false);
-  const [selectedQuoteId, setSelectedQuoteId] = useState<string>('usps-ground-advantage');
-  const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
+  const [selectedQuoteId, setSelectedQuoteId] = useState<string>('');
+  const [stripeSubmitting, setStripeSubmitting] = useState(false);
+  const [paypalSdkReady, setPaypalSdkReady] = useState(false);
+  const [paypalSdkError, setPaypalSdkError] = useState('');
   const [checkoutError, setCheckoutError] = useState('');
   const [confirmation, setConfirmation] = useState<DuckOrderConfirmation | null>(null);
   const [copiedSlip, setCopiedSlip] = useState(false);
+
+  const paypalContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeConfirmation = externalConfirmation || confirmation;
 
@@ -117,9 +159,15 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
       .filter((row): row is { duck: DuckListing; quantity: number } => Boolean(row));
   }, [basket, ducks]);
 
-  const totalDuckCount = useMemo(
-    () => resolvedBasketLines.reduce((sum, row) => sum + row.quantity, 0),
+  const parcel = useMemo(
+    () => computeSmartParcelSpec(resolvedBasketLines),
     [resolvedBasketLines]
+  );
+
+  const parcelDimsLabel = formatDimensionsCompact(
+    parcel.lengthIn,
+    parcel.widthIn,
+    parcel.heightIn
   );
 
   const ducksSubtotal = useMemo(
@@ -130,32 +178,33 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
     [resolvedBasketLines]
   );
 
-  const ducksWeightOz = useMemo(
-    () =>
-      Math.round(
-        resolvedBasketLines.reduce((sum, row) => sum + row.duck.weightOz * row.quantity, 0) * 10
-      ) / 10,
-    [resolvedBasketLines]
-  );
-
-  const totalPackageWeightOz =
-    ducksWeightOz > 0
-      ? Math.round((ducksWeightOz + DUCK_PACKAGING_TARE_OZ) * 10) / 10
-      : 0;
-
   const isZipAndStateValid =
     /^\d{5}$/.test(address.zip.trim()) && Boolean(address.state.trim());
 
-  // Automatically research live/commercial shipping quotes as soon as valid ZIP + State exist
+  const refreshShippingQuotes = async () => {
+    if (!isZipAndStateValid || parcel.totalWeightOz <= 0) return;
+    setQuotesLoading(true);
+    try {
+      const nextQuotes = await fetchDuckShippingQuotes(parcel, address);
+      setQuotes(nextQuotes);
+      setSelectedQuoteId((prev) =>
+        nextQuotes.some((q) => q.id === prev) ? prev : nextQuotes[0]?.id || ''
+      );
+    } finally {
+      setQuotesLoading(false);
+    }
+  };
+
+  // Auto-calculate multi-carrier quotes whenever valid 5-digit ZIP + state + parcel specs update
   useEffect(() => {
-    if (!isOpen || !isZipAndStateValid || totalPackageWeightOz <= 0) {
+    if (!isOpen || !isZipAndStateValid || parcel.totalWeightOz <= 0) {
       setQuotes([]);
       return;
     }
 
     let cancelled = false;
     setQuotesLoading(true);
-    fetchDuckShippingQuotes(totalPackageWeightOz, address)
+    fetchDuckShippingQuotes(parcel, address)
       .then((nextQuotes) => {
         if (cancelled) return;
         setQuotes(nextQuotes);
@@ -170,25 +219,198 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, isZipAndStateValid, totalPackageWeightOz, address.zip, address.state, address.city]);
+  }, [
+    isOpen,
+    isZipAndStateValid,
+    parcel.totalWeightOz,
+    parcel.lengthIn,
+    parcel.widthIn,
+    parcel.heightIn,
+    address.zip,
+    address.state,
+    address.city,
+    address.street,
+  ]);
 
   const selectedQuote = useMemo(() => {
     if (quotes.length > 0) {
       return quotes.find((q) => q.id === selectedQuoteId) || quotes[0];
     }
-    if (isZipAndStateValid && totalPackageWeightOz > 0) {
-      return calculateLocalCommercialShippingQuotes(
-        totalPackageWeightOz,
-        address.zip,
-        address.state
-      )[0];
+    if (isZipAndStateValid && parcel.totalWeightOz > 0) {
+      return calculateLocalMultiCarrierQuotes(parcel, address.zip, address.state)[0];
     }
     return null;
-  }, [quotes, selectedQuoteId, isZipAndStateValid, totalPackageWeightOz, address.zip, address.state]);
+  }, [quotes, selectedQuoteId, isZipAndStateValid, parcel, address.zip, address.state]);
 
   const trueTotalDue = selectedQuote
     ? Math.round((ducksSubtotal + selectedQuote.rate) * 100) / 100
     : ducksSubtotal;
+
+  const buildLivePayload = (): LiveCheckoutPayload | null => {
+    if (!selectedQuote || resolvedBasketLines.length === 0) return null;
+    return {
+      items: resolvedBasketLines.map((row) => ({
+        duckId: row.duck.id,
+        title: row.duck.title,
+        quantity: row.quantity,
+        unitPrice: row.duck.price,
+        weightOz: row.duck.weightOz,
+        lengthIn: row.duck.lengthIn,
+        widthIn: row.duck.widthIn,
+        heightIn: row.duck.heightIn,
+      })),
+      buyer: address,
+      parcel,
+      shippingQuote: selectedQuote,
+      ducksSubtotal,
+      totalDue: trueTotalDue,
+      returnUrl: `${window.location.origin}/ducks`,
+    };
+  };
+
+  const finalizeOrderLocally = (
+    orderId: string,
+    mode: 'live' | 'demo',
+    paymentChannel: DuckPaymentChannel
+  ) => {
+    if (!selectedQuote) return;
+    const purchasedMap: Record<string, number> = {};
+    const snapshotItems = resolvedBasketLines.map((row) => {
+      purchasedMap[row.duck.id] = row.quantity;
+      return {
+        duckId: row.duck.id,
+        title: row.duck.title,
+        category: row.duck.category,
+        unitPrice: row.duck.price,
+        quantity: row.quantity,
+        weightOz: row.duck.weightOz,
+        lengthIn: row.duck.lengthIn,
+        widthIn: row.duck.widthIn,
+        heightIn: row.duck.heightIn,
+        remainingQtyAfterOrder: Math.max(0, row.duck.qtyAvailable - row.quantity),
+        imageUrl: row.duck.imageUrl,
+      };
+    });
+
+    const newOrder: DuckOrderConfirmation = {
+      orderId,
+      createdAt: new Date().toISOString(),
+      mode,
+      paymentChannel,
+      buyer: { ...address },
+      items: snapshotItems,
+      ducksSubtotal,
+      parcel,
+      shippingQuote: selectedQuote,
+      totalPaid: trueTotalDue,
+    };
+
+    onCompleteOrder(newOrder, purchasedMap);
+    setConfirmation(newOrder);
+  };
+
+  // Load official PayPal JS SDK (with enable-funding=venmo) ONLY when live backend & valid public client ID are set
+  useEffect(() => {
+    if (!isOpen || step !== 3 || !isPayPalLiveReady || activeConfirmation) return;
+
+    if (window.paypal?.Buttons) {
+      setPaypalSdkReady(true);
+      return;
+    }
+
+    const existingScript = document.getElementById('duck-paypal-sdk') as HTMLScriptElement | null;
+    if (existingScript) {
+      existingScript.addEventListener('load', () => setPaypalSdkReady(true));
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'duck-paypal-sdk';
+    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(
+      DUCK_PAYPAL_CLIENT_ID
+    )}&currency=USD&intent=capture&enable-funding=venmo`;
+    script.async = true;
+    script.onload = () => {
+      setPaypalSdkReady(true);
+      setPaypalSdkError('');
+    };
+    script.onerror = () => {
+      setPaypalSdkError('Unable to load PayPal / Venmo SDK right now. You can use Stripe checkout instead.');
+    };
+    document.body.appendChild(script);
+  }, [isOpen, step, isPayPalLiveReady, activeConfirmation]);
+
+  // Mount PayPal + Venmo Smart Payment Buttons inside container when ready
+  useEffect(() => {
+    if (
+      !isOpen ||
+      step !== 3 ||
+      !isPayPalLiveReady ||
+      !paypalSdkReady ||
+      activeConfirmation ||
+      !paypalContainerRef.current ||
+      !selectedQuote ||
+      !window.paypal?.Buttons
+    ) {
+      return;
+    }
+
+    const container = paypalContainerRef.current;
+    container.replaceChildren();
+
+    const buttons = window.paypal.Buttons({
+      style: {
+        layout: 'vertical',
+        shape: 'rect',
+        label: 'paypal',
+        height: 44,
+      },
+      createOrder: async () => {
+        setCheckoutError('');
+        const payload = buildLivePayload();
+        if (!payload) {
+          throw new Error('Order summary incomplete.');
+        }
+        const res = await createPayPalDuckOrder(payload);
+        if (!res.ok || !res.paypalOrderId) {
+          setCheckoutError(res.error || 'Could not initialize PayPal / Venmo order.');
+          throw new Error(res.error || 'PayPal create order error');
+        }
+        return res.paypalOrderId;
+      },
+      onApprove: async (data) => {
+        const payload = buildLivePayload();
+        if (!payload) return;
+        const cap = await capturePayPalDuckOrder(data.orderID, payload);
+        if (!cap.ok) {
+          setCheckoutError(cap.error || 'PayPal / Venmo payment capture failed.');
+          return;
+        }
+        finalizeOrderLocally(cap.orderId || data.orderID, 'live', 'paypal-venmo');
+      },
+      onError: () => {
+        setCheckoutError('PayPal / Venmo checkout encountered an issue. Please try again or use Stripe.');
+      },
+    });
+
+    void buttons.render(container).catch(() => {
+      setPaypalSdkError('Could not render PayPal / Venmo buttons.');
+    });
+
+    return () => {
+      void buttons.close?.().catch(() => {
+        // Ignore teardown noise
+      });
+    };
+  }, [
+    isOpen,
+    step,
+    isPayPalLiveReady,
+    paypalSdkReady,
+    activeConfirmation,
+    selectedQuote?.id,
+    trueTotalDue,
+  ]);
 
   if (!isOpen) return null;
 
@@ -227,71 +449,36 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
     setStep(3);
   };
 
-  const handlePayOrSimulate = async () => {
-    if (!selectedQuote || resolvedBasketLines.length === 0) return;
+  const handleStripeCheckout = async () => {
+    const payload = buildLivePayload();
+    if (!payload) return;
     setCheckoutError('');
 
-    if (isLiveBackend) {
-      setCheckoutSubmitting(true);
-      try {
-        const res = await createLiveDuckCheckoutSession({
-          items: resolvedBasketLines.map((row) => ({
-            duckId: row.duck.id,
-            title: row.duck.title,
-            quantity: row.quantity,
-            unitPrice: row.duck.price,
-            weightOz: row.duck.weightOz,
-          })),
-          buyer: address,
-          shippingQuote: selectedQuote,
-          ducksSubtotal,
-          totalDue: trueTotalDue,
-          returnUrl: `${window.location.origin}/ducks`,
-        });
-
-        if (!res.ok || !res.checkoutUrl) {
-          setCheckoutError(res.error || 'Could not start live payment session.');
-          return;
-        }
-        window.location.assign(res.checkoutUrl);
-      } finally {
-        setCheckoutSubmitting(false);
-      }
+    if (!isLiveBackend) {
+      setCheckoutError(
+        'Stripe live checkout connects automatically once VITE_DUCK_HOUSE_API_URL is set. Use the Preview Simulation button below to test the full order flow right now!'
+      );
       return;
     }
 
-    // Interactive Sandbox / Demo Mode: immediately decrement stock & show Sandra's order email + packing slip
+    setStripeSubmitting(true);
+    try {
+      const res = await createStripeDuckCheckoutSession(payload);
+      if (!res.ok || !res.checkoutUrl) {
+        setCheckoutError(res.error || 'Could not start Stripe payment session.');
+        return;
+      }
+      window.location.assign(res.checkoutUrl);
+    } finally {
+      setStripeSubmitting(false);
+    }
+  };
+
+  const handleSimulateDemoOrder = (channel: DuckPaymentChannel = 'demo') => {
+    if (!selectedQuote || resolvedBasketLines.length === 0) return;
+    setCheckoutError('');
     const orderId = `DUCK-${Math.floor(100000 + Math.random() * 900000)}`;
-    const purchasedMap: Record<string, number> = {};
-    const snapshotItems = resolvedBasketLines.map((row) => {
-      purchasedMap[row.duck.id] = row.quantity;
-      return {
-        duckId: row.duck.id,
-        title: row.duck.title,
-        category: row.duck.category,
-        unitPrice: row.duck.price,
-        quantity: row.quantity,
-        weightOz: row.duck.weightOz,
-        remainingQtyAfterOrder: Math.max(0, row.duck.qtyAvailable - row.quantity),
-        imageUrl: row.duck.imageUrl,
-      };
-    });
-
-    const newOrder: DuckOrderConfirmation = {
-      orderId,
-      createdAt: new Date().toISOString(),
-      mode: 'demo',
-      buyer: { ...address },
-      items: snapshotItems,
-      ducksSubtotal,
-      packagingTareOz: DUCK_PACKAGING_TARE_OZ,
-      totalWeightOz: totalPackageWeightOz,
-      shippingQuote: selectedQuote,
-      totalPaid: trueTotalDue,
-    };
-
-    onCompleteDemoOrder(newOrder, purchasedMap);
-    setConfirmation(newOrder);
+    finalizeOrderLocally(orderId, 'demo', channel);
   };
 
   const handleCloseModal = () => {
@@ -335,7 +522,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
             <p className="text-xs font-medium text-[#FCD475]">
               {activeConfirmation
                 ? 'Order Confirmed & Stock Updated'
-                : 'Sandra’s Duck Trading House · Direct Checkout'}
+                : `Sandra's Verified Duck Shelf · ${DUCK_ORIGIN_DISPLAY}`}
             </p>
             <h2
               id="duck-checkout-title"
@@ -343,7 +530,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
             >
               {activeConfirmation
                 ? `Order #${activeConfirmation.orderId}`
-                : 'Claim Your Ducks & Low-Cost Tracked Shipping'}
+                : 'Claim Your Ducks & Compare Multi-Carrier Rates'}
             </h2>
           </div>
           <button
@@ -363,12 +550,15 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
               [
                 { id: 1, label: '1. Order Summary' },
                 { id: 2, label: '2. Shipping Address' },
-                { id: 3, label: '3. Quote & Payment' },
+                { id: 3, label: '3. Carriers & Pay' },
               ] as const
             ).map((s) => {
               const isCurrent = step === s.id;
               const isPast = step > s.id;
-              const canJump = s.id === 1 || (s.id === 2 && resolvedBasketLines.length > 0) || (s.id === 3 && isZipAndStateValid && Boolean(address.fullName.trim()));
+              const canJump =
+                s.id === 1 ||
+                (s.id === 2 && resolvedBasketLines.length > 0) ||
+                (s.id === 3 && isZipAndStateValid && Boolean(address.fullName.trim()));
               return (
                 <button
                   key={s.id}
@@ -398,7 +588,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {activeConfirmation && emailPreview ? (
             <div className="duck-print-scope space-y-5">
-              {/* Order Confirmation Summary */}
+              {/* High-Priority Confirmation Banner */}
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
@@ -409,7 +599,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                         : 'Payment Verified — Your Ducks Are Claimed!'}
                     </h3>
                     <p className="text-xs leading-relaxed text-emerald-900">
-                      Inventory on <span className="font-mono font-semibold">/ducks</span> has been reduced automatically, and Sandra&rsquo;s packing slip &amp; notification email payload is ready below.
+                      Shelf stock on <span className="font-mono font-semibold">/ducks</span> dropped automatically, and Sandra&rsquo;s Red High-Priority order notification email is previewed below.
                     </p>
                   </div>
                 </div>
@@ -419,11 +609,11 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
               <div className="rounded-xl border border-[#DFD5BE] bg-white p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDE4D0] pb-3">
                   <div>
-                    <p className="font-mono text-xs font-semibold text-[#0E4B52]">
+                    <p className="font-mono text-xs font-bold text-[#0E4B52]">
                       Order #{activeConfirmation.orderId}
                     </p>
                     <p className="text-xs text-[#5A7175]">
-                      {new Date(activeConfirmation.createdAt).toLocaleString()}
+                      {new Date(activeConfirmation.createdAt).toLocaleString()} · {DUCK_ORIGIN_DISPLAY}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -455,7 +645,6 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                   </div>
                 </div>
 
-                {/* Items & Updated Remaining Stock */}
                 <div className="space-y-2.5">
                   {activeConfirmation.items.map((item) => (
                     <div
@@ -503,14 +692,22 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                   </div>
                   <div className="flex justify-between text-[#4C6469]">
                     <span>
-                      {activeConfirmation.shippingQuote.serviceName} ({activeConfirmation.totalWeightOz.toFixed(1)} oz)
+                      {activeConfirmation.shippingQuote.carrier} —{' '}
+                      {activeConfirmation.shippingQuote.serviceName} (
+                      {activeConfirmation.parcel.totalWeightOz.toFixed(1)} oz ·{' '}
+                      {formatDimensionsCompact(
+                        activeConfirmation.parcel.lengthIn,
+                        activeConfirmation.parcel.widthIn,
+                        activeConfirmation.parcel.heightIn
+                      )}
+                      )
                     </span>
                     <span className="font-mono tabular-nums">
                       {formatDuckUsd(activeConfirmation.shippingQuote.rate)}
                     </span>
                   </div>
                   <div className="flex justify-between pt-1.5 text-sm font-bold text-[#143036]">
-                    <span>Total Paid</span>
+                    <span>True Total Paid</span>
                     <span className="font-mono tabular-nums text-[#0E4B52]">
                       {formatDuckUsd(activeConfirmation.totalPaid)}
                     </span>
@@ -518,16 +715,16 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 </div>
               </div>
 
-              {/* Exact Sandra Order Notification Email Preview */}
-              <div className="rounded-xl border border-[#DFD5BE] bg-white p-5 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0E4B52]">
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>Sandra&rsquo;s Order Notification Email Preview</span>
+              {/* Red High-Priority Sandra Email Preview */}
+              <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-5 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-rose-900">
+                  <Mail className="h-4 w-4 text-rose-700" aria-hidden="true" />
+                  <span>Sandra&rsquo;s Red High-Priority Order Alert Preview</span>
                 </div>
-                <p className="text-xs text-[#4C6469]">
-                  <span className="font-semibold text-[#143036]">Subject:</span> {emailPreview.subject}
+                <p className="rounded-lg bg-white border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-950">
+                  {emailPreview.subject}
                 </p>
-                <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[#E7DEC9] bg-[#FAF6EE] p-3.5 font-mono text-[11px] leading-relaxed text-[#143036]">
+                <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[#E7DEC9] bg-white p-3.5 font-mono text-[11px] leading-relaxed text-[#143036]">
                   {emailPreview.bodyText}
                 </pre>
               </div>
@@ -549,18 +746,18 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 Your Duck Basket Is Empty
               </h3>
               <p className="mx-auto max-w-sm text-sm text-[#4C6469]">
-                Pick one duck or bundle 2–5 favorites into a single package to save on tracked USPS Ground Advantage shipping.
+                Pick one duck or bundle 2–5 favorites into a single auto-packed box to unlock the lowest tracked USPS, UPS, or FedEx commercial rate.
               </p>
               <button
                 type="button"
                 onClick={handleCloseModal}
                 className="mt-2 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#0E4B52] px-5 py-2 text-sm font-semibold text-white hover:bg-[#09363C] cursor-pointer"
               >
-                Browse Available Ducks
+                Browse Sandra&rsquo;s Verified Shelf
               </button>
             </div>
           ) : step === 1 ? (
-            /* STEP 1: ORDER SUMMARY */
+            /* STEP 1: ORDER SUMMARY + AUTO-PACKED PARCEL PREVIEW */
             <div className="space-y-5">
               <div className="space-y-3">
                 {resolvedBasketLines.map(({ duck, quantity }) => (
@@ -580,8 +777,9 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs text-[#5A7175]">
-                          {duck.category} · {duck.weightOz.toFixed(1)} oz each
+                        <p className="text-xs text-[#5A7175] tabular-nums">
+                          {duck.category} · {duck.weightOz.toFixed(1)} oz ·{' '}
+                          {formatDimensionsCompact(duck.lengthIn, duck.widthIn, duck.heightIn)}
                         </p>
                         <h3 className="truncate font-display text-base font-bold text-[#143036]">
                           {duck.title}
@@ -637,14 +835,15 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 ))}
               </div>
 
-              {/* Combined Shipping Tip */}
+              {/* Smart Parcel Auto-Packing Preview */}
               <div className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-2.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#4C6469]">
-                    Estimated Parcel Weight ({totalDuckCount} duck{totalDuckCount === 1 ? '' : 's'} + {DUCK_PACKAGING_TARE_OZ.toFixed(1)} oz mailer)
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4C6469]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#143036]">
+                    <Box className="h-4 w-4 text-[#0E4B52]" aria-hidden="true" />
+                    <span>Auto-Packed Parcel ({parcel.totalDucks} duck{parcel.totalDucks === 1 ? '' : 's'} + {DUCK_PACKAGING_TARE_OZ.toFixed(1)} oz box)</span>
                   </span>
                   <span className="font-mono font-semibold tabular-nums text-[#143036]">
-                    {totalPackageWeightOz.toFixed(1)} oz
+                    {parcel.totalWeightOz.toFixed(1)} oz · {parcelDimsLabel}
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-[#EDE4D0] pt-2.5">
@@ -654,9 +853,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-[#4C6469]">
-                  {totalDuckCount >= 2
-                    ? `Nice bundle! Shipping ${totalDuckCount} ducks in one protective box saves significantly versus separate labels.`
-                    : 'Tip: You can bundle 2–5 lightweight ducks into one box for nearly the same tracked USPS Ground Advantage rate.'}
+                  {DUCK_ORIGIN_DISPLAY}. Enter your address on the next step to compare penny-accurate USPS, UPS, and FedEx rates.
                 </p>
               </div>
 
@@ -818,7 +1015,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                         zip: e.target.value.replace(/\D/g, '').slice(0, 5),
                       }))
                     }
-                    placeholder="85001"
+                    placeholder="85032"
                     className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
                   />
                 </div>
@@ -839,14 +1036,16 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 />
               </div>
 
-              {/* Instant Live Rate Preview Strip */}
+              {/* Instant Lowest-Cost Multi-Carrier Preview Strip */}
               {selectedQuote && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/85 px-4 py-3 text-xs text-emerald-950">
                   <span className="flex items-center gap-2 font-medium">
                     <Truck className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
                     <span>
-                      Lowest Tracked Rate to {address.state} {address.zip} (Zone {selectedQuote.zone}):{' '}
-                      <strong>{selectedQuote.serviceName}</strong>
+                      Lowest Rate to {address.state} {address.zip} ({quotes.length} carrier tiers):{' '}
+                      <strong>
+                        {selectedQuote.carrier} {selectedQuote.serviceName}
+                      </strong>
                     </span>
                   </span>
                   <span className="font-mono text-sm font-bold tabular-nums text-emerald-900">
@@ -856,7 +1055,10 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
               )}
 
               {addressError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" role="alert">
+                <p
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                  role="alert"
+                >
                   {addressError}
                 </p>
               )}
@@ -874,80 +1076,100 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                   type="submit"
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#F4A91E] px-6 py-2.5 text-sm font-bold text-[#143036] hover:bg-[#E59912] cursor-pointer"
                 >
-                  <span>Calculate True Shipping &amp; Pay</span>
+                  <span>Calculate Exact Shipping Rates</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </form>
           ) : (
-            /* STEP 3: SHIPPING QUOTE RESEARCHER & UNIVERSAL PAYMENT */
+            /* STEP 3: MULTI-CARRIER PENNY-ACCURATE RATES + DUAL STRIPE & PAYPAL/VENMO CHECKOUT */
             <div className="space-y-5">
-              {/* Weight & Destination Summary */}
+              {/* Auto-Packed Parcel & Origin/Destination Summary */}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFD5BE] bg-white px-4 py-3 text-xs">
                 <div className="flex items-center gap-2 text-[#143036]">
                   <Package className="h-4 w-4 text-[#0E4B52] shrink-0" aria-hidden="true" />
                   <span>
-                    Shipping from Phoenix, AZ (850) to{' '}
+                    {DUCK_ORIGIN_DISPLAY} →{' '}
                     <strong>
                       {address.city}, {address.state} {address.zip}
                     </strong>
                   </span>
                 </div>
                 <span className="font-mono font-semibold tabular-nums text-[#4C6469]">
-                  {ducksWeightOz.toFixed(1)} oz ducks + {DUCK_PACKAGING_TARE_OZ.toFixed(1)} oz box ={' '}
-                  <strong className="text-[#143036]">{totalPackageWeightOz.toFixed(1)} oz</strong>
+                  {parcel.totalWeightOz.toFixed(1)} oz ·{' '}
+                  <strong className="text-[#143036]">{parcelDimsLabel}</strong>
                 </span>
               </div>
 
-              {/* Selectable Commercial Shipping Rates */}
+              {/* Multi-Carrier Rate Selector (Sorted Lowest Price First) */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-[#143036]">
-                    Choose Tracked Shipping Option
-                  </h3>
-                  {quotesLoading && (
-                    <span className="text-xs text-[#5A7175]">Refreshing commercial rates…</span>
-                  )}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[#143036]">
+                      Select Your Shipping Carrier &amp; Speed
+                    </h3>
+                    <p className="text-[11px] text-[#5A7175]">
+                      Sorted lowest price first to the exact penny ({quotes.length} tracked options).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={quotesLoading}
+                    onClick={() => void refreshShippingQuotes()}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#D4C7AD] bg-white px-3 py-1.5 text-xs font-semibold text-[#0E4B52] hover:border-[#0E4B52] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${quotesLoading ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span>{quotesLoading ? 'Calculating…' : 'Calculate Exact Shipping Rates'}</span>
+                  </button>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-0.5">
                   {quotes.map((quote) => {
                     const isSelected = selectedQuote?.id === quote.id;
                     return (
                       <label
                         key={quote.id}
-                        className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 transition-colors ${
+                        className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
                           isSelected
                             ? 'border-[#0E4B52] bg-[#0E4B52]/[0.05] ring-1 ring-[#0E4B52]'
                             : 'border-[#DFD5BE] bg-white hover:border-[#0E4B52]/40'
                         }`}
                       >
-                        <div className="flex items-start gap-3">
+                        <div className="flex items-start gap-3 min-w-0">
                           <input
                             type="radio"
                             name="duck-shipping-quote"
                             checked={isSelected}
                             onChange={() => setSelectedQuoteId(quote.id)}
-                            className="mt-1 h-4 w-4 accent-[#0E4B52]"
+                            className="mt-1 h-4 w-4 accent-[#0E4B52] shrink-0"
                           />
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide ${getCarrierBadgeStyle(
+                                  quote.carrier
+                                )}`}
+                              >
+                                {quote.carrier}
+                              </span>
                               <span className="text-sm font-bold text-[#143036]">
                                 {quote.serviceName}
                               </span>
                               {quote.isLowestCost && (
                                 <span className="text-xs font-bold text-emerald-700">
-                                  Lowest-Cost Tracked
+                                  Lowest Price
                                 </span>
                               )}
                             </div>
                             <p className="mt-0.5 text-xs text-[#4C6469]">
-                              {quote.deliveryEstimate} · USPS Zone {quote.zone} · Includes Tracking &amp;{' '}
-                              {quote.includesInsurance}
+                              Est. {quote.deliveryEstimate} · Zone {quote.zone} · {quote.includesInsurance}
                             </p>
                           </div>
                         </div>
-                        <span className="font-mono text-base font-bold tabular-nums text-[#0E4B52]">
+                        <span className="shrink-0 font-mono text-base font-bold tabular-nums text-[#0E4B52]">
                           {formatDuckUsd(quote.rate)}
                         </span>
                       </label>
@@ -956,22 +1178,22 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 </div>
               </div>
 
-              {/* Transparent True Cost Breakdown Box */}
+              {/* Transparent True Cost Breakdown */}
               <div className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-2">
                 <div className="flex justify-between text-sm text-[#4C6469]">
                   <span>
-                    Ducks Subtotal ({totalDuckCount} duck{totalDuckCount === 1 ? '' : 's'})
+                    Ducks Subtotal ({parcel.totalDucks} duck{parcel.totalDucks === 1 ? '' : 's'})
                   </span>
                   <span className="font-mono tabular-nums font-semibold text-[#143036]">
                     {formatDuckUsd(ducksSubtotal)}
                   </span>
                 </div>
                 {selectedQuote && (
-                  <div className="flex justify-between text-sm text-[#4C6469]">
-                    <span>
-                      Selected Shipping ({selectedQuote.serviceName} · {selectedQuote.deliveryEstimate})
+                  <div className="flex justify-between gap-4 text-sm text-[#4C6469]">
+                    <span className="truncate">
+                      {selectedQuote.carrier} · {selectedQuote.serviceName} ({selectedQuote.deliveryEstimate})
                     </span>
-                    <span className="font-mono tabular-nums font-semibold text-[#143036]">
+                    <span className="shrink-0 font-mono tabular-nums font-semibold text-[#143036]">
                       {formatDuckUsd(selectedQuote.rate)}
                     </span>
                   </div>
@@ -986,69 +1208,126 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 </div>
               </div>
 
-              {/* Universal Payment Support Strip */}
-              <div className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3">
+              {/* Dual Side-by-Side Payment Choices: Stripe + PayPal / Venmo */}
+              <div className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#143036]">
-                    <CreditCard className="h-4 w-4 text-[#0E4B52]" aria-hidden="true" />
-                    <span>Accepted Payment Methods</span>
+                  <span className="text-xs font-bold text-[#143036]">
+                    Choose Your Payment Method ({formatDuckUsd(trueTotalDue)})
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Encrypted Checkout</span>
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-[#3C565B]">
-                  {PAYMENT_METHODS.map((method, idx) => (
-                    <React.Fragment key={method}>
-                      <span>{method}</span>
-                      {idx < PAYMENT_METHODS.length - 1 && (
-                        <span aria-hidden="true" className="text-[#C7B99D]">
-                          ·
-                        </span>
-                      )}
-                    </React.Fragment>
-                  ))}
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {/* Option 1: Stripe */}
+                  <div className="flex flex-col justify-between rounded-xl border border-[#DFD5BE] bg-[#FAF6EE]/60 p-3.5 space-y-3">
+                    <div>
+                      <p className="text-xs font-bold text-[#143036]">
+                        Option 1 · Stripe Express
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4C6469]">
+                        Credit/Debit Card, Apple Pay, Google Pay, or Cash App Pay.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={stripeSubmitting || !selectedQuote}
+                      onClick={() => void handleStripeCheckout()}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0E4B52] px-3.5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#09363C] disabled:opacity-60 cursor-pointer text-center"
+                    >
+                      <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {stripeSubmitting
+                          ? 'Starting Stripe…'
+                          : 'Pay with Card, Apple Pay, Google Pay or Cash App (Stripe)'}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Option 2: PayPal & Venmo */}
+                  <div className="flex flex-col justify-between rounded-xl border border-[#DFD5BE] bg-[#FAF6EE]/60 p-3.5 space-y-3">
+                    <div>
+                      <p className="text-xs font-bold text-[#143036]">
+                        Option 2 · Venmo &amp; PayPal
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[#4C6469]">
+                        Mobile Venmo app switch, desktop Venmo QR code, or PayPal balance/card.
+                      </p>
+                    </div>
+
+                    {isPayPalLiveReady ? (
+                      <div className="space-y-1.5">
+                        <div ref={paypalContainerRef} className="min-h-[44px]" />
+                        {!paypalSdkReady && !paypalSdkError && (
+                          <p className="text-center text-[11px] text-[#5A7175]">
+                            Loading PayPal &amp; Venmo buttons…
+                          </p>
+                        )}
+                        {paypalSdkError && (
+                          <p className="text-[11px] font-semibold text-rose-700">
+                            {paypalSdkError}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!selectedQuote}
+                        onClick={() =>
+                          setCheckoutError(
+                            'PayPal & Venmo live buttons activate automatically once VITE_DUCK_HOUSE_API_URL and VITE_PAYPAL_CLIENT_ID are configured. Use Preview Simulation below to test right now!'
+                          )
+                        }
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0070BA] px-3.5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#005EA6] disabled:opacity-60 cursor-pointer text-center"
+                      >
+                        <Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Pay with Venmo or PayPal</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {!isLiveBackend && (
-                  <div className="rounded-lg border border-[#E8CE90] bg-[#FFF8E6] px-3.5 py-2.5 text-xs leading-relaxed text-[#5C430C]">
-                    <strong className="text-[#3D2B05]">
-                      Demo Checkout Mode (Connect Stripe/PayPal URL to accept live payments):
-                    </strong>{' '}
-                    Test the complete post-payment experience below—inventory drops immediately and Sandra&rsquo;s packing slip email renders on screen.
+                {/* Clearly Labeled Preview/Test Simulation Bar when live keys are not yet configured */}
+                {(!isLiveBackend || !isPayPalLiveReady) && (
+                  <div className="rounded-xl border border-[#E8CE90] bg-[#FFF8E6] p-3.5 space-y-2.5">
+                    <p className="text-xs leading-relaxed text-[#5C430C]">
+                      <strong className="text-[#3D2B05]">
+                        Preview / Test Checkout Mode:
+                      </strong>{' '}
+                      Simulate a paid order below to preview Sandra&rsquo;s{' '}
+                      <span className="font-semibold">🔴 [PAID DUCK ORDER]</span> email alert and watch shelf stock decrement live.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={!selectedQuote}
+                      onClick={() => handleSimulateDemoOrder('demo')}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#F4A91E] px-4 py-2.5 text-sm font-bold text-[#143036] hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
+                    >
+                      <span>Simulate Paid Order ({formatDuckUsd(trueTotalDue)})</span>
+                    </button>
                   </div>
                 )}
               </div>
 
               {checkoutError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" role="alert">
+                <p
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                  role="alert"
+                >
                   {checkoutError}
                 </p>
               )}
 
-              <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-between">
+              <div className="flex justify-start">
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-lg border border-[#D4C7AD] bg-white px-4 py-2.5 text-sm font-semibold text-[#143036] hover:border-[#0E4B52] cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#D4C7AD] bg-white px-4 py-2 text-xs font-semibold text-[#143036] hover:border-[#0E4B52] cursor-pointer"
                 >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Edit Address</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={checkoutSubmitting || !selectedQuote}
-                  onClick={() => void handlePayOrSimulate()}
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#F4A91E] px-6 py-3 text-sm font-bold text-[#143036] shadow-sm transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
-                >
-                  <span>
-                    {checkoutSubmitting
-                      ? 'Opening Secure Checkout…'
-                      : isLiveBackend
-                        ? `Pay ${formatDuckUsd(trueTotalDue)} & Claim Duck${totalDuckCount === 1 ? '' : 's'}`
-                        : `Simulate Paid Order (${formatDuckUsd(trueTotalDue)})`}
-                  </span>
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Edit Shipping Address</span>
                 </button>
               </div>
             </div>
