@@ -1,7 +1,9 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React from 'react';
 import { ExternalLink, Mail } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { BrandMark } from '../components/BrandMark';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 
 interface AboutViewProps {
   onNavigate: (view: ViewId) => void;
@@ -11,162 +13,215 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
   return (
     <div className="bg-[#0C0D10] text-zinc-100">
       {/* Studio Overview Header */}
-      <section className="border-b border-white/10 py-14 sm:py-16">
+      <section className="border-b border-white/10 py-10 sm:py-12">
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center gap-3 text-xs font-medium text-amber-400">
-            <BrandMark className="h-6 w-6" accentColor="#E5A13B" />
+          <div className="flex items-center justify-center gap-2.5 text-xs font-semibold tracking-wider uppercase text-amber-400">
+            <BrandMark className="h-5 w-5" accentColor="#E5A13B" />
             <span>Unbroken Press LLC · Phoenix, Arizona</span>
           </div>
-          <h1 className="mt-4 w-full text-center font-display text-[clamp(2.25rem,5.6vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
+          <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
             <span className="block">Built by Educators.</span>
             <span className="block text-amber-400">Forged by Craftspeople.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-center text-base italic leading-relaxed text-zinc-200 sm:text-lg">
-            Unbroken Press LLC is an independent multimedia publishing house, sequential art studio, browser game developer, and K–12 educational publisher operating out of Phoenix, Arizona. Every story, workbook, and interactive tool is built on one principle: clarity, rigor, and dignity for the people doing the work.
+          <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
+            An independent Phoenix publishing house, sequential art studio, browser game developer, and K–12 educational publisher built on clarity, rigor, and dignity.
           </p>
         </div>
       </section>
 
       {/* Founders & Kintsugi Philosophy Section */}
-      <section className="border-b border-white/10 py-14">
+      <section className="border-b border-white/10 py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           {/* Core Brand Philosophy (Kintsugi) & Bilingual Creed */}
-          <div className="mb-12 rounded-md border border-amber-500/25 bg-[#14161B] p-6 sm:p-8">
-            <p className="text-xs font-semibold tracking-wide text-amber-400">
-              Core Brand Philosophy · Kintsugi
+          <div className="mb-10 rounded-lg border border-amber-500/25 bg-[#14161B] p-5 sm:p-7">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              Core Philosophy · Kintsugi
             </p>
-            <h2 className="mt-1.5 font-display text-2xl font-semibold text-white sm:text-3xl">
+            <h2 className="mt-1 font-display text-2xl font-semibold text-white">
               “Unbroken” Does Not Mean Never Broken—It Means Repaired.
             </h2>
-            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-zinc-300">
-              {STUDIO_INFO.kintsugiPhilosophy}
-            </p>
-            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 md:grid-cols-2">
-              <div className="rounded border border-white/10 bg-[#0E1015] p-4">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-amber-400">
+
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="rounded border border-white/10 bg-[#0E1015] p-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
                   Flagship Creed (English)
                 </p>
-                <p className="mt-1.5 font-display text-sm italic leading-relaxed text-amber-100">
+                <p className="mt-1 font-display text-sm italic text-amber-100">
                   {STUDIO_INFO.creed}
                 </p>
               </div>
-              <div className="rounded border border-white/10 bg-[#0E1015] p-4">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-amber-400">
+              <div className="rounded border border-white/10 bg-[#0E1015] p-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
                   Credo Oficial (Español · La Marca Firme)
                 </p>
-                <p className="mt-1.5 font-display text-sm italic leading-relaxed text-amber-100">
+                <p className="mt-1 font-display text-sm italic text-amber-100">
                   {STUDIO_INFO.creedEs}
                 </p>
               </div>
             </div>
+
+            <DisclosurePanel
+              label="Read Our Kintsugi Ethos"
+              variant="dark"
+              className="mt-4"
+            >
+              <p className="rounded-md border border-white/10 bg-[#0D0F15] p-4 text-sm leading-relaxed text-zinc-300">
+                {STUDIO_INFO.kintsugiPhilosophy}
+              </p>
+            </DisclosurePanel>
           </div>
 
-          <p className="text-xs font-medium text-amber-400">Leadership &amp; Founding Members</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+            Founding Members
+          </p>
           <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
             Meet the Founders
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* CJ Green */}
-            <article className="rounded-md border border-white/10 bg-[#14161B] p-6 sm:p-8">
-              <p className="text-xs font-medium text-amber-400">
-                Founder · Author · Science Educator &amp; Game Designer
-              </p>
-              <h3 className="mt-2 font-display text-2xl font-semibold text-white">
-                CJ Green (Cameron Green)
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-300">
-                CJ Green is a certified Arizona seventh- and eighth-grade Title I public school science teacher in Phoenix, Arizona, a 25-year veteran of high-volume restaurant kitchens and Ecolab commercial dish and hospital laundry service, a 48,000-mile / 192-National-Park-unit traveler, and the founder of Unbroken Press.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                Having earned a degree in theology from Pacific Christian College and his bachelor&rsquo;s and teaching certification degrees from Southern New Hampshire University, he writes gritty working-class fantasy (<em className="text-zinc-200">The Unbroken Mark</em> and <em className="text-zinc-200">The Gilded Ledger</em>), Socratic nonfiction (<em className="text-zinc-200">The Clanker Series</em>), browser strategy/science games, and classroom learning tools alongside his wife, Sandra Green.
-              </p>
+            <article className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-6">
+              <div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                    Founder &amp; Author
+                  </span>
+                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
+                    Science Educator
+                  </span>
+                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
+                    Game Designer
+                  </span>
+                </div>
+                <h3 className="mt-3 font-display text-2xl font-semibold text-white">
+                  CJ Green (Cameron Green)
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+                  Arizona Title I public-school science teacher, 25-year commercial kitchen veteran, and author of <em>The Unbroken Mark</em>, <em>The Gilded Ledger</em>, and <em>The Clanker Series</em>.
+                </p>
+              </div>
+
+              <DisclosurePanel
+                label="Full Bio & Credentials"
+                variant="dark"
+                className="mt-4"
+              >
+                <div className="space-y-2.5 rounded-md border border-white/10 bg-[#0D0F15] p-3.5 text-xs leading-relaxed text-zinc-300">
+                  <p>
+                    CJ Green is a certified Arizona seventh- and eighth-grade Title I public school science teacher in Phoenix, Arizona, a 25-year veteran of high-volume restaurant kitchens and Ecolab commercial dish and hospital laundry service, a 48,000-mile / 192-National-Park-unit traveler, and the founder of Unbroken Press.
+                  </p>
+                  <p className="text-zinc-400">
+                    Having earned a degree in theology from Pacific Christian College and his bachelor&rsquo;s and teaching certification degrees from Southern New Hampshire University, he writes gritty working-class fantasy, Socratic nonfiction, browser strategy/science games, and classroom learning tools alongside his wife, Sandra Green.
+                  </p>
+                </div>
+              </DisclosurePanel>
             </article>
 
             {/* Sandra Green */}
-            <article className="rounded-md border border-white/10 bg-[#14161B] p-6 sm:p-8">
-              <p className="text-xs font-medium text-amber-400">
-                Co-Member · Veteran Mathematics Educator &amp; Curriculum Co-Author
-              </p>
-              <h3 className="mt-2 font-display text-2xl font-semibold text-white">
-                Sandra Green
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-300">
-                A 30+ year veteran sixth-grade mathematics teacher and co-member of Unbroken Press LLC dedicated to building practical, frustration-free problem-solving tools for middle-school learners and working teachers.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                Co-author of the <em className="text-zinc-200">Unbroken Press™ Arizona Science 2-in-1 Reversible Flip-Books</em>, the expanded 192-page <em className="text-zinc-200">Master Teacher&rsquo;s Guides</em>, and the <em className="text-zinc-200">Middle School Mathematics Problem-Solving &amp; Formula Vault</em> editions for Grades 6–8—engineered for classroom pacing, Title I accessibility, and Arizona ESA families.
-              </p>
+            <article className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-6">
+              <div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                    Co-Member
+                  </span>
+                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
+                    30+ Yr Math Educator
+                  </span>
+                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
+                    Curriculum Co-Author
+                  </span>
+                </div>
+                <h3 className="mt-3 font-display text-2xl font-semibold text-white">
+                  Sandra Green
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+                  Veteran sixth-grade mathematics teacher dedicated to building practical, frustration-free study systems for middle-school learners and working teachers.
+                </p>
+              </div>
+
+              <DisclosurePanel
+                label="Full Bio & Curriculum Credits"
+                variant="dark"
+                className="mt-4"
+              >
+                <div className="space-y-2.5 rounded-md border border-white/10 bg-[#0D0F15] p-3.5 text-xs leading-relaxed text-zinc-300">
+                  <p>
+                    A 30+ year veteran sixth-grade mathematics teacher and co-member of Unbroken Press LLC dedicated to building practical, frustration-free problem-solving tools for middle-school learners and working teachers.
+                  </p>
+                  <p className="text-zinc-400">
+                    Co-author of the <em className="text-zinc-200">Unbroken Press™ Arizona Science 2-in-1 Reversible Flip-Books</em>, the expanded 192-page <em className="text-zinc-200">Master Teacher&rsquo;s Guides</em>, and the <em className="text-zinc-200">Middle School Mathematics Problem-Solving &amp; Formula Vault</em> editions for Grades 6–8—engineered for classroom pacing, Title I accessibility, and Arizona ESA families.
+                  </p>
+                </div>
+              </DisclosurePanel>
             </article>
           </div>
         </div>
       </section>
 
       {/* Wholesale Distribution & Trade Ordering */}
-      <section className="border-b border-white/10 py-14">
+      <section className="border-b border-white/10 py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-medium text-amber-400">
-                Bookstore, School &amp; Library Trade Distribution
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Global Wholesale &amp; Institutional Ordering
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-zinc-300">
-                All Unbroken Press LLC print editions carry official, publisher-owned <strong className="text-white">Bowker ISBNs</strong> under our registered publisher prefix (<span className="font-mono text-amber-300">979-8-953160-xx-x</span>).
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-                Independent bookstores, university buyers, public libraries, and international retailers can order Unbroken Press paperbacks, hardcovers, and workbooks globally through <strong className="text-white">Ingram Content Group / IngramSpark</strong>, as well as direct retail channels including <strong className="text-white">Amazon</strong>, <strong className="text-white">Audible (ACX)</strong>, <strong className="text-white">Barnes &amp; Noble</strong>, and <strong className="text-white">Bookshop.org</strong>.
-              </p>
+          <div className="rounded-lg border border-white/10 bg-[#14161B] p-6 sm:p-7">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                  Bookstore, School &amp; Library Trade
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold text-white">
+                  Global Wholesale &amp; Institutional Ordering
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+                  All Unbroken Press print editions carry registered Bowker ISBNs and are available globally via IngramSpark, Amazon, Audible, Barnes &amp; Noble, and direct school POs.
+                </p>
+              </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="flex shrink-0 flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('learning')}
                   className="rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
                 >
-                  Open School PO &amp; Quote Calculator
+                  Open School PO Calculator
                 </button>
                 <a
                   href={`mailto:${STUDIO_INFO.email}?subject=Bookstore%20%2F%20Library%20Wholesale%20Inquiry`}
                   className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-zinc-100 whitespace-nowrap hover:border-amber-400/50 transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Request Trade Catalog Sheet</span>
+                  <span>Request Trade Sheet</span>
                 </a>
               </div>
             </div>
 
-            {/* Press & Media Fact Sheet */}
-            <div className="rounded-md border border-white/10 bg-[#14161B] p-6 lg:col-span-5">
-              <h3 className="font-display text-lg font-semibold text-white">
-                Studio &amp; Media Fact Sheet
-              </h3>
-              <dl className="mt-4 divide-y divide-white/8 text-xs">
-                <div className="flex justify-between gap-4 py-2.5">
+            <DisclosurePanel
+              label="Wholesale Specs, Bowker ISBN Prefix & Media Fact Sheet"
+              variant="dark"
+              className="mt-5 border-t border-white/10 pt-4"
+            >
+              <dl className="grid grid-cols-1 gap-3 rounded-md border border-white/10 bg-[#0D0F15] p-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                <div>
                   <dt className="text-zinc-500">Legal Entity</dt>
-                  <dd className="text-right text-zinc-200">{STUDIO_INFO.companyName}</dd>
+                  <dd className="mt-0.5 font-medium text-zinc-200">{STUDIO_INFO.companyName}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2.5">
+                <div>
                   <dt className="text-zinc-500">Headquarters</dt>
-                  <dd className="text-right text-zinc-200">{STUDIO_INFO.location}</dd>
+                  <dd className="mt-0.5 font-medium text-zinc-200">{STUDIO_INFO.location}</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2.5">
+                <div>
                   <dt className="text-zinc-500">Bowker ISBN Prefix</dt>
-                  <dd className="font-mono text-right text-amber-300">979-8-953160-xx-x</dd>
+                  <dd className="mt-0.5 font-mono text-amber-300">979-8-953160-xx-x</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2.5">
+                <div>
                   <dt className="text-zinc-500">Wholesale Network</dt>
-                  <dd className="text-right text-zinc-200">Ingram Content Group / IngramSpark</dd>
+                  <dd className="mt-0.5 font-medium text-zinc-200">Ingram Content Group / IngramSpark</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2.5">
+                <div>
                   <dt className="text-zinc-500">School Procurement</dt>
-                  <dd className="text-right text-zinc-200">Direct POs · W-9 · AZ ESA / ClassWallet</dd>
+                  <dd className="mt-0.5 font-medium text-zinc-200">Direct POs · W-9 · AZ ESA / ClassWallet</dd>
                 </div>
-                <div className="flex justify-between gap-4 py-2.5">
+                <div>
                   <dt className="text-zinc-500">Press &amp; Rights Desk</dt>
-                  <dd className="text-right">
+                  <dd className="mt-0.5">
                     <a
                       href={`mailto:${STUDIO_INFO.email}`}
                       className="text-amber-400 underline underline-offset-4 hover:text-amber-300"
@@ -176,36 +231,38 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   </dd>
                 </div>
               </dl>
-            </div>
+            </DisclosurePanel>
           </div>
         </div>
       </section>
 
       {/* Direct Contact & Social Hub */}
-      <section className="py-16">
+      <section className="py-12 sm:py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-medium text-amber-400">Direct Channels</p>
-          <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+            Direct Channels
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-semibold text-white">
             Connect With Unbroken Press
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             <a
               href={`mailto:${STUDIO_INFO.email}`}
-              className="group flex flex-col justify-between rounded-md border border-white/10 bg-[#14161B] p-6 transition-colors hover:border-amber-400/50"
+              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
             >
               <div>
                 <p className="text-xs text-amber-400">Direct Studio Email</p>
-                <h3 className="mt-2 font-display text-xl font-semibold text-white">
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
                   {STUDIO_INFO.email}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  School POs, signed W-9 requests, bookstore wholesale inquiries, podcast interviews, and rights licensing.
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  School POs, W-9 requests, wholesale orders, and media inquiries.
                 </p>
               </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Send Direct Email</span>
+                <span>Send Email</span>
               </span>
             </a>
 
@@ -213,19 +270,19 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
               href={STUDIO_INFO.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col justify-between rounded-md border border-white/10 bg-[#14161B] p-6 transition-colors hover:border-amber-400/50"
+              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
             >
               <div>
                 <p className="text-xs text-amber-400">YouTube Channel</p>
-                <h3 className="mt-2 font-display text-xl font-semibold text-white">
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
                   {STUDIO_INFO.youtubeHandle}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  Home of The Clanker Files whiteboard breakdowns, science explainers, and behind-the-scenes studio dispatches.
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  The Clanker Files whiteboard breakdowns and science explainers.
                 </p>
               </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
-                <span>Visit YouTube Channel</span>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
+                <span>Visit YouTube</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </a>
@@ -234,18 +291,18 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
               href={STUDIO_INFO.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col justify-between rounded-md border border-white/10 bg-[#14161B] p-6 transition-colors hover:border-amber-400/50"
+              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
             >
               <div>
                 <p className="text-xs text-amber-400">Facebook Community</p>
-                <h3 className="mt-2 font-display text-xl font-semibold text-white">
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
                   {STUDIO_INFO.facebookHandle}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                  Cover reveals, rapid-release countdowns for The Unbroken Mark, and Arizona educator updates.
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  Cover reveals, rapid-release countdowns, and educator updates.
                 </p>
               </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
                 <span>Follow on Facebook</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </span>

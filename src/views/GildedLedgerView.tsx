@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -22,6 +23,7 @@ import {
   SHARED_UNIVERSE_ANCHORS,
 } from '../data/gildedLedgerData';
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 
 interface GildedLedgerViewProps {
   initialSectionId?: string;
@@ -162,9 +164,9 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
           }}
         />
 
-        <div className="relative mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="relative mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           {/* Breadcrumb & Imprint Eyebrow */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2B3440]/80 pb-5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2B3440]/80 pb-4 text-xs">
             <p className="font-semibold tracking-[0.14em] text-[#C99E4C]">
               {GILDED_LEDGER_HERO.eyebrow}
             </p>
@@ -177,109 +179,76 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
             </button>
           </div>
 
-          {/* Centered Display Header & Launch Window */}
-          <div className="mt-10 text-center">
-            <h1 className="mx-auto max-w-4xl font-display text-[clamp(2.5rem,6.4vw,5.25rem)] font-bold leading-[1.02] tracking-[0.04em] text-transparent bg-clip-text bg-gradient-to-b from-[#F5DDA0] via-[#C99E4C] to-[#8C6826] drop-shadow-[0_4px_24px_rgba(201,158,76,0.22)]">
+          {/* Centered Display Header & Quick Actions */}
+          <div className="mt-8 text-center">
+            <h1 className="mx-auto max-w-4xl font-display text-[clamp(2.25rem,5.6vw,4.6rem)] font-bold leading-[1.02] tracking-[0.04em] text-transparent bg-clip-text bg-gradient-to-b from-[#F5DDA0] via-[#C99E4C] to-[#8C6826] drop-shadow-[0_4px_24px_rgba(201,158,76,0.22)]">
               {GILDED_LEDGER_HERO.title}
             </h1>
 
-            <p className="mx-auto mt-5 max-w-3xl text-balance text-base font-medium leading-relaxed text-[#F4F1EA]/90 sm:text-xl">
+            <p className="mx-auto mt-4 max-w-2xl text-balance text-sm font-medium leading-relaxed text-[#F4F1EA]/90 sm:text-base">
               {GILDED_LEDGER_HERO.subtitle}
             </p>
 
-            {/* Launch Window Banner */}
-            <div className="mx-auto mt-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-sm border border-[#C99E4C]/45 bg-[#161C24] px-5 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#E8C97E] tabular-nums">
-              <span>{GILDED_LEDGER_HERO.launchWindow}</span>
-            </div>
-          </div>
-
-          {/* Dual Epigraphs: Sovereign Objective Law vs. Undercity Inversion */}
-          <div className="mt-10 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
-            <figure className="flex flex-col justify-between rounded-sm border border-[#C99E4C]/35 bg-[#161C24]/95 p-6">
-              <div>
-                <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#C99E4C]">
-                  PRIMARY EPIGRAPH · {GILDED_LEDGER_HERO.primaryEpigraph.label.toUpperCase()}
-                </p>
-                <blockquote className="mt-3 font-display text-lg italic leading-relaxed text-[#F4F1EA]">
-                  &ldquo;{GILDED_LEDGER_HERO.primaryEpigraph.quote}&rdquo;
-                </blockquote>
-              </div>
-              <figcaption className="mt-4 border-t border-[#2B3440] pt-3 text-xs text-[#F4F1EA]/60">
-                High-Terrace Doctrine · Minu-Grund First Keystone Consortium
-              </figcaption>
-            </figure>
-
-            <figure className="flex flex-col justify-between rounded-sm border border-[#38BDF8]/35 bg-[#161C24]/95 p-6">
-              <div>
-                <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#38BDF8]">
-                  SECONDARY EPIGRAPH · {GILDED_LEDGER_HERO.secondaryEpigraph.label.toUpperCase()}
-                </p>
-                <blockquote className="mt-3 font-display text-lg italic leading-relaxed text-[#F4F1EA]">
-                  &ldquo;{GILDED_LEDGER_HERO.secondaryEpigraph.quote}&rdquo;
-                </blockquote>
-              </div>
-              <figcaption className="mt-4 border-t border-[#2B3440] pt-3 text-xs text-[#F4F1EA]/60">
-                Vow of the Lower Ditch · Zevira Caelum &amp; The Cinder Syndicate
-              </figcaption>
-            </figure>
-          </div>
-
-          {/* Series Overview Copy + Quick Book Jump / Launch Alert Action */}
-          <div className="mt-10 grid grid-cols-1 items-start gap-8 rounded-sm border border-[#2B3440] bg-[#161C24]/80 p-6 sm:p-8 lg:grid-cols-12">
-            <div className="space-y-4 text-sm leading-[1.75] text-[#F4F1EA]/90 sm:text-base lg:col-span-8">
-              <p>
-                Set in the vertical basalt mesa-metropolis of{' '}
-                <strong className="font-semibold text-white">Minu-Grund</strong> in the
-                shared world of <strong className="font-semibold text-white">Tormor</strong>
-                —serving as the northern &ldquo;Dark Mirror&rdquo; counterpart to{' '}
-                <em className="text-[#E8C97E]">The Unbroken Mark</em>—
-                <em className="text-[#E8C97E]">The Gilded Ledger</em> follows{' '}
-                <strong className="font-semibold text-white">Zevira Caelum</strong>: a
-                brilliant seamstress and aspiring industrialist saddled with a fraudulent{' '}
-                <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">
-                  52,418.82-gold
-                </span>{' '}
-                foreclosure order after her surveyor father vanishes in the deep flues.
-              </p>
-              <p>
-                Awakening her father&rsquo;s iron-clasped volcanic-glass ledger and an
-                ancient Pre-Collapse cadastral auditing System, Zevira trades silk shears
-                for star-iron bodkins—climbing from the soot-choked Lower Ditch to legally
-                foreclose on the aristocratic creditors who tried to erase her name, before
-                colliding headlong with the Southern Commonwealth at{' '}
-                <strong className="font-semibold text-white">Mount Caldera</strong>.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 border-t border-[#2B3440] pt-5 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
-              <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-[#C99E4C]">
-                2027 RELEASE CADENCE · 300,000 WORDS
-              </p>
-              <div className="space-y-2 text-xs">
-                {GILDED_LEDGER_BOOKS.map((book) => (
-                  <button
-                    key={book.id}
-                    type="button"
-                    onClick={() => scrollToBook(book.id)}
-                    className="flex w-full items-center justify-between gap-2 rounded-sm border border-[#2B3440] bg-[#0D1117] px-3.5 py-2.5 text-left transition-colors hover:border-[#C99E4C]/70 cursor-pointer"
-                  >
-                    <span className="font-semibold text-[#F4F1EA]">
-                      {book.bookNumberLabel}: {book.title}
-                    </span>
-                    <span className="font-mono text-[11px] text-[#C99E4C] tabular-nums whitespace-nowrap">
-                      {book.releaseDate}
-                    </span>
-                  </button>
-                ))}
-              </div>
+            {/* Quick Book Jump & Launch Alert Bar */}
+            <div className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-2.5">
+              {GILDED_LEDGER_BOOKS.map((book) => (
+                <button
+                  key={book.id}
+                  type="button"
+                  onClick={() => scrollToBook(book.id)}
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#2B3440] bg-[#161C24] px-3.5 py-2 text-xs font-semibold text-[#F4F1EA] transition-colors hover:border-[#C99E4C] cursor-pointer"
+                >
+                  <span>{book.bookNumberLabel}: {book.title}</span>
+                  <span className="font-mono text-[10px] text-[#C99E4C] tabular-nums">{book.releaseDate}</span>
+                </button>
+              ))}
               <button
                 type="button"
                 onClick={() => openAlertModal('trilogy')}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer whitespace-nowrap"
               >
                 <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Get All 3 Launch Alerts</span>
               </button>
+            </div>
+
+            {/* Progressive Disclosure: Dual Epigraphs & Series Overview */}
+            <div className="mx-auto mt-6 max-w-4xl text-left">
+              <DisclosurePanel
+                label="More About This Wing, Epigraphs & Minu-Grund Premise"
+                variant="ledger"
+                triggerClassName="mx-auto flex"
+              >
+                <div className="space-y-4 rounded-sm border border-[#2B3440] bg-[#161C24]/95 p-5">
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <figure className="rounded-sm border border-[#C99E4C]/35 bg-[#0D1117]/80 p-4">
+                      <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C99E4C]">
+                        {GILDED_LEDGER_HERO.primaryEpigraph.label.toUpperCase()}
+                      </p>
+                      <blockquote className="mt-2 font-display text-base italic leading-relaxed text-[#F4F1EA]">
+                        &ldquo;{GILDED_LEDGER_HERO.primaryEpigraph.quote}&rdquo;
+                      </blockquote>
+                    </figure>
+                    <figure className="rounded-sm border border-[#38BDF8]/35 bg-[#0D1117]/80 p-4">
+                      <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#38BDF8]">
+                        {GILDED_LEDGER_HERO.secondaryEpigraph.label.toUpperCase()}
+                      </p>
+                      <blockquote className="mt-2 font-display text-base italic leading-relaxed text-[#F4F1EA]">
+                        &ldquo;{GILDED_LEDGER_HERO.secondaryEpigraph.quote}&rdquo;
+                      </blockquote>
+                    </figure>
+                  </div>
+
+                  <div className="space-y-3 border-t border-[#2B3440] pt-4 text-sm leading-relaxed text-[#F4F1EA]/85">
+                    <p>
+                      Set in the vertical basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong> in the shared world of <strong className="text-white">Tormor</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82-gold</span> foreclosure order after her surveyor father vanishes in the deep flues.
+                    </p>
+                    <p>
+                      Awakening an ancient Pre-Collapse cadastral auditing System, Zevira trades silk shears for star-iron bodkins—climbing from the soot-choked Lower Ditch to legally foreclose on aristocratic creditors before colliding with the Southern Commonwealth at <strong className="text-white">Mount Caldera</strong>.
+                    </p>
+                  </div>
+                </div>
+              </DisclosurePanel>
             </div>
           </div>
         </div>
@@ -376,54 +345,62 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                       </div>
 
                       {/* Tagline */}
-                      <p className="mt-4 font-display text-sm italic leading-relaxed text-[#E8C97E]">
+                      <p className="mt-3 font-display text-sm italic leading-relaxed text-[#E8C97E]">
                         &ldquo;{book.tagline}&rdquo;
                       </p>
 
-                      {/* Synopsis */}
-                      <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#F4F1EA]/85">
-                        {book.synopsis.map((para, idx) => (
-                          <p key={idx}>{para}</p>
-                        ))}
-                      </div>
+                      {/* Progressive Disclosure: Full Synopsis & Bowker ISBN-13s */}
+                      <DisclosurePanel
+                        label="Full Synopsis & Bowker ISBNs"
+                        variant="ledger"
+                        className="mt-4"
+                        triggerClassName="w-full"
+                      >
+                        <div className="space-y-4 rounded-sm border border-[#2B3440] bg-[#0D1117] p-4">
+                          <div className="space-y-2.5 text-xs leading-relaxed text-[#F4F1EA]/85 sm:text-sm">
+                            {book.synopsis.map((para, idx) => (
+                              <p key={idx}>{para}</p>
+                            ))}
+                          </div>
 
-                      {/* Formats & Registered Bowker ISBNs */}
-                      <div className="mt-5 border-t border-[#2B3440] pt-4">
-                        <p className="font-mono text-[11px] font-semibold tracking-wider text-[#C99E4C]">
-                          FORMATS &amp; REGISTERED BOWKER ISBN-13s
-                        </p>
-                        <dl className="mt-2.5 space-y-2 text-xs">
-                          {book.formats.map((fmt) => {
-                            const copyId = `${book.id}-${fmt.format}`;
-                            const isCopied = copiedKey === copyId;
-                            return (
-                              <div
-                                key={fmt.format}
-                                className="flex items-start justify-between gap-3 border-b border-[#2B3440]/60 pb-2 last:border-b-0 last:pb-0"
-                              >
-                                <dt className="text-[#F4F1EA]/70">{fmt.format}</dt>
-                                <dd className="flex items-center gap-1.5 text-right font-mono text-[11px] text-[#F4F1EA] tabular-nums">
-                                  <span>{fmt.detail}</span>
-                                  {fmt.isIsbn && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleCopyText(copyId, fmt.detail)}
-                                      aria-label={`Copy ISBN ${fmt.detail}`}
-                                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-[#2B3440] text-[#C99E4C] hover:border-[#C99E4C] hover:bg-[#C99E4C]/10 transition-colors cursor-pointer"
-                                    >
-                                      {isCopied ? (
-                                        <Check className="h-3 w-3 text-[#38BDF8]" aria-hidden="true" />
-                                      ) : (
-                                        <Copy className="h-3 w-3" aria-hidden="true" />
+                          <div className="border-t border-[#2B3440] pt-3.5">
+                            <p className="font-mono text-[10px] font-semibold tracking-wider text-[#C99E4C]">
+                              FORMATS &amp; REGISTERED BOWKER ISBN-13s
+                            </p>
+                            <dl className="mt-2 space-y-2 text-xs">
+                              {book.formats.map((fmt) => {
+                                const copyId = `${book.id}-${fmt.format}`;
+                                const isCopied = copiedKey === copyId;
+                                return (
+                                  <div
+                                    key={fmt.format}
+                                    className="flex items-start justify-between gap-2 border-b border-[#2B3440]/60 pb-1.5 last:border-b-0 last:pb-0"
+                                  >
+                                    <dt className="text-[#F4F1EA]/70">{fmt.format}</dt>
+                                    <dd className="flex items-center gap-1.5 text-right font-mono text-[11px] text-[#F4F1EA] tabular-nums">
+                                      <span>{fmt.detail}</span>
+                                      {fmt.isIsbn && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleCopyText(copyId, fmt.detail)}
+                                          aria-label={`Copy ISBN ${fmt.detail}`}
+                                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-[#2B3440] text-[#C99E4C] hover:border-[#C99E4C] hover:bg-[#C99E4C]/10 transition-colors cursor-pointer"
+                                        >
+                                          {isCopied ? (
+                                            <Check className="h-3 w-3 text-[#38BDF8]" aria-hidden="true" />
+                                          ) : (
+                                            <Copy className="h-3 w-3" aria-hidden="true" />
+                                          )}
+                                        </button>
                                       )}
-                                    </button>
-                                  )}
-                                </dd>
-                              </div>
-                            );
-                          })}
-                        </dl>
-                      </div>
+                                    </dd>
+                                  </div>
+                                );
+                              })}
+                            </dl>
+                          </div>
+                        </div>
+                      </DisclosurePanel>
                     </div>
                   </div>
 

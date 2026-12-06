@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -22,6 +23,7 @@ import {
   CLANKER_COLORING_SAMPLE_PDF_URL,
 } from '../data/clankerColoringData';
 import { BookCoverArt } from '../components/BookCoverArt';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
 import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
@@ -213,22 +215,22 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     <div className="bg-[#F8FAFC] text-slate-900">
       {/* 1. High-Trust Institutional Hero */}
       <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:py-16 lg:px-8">
+        <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12 lg:px-8">
           {/* Full-Width Centered Monumental Institutional Headline */}
-          <div className="border-b border-slate-200 pb-9 text-center">
+          <div className="border-b border-slate-200 pb-7 text-center">
             <p className="text-xs font-semibold tracking-wide text-[#047857]">
               Unbroken Learning · K–12 Curriculum &amp; Study Aids
             </p>
-            <h1 className="mt-4 w-full text-center font-display text-[clamp(2.25rem,5.6vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.03em] text-[#0F1E3A]">
+            <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5.2vw,4.35rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0F1E3A]">
               <span className="block">Classroom-Tested Flip-Books.</span>
               <span className="block text-[#047857]">Built by Arizona Educators.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-3xl text-center text-base italic leading-relaxed text-slate-600 sm:text-lg">
-              Co-authored by award-winning Phoenix 8th-grade Title I science teacher <strong className="not-italic font-semibold text-slate-900">C.J. Green</strong> and veteran mathematics educator <strong className="not-italic font-semibold text-slate-900">Sandra Green</strong>. Designed for school districts, charter networks, Title I classrooms, homeschoolers, and Arizona ESA / ClassWallet families.
+            <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-slate-600 sm:text-base">
+              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">C.J. Green</strong> and <strong className="font-semibold text-slate-900">Sandra Green</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="mt-7 grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-6">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-700">
                 <span>School &amp; District POs (15–25% Off)</span>
@@ -237,14 +239,10 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>Arizona ESA / ClassWallet</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>DonorsChoose Eligible (Amazon Business)</span>
+                <span>DonorsChoose Eligible</span>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                Every student 2-in-1 Flip-Book combines 50–112 structured Claim-Evidence-Reasoning (CER) labs, root-word vocabulary flashcards, daily &ldquo;I Can&rdquo; clarity logs, and front-cover formula toolkits—paired with 192-page Master Teacher&rsquo;s Guides.
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
                   href="#quote-generator"
                   onClick={(e) => {
@@ -276,6 +274,17 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   <span>Try 2-in-1 Flip Simulator</span>
                 </a>
               </div>
+
+              <DisclosurePanel
+                variant="light"
+                label="What’s Inside Every 2-in-1 Flip-Book"
+                openLabel="Hide Flip-Book Overview"
+                className="mt-4"
+              >
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Every student 2-in-1 Flip-Book combines 50–112 structured Claim-Evidence-Reasoning (CER) labs, root-word vocabulary flashcards, daily &ldquo;I Can&rdquo; clarity logs, and front-cover formula toolkits—paired with 192-page Master Teacher&rsquo;s Guides.
+                </p>
+              </DisclosurePanel>
             </div>
 
             <div className="lg:col-span-6">
@@ -595,18 +604,27 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-[#0F1E3A]">
                     {wb.title}
                   </h3>
-                  <p className="mt-1 text-xs font-medium text-slate-600">{wb.subtitle}</p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-3">
-                    {wb.description}
-                  </p>
-                  <p className="mt-3 text-xs text-slate-500">
-                    {wb.trimSize} · {wb.authors}
-                  </p>
-                  <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
-                    {wb.isbn && <span>ISBN {wb.isbn}</span>}
-                    {wb.isbn && wb.asin && <span> · </span>}
-                    {wb.asin && <span>ASIN {wb.asin}</span>}
-                  </div>
+                  <p className="mt-1 text-xs font-medium text-slate-600 line-clamp-2">{wb.subtitle}</p>
+
+                  <DisclosurePanel
+                    variant="light"
+                    label="Details & ISBNs"
+                    openLabel="Hide Details"
+                    className="mt-3"
+                    triggerClassName="w-full"
+                  >
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      {wb.description}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-500">
+                      {wb.trimSize} · {wb.authors}
+                    </p>
+                    <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
+                      {wb.isbn && <span>ISBN {wb.isbn}</span>}
+                      {wb.isbn && wb.asin && <span> · </span>}
+                      {wb.asin && <span>ASIN {wb.asin}</span>}
+                    </div>
+                  </DisclosurePanel>
                 </div>
 
                 {/* Actions matching Fiction structure + PO quote button */}
@@ -698,24 +716,33 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-[#0F1E3A]">
                       {tg.title}
                     </h3>
-                    <p className="mt-1 text-xs font-medium text-slate-600">
+                    <p className="mt-1 text-xs font-medium text-slate-600 line-clamp-2">
                       {tg.subtitle}
                     </p>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-3">
-                      {tg.description}
-                    </p>
-                    <p className="mt-3 text-xs text-slate-500">
-                      {tg.trimSize} · {tg.authors}
-                    </p>
-                    <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
-                      ISBN {tg.isbn} · IngramSpark &amp; School PO Ready
-                    </p>
+
+                    <DisclosurePanel
+                      variant="light"
+                      label="Details, Alignment & ISBN"
+                      openLabel="Hide Details"
+                      className="mt-3"
+                      triggerClassName="w-full"
+                    >
+                      <p className="text-xs leading-relaxed text-slate-600">
+                        {tg.description}
+                      </p>
+                      <p className="mt-2 text-[11px] font-medium text-[#047857]">
+                        {tg.alignment}
+                      </p>
+                      <p className="mt-1.5 text-xs text-slate-500">
+                        {tg.trimSize} · {tg.authors}
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
+                        ISBN {tg.isbn} · IngramSpark &amp; School PO Ready
+                      </p>
+                    </DisclosurePanel>
                   </div>
 
                   <div className="mt-5 flex flex-col gap-2 border-t border-emerald-200/80 pt-4">
-                    <p className="text-[11px] font-medium text-[#047857]">
-                      {tg.alignment}
-                    </p>
                     <button
                       type="button"
                       onClick={() => setInspectedWorkbook(tg)}
@@ -782,36 +809,43 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 <p className="mt-1.5 text-sm font-semibold text-white">
                   {CLANKER_COLORING_META.subtitle}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-[#FEF5DA]/90">
+                <p className="mt-3 text-sm leading-relaxed text-[#FEF5DA]/90 line-clamp-2">
                   {CLANKER_COLORING_META.shortHook}
                 </p>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#C8A987]/25 pt-4 text-xs text-[#FEF5DA] sm:grid-cols-3">
-                  <div>
-                    <span className="block font-mono font-bold text-[#FCC224]">
-                      CLASSROOM REPRODUCTION
-                    </span>
-                    <span className="mt-1 block leading-relaxed">
-                      Includes explicit permission for teachers and homeschoolers to photocopy individual plates for single-classroom activities.
-                    </span>
+                <DisclosurePanel
+                  variant="blueprint"
+                  label="Classroom Reproduction & Science Highlights"
+                  openLabel="Hide Highlights"
+                  className="mt-4"
+                >
+                  <div className="grid grid-cols-1 gap-3 border-t border-[#C8A987]/25 pt-3 text-xs text-[#FEF5DA] sm:grid-cols-3">
+                    <div>
+                      <span className="block font-mono font-bold text-[#FCC224]">
+                        CLASSROOM REPRODUCTION
+                      </span>
+                      <span className="mt-1 block leading-relaxed">
+                        Includes explicit permission for teachers and homeschoolers to photocopy individual plates for single-classroom activities.
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono font-bold text-[#FCC224]">
+                        CLASSIC 16-COLOR BOX
+                      </span>
+                      <span className="mt-1 block leading-relaxed">
+                        Every spread uses a standard 16-count crayon or colored pencil box with checklist chips right on the page.
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono font-bold text-[#FCC224]">
+                        REAL ROOM C105 SCIENCE
+                      </span>
+                      <span className="mt-1 block leading-relaxed">
+                        Covers exponential growth, sidewalk water meters, strawberry token counting, and hands-on engineering blueprints.
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block font-mono font-bold text-[#FCC224]">
-                      CLASSIC 16-COLOR BOX
-                    </span>
-                    <span className="mt-1 block leading-relaxed">
-                      Every spread uses a standard 16-count crayon or colored pencil box with checklist chips right on the page.
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block font-mono font-bold text-[#FCC224]">
-                      REAL ROOM C105 SCIENCE
-                    </span>
-                    <span className="mt-1 block leading-relaxed">
-                      Covers exponential growth, sidewalk water meters, strawberry token counting, and hands-on engineering blueprints.
-                    </span>
-                  </div>
-                </div>
+                </DisclosurePanel>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <button

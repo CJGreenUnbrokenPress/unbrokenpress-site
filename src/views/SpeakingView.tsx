@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -32,6 +33,7 @@ import {
   SPEAKING_WEBHOOK_URL,
 } from '../data/speakingData';
 import { ViewId } from '../data/catalogData';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 
 interface SpeakingViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
@@ -297,32 +299,28 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
           SECTION 1: EXECUTIVE HERO & THE CO-PRESENTING DUO ADVANTAGE
       ===================================================================== */}
       <section className="border-b border-[#334155]">
-        <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-[1160px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           <div className="max-w-4xl">
             <p className="text-xs font-semibold tracking-[0.14em] text-[#C99E4C]">
               UNBROKEN PRESS SPEAKERS BUREAU · SCHOOL DISTRICTS, CONFERENCES &amp; CORPORATE KICKOFFS
             </p>
 
-            <h1 className="mt-4 font-display text-[clamp(2.1rem,4.5vw,3.5rem)] font-semibold leading-[1.1] tracking-tight text-[#F8FAFC] text-balance">
-              Real Voices From the Arena: Engaging 60-Minute Keynotes on Human-First AI, Resilient
+            <h1 className="mt-3 font-display text-[clamp(2rem,4.2vw,3.2rem)] font-semibold leading-[1.1] tracking-tight text-[#F8FAFC] text-balance">
+              Real Voices From the Arena: 60-Minute Keynotes on Human-First AI, Resilient
               Culture &amp; Shared Work.
             </h1>
 
-            <p className="mt-6 max-w-3xl text-[16px] leading-[1.8] text-slate-200 sm:text-[17px]">
-              Most education and business speakers left the front lines a decade ago. CJ Green and
-              Sandra Green walk onto your stage straight from active public-school science and math
-              classrooms, twenty-five years of commercial operations, and the helm of an
-              independent publishing house, delivering high-energy, co-presented keynotes that wake
-              up an entire auditorium and leave people with tools they will actually use on Monday
-              morning.
+            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              Active Arizona educators and publishers CJ and Sandra Green deliver co-presented
+              keynotes built on real classrooms, 25 years of operations, and practical Monday-morning tools.
             </p>
 
             {/* Primary CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => scrollToFormWithPreset()}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-[#C99E4C] px-6 py-3 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#D8B268] cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#C99E4C] px-5 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#D8B268] cursor-pointer whitespace-nowrap"
               >
                 <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Check Date Availability &amp; Request Proposal</span>
@@ -333,34 +331,34 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
                 onClick={() =>
                   keynotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-[#334155] bg-[#162033] px-5 py-3 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#C99E4C] hover:text-[#C99E4C] cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#334155] bg-[#162033] px-4 py-2.5 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#C99E4C] hover:text-[#C99E4C] cursor-pointer whitespace-nowrap"
               >
-                <span>Explore Signature 60-Minute Keynotes</span>
+                <span>Explore Signature Keynotes</span>
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
 
               <a
                 href={SPEAKER_ONE_SHEET_PDF_URL}
                 download="CJ_and_Sandra_Green_Speaker_One_Sheet_Unbroken_Press.pdf"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-[#C99E4C]/55 bg-[#0F172A] px-5 py-3 text-sm font-medium text-[#C99E4C] transition-colors hover:border-[#C99E4C] hover:bg-[#162033] whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#C99E4C]/55 bg-[#0F172A] px-4 py-2.5 text-sm font-medium text-[#C99E4C] transition-colors hover:border-[#C99E4C] hover:bg-[#162033] whitespace-nowrap"
               >
                 <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Download Speaker One-Sheet (PDF)</span>
+                <span>Speaker One-Sheet (PDF)</span>
               </a>
             </div>
           </div>
 
           {/* 4-Column Procurement Trust Strip */}
-          <div className="mt-12 grid grid-cols-1 gap-3.5 border-t border-[#334155] pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[#334155] pt-6 sm:grid-cols-2 lg:grid-cols-4">
             {PROCUREMENT_TRUST_ITEMS.map((item, idx) => (
               <div
                 key={item}
-                className="rounded-md border border-[#334155] bg-[#162033] px-4 py-4"
+                className="rounded-md border border-[#334155] bg-[#162033] px-4 py-3"
               >
                 <p className="font-mono text-[11px] font-semibold text-[#C99E4C] tabular-nums">
                   0{idx + 1}
                 </p>
-                <p className="mt-1.5 text-sm font-medium leading-snug text-[#F8FAFC]">{item}</p>
+                <p className="mt-1 text-xs font-medium leading-snug text-[#F8FAFC] sm:text-sm">{item}</p>
               </div>
             ))}
           </div>
@@ -419,33 +417,40 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
                   {keynote.bestFor}
                 </p>
 
-                <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
-                  <div className="lg:col-span-7">
-                    <p className="text-xs font-semibold tracking-wider text-slate-400">
-                      Program Overview
-                    </p>
-                    <p className="mt-2.5 text-[15px] leading-[1.82] text-slate-200">
-                      {keynote.overview}
-                    </p>
-                  </div>
+                <DisclosurePanel
+                  variant="ledger"
+                  label="Program Overview & Audience Takeaways"
+                  openLabel="Hide Overview & Takeaways"
+                  className="mt-4"
+                >
+                  <div className="grid grid-cols-1 gap-6 border-t border-[#334155] pt-4 lg:grid-cols-12">
+                    <div className="lg:col-span-7">
+                      <p className="text-xs font-semibold tracking-wider text-slate-400">
+                        Program Overview
+                      </p>
+                      <p className="mt-2 text-sm leading-[1.8] text-slate-200">
+                        {keynote.overview}
+                      </p>
+                    </div>
 
-                  <div className="border-t border-[#334155] pt-5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
-                    <p className="text-xs font-semibold tracking-wider text-[#C99E4C]">
-                      Audience Takeaways
-                    </p>
-                    <ul className="mt-3 space-y-3 text-sm leading-relaxed text-slate-200">
-                      {keynote.takeaways.map((point) => (
-                        <li key={point} className="flex items-start gap-2.5">
-                          <Check
-                            className="mt-1 h-4 w-4 shrink-0 text-[#C99E4C]"
-                            aria-hidden="true"
-                          />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="border-t border-[#334155] pt-4 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                      <p className="text-xs font-semibold tracking-wider text-[#C99E4C]">
+                        Audience Takeaways
+                      </p>
+                      <ul className="mt-2.5 space-y-2.5 text-sm leading-relaxed text-slate-200">
+                        {keynote.takeaways.map((point) => (
+                          <li key={point} className="flex items-start gap-2.5">
+                            <Check
+                              className="mt-1 h-4 w-4 shrink-0 text-[#C99E4C]"
+                              aria-hidden="true"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                </div>
+                </DisclosurePanel>
               </article>
             ))}
           </div>
@@ -482,12 +487,8 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
                 <h3 className="mt-2 font-display text-2xl font-semibold text-[#F8FAFC] sm:text-3xl">
                   Share Our 1-Page Executive Speaker One-Sheet With Your Team
                 </h3>
-                <p className="mt-3 text-[15px] leading-[1.8] text-slate-200">
-                  Presenting to a superintendent, PD planning committee, school board, or corporate
-                  events team? Download our crisp single-page summary featuring all three 60-minute
-                  keynote programs, dual speaker bios, Arizona Department of Education vendor /
-                  W-9 &amp; PO readiness, all-staff signed book bundle options, and direct booking
-                  contact details.
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
+                  A crisp single-page summary with all three 60-minute keynotes, dual speaker bios, W-9 / PO readiness, and bulk book bundle options for your planning committee.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -543,43 +544,61 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
             {SPEAKER_BIOS.map((speaker) => (
               <article
                 key={speaker.name}
-                className="flex flex-col justify-between rounded-md border border-[#334155] bg-[#162033] p-6 sm:p-8"
+                className="flex flex-col justify-between rounded-md border border-[#334155] bg-[#162033] p-6 sm:p-7"
               >
                 <div>
                   <p className="text-xs font-semibold tracking-wide text-[#C99E4C]">
                     {speaker.roleLine}
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold text-[#F8FAFC]">
+                  <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#F8FAFC]">
                     {speaker.name}
                   </h3>
-                  <p className="mt-4 text-[15px] leading-[1.82] text-slate-200">
+                  <p className="mt-3 text-sm leading-relaxed text-slate-200 line-clamp-2">
                     {speaker.bio}
                   </p>
+                  <DisclosurePanel
+                    variant="ledger"
+                    label="Read Full Speaker Bio"
+                    openLabel="Hide Full Bio"
+                    className="mt-3.5"
+                  >
+                    <p className="text-sm leading-[1.8] text-slate-200">
+                      {speaker.bio}
+                    </p>
+                  </DisclosurePanel>
                 </div>
               </article>
             ))}
           </div>
 
           {/* Warm Availability Caveat Banner */}
-          <div className="mt-8 rounded-md border border-[#334155] bg-[#162033] p-6 sm:p-8">
+          <div className="mt-7 rounded-md border border-[#334155] bg-[#162033] p-6 sm:p-7">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-3xl">
                 <p className="text-xs font-semibold tracking-[0.12em] text-[#C99E4C]">
                   HONEST SCHEDULING NOTE
                 </p>
-                <h3 className="mt-1.5 font-display text-xl font-semibold text-[#F8FAFC] sm:text-2xl">
-                  A Quick Note on Our Teaching &amp; Publishing Calendar
+                <h3 className="mt-1 font-display text-xl font-semibold text-[#F8FAFC] sm:text-2xl">
+                  Active Classroom Teachers — Peak Windows &amp; Flexible Holds
                 </h3>
-                <p className="mt-3 text-[15px] leading-[1.8] text-slate-200">
-                  Speaking at opening convocations, district PD days, and annual business kickoffs
-                  is something we genuinely love and are eager to do! Because we are both active
-                  classroom teachers during the school year and run a busy publishing schedule, our
-                  travel calendar can be tight during instructional weeks. Peak availability
-                  includes July/August Back-to-School Convocations, Fall &amp; Spring Break
-                  windows, January Kickoffs, weekends, and select Phoenix-area dates. Even if your
-                  event falls during a busy month, please submit an inquiry below so we can check
-                  our calendar and see how we can make it work!
+                <p className="mt-2 text-sm leading-relaxed text-slate-200">
+                  Peak availability includes July/August Back-to-School Convocations, Fall &amp; Spring Breaks, January Kickoffs, weekends, and Phoenix-area dates.
                 </p>
+                <DisclosurePanel
+                  variant="ledger"
+                  label="Read Full Scheduling Note"
+                  openLabel="Hide Scheduling Note"
+                  className="mt-3"
+                >
+                  <p className="text-sm leading-[1.8] text-slate-200">
+                    Speaking at opening convocations, district PD days, and annual business kickoffs
+                    is something we genuinely love and are eager to do! Because we are both active
+                    classroom teachers during the school year and run a busy publishing schedule, our
+                    travel calendar can be tight during instructional weeks. Even if your event falls
+                    during a busy month, please submit an inquiry below so we can check our calendar
+                    and see how we can make it work!
+                  </p>
+                </DisclosurePanel>
               </div>
 
               <button
@@ -599,27 +618,32 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
           SECTION 4: ALL-STAFF BOOK BUNDLE ENHANCEMENT CALLOUT
       ===================================================================== */}
       <section className="border-b border-[#334155] bg-[#162033]/55">
-        <div className="mx-auto max-w-[1160px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-          <div className="rounded-md border border-[#C99E4C]/45 bg-[#162033] p-6 sm:p-9">
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+          <div className="rounded-md border border-[#C99E4C]/45 bg-[#162033] p-6 sm:p-8">
+            <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <p className="text-xs font-semibold tracking-[0.14em] text-[#C99E4C]">
                   ALL-STAFF BOOK BUNDLES · PO &amp; W-9 READY
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-semibold text-[#F8FAFC] sm:text-3xl">
+                <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#F8FAFC] sm:text-3xl">
                   Send Every Attendee Home With the Book in Hand
                 </h2>
-                <p className="mt-4 text-[15px] leading-[1.82] text-slate-200">
-                  Organizations frequently pair a 60-minute keynote with discounted bulk copies of{' '}
-                  <em className="text-[#F8FAFC]">Don&apos;t Blame the Clanker</em>,{' '}
-                  <em className="text-[#F8FAFC]">Hey Clanker?</em>, or{' '}
-                  <em className="text-[#F8FAFC]">Unbroken Learning</em> classroom flipbooks for
-                  every teacher, leader, or team member, complete with a post-keynote author
-                  signing. Unbroken Press LLC accepts school district Purchase Orders (POs),
-                  provides a current W-9, and can itemize speaking honoraria and instructional book
-                  bundles separately to align cleanly with Title II-A, Title IV-A, or corporate
-                  L&amp;D budgets.
+                <p className="mt-3 text-sm leading-relaxed text-slate-200">
+                  Pair any keynote with discounted bulk copies of <em className="text-[#F8FAFC]">Don&apos;t Blame the Clanker</em>, <em className="text-[#F8FAFC]">Hey Clanker?</em>, or <em className="text-[#F8FAFC]">Unbroken Learning</em> flipbooks plus a post-keynote author signing.
                 </p>
+                <DisclosurePanel
+                  variant="ledger"
+                  label="PO, W-9 & Title II-A Itemization Details"
+                  openLabel="Hide PO Details"
+                  className="mt-3.5"
+                >
+                  <p className="text-sm leading-[1.8] text-slate-200">
+                    Unbroken Press LLC accepts school district Purchase Orders (POs), provides a
+                    current W-9, and can itemize speaking honoraria and instructional book bundles
+                    separately to align cleanly with Title II-A, Title IV-A, or corporate L&amp;D
+                    budgets.
+                  </p>
+                </DisclosurePanel>
               </div>
 
               <div className="flex flex-col gap-3 lg:col-span-4 lg:items-end">

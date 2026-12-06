@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -28,6 +29,7 @@ import {
   THREE_WORKSHOP_CREEDS,
 } from '../data/clankerColoringData';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 import {
   COOKIE_CHANGE_EVENT,
   COOKIE_NAMES,
@@ -283,47 +285,50 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                 </button>
               </div>
 
-              {/* Product Specifications Sidebar Card */}
-              <aside className="rounded-md border border-[#C8A987]/35 bg-[#122A5A]/90 p-5 sm:p-6">
-                <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-[#FCC224]">
-                  EDITION SPECIFICATIONS
-                </p>
-                <dl className="mt-4 divide-y divide-[#C8A987]/20 text-xs">
-                  {CLANKER_COLORING_META.specs.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0"
-                    >
-                      <dt className="font-medium text-[#C8A987]">{spec.label}</dt>
-                      <dd className="flex items-center justify-between gap-2 font-medium text-[#FFFFFF]">
-                        <span className={spec.isIsbn ? 'font-mono tabular-nums text-[#FCC224]' : ''}>
-                          {spec.value}
-                        </span>
-                        {spec.isIsbn && (
-                          <button
-                            type="button"
-                            onClick={handleCopyIsbn}
-                            aria-label={`Copy ISBN ${spec.value}`}
-                            className="inline-flex items-center gap-1 rounded-sm border border-[#C8A987]/40 bg-[#0E224A] px-2 py-1 text-[10px] font-semibold text-[#FEF5DA] hover:border-[#FCC224] hover:text-[#FCC224] transition-colors cursor-pointer"
-                          >
-                            {copiedIsbn ? (
-                              <>
-                                <Check className="h-3 w-3 text-[#FCC224]" aria-hidden="true" />
-                                <span>Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3 w-3" aria-hidden="true" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </aside>
+              {/* Collapsible Product Specifications Card */}
+              <DisclosurePanel
+                label="Edition Specifications & ISBN-13"
+                variant="blueprint"
+                triggerClassName="w-full"
+              >
+                <aside className="rounded-md border border-[#C8A987]/35 bg-[#122A5A]/90 p-5">
+                  <dl className="divide-y divide-[#C8A987]/20 text-xs">
+                    {CLANKER_COLORING_META.specs.map((spec) => (
+                      <div
+                        key={spec.label}
+                        className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0"
+                      >
+                        <dt className="font-medium text-[#C8A987]">{spec.label}</dt>
+                        <dd className="flex items-center justify-between gap-2 font-medium text-[#FFFFFF]">
+                          <span className={spec.isIsbn ? 'font-mono tabular-nums text-[#FCC224]' : ''}>
+                            {spec.value}
+                          </span>
+                          {spec.isIsbn && (
+                            <button
+                              type="button"
+                              onClick={handleCopyIsbn}
+                              aria-label={`Copy ISBN ${spec.value}`}
+                              className="inline-flex items-center gap-1 rounded-sm border border-[#C8A987]/40 bg-[#0E224A] px-2 py-1 text-[10px] font-semibold text-[#FEF5DA] hover:border-[#FCC224] hover:text-[#FCC224] transition-colors cursor-pointer"
+                            >
+                              {copiedIsbn ? (
+                                <>
+                                  <Check className="h-3 w-3 text-[#FCC224]" aria-hidden="true" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" aria-hidden="true" />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </aside>
+              </DisclosurePanel>
             </div>
 
             {/* RIGHT COLUMN: Title, Action Buttons, Verbatim Description & 5 Inside Bullets */}
@@ -411,48 +416,51 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                 )}
               </div>
 
-              {/* Lead Callout & Verbatim Product Description */}
-              <div className="rounded-md border border-[#C8A987]/35 bg-[#122A5A]/80 p-6 sm:p-7">
-                <p className="font-display text-xl font-bold text-[#FCC224] sm:text-2xl">
+              {/* Lead Callout + Collapsible Full Description & 126-Page Feature Breakdown */}
+              <div className="space-y-3 rounded-md border border-[#C8A987]/35 bg-[#122A5A]/80 p-5 sm:p-6">
+                <p className="font-display text-lg font-bold text-[#FCC224] sm:text-xl">
                   {CLANKER_COLORING_META.leadCallout}
                 </p>
+                <p className="text-sm leading-relaxed text-[#FEF5DA]">
+                  {CLANKER_COLORING_META.shortHook}
+                </p>
 
-                <div className="mt-4 space-y-4 text-sm leading-[1.75] text-[#FEF5DA] sm:text-base">
-                  {CLANKER_COLORING_META.descriptionParagraphs.map((para, idx) => (
-                    <p key={idx}>{para}</p>
-                  ))}
+                <div className="flex flex-wrap items-start gap-3 pt-2">
+                  <DisclosurePanel
+                    label="Full Book Description"
+                    variant="blueprint"
+                    className="flex-1 min-w-[200px]"
+                    triggerClassName="w-full"
+                  >
+                    <div className="space-y-3 rounded-sm border border-[#C8A987]/25 bg-[#0B1A3A]/85 p-4 text-sm leading-relaxed text-[#FEF5DA]">
+                      {CLANKER_COLORING_META.descriptionParagraphs.map((para, idx) => (
+                        <p key={idx}>{para}</p>
+                      ))}
+                    </div>
+                  </DisclosurePanel>
+
+                  <DisclosurePanel
+                    label="What's Inside All 126 Pages"
+                    badge="60 Spreads"
+                    variant="blueprint"
+                    className="flex-1 min-w-[220px]"
+                    triggerClassName="w-full"
+                  >
+                    <ol className="space-y-2.5 rounded-sm border border-[#C8A987]/25 bg-[#0B1A3A]/85 p-4">
+                      {CLANKER_COLORING_META.insideFeatures.map((feat, idx) => (
+                        <li key={feat.heading} className="flex items-start gap-2.5 text-xs leading-relaxed text-[#FEF5DA]">
+                          <span className="font-mono font-bold text-[#FCC224] tabular-nums">
+                            0{idx + 1}.
+                          </span>
+                          <span>
+                            <strong className="font-semibold text-white">{feat.heading}:</strong>{' '}
+                            {feat.body}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </DisclosurePanel>
                 </div>
-              </div>
-
-              {/* What Is Inside This 126-Page Companion */}
-              <div className="rounded-md border border-[#C8A987]/35 bg-[#0B1A3A]/85 p-6 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C8A987]/25 pb-3.5">
-                  <h2 className="font-display text-2xl font-bold text-white">
-                    What Is Inside This 126-Page Companion
-                  </h2>
-                  <span className="font-mono text-xs text-[#FCC224] tabular-nums">
-                    60 SPREADS • 16 CRAYONS
-                  </span>
-                </div>
-
-                <ol className="mt-5 space-y-4">
-                  {CLANKER_COLORING_META.insideFeatures.map((feat, idx) => (
-                    <li
-                      key={feat.heading}
-                      className="flex items-start gap-3.5 rounded-sm border border-[#C8A987]/20 bg-[#122A5A]/70 p-4"
-                    >
-                      <span className="mt-0.5 font-mono text-xs font-bold text-[#FCC224] tabular-nums">
-                        0{idx + 1}.
-                      </span>
-                      <div className="text-sm leading-relaxed text-[#FEF5DA]">
-                        <strong className="font-semibold text-white">
-                          {feat.heading}:
-                        </strong>{' '}
-                        {feat.body}
-                      </div>
-                    </li>
-                  ))}
-                </ol>
               </div>
             </div>
           </div>

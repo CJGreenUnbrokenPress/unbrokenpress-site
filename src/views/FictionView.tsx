@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, CreditCard, ExternalLink, Headphones } from 'lucide-react';
 import {
@@ -10,6 +11,7 @@ import {
 } from '../data/catalogData';
 import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
 import { BookCoverArt } from '../components/BookCoverArt';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 
 interface SavedFictionPrefs {
@@ -84,21 +86,21 @@ export const FictionView: React.FC<FictionViewProps> = ({
   return (
     <div className="bg-[#0C0D10] text-zinc-100">
       {/* Header */}
-      <section className="border-b border-white/10 py-14 sm:py-16">
+      <section className="border-b border-white/10 py-10 sm:py-12">
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-xs font-medium text-amber-400">
+          <p className="text-xs font-semibold tracking-wider uppercase text-amber-400">
             Unbroken Press Flagship Imprint
           </p>
-          <h1 className="mt-4 w-full text-center font-display text-[clamp(2.25rem,5.6vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
+          <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
             <span className="block">Fiction &amp; Worlds Where</span>
             <span className="block text-amber-400">Magic Obeys Thermodynamics.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-center text-base italic leading-relaxed text-zinc-200 sm:text-lg">
-            Working-class dark fantasy (<strong className="not-italic text-white">The Unbroken Mark</strong>), gaslamp industrial LitRPG (<strong className="not-italic text-white">The Gilded Ledger</strong>), and Spanish editions (<strong className="not-italic text-white">La Marca Firme</strong>)—built on real structural tension, conserved energy, and solidarity under load.
+          <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
+            Working-class dark fantasy, gaslamp industrial LitRPG, and official Spanish editions built on conserved energy and solidarity under load.
           </p>
 
           {/* Interactive Series Filter Tabs */}
-          <div className="mx-auto mt-8 flex w-fit flex-wrap items-center justify-center gap-1.5 rounded-md border border-white/10 bg-[#13151B] p-1.5">
+          <div className="mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-1.5 rounded-md border border-white/10 bg-[#13151B] p-1.5">
             {SERIES_TABS.map((tab) => {
               const active = seriesFilter === tab.id;
               return (
@@ -121,27 +123,32 @@ export const FictionView: React.FC<FictionViewProps> = ({
       </section>
 
       {/* Catalog Grid */}
-      <section className="border-b border-white/10 py-14">
+      <section className="border-b border-white/10 py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          {/* Dedicated 2027 Trilogy Showcase Feature Strip for The Gilded Ledger */}
+          {/* Compact 2027 Trilogy Feature Strip for The Gilded Ledger */}
           {(seriesFilter === 'all' || seriesFilter === 'sister-sagas') && (
-            <div className="mb-10 overflow-hidden rounded-sm border border-[#C99E4C]/45 bg-gradient-to-br from-[#161C24] via-[#0D1117] to-[#161C24] p-6 sm:p-8">
+            <div className="mb-8 overflow-hidden rounded-lg border border-[#C99E4C]/45 bg-gradient-to-br from-[#161C24] via-[#0D1117] to-[#161C24] p-5 sm:p-6">
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-7">
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#C99E4C]">
-                    NORTHERN CAPITALIST ARC · TRILOGY LAUNCHING SPRING–FALL 2027
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl font-bold tracking-wide text-[#F4F1EA] sm:text-3xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-[#C99E4C]/40 bg-[#C99E4C]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E8C97E]">
+                      Spring–Fall 2027 Trilogy
+                    </span>
+                    <span className="rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
+                      Hard-Physics LitRPG
+                    </span>
+                  </div>
+                  <h2 className="mt-2 font-display text-2xl font-bold tracking-wide text-[#F4F1EA]">
                     THE GILDED LEDGER — Complete Series Showcase
                   </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#F4F1EA]/80">
-                    Explore all three 100,000-word volumes (<em className="text-[#E8C97E]">Velvet and Iron</em>, <em className="text-[#E8C97E]">The Siphon War</em>, and <em className="text-[#E8C97E]">The Sovereign Ledger</em>), registered Bowker ISBN-13s, hard-physics LitRPG progression to Level 7, Minu-Grund vertical strata, Cinder Syndicate dossiers, and the cross-series convergence with <em className="text-[#E8C97E]">The Unbroken Mark</em>.
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#F4F1EA]/80">
+                    Three 100,000-word volumes set in Minu-Grund, converging directly with <em className="text-[#E8C97E]">The Unbroken Mark</em>.
                   </p>
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => onNavigate('gilded-ledger')}
-                      className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-5 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer whitespace-nowrap"
                     >
                       <span>Enter The Gilded Ledger Showcase</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -177,11 +184,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {/* Clean Progressive-Disclosure Book Cards */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredBooks.map((book) => (
               <article
                 key={book.id}
-                className="group flex flex-col justify-between rounded-md border border-white/10 bg-[#14161B] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/40"
+                className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/40"
               >
                 <div>
                   <button
@@ -201,44 +209,63 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     />
                   </button>
 
-                  {/* Clean unboxed metadata */}
-                  <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-400">
-                    <span>{book.seriesLabel}</span>
-                    <span aria-hidden="true" className="text-zinc-600">·</span>
-                    <span className="text-zinc-300">{book.status}</span>
+                  {/* Compact Format/Status Chips (Max 3) */}
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                      {book.bookNumber}
+                    </span>
+                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200">
+                      {book.status}
+                    </span>
+                    {book.directPreOrder && (
+                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                        ${book.directPreOrder.paperbackPrice.toFixed(2)}+
+                      </span>
+                    )}
                   </div>
 
-                  <h2 className="mt-2 font-display text-xl font-semibold text-white">
+                  <h2 className="mt-2.5 font-display text-xl font-semibold text-white">
                     {book.title}
                   </h2>
-                  <p className="mt-1 text-xs italic text-zinc-400">
+
+                  {/* Single-sentence Hook */}
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-300 line-clamp-2">
                     {book.tagline}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-300 line-clamp-3">
-                    {book.synopsis}
-                  </p>
 
-                  <p className="mt-3 text-xs text-zinc-400">
-                    {book.formats.join(' · ')}
-                    {book.narrator ? ` (Narrated by ${book.narrator})` : ''}
-                  </p>
-                  {book.isbn && (
-                    <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
-                      ISBN {book.isbn}
-                      {book.asin ? ` · ASIN ${book.asin}` : ''}
-                    </p>
-                  )}
+                  {/* Progressive Disclosure: Full Synopsis, Formats & ISBNs */}
+                  <DisclosurePanel
+                    label="Synopsis & Specs"
+                    variant="dark"
+                    className="mt-3.5"
+                    triggerClassName="w-full"
+                  >
+                    <div className="rounded-md border border-white/10 bg-[#0D0F15] p-3.5 text-xs space-y-2.5">
+                      <p className="leading-relaxed text-zinc-300">{book.synopsis}</p>
+                      <p className="text-zinc-400">
+                        <strong className="text-zinc-200">Formats:</strong>{' '}
+                        {book.formats.join(' · ')}
+                        {book.narrator ? ` (Narrated by ${book.narrator})` : ''}
+                      </p>
+                      {book.isbn && (
+                        <p className="font-mono text-[11px] tabular-nums text-amber-200/90">
+                          ISBN {book.isbn}
+                          {book.asin ? ` · ASIN ${book.asin}` : ''}
+                        </p>
+                      )}
+                    </div>
+                  </DisclosurePanel>
                 </div>
 
-                {/* Actions */}
-                <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/8 pt-4">
+                {/* Primary Actions */}
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/8 pt-4">
                   <button
                     type="button"
                     onClick={() => onInspectBook(book)}
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 whitespace-nowrap hover:bg-amber-500/20 transition-colors cursor-pointer"
                   >
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Look Inside &amp; Excerpt</span>
+                    <span>Look Inside</span>
                   </button>
 
                   {book.amazonUrl ? (
@@ -258,7 +285,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
                     >
                       <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Pre-Order (${book.directPreOrder.paperbackPrice.toFixed(2)}+)</span>
+                      <span>Pre-Order</span>
                     </button>
                   ) : null}
 
@@ -281,23 +308,23 @@ export const FictionView: React.FC<FictionViewProps> = ({
       </section>
 
       {/* Interactive 10-Book Rapid-Release Timeline Roadmap */}
-      <section className="py-16">
+      <section className="py-12 sm:py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-medium text-amber-400">
-                The Unbroken Mark · 10-Book Rapid-Release Architecture
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                10-Book Release Architecture
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Complete Release Roadmap Through September 2027
+                The Unbroken Mark Roadmap (Through Sep 2027)
               </h2>
             </div>
-            <p className="text-sm text-zinc-400">
-              Select any installment below to inspect its structural arc.
+            <p className="text-xs text-zinc-400 sm:text-sm">
+              Select any book below to inspect its arc and ISBNs.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-5 lg:grid-cols-10">
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10">
             {UNBROKEN_ROADMAP.map((entry) => {
               const selected = entry.number === selectedRoadmapNum;
               return (
@@ -314,10 +341,10 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   <span className="font-mono text-xs tabular-nums text-amber-400">
                     #{String(entry.number).padStart(2, '0')}
                   </span>
-                  <span className="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug">
+                  <span className="mt-1 line-clamp-2 text-xs font-semibold leading-snug">
                     {entry.title}
                   </span>
-                  <span className="mt-2 font-mono text-[10px] text-zinc-400">
+                  <span className="mt-1.5 font-mono text-[10px] text-zinc-400">
                     {entry.releaseWindow}
                   </span>
                 </button>
@@ -326,7 +353,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
           </div>
 
           {/* Active Roadmap Inspector Panel */}
-          <div className="mt-5 flex flex-col gap-5 rounded-md border border-white/10 bg-[#14161B] p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 flex flex-col gap-4 rounded-lg border border-white/10 bg-[#14161B] p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-mono tabular-nums text-amber-400">
@@ -337,15 +364,15 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 <span aria-hidden="true" className="text-zinc-600">·</span>
                 <span className="font-mono text-zinc-400">{activeRoadmap.releaseWindow}</span>
               </div>
-              <h3 className="mt-2 font-display text-2xl font-semibold text-white">
+              <h3 className="mt-1.5 font-display text-xl font-semibold text-white">
                 {activeRoadmap.title}
               </h3>
-              <p className="mt-1.5 text-sm text-zinc-300">
+              <p className="mt-1 text-sm text-zinc-300">
                 Core Arc: {activeRoadmap.focus}
               </p>
               {activeRoadmap.isbns && (
-                <p className="mt-2 font-mono text-xs tabular-nums text-zinc-400">
-                  Registered Bowker ISBNs: {activeRoadmap.isbns}
+                <p className="mt-1.5 font-mono text-[11px] tabular-nums text-zinc-400">
+                  ISBNs: {activeRoadmap.isbns}
                 </p>
               )}
             </div>
@@ -361,52 +388,59 @@ export const FictionView: React.FC<FictionViewProps> = ({
               </button>
             ) : (
               <span className="text-xs text-zinc-400">
-                Manuscript locked in rapid-release production schedule.
+                Locked in rapid-release production schedule.
               </span>
             )}
           </div>
 
-          {/* Free Founding Crew Prequel Chronicles (Reader Magnet at unbrokenpress.com/spill) */}
-          <div className="mt-12 rounded-md border border-amber-500/25 bg-[#14161B] p-6 sm:p-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          {/* Free Founding Crew Prequel Chronicles (Progressive Disclosure List) */}
+          <div className="mt-8 rounded-lg border border-amber-500/25 bg-[#14161B] p-5 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-amber-400">
                   Free Reader Circle Archive · {STUDIO_INFO.readerMagnetDisplay}
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-semibold text-white">
-                  Free Founding Crew Prequel Chronicles
+                <h2 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
+                  Six Free Founding Crew Prequel Chronicles
                 </h2>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-300">
-                  Download all six standalone prequel chronicles from the Chainbreak Archive free through the Unbroken Reader Circle—or unlock them by winning campaigns in <em className="text-amber-200">The Living Arch™: War for the World Engines</em>.
+                <p className="mt-1 text-sm text-zinc-300">
+                  Download standalone origin novellas free via BookFunnel or unlock them inside <em className="text-amber-200">The Living Arch™</em>.
                 </p>
               </div>
               <a
                 href={STUDIO_INFO.readerMagnetUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 self-start rounded-md bg-amber-500 px-5 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors sm:self-auto"
+                className="inline-flex items-center gap-2 self-start rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors sm:self-auto"
               >
-                <span>Claim Free Prequels at {STUDIO_INFO.readerMagnetDisplay}</span>
+                <span>Claim Free Prequels</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-3 border-t border-white/10 pt-5 sm:grid-cols-2 lg:grid-cols-3">
-              {PREQUEL_CHRONICLES.map((story, idx) => (
-                <div
-                  key={story.title}
-                  className="rounded border border-white/10 bg-[#0E1015] p-4"
-                >
-                  <p className="font-mono text-[11px] text-amber-400">
-                    PREQUEL 0{idx + 1}
-                  </p>
-                  <p className="mt-1 font-display text-base font-semibold text-white">
-                    {story.title}
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-400">{story.focus}</p>
-                </div>
-              ))}
-            </div>
+            <DisclosurePanel
+              label="Browse All 6 Founding Crew Prequels"
+              badge={`${PREQUEL_CHRONICLES.length}`}
+              variant="dark"
+              className="mt-4"
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {PREQUEL_CHRONICLES.map((story, idx) => (
+                  <div
+                    key={story.title}
+                    className="rounded border border-white/10 bg-[#0E1015] p-3.5"
+                  >
+                    <p className="font-mono text-[10px] text-amber-400">
+                      PREQUEL 0{idx + 1}
+                    </p>
+                    <p className="mt-1 font-display text-sm font-semibold text-white">
+                      {story.title}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-400">{story.focus}</p>
+                  </div>
+                ))}
+              </div>
+            </DisclosurePanel>
           </div>
         </div>
       </section>

@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useState } from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, Search, X } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
@@ -17,7 +17,29 @@ interface TopNavProps {
   onChangeColorMode: (mode: ColorMode) => void;
 }
 
-const NAV_ITEMS: { id: ViewId; label: string; badge?: string }[] = [
+interface NavItem {
+  id: ViewId;
+  label: string;
+  badge?: string;
+}
+
+const PRIMARY_NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'fiction', label: 'Fiction' },
+  { id: 'nonfiction', label: 'Non-Fiction' },
+  { id: 'learning', label: 'Learning' },
+  { id: 'games', label: 'Games' },
+  { id: 'vault', label: 'Free Vault', badge: 'FREE' },
+];
+
+const MORE_WING_ITEMS: NavItem[] = [
+  { id: 'speaking', label: 'Speaking & Keynotes' },
+  { id: 'comics', label: 'Comics & Coloring' },
+  { id: 'author-guidance', label: 'For Fellow Authors' },
+  { id: 'about', label: 'About & Wholesale' },
+];
+
+const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home' },
   { id: 'fiction', label: 'Fiction' },
   { id: 'nonfiction', label: 'Non-Fiction' },
@@ -30,6 +52,19 @@ const NAV_ITEMS: { id: ViewId; label: string; badge?: string }[] = [
   { id: 'about', label: 'About' },
 ];
 
+function isViewMatch(itemId: ViewId, activeView: ViewId): boolean {
+  return (
+    activeView === itemId ||
+    (itemId === 'fiction' && activeView === 'gilded-ledger') ||
+    (itemId === 'nonfiction' && activeView === 'clanker-coloring') ||
+    (itemId === 'author-guidance' && activeView === 'partners') ||
+    (itemId === 'vault' &&
+      (activeView === 'chamber-heart' ||
+        activeView === 'chamber-hand' ||
+        activeView === 'chamber-brain'))
+  );
+}
+
 export const TopNav: React.FC<TopNavProps> = ({
   activeView,
   onNavigate,
@@ -40,14 +75,38 @@ export const TopNav: React.FC<TopNavProps> = ({
   onChangeColorMode,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  const isMoreActive = MORE_WING_ITEMS.some((item) => isViewMatch(item.id, activeView));
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [moreOpen]);
 
   const handleSelect = (view: ViewId) => {
     onNavigate(view);
     setMobileOpen(false);
+    setMoreOpen(false);
   };
 
   const handleOpenSanctum = () => {
     setMobileOpen(false);
+    setMoreOpen(false);
     onOpenSanctum?.();
   };
 
@@ -89,7 +148,7 @@ export const TopNav: React.FC<TopNavProps> = ({
     <header
       className={`sticky top-0 z-40 border-b transition-colors duration-200 ${headerThemeClass}`}
     >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="/"
@@ -114,21 +173,13 @@ export const TopNav: React.FC<TopNavProps> = ({
           </span>
         </a>
 
-        {/* Zone 2: Clean single-line text navigation */}
+        {/* Zone 2: Clean single-line desktop navigation (6 primary + More Wings dropdown) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden xl:flex items-center gap-3"
+          className="hidden lg:flex items-center gap-5"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              activeView === item.id ||
-              (item.id === 'fiction' && activeView === 'gilded-ledger') ||
-              (item.id === 'nonfiction' && activeView === 'clanker-coloring') ||
-              (item.id === 'author-guidance' && activeView === 'partners') ||
-              (item.id === 'vault' &&
-                (activeView === 'chamber-heart' ||
-                  activeView === 'chamber-hand' ||
-                  activeView === 'chamber-brain'));
+          {PRIMARY_NAV_ITEMS.map((item) => {
+            const isActive = isViewMatch(item.id, activeView);
             return (
               <a
                 key={item.id}
@@ -139,7 +190,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   handleSelect(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex items-center gap-1 py-1 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
+                className={`relative inline-flex items-center gap-1.5 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
                   isLightTheme
                     ? isActive
                       ? 'text-[#0F1E3A]'
@@ -171,25 +222,110 @@ export const TopNav: React.FC<TopNavProps> = ({
               </a>
             );
           })}
-          {onOpenSanctum && (
-            <a
-              href="#sanctum"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                handleOpenSanctum();
-              }}
-              title="The Three Engines Sanctum"
-              className={`sanctum-trigger-btn group relative inline-flex items-center gap-1.5 py-1 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
+
+          {/* More Wings Dropdown */}
+          <div ref={moreRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((prev) => !prev)}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              className={`relative inline-flex items-center gap-1 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
                 isLightTheme
-                  ? 'text-amber-800 hover:text-amber-950'
-                  : 'text-amber-300 hover:text-amber-200'
+                  ? isMoreActive || moreOpen
+                    ? 'text-[#0F1E3A]'
+                    : 'text-slate-600 hover:text-[#0F1E3A]'
+                  : isMoreActive || moreOpen
+                    ? 'text-amber-400'
+                    : 'text-zinc-300 hover:text-white'
               }`}
             >
-              <SanctumTripleKeyArchCrest className="h-4 w-4" />
-              <span>Sanctum</span>
-            </a>
-          )}
+              <span>More Wings</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  moreOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+              {isMoreActive && (
+                <span
+                  className={`absolute inset-x-0 -bottom-[21px] h-0.5 ${
+                    isLightTheme ? 'bg-[#047857]' : 'bg-amber-400'
+                  }`}
+                />
+              )}
+            </button>
+
+            {moreOpen && (
+              <div
+                role="menu"
+                aria-label="More wings of Unbroken Press"
+                className={`absolute right-0 mt-3 w-60 rounded-lg border p-1.5 shadow-2xl ${
+                  isLightTheme
+                    ? 'border-slate-200 bg-white text-slate-900'
+                    : 'border-amber-400/25 bg-[#12141B] text-zinc-100'
+                }`}
+              >
+                {MORE_WING_ITEMS.map((item) => {
+                  const isActive = isViewMatch(item.id, activeView);
+                  return (
+                    <a
+                      key={item.id}
+                      role="menuitem"
+                      href={`/${item.id}`}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+                          return;
+                        e.preventDefault();
+                        handleSelect(item.id);
+                      }}
+                      className={`flex items-center justify-between rounded-md px-3 py-2.5 text-xs font-medium transition-colors ${
+                        isLightTheme
+                          ? isActive
+                            ? 'bg-emerald-50 text-[#047857] font-semibold'
+                            : 'text-slate-700 hover:bg-slate-100'
+                          : isActive
+                            ? 'bg-amber-500/15 text-amber-300 font-semibold'
+                            : 'text-zinc-200 hover:bg-white/5 hover:text-white'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive && <span className="text-[10px] opacity-80">Active</span>}
+                    </a>
+                  );
+                })}
+
+                {onOpenSanctum && (
+                  <>
+                    <div
+                      className={`my-1.5 border-t ${
+                        isLightTheme ? 'border-slate-200' : 'border-white/10'
+                      }`}
+                    />
+                    <a
+                      role="menuitem"
+                      href="#sanctum"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+                          return;
+                        e.preventDefault();
+                        handleOpenSanctum();
+                      }}
+                      title="The Three Engines Sanctum"
+                      className={`sanctum-trigger-btn flex items-center gap-2 rounded-md px-3 py-2.5 text-xs font-semibold transition-colors ${
+                        isLightTheme
+                          ? 'text-amber-800 hover:bg-amber-50'
+                          : 'text-amber-300 hover:bg-amber-500/15'
+                      }`}
+                    >
+                      <SanctumTripleKeyArchCrest className="h-4 w-4 shrink-0" />
+                      <span>Three Engines Sanctum</span>
+                    </a>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* Zone 3: Theme Switcher + Search + Mobile Drawer Toggle */}
@@ -223,7 +359,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Search</span>
-            <span className="hidden 2xl:inline">Catalog</span>
+            <span className="hidden xl:inline">Catalog</span>
           </button>
 
           <button
@@ -231,7 +367,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-md border xl:hidden cursor-pointer ${
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-md border lg:hidden cursor-pointer ${
               isLightTheme
                 ? 'border-slate-300 text-slate-800 hover:bg-slate-100'
                 : 'border-white/15 text-zinc-200 hover:bg-white/10'
@@ -242,10 +378,10 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu (All 11 Wings Preserved) */}
       {mobileOpen && (
         <div
-          className={`border-t xl:hidden ${
+          className={`border-t lg:hidden ${
             isLightTheme
               ? 'border-slate-200 bg-white text-slate-900'
               : 'border-white/10 bg-[#12141A] text-zinc-100'
@@ -253,22 +389,15 @@ export const TopNav: React.FC<TopNavProps> = ({
         >
           <nav aria-label="Mobile navigation" className="mx-auto max-w-[1240px] px-4 py-4">
             <ul className="grid grid-cols-1 gap-1">
-              {NAV_ITEMS.map((item) => {
-                const isActive =
-                  activeView === item.id ||
-                  (item.id === 'fiction' && activeView === 'gilded-ledger') ||
-                  (item.id === 'nonfiction' && activeView === 'clanker-coloring') ||
-                  (item.id === 'author-guidance' && activeView === 'partners') ||
-                  (item.id === 'vault' &&
-                    (activeView === 'chamber-heart' ||
-                      activeView === 'chamber-hand' ||
-                      activeView === 'chamber-brain'));
+              {ALL_NAV_ITEMS.map((item) => {
+                const isActive = isViewMatch(item.id, activeView);
                 return (
                   <li key={item.id}>
                     <a
                       href={item.id === 'home' ? '/' : `/${item.id}`}
                       onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+                          return;
                         e.preventDefault();
                         handleSelect(item.id);
                       }}
@@ -306,7 +435,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                   <a
                     href="#sanctum"
                     onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+                        return;
                       e.preventDefault();
                       handleOpenSanctum();
                     }}

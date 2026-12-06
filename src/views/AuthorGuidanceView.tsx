@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -26,6 +27,7 @@ import {
   TIMEFRAME_OPTIONS,
 } from '../data/authorGuidanceData';
 import { ViewId } from '../data/catalogData';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 
 interface AuthorGuidanceViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
@@ -343,66 +345,23 @@ export const AuthorGuidanceView: React.FC<AuthorGuidanceViewProps> = ({
           SECTION 1: WARM WELCOME & HEARTFELT SCHEDULE CAVEAT
       ===================================================================== */}
       <section className="border-b border-[#334155]">
-        <div className="mx-auto max-w-[820px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-[820px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
           <p className="text-xs font-medium tracking-[0.14em] text-[#C99E4C]">
             UNBROKEN PRESS · FELLOW AUTHOR COLLABORATION
           </p>
 
-          <h1 className="mt-4 font-display text-[clamp(2rem,4.2vw,3.15rem)] font-semibold leading-[1.14] tracking-tight text-[#F8FAFC] text-balance">
-            Stuck on Your First Book and Just Looking for a Friendly Ear?
+          <h1 className="mt-3 font-display text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.12] tracking-tight text-[#F8FAFC] text-balance">
+            Stuck on Your First Book and Looking for a Friendly Ear?
           </h1>
 
-          {/* Unhurried single-column opening letter */}
-          <div className="mt-8 space-y-5 text-[16px] leading-[1.82] text-slate-200">
-            <p>
-              This page is not a sales pitch, and we are definitely not a big commercial service
-              company. It is simply an open neighborly door for fellow new writers who have been
-              trying to figure out independent publishing on their own, have not been able to find
-              honest help elsewhere, and wish they had a friendly ear and a collaborative partner
-              to walk alongside them.
-            </p>
-            <p>
-              Building Unbroken Press from scratch has brought our family a ton of genuine
-              publishing joy, and it also taught us plenty of technical lessons the hard way: from
-              trim sizes, mirrored gutters, full-bleed cover wraps, and Bowker ISBNs to getting
-              books cleanly onto Amazon KDP and IngramSpark. Our mission is to try to do as much
-              good as we possibly can with what we have learned.
-            </p>
-          </div>
-
-          {/* Warm Schedule & Capacity Caveat Callout (gentle warm gold left accent border) */}
-          <div className="mt-9 rounded-md border border-[#334155] border-l-2 border-l-[#C99E4C] bg-[#162033] p-6 sm:p-7">
-            <h2 className="font-display text-lg font-semibold text-[#C99E4C] sm:text-xl">
-              An Honest, Friendly Note About Our Time (Please Read First!)
-            </h2>
-            <p className="mt-3 text-[15px] leading-[1.8] text-slate-200">
-              Please forgive us in advance: Unbroken Press is a very busy working press with a
-              full slate of books, family commitments, and classroom life, so we can only step in
-              to offer hands-on help when our schedule allows. I truly want to help whenever I can
-              and will always do my best to make the time, so please be understanding if your note
-              catches us during a packed release window when our calendar is temporarily full.
-              Even so, please reach out and ask anyway! We read every note personally, and
-              whenever we have the breathing room, nothing makes us happier than offering a
-              friendly ear, sharing what works, and helping you grow your own catalog and find the
-              same publishing joy for yourself.
-            </p>
-          </div>
-
-          {/* Free 30-Minute First Chat Note */}
-          <div className="mt-7 rounded-md border border-[#334155] bg-[#162033]/65 px-6 py-5">
-            <p className="text-xs font-semibold tracking-wide text-[#C99E4C]">
-              How Every Conversation Begins
-            </p>
-            <p className="mt-2 text-[15px] leading-[1.75] text-slate-200">
-              Whenever our schedule has an opening, everything starts with a Free 30-Minute
-              Friendly Chat before any commitment is ever made or accepted. We just listen to what
-              you are building, share honest pointers, and see together whether we are a natural
-              fit.
-            </p>
-          </div>
+          <p className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-base">
+            Not a sales pitch—just an open neighborly door for fellow indie writers seeking honest
+            KDP, IngramSpark, and ISBN pointers, starting with a free 30-minute chat whenever our
+            working press schedule has an opening.
+          </p>
 
           {/* Quiet navigation anchors */}
-          <div className="mt-8 flex flex-wrap items-center gap-4 pt-2">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() =>
@@ -423,6 +382,54 @@ export const AuthorGuidanceView: React.FC<AuthorGuidanceViewProps> = ({
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
+
+          <DisclosurePanel
+            variant="ledger"
+            label="Read Our Full Welcome Letter, Honest Schedule Note & Free 30-Min Chat"
+            openLabel="Hide Welcome Letter & Schedule Note"
+            className="mt-6"
+          >
+            <div className="space-y-4 text-sm leading-[1.8] text-slate-200">
+              <p>
+                This page is not a sales pitch, and we are definitely not a big commercial service
+                company. It is simply an open neighborly door for fellow new writers who have been
+                trying to figure out independent publishing on their own, have not been able to find
+                honest help elsewhere, and wish they had a friendly ear and a collaborative partner
+                to walk alongside them.
+              </p>
+              <p>
+                Building Unbroken Press from scratch has brought our family a ton of genuine
+                publishing joy, and it also taught us plenty of technical lessons the hard way: from
+                trim sizes, mirrored gutters, full-bleed cover wraps, and Bowker ISBNs to getting
+                books cleanly onto Amazon KDP and IngramSpark. Our mission is to try to do as much
+                good as we possibly can with what we have learned.
+              </p>
+              <div className="rounded-md border border-[#334155] border-l-2 border-l-[#C99E4C] bg-[#162033] p-5">
+                <h2 className="font-display text-base font-semibold text-[#C99E4C] sm:text-lg">
+                  An Honest, Friendly Note About Our Time (Please Read First!)
+                </h2>
+                <p className="mt-2 text-sm leading-[1.78] text-slate-200">
+                  Please forgive us in advance: Unbroken Press is a very busy working press with a
+                  full slate of books, family commitments, and classroom life, so we can only step in
+                  to offer hands-on help when our schedule allows. Even so, please reach out and ask
+                  anyway! We read every note personally, and whenever we have the breathing room,
+                  nothing makes us happier than offering a friendly ear, sharing what works, and
+                  helping you grow your own catalog.
+                </p>
+              </div>
+              <div className="rounded-md border border-[#334155] bg-[#162033]/65 px-5 py-4">
+                <p className="text-xs font-semibold tracking-wide text-[#C99E4C]">
+                  How Every Conversation Begins
+                </p>
+                <p className="mt-1.5 text-sm leading-[1.75] text-slate-200">
+                  Whenever our schedule has an opening, everything starts with a Free 30-Minute
+                  Friendly Chat before any commitment is ever made or accepted. We just listen to what
+                  you are building, share honest pointers, and see together whether we are a natural
+                  fit.
+                </p>
+              </div>
+            </div>
+          </DisclosurePanel>
         </div>
       </section>
 
@@ -446,11 +453,11 @@ export const AuthorGuidanceView: React.FC<AuthorGuidanceViewProps> = ({
             </p>
           </div>
 
-          <div className="mt-10 space-y-6">
+          <div className="mt-8 space-y-5">
             {COLLABORATION_WAYS.map((way) => (
               <article
                 key={way.id}
-                className="rounded-md border border-[#334155] bg-[#162033] p-6 sm:p-8"
+                className="rounded-md border border-[#334155] bg-[#162033] p-6 sm:p-7"
               >
                 <div className="flex flex-col gap-1.5 border-b border-[#334155] pb-4">
                   <p className="text-xs font-semibold tracking-wider text-[#C99E4C]">
@@ -464,58 +471,72 @@ export const AuthorGuidanceView: React.FC<AuthorGuidanceViewProps> = ({
                   </p>
                 </div>
 
-                <p className="mt-5 text-[15px] leading-[1.8] text-slate-200">
+                <p className="mt-4 text-sm leading-relaxed text-slate-200 line-clamp-2">
                   {way.description}
                 </p>
 
-                {way.ownershipPromise && (
-                  <p className="mt-4 text-sm font-medium text-[#F8FAFC]">
-                    Ownership Promise: <span className="font-normal text-slate-300">{way.ownershipPromise}</span>
-                  </p>
-                )}
-
-                {way.ownershipNoteTitle && way.ownershipNoteBody && (
-                  <div className="mt-6 rounded-md border border-[#334155] border-l-2 border-l-[#C99E4C] bg-[#0F172A]/80 p-5">
-                    <p className="text-sm font-semibold text-[#C99E4C]">
-                      {way.ownershipNoteTitle}
+                <DisclosurePanel
+                  variant="ledger"
+                  label="Full Details, Ownership Promise & Ground Rules"
+                  openLabel="Hide Details"
+                  className="mt-4"
+                >
+                  <div className="space-y-4 border-t border-[#334155] pt-4">
+                    <p className="text-sm leading-[1.8] text-slate-200">
+                      {way.description}
                     </p>
-                    <p className="mt-2 text-sm leading-[1.78] text-slate-200">
-                      {way.ownershipNoteBody}
-                    </p>
-                  </div>
-                )}
 
-                {way.groundRules && (
-                  <div className="mt-6 border-t border-[#334155] pt-5">
-                    <p className="text-xs font-semibold tracking-wider text-[#C99E4C]">
-                      Friendly Ground Rules
-                    </p>
-                    <ul className="mt-3 space-y-3 text-sm leading-[1.75] text-slate-200">
-                      {way.groundRules.map((rule, idx) => (
-                        <li key={idx} className="flex items-start gap-3">
-                          <span
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C99E4C]"
-                            aria-hidden="true"
-                          />
-                          <span>{rule}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {way.ownershipPromise && (
+                      <p className="text-sm font-medium text-[#F8FAFC]">
+                        Ownership Promise:{' '}
+                        <span className="font-normal text-slate-300">{way.ownershipPromise}</span>
+                      </p>
+                    )}
 
-                    {way.examplePartnerSlug && (
-                      <div className="mt-5 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('partners', way.examplePartnerSlug)}
-                          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C99E4C] underline underline-offset-4 hover:text-[#E5C37C] cursor-pointer"
-                        >
-                          <span>See example Resident Press URL: unbrokenpress.com/partners/your-press-name</span>
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        </button>
+                    {way.ownershipNoteTitle && way.ownershipNoteBody && (
+                      <div className="rounded-md border border-[#334155] border-l-2 border-l-[#C99E4C] bg-[#0F172A]/80 p-4">
+                        <p className="text-sm font-semibold text-[#C99E4C]">
+                          {way.ownershipNoteTitle}
+                        </p>
+                        <p className="mt-1.5 text-sm leading-[1.78] text-slate-200">
+                          {way.ownershipNoteBody}
+                        </p>
+                      </div>
+                    )}
+
+                    {way.groundRules && (
+                      <div className="border-t border-[#334155] pt-4">
+                        <p className="text-xs font-semibold tracking-wider text-[#C99E4C]">
+                          Friendly Ground Rules
+                        </p>
+                        <ul className="mt-2.5 space-y-2.5 text-sm leading-[1.75] text-slate-200">
+                          {way.groundRules.map((rule, idx) => (
+                            <li key={idx} className="flex items-start gap-3">
+                              <span
+                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C99E4C]"
+                                aria-hidden="true"
+                              />
+                              <span>{rule}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {way.examplePartnerSlug && (
+                          <div className="mt-4 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('partners', way.examplePartnerSlug)}
+                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C99E4C] underline underline-offset-4 hover:text-[#E5C37C] cursor-pointer"
+                            >
+                              <span>See example Resident Press URL: unbrokenpress.com/partners/your-press-name</span>
+                              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
+                </DisclosurePanel>
               </article>
             ))}
           </div>

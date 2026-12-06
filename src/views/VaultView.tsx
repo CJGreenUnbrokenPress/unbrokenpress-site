@@ -39,6 +39,7 @@ import {
 } from '../components/ForgeIcons';
 import { ViewId } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+import { DisclosurePanel } from '../components/DisclosurePanel';
 
 interface SavedVaultPrefs {
   activeTab?: PromoFilterTab;
@@ -303,24 +304,23 @@ export const VaultView: React.FC<VaultViewProps> = ({
       )}
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-forge-vault-atmosphere py-14 sm:py-16">
+      <section className="relative overflow-hidden bg-forge-vault-atmosphere py-10 sm:py-12">
         {/* Ambient Emerald & 24k Gold Vault Dust Particle Field */}
-        <ForgeEmberField variant="vault" density={36} />
+        <ForgeEmberField variant="vault" density={32} />
 
         <div className="relative z-10 mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-300 shadow-[0_0_24px_rgba(245,184,65,0.12)]">
+          <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-300 shadow-[0_0_24px_rgba(245,184,65,0.12)]">
             <VaultSealIcon className="h-4 w-4 text-amber-300" />
-            <span>UNBROKEN PRESS · FREE READER VAULT &amp; INDIE GUILD HALL</span>
+            <span>Free Reader Vault &amp; Indie Guild Hall</span>
           </div>
 
-          <h1 className="mt-5 w-full text-center font-display text-[clamp(2.25rem,5.6vw,4.85rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+          <h1 className="mt-4 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
             <span className="block">The Unbroken Reader Vault</span>
             <span className="block text-gold-foil">&amp; Indie Guild Hall</span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-3xl text-center text-base leading-relaxed text-zinc-200 sm:text-lg">
-            Free standalone prequels, live multi-author e-reader giveaways, BookFunnel download code
-            redemption, and fellow indie creators we stand beside.
+          <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-200 sm:text-base">
+            Free canon prequels, live multi-author $0.00 giveaways, BookFunnel code redemption, and fellow indie creators we champion.
           </p>
 
           {/* Upcoming $0.00 Kindle Free Run Calendar Strip (auto-hidden once expired) */}
@@ -540,9 +540,16 @@ export const VaultView: React.FC<VaultViewProps> = ({
                         {item.title}
                       </h3>
                       <p className="mt-1 text-xs font-medium text-amber-300/90">{item.subtitle}</p>
-                      <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
-                        {item.description}
-                      </p>
+                      <DisclosurePanel
+                        label="About This Freebie"
+                        variant="dark"
+                        className="mt-3"
+                        triggerClassName="w-full"
+                      >
+                        <p className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
+                          {item.description}
+                        </p>
+                      </DisclosurePanel>
                     </div>
 
                     <div className="mt-5 border-t border-white/10 pt-4">
@@ -715,14 +722,21 @@ export const VaultView: React.FC<VaultViewProps> = ({
                             {promo.featuredUnbrokenTitle}
                           </p>
 
-                          <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
-                            <ForgedSparkIcon
-                              className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                                isNonFiction ? 'text-yellow-300' : 'text-emerald-400'
-                              }`}
-                            />
-                            <span>{promo.description}</span>
-                          </p>
+                          <DisclosurePanel
+                            label="Bundle Details"
+                            variant="dark"
+                            className="mt-3"
+                            triggerClassName="w-full"
+                          >
+                            <p className="flex items-start gap-1.5 rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
+                              <ForgedSparkIcon
+                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                                  isNonFiction ? 'text-yellow-300' : 'text-emerald-400'
+                                }`}
+                              />
+                              <span>{promo.description}</span>
+                            </p>
+                          </DisclosurePanel>
                         </div>
 
                         <div className="mt-5 border-t border-white/10 pt-4">
@@ -797,9 +811,16 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       <p className="mt-2.5 text-xs font-medium text-amber-200/90">
                         {promo.featuredUnbrokenTitle}
                       </p>
-                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                        {promo.description}
-                      </p>
+                      <DisclosurePanel
+                        label="Bundle Preview"
+                        variant="dark"
+                        className="mt-2.5"
+                        triggerClassName="w-full"
+                      >
+                        <p className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
+                          {promo.description}
+                        </p>
+                      </DisclosurePanel>
                     </div>
 
                     <div className="mt-4 border-t border-white/10 pt-3.5">
@@ -876,19 +897,28 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       <p className="mt-0.5 text-xs font-medium text-amber-300">
                         {partner.authorOrCreator}
                       </p>
-                      <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-300 line-clamp-2">
                         {partner.description}
                       </p>
-                      {partner.promoHighlights && partner.promoHighlights.length > 0 && (
-                        <ul className="mt-3.5 space-y-1.5 border-t border-white/10 pt-3 text-xs text-zinc-300">
-                          {partner.promoHighlights.map((item, idx) => (
-                            <li key={idx} className="flex items-start gap-2">
-                              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <DisclosurePanel
+                        label="Highlights & Full Details"
+                        variant="dark"
+                        className="mt-3"
+                      >
+                        <div className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs text-zinc-300 space-y-2.5">
+                          <p className="leading-relaxed">{partner.description}</p>
+                          {partner.promoHighlights && partner.promoHighlights.length > 0 && (
+                            <ul className="space-y-1.5 border-t border-white/10 pt-2.5">
+                              {partner.promoHighlights.map((item, idx) => (
+                                <li key={idx} className="flex items-start gap-2">
+                                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </DisclosurePanel>
                     </div>
                   </div>
                 </div>
