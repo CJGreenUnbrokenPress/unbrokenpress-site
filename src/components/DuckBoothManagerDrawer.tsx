@@ -5,18 +5,20 @@ import {
   ArrowRight,
   Camera,
   Check,
+  CheckCircle2,
   ChevronDown,
   Edit3,
   Eye,
   EyeOff,
+  Loader2,
   Lock,
   Minus,
   Pin,
   Plus,
-  RotateCcw,
   Ruler,
   Scale,
   Smartphone,
+  Sparkles,
   Trash2,
   Unlock,
   Upload,
@@ -24,17 +26,21 @@ import {
 } from 'lucide-react';
 import {
   compressDuckPhotoFile,
+  deleteLiveShelfDuck,
   DUCK_CATEGORIES,
   DUCK_DEFAULT_SPECS,
-  DUCK_HOUSE_API_URL,
   DUCK_SHIPPING_PRESETS,
   DuckCategory,
+  DuckHouseBootstrapPayload,
   DuckListing,
   DuckWeightTierId,
   formatDimensionsCompact,
   formatDuckUsd,
   GuestDuckListing,
-  syncLiveDuckAdminMutation,
+  moderateLiveGuestFind,
+  moderateLivePondItem,
+  saveLiveShelfDuck,
+  verifyDuckAdminPasscode,
 } from '../data/duckHouseData';
 import {
   clearInMemoryHostSession,
@@ -52,15 +58,15 @@ interface DuckBoothManagerDrawerProps {
   guestDucks: GuestDuckListing[];
   pondPosts?: DuckPondPost[];
   initialTab?: 'shelf' | 'moderation' | 'pond';
+  onApplyBootstrap?: (bootstrap: DuckHouseBootstrapPayload) => void;
   onSaveDuck: (duck: DuckListing, isEdit: boolean) => void;
   onAdjustStock: (duckId: string, nextQty: number) => void;
   onDeleteDuck: (duckId: string) => void;
-  onResetSamples: () => void;
   onToggleApproveGuestDuck: (guestId: string, approved: boolean) => void;
+  onToggleClaimedGuestDuck?: (guestId: string, claimed: boolean) => void;
   onDeleteGuestDuck: (guestId: string) => void;
   onTogglePinPondPost?: (postId: string) => void;
   onDeletePondPost?: (postId: string) => void;
-  onResetPondSamples?: () => void;
 }
 
 interface DuckFormState {
@@ -93,7 +99,7 @@ const INITIAL_FORM: DuckFormState = {
   imageUrl: '',
 };
 
-const QUICK_PRICE_SUGGESTIONS = ['3.50', '4.50', '5.00', '6.50', '8.00', '12.00'];
+const QUICK_PRICE_SUGGESTIONS = ['1.00', '3.50', '4.50', '5.00', '6.50', '8.00', '12.00'];
 
 export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   isOpen,
@@ -102,24 +108,20 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   guestDucks,
   pondPosts = [],
   initialTab = 'shelf',
+  onApplyBootstrap,
   onSaveDuck,
   onAdjustStock,
   onDeleteDuck,
-  onResetSamples,
   onToggleApproveGuestDuck,
+  onToggleClaimedGuestDuck,
   onDeleteGuestDuck,
   onTogglePinPondPost,
   onDeletePondPost,
-  onResetPondSamples,
 }) => {
-  const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
-
   // Persisted strictly in tab-scoped sessionStorage (wipes when tab closes; never localStorage)
   const [adminToken, setAdminToken] = useState(() => getInMemoryHostSession().adminToken);
   const [passcodeInput, setPasscodeInput] = useState('');
-  const [previewUnlocked, setPreviewUnlocked] = useState(
-    () => getInMemoryHostSession().previewUnlocked
-  );
+  const [verifyingAuth, setVerifyingAuth] = useState(false);
   const [authError, setAuthError] = useState('');
   const [homeTipOpen, setHomeTipOpen] = useState(false);
 
@@ -132,18 +134,18 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   const [formError, setFormError] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const formTopRef = useRef<HTMLDivElement | null>(null);
 
-  const isUnlocked = isLiveBackend ? Boolean(adminToken) : previewUnlocked;
+  const isUnlocked = Boolean(adminToken);
   const isEditingExisting = Boolean(form.id);
 
   useEffect(() => {
     return subscribeHostSession(() => {
       const next = getInMemoryHostSession();
       setAdminToken(next.adminToken);
-      setPreviewUnlocked(next.previewUnlocked);
     });
   }, []);
 
@@ -164,7 +166,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const handleUnlockLive = (e: React.FormEvent) => {
+  const handleUnlockLive = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = passcodeInput.trim();
     if (!trimmed) {
@@ -172,8 +174,18 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       return;
     }
     setAuthError('');
-    setInMemoryHostSession({ adminToken: trimmed });
-    setPasscodeInput('');
+    setVerifyingAuth(true);
+    try {
+      const res = await verifyDuckAdminPasscode(trimmed);
+      if (!res.ok) {
+        setAuthError(res.error || 'Passcode not recognized. Please try again.');
+        return;
+      }
+      setInMemoryHostSession({ adminToken: trimmed });
+      setPasscodeInput('');
+    } finally {
+      setVerifyingAuth(false);
+    }
   };
 
   const handleLockBooth = () => {
@@ -184,6 +196,29 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     setWizardStep(1);
     setPhotoStatus('');
     setFormError('');
+    setSaveNotice('');
+  };
+
+  const handleFillTestDuck = () => {
+    setForm({
+      id: null,
+      title: "Sandra's $1.00 Test Duck",
+      category: 'Rare & Special',
+      qtyAvailable: 5,
+      priceText: '1.00',
+      weightTier: 'standard',
+      weightOzText: String(DUCK_DEFAULT_SPECS.weightOz),
+      lengthInText: String(DUCK_DEFAULT_SPECS.lengthIn),
+      widthInText: String(DUCK_DEFAULT_SPECS.widthIn),
+      heightInText: String(DUCK_DEFAULT_SPECS.heightIn),
+      description:
+        'Live $1.00 checkout & Shippo shipping test duck — safe to delete in 1 tap anytime!',
+      imageUrl: '/src/assets/images/duck_rare_golden_crown_1796560987209.jpg',
+    });
+    setPhotoStatus('Sample golden duck image attached');
+    setFormError('');
+    setSaveNotice('$1.00 Test Duck filled! Tap "Post Duck to Verified Shelf" below to publish it.');
+    setWizardStep(4);
   };
 
   const processSelectedFile = async (file: File | undefined) => {
@@ -339,8 +374,9 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     const parsedH = Math.round(Number(form.heightInText) * 100) / 100;
 
     const isEdit = Boolean(form.id);
+    const existingDuck = isEdit ? ducks.find((d) => d.id === form.id) : undefined;
     const nextListing: DuckListing = {
-      id: form.id || `duck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: form.id || `duck_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       title: form.title.trim().slice(0, 80),
       category: form.category,
       price: parsedPrice,
@@ -352,26 +388,20 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       heightIn: parsedH,
       description: form.description.trim().slice(0, 160),
       imageUrl: form.imageUrl,
-      isStarterDemo: false,
-      createdAt: new Date().toISOString(),
+      createdAt: existingDuck?.createdAt || new Date().toISOString(),
     };
 
     setSaving(true);
     try {
-      if (isLiveBackend) {
-        const res = await syncLiveDuckAdminMutation(
-          isEdit ? 'PATCH' : 'POST',
-          isEdit ? `/inventory/${encodeURIComponent(nextListing.id)}` : '/inventory',
-          adminToken,
-          nextListing
-        );
-        if (!res.ok) {
-          setFormError(res.error || 'Could not save listing.');
-          return;
-        }
-        onSaveDuck(res.duck || nextListing, isEdit);
+      const res = await saveLiveShelfDuck(adminToken, nextListing);
+      if (!res.ok) {
+        setFormError(res.error || 'Could not save listing to live shelf.');
+        return;
+      }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
       } else {
-        onSaveDuck(nextListing, isEdit);
+        onSaveDuck(res.duck || nextListing, isEdit);
       }
 
       setForm(INITIAL_FORM);
@@ -379,8 +409,8 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       setPhotoStatus('');
       setSaveNotice(
         isEdit
-          ? `Saved updates for "${nextListing.title}".`
-          : `Posted "${nextListing.title}" to Sandra's Verified Shelf!`
+          ? `Saved live updates for "${nextListing.title}".`
+          : `Posted "${nextListing.title}" live to Sandra's Verified Shelf!`
       );
     } finally {
       setSaving(false);
@@ -390,91 +420,211 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   const handleQuickQty = async (duck: DuckListing, delta: number) => {
     const nextQty = Math.max(0, Math.min(99, duck.qtyAvailable + delta));
     if (nextQty === duck.qtyAvailable) return;
-    if (isLiveBackend) {
-      const res = await syncLiveDuckAdminMutation(
-        'PATCH',
-        `/inventory/${encodeURIComponent(duck.id)}`,
-        adminToken,
-        { qtyAvailable: nextQty }
-      );
+    setFormError('');
+    setBusyId(duck.id);
+    try {
+      const res = await saveLiveShelfDuck(adminToken, { ...duck, qtyAvailable: nextQty });
       if (!res.ok) {
-        setFormError(res.error || 'Unable to update quantity.');
+        setFormError(res.error || 'Unable to update live quantity.');
         return;
       }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onAdjustStock(duck.id, nextQty);
+      }
+    } finally {
+      setBusyId(null);
     }
-    onAdjustStock(duck.id, nextQty);
   };
 
   const handleMarkSoldOut = async (duck: DuckListing) => {
     if (duck.qtyAvailable === 0) return;
-    if (isLiveBackend) {
-      const res = await syncLiveDuckAdminMutation(
-        'PATCH',
-        `/inventory/${encodeURIComponent(duck.id)}`,
-        adminToken,
-        { qtyAvailable: 0 }
-      );
+    setFormError('');
+    setBusyId(duck.id);
+    try {
+      const res = await saveLiveShelfDuck(adminToken, { ...duck, qtyAvailable: 0 });
       if (!res.ok) {
         setFormError(res.error || 'Unable to mark sold out.');
         return;
       }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onAdjustStock(duck.id, 0);
+      }
+    } finally {
+      setBusyId(null);
     }
-    onAdjustStock(duck.id, 0);
   };
 
   const handleRemove = async (duck: DuckListing) => {
-    if (isLiveBackend) {
-      const res = await syncLiveDuckAdminMutation(
-        'DELETE',
-        `/inventory/${encodeURIComponent(duck.id)}`,
-        adminToken
-      );
+    setFormError('');
+    setBusyId(duck.id);
+    try {
+      const res = await deleteLiveShelfDuck(adminToken, duck.id);
       if (!res.ok) {
         setFormError(res.error || 'Unable to delete listing.');
         return;
       }
-    }
-    onDeleteDuck(duck.id);
-    if (form.id === duck.id) {
-      setForm(INITIAL_FORM);
-      setWizardStep(1);
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onDeleteDuck(duck.id);
+      }
+      if (form.id === duck.id) {
+        setForm(INITIAL_FORM);
+        setWizardStep(1);
+      }
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleModerateApprove = async (guest: GuestDuckListing) => {
     const nextApproved = !guest.approved;
-    if (isLiveBackend) {
-      const res = await syncLiveDuckAdminMutation(
-        'PATCH',
-        `/guest-listings/${encodeURIComponent(guest.id)}`,
-        adminToken,
-        { approved: nextApproved }
-      );
+    setFormError('');
+    setBusyId(guest.id);
+    try {
+      const res = await moderateLiveGuestFind(adminToken, {
+        id: guest.id,
+        approved: nextApproved,
+      });
       if (!res.ok) {
         setFormError(res.error || 'Unable to update guest post visibility.');
         return;
       }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onToggleApproveGuestDuck(guest.id, nextApproved);
+      }
+    } finally {
+      setBusyId(null);
     }
-    onToggleApproveGuestDuck(guest.id, nextApproved);
+  };
+
+  const handleModerateClaimed = async (guest: GuestDuckListing) => {
+    const nextClaimed = !guest.claimed;
+    setFormError('');
+    setBusyId(guest.id);
+    try {
+      const res = await moderateLiveGuestFind(adminToken, {
+        id: guest.id,
+        claimed: nextClaimed,
+      });
+      if (!res.ok) {
+        setFormError(res.error || 'Unable to update claimed status.');
+        return;
+      }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onToggleClaimedGuestDuck?.(guest.id, nextClaimed);
+      }
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const handleModerateDelete = async (guest: GuestDuckListing) => {
-    if (isLiveBackend) {
-      const res = await syncLiveDuckAdminMutation(
-        'DELETE',
-        `/guest-listings/${encodeURIComponent(guest.id)}`,
-        adminToken
-      );
+    setFormError('');
+    setBusyId(guest.id);
+    try {
+      const res = await moderateLiveGuestFind(adminToken, {
+        id: guest.id,
+        remove: true,
+      });
       if (!res.ok) {
         setFormError(res.error || 'Unable to remove guest post.');
         return;
       }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onDeleteGuestDuck(guest.id);
+      }
+    } finally {
+      setBusyId(null);
     }
-    onDeleteGuestDuck(guest.id);
   };
+
+  const handleModeratePondPin = async (post: DuckPondPost) => {
+    if (!post.id.startsWith('pond_')) {
+      onTogglePinPondPost?.(post.id);
+      return;
+    }
+    setFormError('');
+    setBusyId(post.id);
+    try {
+      const res = await moderateLivePondItem(adminToken, {
+        id: post.id,
+        pinned: !post.pinned,
+      });
+      if (!res.ok) {
+        setFormError(res.error || 'Unable to update pin state.');
+        return;
+      }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onTogglePinPondPost?.(post.id);
+      }
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleModeratePondDelete = async (post: DuckPondPost) => {
+    if (!post.id.startsWith('pond_')) {
+      onDeletePondPost?.(post.id);
+      return;
+    }
+    setFormError('');
+    setBusyId(post.id);
+    try {
+      const res = await moderateLivePondItem(adminToken, {
+        id: post.id,
+        removePost: true,
+      });
+      if (!res.ok) {
+        setFormError(res.error || 'Unable to remove pond post.');
+        return;
+      }
+      if (res.bootstrap && onApplyBootstrap) {
+        onApplyBootstrap(res.bootstrap);
+      } else {
+        onDeletePondPost?.(post.id);
+      }
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const renderTestDuckHelperBanner = () =>
+    !isEditingExisting ? (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/80 bg-[#FFF8E6] px-3.5 py-2.5">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-[#5C3D0A]">Quick Live Checkout Test</p>
+          <p className="text-[11px] text-[#785315]">
+            Pre-fill a $1.00 test duck to verify Stripe, PayPal/Venmo &amp; Shippo, then delete in 1 tap.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleFillTestDuck}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#0E4B52] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#09363C] cursor-pointer whitespace-nowrap"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-[#FCD475]" aria-hidden="true" />
+          <span>Fill $1.00 Test Duck</span>
+        </button>
+      </div>
+    ) : null;
 
   const renderPhotoAndIdentityFields = () => (
     <div className="space-y-4">
+      {renderTestDuckHelperBanner()}
+
       {/* Large Mobile Camera / Photo Library Uploader */}
       <div>
         <span className="block text-xs font-bold text-[#143036]">
@@ -507,7 +657,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           </div>
           <div className="min-w-0 flex-1 space-y-2.5">
             <p className="text-xs leading-relaxed text-[#4C6469]">
-              Snap right from your phone camera or pick from your photo library. Auto-crops square &amp; compresses fast!
+              Snap right from your phone camera or pick from your photo library. Auto-crops square &amp; compresses cleanly for Google Sheets!
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <input
@@ -676,6 +826,8 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
 
   const renderPriceFields = () => (
     <div className="space-y-4">
+      {!isEditingExisting && wizardStep === 3 && renderTestDuckHelperBanner()}
+
       <div>
         <label htmlFor="duck-price-input" className="block text-sm font-bold text-[#143036]">
           What price would you like to sell each duck at? ($ USD) *
@@ -728,7 +880,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           <span>Shipping Weight &amp; Dimensions</span>
         </div>
         <p className="mt-1 text-xs leading-relaxed text-[#4C6469]">
-          Pre-filled for a Standard Bathtub Rubber Duck. Tap any preset below—or type exact scale weight &amp; ruler measurements anytime to feed the shipping calculator automatically.
+          Pre-filled for a Standard Bathtub Rubber Duck. Tap any preset below—or type exact scale weight &amp; ruler measurements anytime to feed live Shippo USPS, UPS &amp; FedEx rates automatically.
         </p>
 
         {/* 4 One-Tap Quick-Preset Chips */}
@@ -856,7 +1008,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
         <div className="flex items-center justify-between gap-4 border-b border-[#DFD5BE] bg-[#0E4B52] px-5 py-4 text-white">
           <div className="min-w-0">
             <p className="text-xs font-medium text-[#FCD475]">
-              {isLiveBackend ? 'Live Backend Connected' : 'Local Preview Mode'}
+              Live Google Sheet + Shippo + Stripe &amp; PayPal/Venmo
             </p>
             <h2
               id="booth-manager-title"
@@ -979,94 +1131,82 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 </span>
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#143036]">
-                    Booth Inventory &amp; Moderation Access
+                    Sandra&rsquo;s Live Booth Passcode
                   </h3>
                   <p className="text-xs text-[#4C6469]">
-                    Guided 4-step duck posting wizard, quick stock updates, and guest board moderation.
+                    Unlock live shelf inventory, guest board moderation, and Duck Pond caretaking.
                   </p>
                 </div>
               </div>
 
-              {isLiveBackend ? (
-                <form onSubmit={handleUnlockLive} className="mt-5 space-y-4">
-                  <div>
-                    <label
-                      htmlFor="sandra-passcode"
-                      className="block text-xs font-semibold text-[#143036]"
-                    >
-                      Sandra&rsquo;s Admin Passcode
-                    </label>
-                    <input
-                      id="sandra-passcode"
-                      type="password"
-                      autoComplete="current-password"
-                      value={passcodeInput}
-                      onChange={(e) => setPasscodeInput(e.target.value)}
-                      placeholder="Enter backend-verified passcode"
-                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE] px-3.5 py-2.5 text-base text-[#143036] focus:border-[#0E4B52] focus:outline-none"
-                    />
-                    <p className="mt-1.5 text-xs text-[#5A7175]">
-                      Verified by your backend via Authorization header and held strictly in this browser tab session (clears automatically when you close the tab).
-                    </p>
-                  </div>
-                  {authError && (
-                    <p className="text-xs font-semibold text-rose-700" role="alert">
-                      {authError}
-                    </p>
-                  )}
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0E4B52] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#09383E] cursor-pointer"
+              <form onSubmit={handleUnlockLive} className="mt-5 space-y-4">
+                <div>
+                  <label
+                    htmlFor="sandra-passcode"
+                    className="block text-xs font-semibold text-[#143036]"
                   >
-                    <Unlock className="h-4 w-4" aria-hidden="true" />
-                    <span>Unlock Live Booth</span>
-                  </button>
-                </form>
-              ) : (
-                <div className="mt-5 space-y-4">
-                  <div className="rounded-lg border border-[#E8CE90] bg-[#FFF8E6] p-4 text-xs leading-relaxed text-[#5C430C]">
-                    <p className="font-semibold text-[#3D2B05]">
-                      Preview Mode Active (No Backend URL Connected Yet)
-                    </p>
-                    <p className="mt-1">
-                      Changes save locally so Sandra can test the 4-step photo wizard, custom weight/dimensions, and guest board moderation immediately. Once{' '}
-                      <span className="font-mono">VITE_DUCK_HOUSE_API_URL</span> is configured, this gate enforces server-verified passcode login.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setInMemoryHostSession({ previewUnlocked: true })}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#F4A91E] px-4 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] cursor-pointer"
-                  >
-                    <Unlock className="h-4 w-4" aria-hidden="true" />
-                    <span>Enable Preview Mode &amp; Open Manager</span>
-                  </button>
+                    Sandra&rsquo;s Admin Passcode
+                  </label>
+                  <input
+                    id="sandra-passcode"
+                    type="password"
+                    autoComplete="current-password"
+                    value={passcodeInput}
+                    onChange={(e) => setPasscodeInput(e.target.value)}
+                    placeholder="Enter Sandra's passcode"
+                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE] px-3.5 py-2.5 text-base text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
+                  />
+                  <p className="mt-1.5 text-xs text-[#5A7175]">
+                    Verified directly by the live Google Apps Script backend and kept only for this browser tab session (clears automatically when you close the tab).
+                  </p>
                 </div>
-              )}
+                {authError && (
+                  <p
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                    role="alert"
+                  >
+                    {authError}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={verifyingAuth}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#0E4B52] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#09383E] disabled:opacity-60 cursor-pointer"
+                >
+                  {verifyingAuth ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Verifying Passcode…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Unlock className="h-4 w-4" aria-hidden="true" />
+                      <span>Unlock Live Booth</span>
+                    </>
+                  )}
+                </button>
+              </form>
             </div>
           ) : drawerTab === 'pond' ? (
             /* THE DUCK POND SHOWCASE CARETAKING TAB */
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-[#143036]">
-                    Duck Pond Host Caretaking
-                  </h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#4C6469]">
-                    1-tap pin favorite waddles to the top of The Duck Pond Showcase or remove posts &amp; sample cards.
-                  </p>
-                </div>
-                {!isLiveBackend && onResetPondSamples && (
-                  <button
-                    type="button"
-                    onClick={onResetPondSamples}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[#D4C7AD] bg-white px-2.5 py-1 text-xs font-medium text-[#4C6469] hover:border-[#0F766E] hover:text-[#0F766E] cursor-pointer whitespace-nowrap"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Reset Samples</span>
-                  </button>
-                )}
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#143036]">
+                  Duck Pond Host Caretaking
+                </h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#4C6469]">
+                  1-tap pin favorite waddles to the top of The Duck Pond Showcase or remove posts.
+                </p>
               </div>
+
+              {formError && (
+                <p
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                  role="alert"
+                >
+                  {formError}
+                </p>
+              )}
 
               {pondPosts.length === 0 ? (
                 <div className="rounded-xl border border-[#DFD5BE] bg-white p-8 text-center text-sm text-[#5A7175]">
@@ -1074,57 +1214,59 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {pondPosts.map((post) => (
-                    <div
-                      key={post.id}
-                      className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
-                          {post.imageUrl ? (
-                            <img
-                              src={resolveAssetUrl(post.imageUrl)}
-                              alt={post.collectorName}
-                              referrerPolicy="no-referrer"
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8FA1A4]">
-                              No Photo
-                            </div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="truncate text-sm font-bold text-[#143036]">
-                              {post.collectorName}
-                            </p>
-                            {post.pinned && (
-                              <span className="text-[11px] font-bold text-[#0F766E]">
-                                📌 Pinned
-                              </span>
-                            )}
-                            {post.isStarterSample && (
-                              <span className="text-[10px] font-semibold text-[#6B8084]">
-                                Starter Sample
-                              </span>
+                  {pondPosts.map((post) => {
+                    const isBusy = busyId === post.id;
+                    return (
+                      <div
+                        key={post.id}
+                        className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
+                            {post.imageUrl ? (
+                              <img
+                                src={resolveAssetUrl(post.imageUrl)}
+                                alt={post.collectorName}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8FA1A4]">
+                                No Photo
+                              </div>
                             )}
                           </div>
-                          <p className="mt-0.5 text-xs text-[#5A7175]">
-                            {post.category}
-                            {post.cityState ? ` · ${post.cityState}` : ''}
-                            {post.paddlingCount ? ` · ${post.paddlingCount} ducks` : ''}
-                          </p>
-                          <p className="mt-1 line-clamp-2 text-xs text-[#4C6469]">{post.story}</p>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate text-sm font-bold text-[#143036]">
+                                {post.collectorName}
+                              </p>
+                              {post.pinned && (
+                                <span className="text-[11px] font-bold text-[#0F766E]">
+                                  📌 Pinned
+                                </span>
+                              )}
+                              {post.isStarterSample && (
+                                <span className="text-[10px] font-semibold text-[#6B8084]">
+                                  Starter Inspiration
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#5A7175]">
+                              {post.category}
+                              {post.cityState ? ` · ${post.cityState}` : ''}
+                              {post.paddlingCount ? ` · ${post.paddlingCount} ducks` : ''}
+                            </p>
+                            <p className="mt-1 line-clamp-2 text-xs text-[#4C6469]">{post.story}</p>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFE7D6] pt-2.5">
-                        {onTogglePinPondPost && (
+                        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFE7D6] pt-2.5">
                           <button
                             type="button"
-                            onClick={() => onTogglePinPondPost(post.id)}
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap ${
+                            disabled={isBusy}
+                            onClick={() => void handleModeratePondPin(post)}
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer whitespace-nowrap ${
                               post.pinned
                                 ? 'border border-[#0F766E]/40 bg-[#F2FBF9] text-[#0F766E] hover:bg-[#E4F6F3]'
                                 : 'bg-[#0F766E] text-white hover:bg-[#0D5F59]'
@@ -1133,20 +1275,19 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                             <Pin className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{post.pinned ? 'Unpin' : 'Pin to Top of Pond'}</span>
                           </button>
-                        )}
-                        {onDeletePondPost && (
                           <button
                             type="button"
-                            onClick={() => onDeletePondPost(post.id)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                            disabled={isBusy}
+                            onClick={() => void handleModeratePondDelete(post)}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer whitespace-nowrap"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Remove Post</span>
                           </button>
-                        )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1158,12 +1299,15 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   Community Bulletin Board Moderation
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[#4C6469]">
-                  1-tap approve, hide, or remove unverified guest posts from the Community Duck Bulletin Board. Guest contact emails are always kept hidden from the public site.
+                  1-tap approve, hide, mark claimed, or remove guest posts from Neighborly Duck Finds. Guest emails stay private on the server.
                 </p>
               </div>
 
               {formError && (
-                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800" role="alert">
+                <p
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800"
+                  role="alert"
+                >
                   {formError}
                 </p>
               )}
@@ -1174,83 +1318,102 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {guestDucks.map((guest) => (
-                    <div
-                      key={guest.id}
-                      className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
-                          {guest.imageUrl ? (
-                            <img
-                              src={resolveAssetUrl(guest.imageUrl)}
-                              alt={guest.title}
-                              referrerPolicy="no-referrer"
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8FA1A4]">
-                              No Photo
-                            </div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="truncate text-sm font-bold text-[#143036]">
-                              {guest.title}
-                            </p>
-                            <span
-                              className={`text-[11px] font-bold ${
-                                guest.approved ? 'text-emerald-700' : 'text-amber-800'
-                              }`}
-                            >
-                              {guest.approved ? 'Visible on Board' : 'Hidden'}
-                            </span>
+                  {guestDucks.map((guest) => {
+                    const isBusy = busyId === guest.id;
+                    return (
+                      <div
+                        key={guest.id}
+                        className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
+                            {guest.imageUrl ? (
+                              <img
+                                src={resolveAssetUrl(guest.imageUrl)}
+                                alt={guest.title}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8FA1A4]">
+                                No Photo
+                              </div>
+                            )}
                           </div>
-                          <p className="mt-0.5 text-xs text-[#5A7175] tabular-nums">
-                            {formatDuckUsd(guest.price)} · Qty {guest.qtyAvailable} · {guest.city},{' '}
-                            {guest.state}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#4C6469]">
-                            Found at {guest.retailStoreFound} · Posted by {guest.facebookName}
-                            {guest.openToSandra ? ' · Open to Sandra!' : ''}
-                          </p>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate text-sm font-bold text-[#143036]">
+                                {guest.title}
+                              </p>
+                              <span
+                                className={`text-[11px] font-bold ${
+                                  guest.approved ? 'text-emerald-700' : 'text-amber-800'
+                                }`}
+                              >
+                                {guest.approved ? 'Visible' : 'Hidden'}
+                              </span>
+                              {guest.claimed && (
+                                <span className="text-[11px] font-bold text-slate-600">
+                                  · Claimed
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#5A7175] tabular-nums">
+                              {formatDuckUsd(guest.price)} · Qty {guest.qtyAvailable} · {guest.city},{' '}
+                              {guest.state}
+                            </p>
+                            <p className="mt-0.5 text-xs text-[#4C6469]">
+                              Found at {guest.retailStoreFound} · Posted by {guest.facebookName}
+                              {guest.openToSandra ? ' · Open to Sandra!' : ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFE7D6] pt-2.5">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleModerateClaimed(guest)}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D4C7AD] bg-[#FAF6EE] px-3 py-2 text-xs font-bold text-[#143036] hover:border-[#0E4B52] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{guest.claimed ? 'Mark Available' : 'Mark Claimed'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleModerateApprove(guest)}
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer whitespace-nowrap ${
+                              guest.approved
+                                ? 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                                : 'bg-emerald-700 text-white hover:bg-emerald-800'
+                            }`}
+                          >
+                            {guest.approved ? (
+                              <>
+                                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Hide</span>
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Approve</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleModerateDelete(guest)}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Remove</span>
+                          </button>
                         </div>
                       </div>
-
-                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFE7D6] pt-2.5">
-                        <button
-                          type="button"
-                          onClick={() => void handleModerateApprove(guest)}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap ${
-                            guest.approved
-                              ? 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                              : 'bg-emerald-700 text-white hover:bg-emerald-800'
-                          }`}
-                        >
-                          {guest.approved ? (
-                            <>
-                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Hide Guest Post</span>
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Approve Guest Post</span>
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleModerateDelete(guest)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Remove Guest Post</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1332,7 +1495,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   </div>
                 )}
 
-                {/* Form Content: Either Full 1-Screen Quick Edit OR Active Wizard Step */}
+                {/* Form Content */}
                 {isEditingExisting ? (
                   <div className="space-y-6">
                     {renderPhotoAndIdentityFields()}
@@ -1381,7 +1544,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                       disabled={saving || photoCompressing}
                       className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
                     >
-                      <span>{saving ? 'Saving…' : 'Save Duck Changes'}</span>
+                      <span>{saving ? 'Saving to Sheet…' : 'Save Duck Changes'}</span>
                     </button>
                   </div>
                 ) : (
@@ -1419,134 +1582,139 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                         className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>{saving ? 'Posting…' : 'Post Duck to Verified Shelf'}</span>
+                        <span>{saving ? 'Posting Live…' : 'Post Duck to Verified Shelf'}</span>
                       </button>
                     )}
                   </div>
                 )}
               </form>
 
-              {/* Quick Inventory List */}
+              {/* Live Inventory List */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[#143036]">
-                      Sandra&rsquo;s Verified Shelf ({ducks.length})
-                    </h3>
-                    <p className="text-xs text-[#5A7175]">
-                      1-tap stock updates, quick 1-screen edit, or mark sold out.
-                    </p>
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#143036]">
+                    Sandra&rsquo;s Live Shelf ({ducks.length})
+                  </h3>
+                  <p className="text-xs text-[#5A7175]">
+                    1-tap live stock updates, quick 1-screen edit, mark sold out, or delete.
+                  </p>
+                </div>
+
+                {ducks.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#D4C7AD] bg-white p-6 text-center text-xs text-[#5A7175]">
+                    Your live Google Sheet shelf is fresh and empty! Post a duck above or tap{' '}
+                    <strong>Fill $1.00 Test Duck</strong> to run a quick live order test.
                   </div>
-                  {!isLiveBackend && (
-                    <button
-                      type="button"
-                      onClick={onResetSamples}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[#D4C7AD] bg-white px-2.5 py-1 text-xs font-medium text-[#4C6469] hover:border-[#0E4B52] hover:text-[#0E4B52] cursor-pointer whitespace-nowrap"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Reset Samples</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-2.5">
-                  {ducks.map((duck) => (
-                    <div
-                      key={duck.id}
-                      className="flex flex-col gap-3 rounded-xl border border-[#DFD5BE] bg-white p-3.5 sm:flex-row sm:items-center"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
-                          {duck.imageUrl ? (
-                            <img
-                              src={resolveAssetUrl(duck.imageUrl)}
-                              alt={duck.title}
-                              referrerPolicy="no-referrer"
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-[#8FA1A4]">
-                              No Photo
+                ) : (
+                  <div className="space-y-2.5">
+                    {ducks.map((duck) => {
+                      const isBusy = busyId === duck.id;
+                      return (
+                        <div
+                          key={duck.id}
+                          className="flex flex-col gap-3 rounded-xl border border-[#DFD5BE] bg-white p-3.5 sm:flex-row sm:items-center"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
+                              {duck.imageUrl ? (
+                                <img
+                                  src={resolveAssetUrl(duck.imageUrl)}
+                                  alt={duck.title}
+                                  referrerPolicy="no-referrer"
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-[#8FA1A4]">
+                                  No Photo
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#143036]">
-                            {duck.title}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[#5A7175] tabular-nums">
-                            <span className="font-mono font-semibold text-[#0E4B52]">
-                              {formatDuckUsd(duck.price)}
-                            </span>
-                            {' · '}
-                            <span>{duck.weightOz.toFixed(1)} oz</span>
-                            {' · '}
-                            <span>
-                              {formatDimensionsCompact(duck.lengthIn, duck.widthIn, duck.heightIn)}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold text-[#143036]">
+                                {duck.title}
+                              </p>
+                              <p className="mt-0.5 text-xs text-[#5A7175] tabular-nums">
+                                <span className="font-mono font-semibold text-[#0E4B52]">
+                                  {formatDuckUsd(duck.price)}
+                                </span>
+                                {' · '}
+                                <span>{duck.weightOz.toFixed(1)} oz</span>
+                                {' · '}
+                                <span>
+                                  {formatDimensionsCompact(
+                                    duck.lengthIn,
+                                    duck.widthIn,
+                                    duck.heightIn
+                                  )}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                        <div className="inline-flex items-center overflow-hidden rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]">
-                          <button
-                            type="button"
-                            onClick={() => void handleQuickQty(duck, -1)}
-                            disabled={duck.qtyAvailable <= 0}
-                            aria-label={`Decrease stock for ${duck.title}`}
-                            className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
-                          >
-                            <Minus className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <span className="min-w-[2.25rem] text-center font-mono text-sm font-bold tabular-nums text-[#143036]">
-                            {duck.qtyAvailable}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => void handleQuickQty(duck, 1)}
-                            disabled={duck.qtyAvailable >= 99}
-                            aria-label={`Increase stock for ${duck.title}`}
-                            className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
-                          >
-                            <Plus className="h-4 w-4" aria-hidden="true" />
-                          </button>
+                          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+                            <div className="inline-flex items-center overflow-hidden rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]">
+                              <button
+                                type="button"
+                                onClick={() => void handleQuickQty(duck, -1)}
+                                disabled={duck.qtyAvailable <= 0 || isBusy}
+                                aria-label={`Decrease stock for ${duck.title}`}
+                                className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
+                              >
+                                <Minus className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              <span className="min-w-[2.25rem] text-center font-mono text-sm font-bold tabular-nums text-[#143036]">
+                                {duck.qtyAvailable}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void handleQuickQty(duck, 1)}
+                                disabled={duck.qtyAvailable >= 99 || isBusy}
+                                aria-label={`Increase stock for ${duck.title}`}
+                                className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
+                              >
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleStartEdit(duck)}
+                                aria-label={`Edit ${duck.title}`}
+                                className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#D4C7AD] bg-white px-3 text-xs font-semibold text-[#143036] hover:border-[#0E4B52] hover:text-[#0E4B52] disabled:opacity-50 cursor-pointer"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Edit</span>
+                              </button>
+
+                              {duck.qtyAvailable > 0 && (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => void handleMarkSoldOut(duck)}
+                                  className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                                >
+                                  Sold Out
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleRemove(duck)}
+                                aria-label={`Delete ${duck.title}`}
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+                              >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
                         </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleStartEdit(duck)}
-                            aria-label={`Edit ${duck.title}`}
-                            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#D4C7AD] bg-white px-3 text-xs font-semibold text-[#143036] hover:border-[#0E4B52] hover:text-[#0E4B52] cursor-pointer"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Edit</span>
-                          </button>
-
-                          {duck.qtyAvailable > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => void handleMarkSoldOut(duck)}
-                              className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
-                            >
-                              Sold Out
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => void handleRemove(duck)}
-                            aria-label={`Delete ${duck.title}`}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </>
           )}

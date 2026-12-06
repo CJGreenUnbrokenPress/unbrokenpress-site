@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useState } from 'react';
 import { MapPin, MessageCircle, Pin, Send, Trash2, X } from 'lucide-react';
+import { DuckHouseBootstrapPayload } from '../data/duckHouseData';
 import {
   DuckPondPost,
   MyPondReactionsMap,
@@ -18,7 +19,11 @@ interface DuckPondLightboxModalProps {
   isHostUnlocked: boolean;
   onClose: () => void;
   onToggleReaction: (postId: string, key: PondReactionKey) => void;
-  onAddComment: (postId: string, comment: PondComment) => void;
+  onAddComment: (
+    postId: string,
+    comment: PondComment,
+    bootstrap?: DuckHouseBootstrapPayload
+  ) => void;
   onTogglePinPost: (postId: string) => void;
   onDeletePost: (postId: string) => void;
   onDeleteComment: (postId: string, commentId: string) => void;
@@ -74,17 +79,24 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
       return;
     }
 
+    const cleanAuthor = authorName.trim().slice(0, 50);
+    const cleanText = noteText.trim().slice(0, 220);
+
     const nextComment: PondComment = {
-      id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      authorName: authorName.trim().slice(0, 50),
-      note: noteText.trim().slice(0, 220),
+      id: `note_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      authorName: cleanAuthor,
+      note: cleanText,
       createdAt: new Date().toISOString(),
     };
 
     setSubmitting(true);
     try {
-      await syncPondCommentCreate(post.id, nextComment);
-      onAddComment(post.id, nextComment);
+      const res = await syncPondCommentCreate(post.id, cleanAuthor, cleanText);
+      if (!res.ok) {
+        setCommentError(res.error || 'Could not post your kind note. Please try again.');
+        return;
+      }
+      onAddComment(post.id, nextComment, res.bootstrap);
       setNoteText('');
     } finally {
       setSubmitting(false);

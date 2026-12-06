@@ -1,7 +1,11 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import { DUCK_HOUSE_API_URL, isSafeDuckImageUrl } from './duckHouseData';
+import {
+  callDuckApi,
+  DuckHouseBootstrapPayload,
+  isSafeDuckImageUrl,
+  normalizeBootstrapResponse,
+} from './duckHouseData';
 
-export const DUCK_POND_POSTS_STORAGE_KEY = 'sandra_duck_pond_posts_v1';
 export const DUCK_POND_REACTIONS_STORAGE_KEY = 'sandra_duck_pond_my_reactions_v1';
 
 export type PondCategory =
@@ -22,6 +26,7 @@ export const POND_CATEGORIES: PondCategory[] = [
 export type PondFilterCategory = 'All Paddlings' | PondCategory;
 export type PondSortMode = 'newest' | 'most-loved' | 'wishlist';
 export type PondReactionKey = 'cute' | 'envy' | 'waddle';
+export type LivePondReactionName = 'soCute' | 'sweetEnvy' | 'happyWaddle';
 
 export const WISHLIST_RIBBON_THRESHOLD = 10;
 
@@ -63,33 +68,31 @@ const DUCK_HOST_SESSION_STORAGE_KEY = 'sandra_duck_host_session_v1';
  */
 interface HostSessionState {
   adminToken: string;
-  previewUnlocked: boolean;
 }
 
 function loadHostSessionFromTabStorage(): HostSessionState {
   if (typeof window === 'undefined') {
-    return { adminToken: '', previewUnlocked: false };
+    return { adminToken: '' };
   }
   try {
     const raw = window.sessionStorage.getItem(DUCK_HOST_SESSION_STORAGE_KEY);
-    if (!raw) return { adminToken: '', previewUnlocked: false };
+    if (!raw) return { adminToken: '' };
     const parsed = JSON.parse(raw) as Partial<HostSessionState> | null;
     if (!parsed || typeof parsed !== 'object') {
-      return { adminToken: '', previewUnlocked: false };
+      return { adminToken: '' };
     }
     return {
       adminToken: typeof parsed.adminToken === 'string' ? parsed.adminToken : '',
-      previewUnlocked: Boolean(parsed.previewUnlocked),
     };
   } catch {
-    return { adminToken: '', previewUnlocked: false };
+    return { adminToken: '' };
   }
 }
 
 function saveHostSessionToTabStorage(state: HostSessionState): void {
   if (typeof window === 'undefined') return;
   try {
-    if (!state.adminToken && !state.previewUnlocked) {
+    if (!state.adminToken) {
       window.sessionStorage.removeItem(DUCK_HOST_SESSION_STORAGE_KEY);
     } else {
       window.sessionStorage.setItem(DUCK_HOST_SESSION_STORAGE_KEY, JSON.stringify(state));
@@ -108,7 +111,7 @@ export function getInMemoryHostSession(): HostSessionState {
 }
 
 export function isHostCaretakingUnlocked(): boolean {
-  return DUCK_HOUSE_API_URL ? Boolean(hostSession.adminToken) : hostSession.previewUnlocked;
+  return Boolean(hostSession.adminToken);
 }
 
 export function setInMemoryHostSession(next: Partial<HostSessionState>): void {
@@ -118,7 +121,7 @@ export function setInMemoryHostSession(next: Partial<HostSessionState>): void {
 }
 
 export function clearInMemoryHostSession(): void {
-  hostSession = { adminToken: '', previewUnlocked: false };
+  hostSession = { adminToken: '' };
   saveHostSessionToTabStorage(hostSession);
   hostSessionListeners.forEach((fn) => fn());
 }
@@ -163,6 +166,12 @@ export function validateFamilyFriendlyPondText(
     };
   }
   return { valid: true };
+}
+
+export function mapReactionKeyToApi(key: PondReactionKey): LivePondReactionName {
+  if (key === 'cute') return 'soCute';
+  if (key === 'envy') return 'sweetEnvy';
+  return 'happyWaddle';
 }
 
 export const STARTER_POND_POSTS: DuckPondPost[] = [
@@ -330,64 +339,109 @@ export const STARTER_POND_POSTS: DuckPondPost[] = [
   },
 ];
 
-export function loadLocalPondPosts(): DuckPondPost[] {
-  if (typeof window === 'undefined') return STARTER_POND_POSTS;
-  try {
-    const raw = window.localStorage.getItem(DUCK_POND_POSTS_STORAGE_KEY);
-    if (!raw) return STARTER_POND_POSTS;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return STARTER_POND_POSTS;
-    return parsed
-      .filter((item): item is Partial<DuckPondPost> => Boolean(item && typeof item === 'object'))
-      .filter((rec) => typeof rec.id === 'string' && typeof rec.collectorName === 'string')
-      .map((item) => ({
-        id: String(item.id),
-        collectorName: String(item.collectorName).slice(0, 60),
-        paddlingCount:
-          typeof item.paddlingCount === 'number' && item.paddlingCount > 0
-            ? Math.min(9999, Math.floor(item.paddlingCount))
+export function normalizePondPosts(rawList: unknown[]): DuckPondPost[] {
+  if (!Array.isArray(rawList)) return [];
+  return rawList
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item): DuckPondPost | null => {
+      const id = String(item.id || '').trim();
+      const collectorName = String(item.collectorName || '').trim();
+      if (!id || !collectorName) return null;
+
+      const nestedReactions =
+        item.reactions && typeof item.reactions === 'object'
+          ? (item.reactions as Record<string, unknown>)
+          : {};
+
+      const cute = Math.max(
+        0,
+        Math.floor(Number(item.soCute ?? nestedReactions.soCute ?? nestedReactions.cute ?? 0) || 0)
+      );
+      const envy = Math.max(
+        0,
+        Math.floor(
+          Number(item.sweetEnvy ?? nestedReactions.sweetEnvy ?? nestedReactions.envy ?? 0) || 0
+        )
+      );
+      const waddle = Math.max(
+        0,
+        Math.floor(
+          Number(item.happyWaddle ?? nestedReactions.happyWaddle ?? nestedReactions.waddle ?? 0) ||
+            0
+        )
+      );
+
+      let rawComments: unknown[] = [];
+      if (Array.isArray(item.comments)) {
+        rawComments = item.comments;
+      } else if (typeof item.comments === 'string' && item.comments.trim()) {
+        try {
+          const parsed = JSON.parse(item.comments) as unknown;
+          if (Array.isArray(parsed)) rawComments = parsed;
+        } catch {
+          rawComments = [];
+        }
+      }
+
+      const comments: PondComment[] = rawComments
+        .filter((c): c is Record<string, unknown> => Boolean(c && typeof c === 'object'))
+        .map((c, idx) => ({
+          id: String(c.id || `c-${id}-${idx}`),
+          authorName: String(c.author ?? c.authorName ?? 'Kind Collector').slice(0, 50),
+          note: String(c.text ?? c.note ?? '').slice(0, 220),
+          createdAt:
+            typeof c.createdAt === 'string' && c.createdAt
+              ? c.createdAt
+              : new Date().toISOString(),
+        }))
+        .filter((c) => Boolean(c.note.trim()));
+
+      const rawCount = Number(item.paddlingCount);
+      const paddlingCount =
+        Number.isFinite(rawCount) && rawCount > 0 ? Math.min(9999, Math.floor(rawCount)) : undefined;
+
+      const rawCat = String(item.category || '');
+      const category = (
+        POND_CATEGORIES.includes(rawCat as PondCategory) ? rawCat : 'Whole Duck Family'
+      ) as PondCategory;
+
+      const pinnedVal = item.pinned;
+      const pinned =
+        pinnedVal === true || pinnedVal === 'true' || pinnedVal === 'TRUE' || pinnedVal === 1;
+
+      return {
+        id,
+        collectorName: collectorName.slice(0, 60),
+        paddlingCount,
+        cityState:
+          typeof item.cityState === 'string' && item.cityState.trim()
+            ? item.cityState.trim().slice(0, 50)
             : undefined,
-        cityState: typeof item.cityState === 'string' ? item.cityState.slice(0, 50) : undefined,
-        category: (POND_CATEGORIES.includes(item.category as PondCategory)
-          ? item.category
-          : 'Whole Duck Family') as PondCategory,
+        category,
         story: String(item.story || '').slice(0, 280),
         imageUrl: isSafeDuckImageUrl(item.imageUrl) ? String(item.imageUrl) : '',
-        reactions: {
-          cute: Math.max(0, Math.floor(Number(item.reactions?.cute) || 0)),
-          envy: Math.max(0, Math.floor(Number(item.reactions?.envy) || 0)),
-          waddle: Math.max(0, Math.floor(Number(item.reactions?.waddle) || 0)),
-        },
-        comments: Array.isArray(item.comments)
-          ? item.comments
-              .filter(
-                (c): c is PondComment =>
-                  Boolean(c && typeof c === 'object' && typeof c.id === 'string')
-              )
-              .map((c) => ({
-                id: String(c.id),
-                authorName: String(c.authorName || 'Kind Collector').slice(0, 50),
-                note: String(c.note || '').slice(0, 220),
-                createdAt:
-                  typeof c.createdAt === 'string' ? c.createdAt : new Date().toISOString(),
-              }))
-          : [],
-        pinned: Boolean(item.pinned),
-        isStarterSample: Boolean(item.isStarterSample),
-        createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
-      }));
-  } catch {
-    return STARTER_POND_POSTS;
-  }
+        reactions: { cute, envy, waddle },
+        comments,
+        pinned,
+        isStarterSample: false,
+        createdAt:
+          typeof item.createdAt === 'string' && item.createdAt
+            ? item.createdAt
+            : new Date().toISOString(),
+      };
+    })
+    .filter((p): p is DuckPondPost => Boolean(p));
 }
 
-export function saveLocalPondPosts(posts: DuckPondPost[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(DUCK_POND_POSTS_STORAGE_KEY, JSON.stringify(posts));
-  } catch {
-    // Ignore storage quota issues cleanly
-  }
+/**
+ * Keeps the 6 wholesome starter inspiration cards floating alongside any newly
+ * uploaded live Pond posts so The Duck Pond Showcase always feels warm on Day 1.
+ */
+export function mergeLiveAndStarterPondPosts(rawLiveList: unknown[]): DuckPondPost[] {
+  const livePosts = normalizePondPosts(rawLiveList);
+  const liveIds = new Set(livePosts.map((p) => p.id));
+  const starterExtras = STARTER_POND_POSTS.filter((s) => !liveIds.has(s.id));
+  return [...livePosts, ...starterExtras];
 }
 
 export function loadMyPondReactions(): MyPondReactionsMap {
@@ -413,9 +467,8 @@ export function saveMyPondReactions(map: MyPondReactionsMap): void {
 }
 
 /**
- * Compresses a Pond Showcase photo via HTML5 Canvas up to 1200px max dimension
- * while STRICTLY preserving the original photo aspect ratio (wide panoramas,
- * tall display towers, and close-up portraits all keep their true shape!).
+ * Compresses a Pond Showcase photo via HTML5 Canvas while preserving natural
+ * aspect ratio AND fitting cleanly inside Google Sheets' 50,000-char cell limit.
  */
 export async function compressPondPhotoFile(
   file: File
@@ -438,7 +491,7 @@ export async function compressPondPhotoFile(
 
     const natW = Math.max(1, img.naturalWidth);
     const natH = Math.max(1, img.naturalHeight);
-    const maxEdge = 1200;
+    const maxEdge = 800;
     const scale = Math.min(1, maxEdge / Math.max(natW, natH));
     const targetW = Math.max(1, Math.round(natW * scale));
     const targetH = Math.max(1, Math.round(natH * scale));
@@ -457,9 +510,16 @@ export async function compressPondPhotoFile(
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    let dataUrl = canvas.toDataURL('image/webp', 0.84);
+    let quality = 0.78;
+    let dataUrl = canvas.toDataURL('image/webp', quality);
     if (!dataUrl.startsWith('data:image/webp')) {
-      dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    while (dataUrl.length > 46000 && quality > 0.32) {
+      quality = Math.round((quality - 0.1) * 100) / 100;
+      dataUrl = dataUrl.startsWith('data:image/webp')
+        ? canvas.toDataURL('image/webp', quality)
+        : canvas.toDataURL('image/jpeg', quality);
     }
     const approxKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
     return { dataUrl, width: targetW, height: targetH, approxKb };
@@ -468,49 +528,44 @@ export async function compressPondPhotoFile(
   }
 }
 
-export async function fetchLivePondPosts(): Promise<DuckPondPost[] | null> {
-  if (!DUCK_HOUSE_API_URL) return null;
+export async function syncPondPostCreate(post: {
+  collectorName: string;
+  paddlingCount?: number;
+  cityState?: string;
+  category: PondCategory;
+  story: string;
+  imageUrl: string;
+}): Promise<{
+  ok: boolean;
+  post?: DuckPondPost;
+  bootstrap?: DuckHouseBootstrapPayload;
+  error?: string;
+}> {
   try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/pond`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { posts?: DuckPondPost[] } | DuckPondPost[];
-    const list = Array.isArray(data) ? data : data.posts;
-    if (!Array.isArray(list)) return null;
-    return list.map((item) => ({
-      ...item,
-      imageUrl: isSafeDuckImageUrl(item.imageUrl) ? item.imageUrl : '',
-      reactions: {
-        cute: Math.max(0, Number(item.reactions?.cute) || 0),
-        envy: Math.max(0, Number(item.reactions?.envy) || 0),
-        waddle: Math.max(0, Number(item.reactions?.waddle) || 0),
+    const data = await callDuckApi<{
+      post?: unknown;
+      bootstrap?: unknown;
+    }>('post-pond-item', {
+      post: {
+        collectorName: post.collectorName,
+        paddlingCount: post.paddlingCount ?? '',
+        cityState: post.cityState ?? '',
+        category: post.category,
+        story: post.story,
+        imageUrl: post.imageUrl,
       },
-      comments: Array.isArray(item.comments) ? item.comments : [],
-    }));
-  } catch {
-    return null;
-  }
-}
-
-export async function syncPondPostCreate(
-  post: DuckPondPost
-): Promise<{ ok: boolean; post?: DuckPondPost; error?: string }> {
-  if (!DUCK_HOUSE_API_URL) return { ok: true, post };
-  try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/pond`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(post),
     });
-    if (!res.ok) {
-      return { ok: false, error: `Could not share to The Duck Pond (${res.status}).` };
-    }
-    const data = (await res.json().catch(() => ({}))) as { post?: DuckPondPost };
-    return { ok: true, post: data.post || post };
-  } catch {
-    return { ok: false, error: 'Could not reach The Duck Pond server. Saved locally for now.' };
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    const normalizedPost = data.post ? normalizePondPosts([data.post])[0] : undefined;
+    return { ok: true, post: normalizedPost, bootstrap };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Could not share to The Duck Pond right now. Please try again.',
+    };
   }
 }
 
@@ -519,40 +574,39 @@ export async function syncPondReactionToggle(
   reaction: PondReactionKey,
   delta: 1 | -1
 ): Promise<void> {
-  if (!DUCK_HOUSE_API_URL) return;
+  // Only persist live Google Sheet posts (whose IDs start with pond_)
+  if (!postId.startsWith('pond_')) return;
   try {
-    await fetch(
-      `${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/pond/${encodeURIComponent(postId)}/react`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reaction, delta }),
-      }
-    );
+    await callDuckApi('react-pond-item', {
+      id: postId,
+      reaction: mapReactionKeyToApi(reaction),
+      delta,
+    });
   } catch {
-    // Graceful optimistic local update
+    // Keep optimistic local reaction state gracefully
   }
 }
 
 export async function syncPondCommentCreate(
   postId: string,
-  comment: PondComment
-): Promise<{ ok: boolean; error?: string }> {
-  if (!DUCK_HOUSE_API_URL) return { ok: true };
-  try {
-    const res = await fetch(
-      `${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/pond/${encodeURIComponent(postId)}/comments`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(comment),
-      }
-    );
-    if (!res.ok) {
-      return { ok: false, error: `Could not save your kind note (${res.status}).` };
-    }
+  author: string,
+  text: string
+): Promise<{ ok: boolean; bootstrap?: DuckHouseBootstrapPayload; error?: string }> {
+  if (!postId.startsWith('pond_')) {
     return { ok: true };
-  } catch {
-    return { ok: false, error: 'Network error saving note.' };
+  }
+  try {
+    const data = await callDuckApi<{ bootstrap?: unknown }>('comment-pond-item', {
+      id: postId,
+      author: author.trim().slice(0, 50),
+      text: text.trim().slice(0, 220),
+    });
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    return { ok: true, bootstrap };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not save your kind note right now.',
+    };
   }
 }

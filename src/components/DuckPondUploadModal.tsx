@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check, Sparkles, Upload, X } from 'lucide-react';
+import { DuckHouseBootstrapPayload } from '../data/duckHouseData';
 import {
   compressPondPhotoFile,
   DuckPondPost,
@@ -13,7 +14,7 @@ import {
 interface DuckPondUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreatedPost: (post: DuckPondPost) => void;
+  onCreatedPost: (post: DuckPondPost, bootstrap?: DuckHouseBootstrapPayload) => void;
 }
 
 export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
@@ -114,15 +115,19 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
       ? Math.max(1, Math.min(9999, Math.floor(Number(paddlingCountText) || 0)))
       : undefined;
 
-    const newPost: DuckPondPost = {
-      id: `pond-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      collectorName: collectorName.trim().slice(0, 60),
+    const cleanName = collectorName.trim().slice(0, 60);
+    const cleanCity = cityState.trim() ? cityState.trim().slice(0, 50) : undefined;
+    const cleanStory = story.trim().slice(0, 280);
+
+    const fallbackPost: DuckPondPost = {
+      id: `pond_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      collectorName: cleanName,
       paddlingCount: parsedCount,
-      cityState: cityState.trim() ? cityState.trim().slice(0, 50) : undefined,
+      cityState: cleanCity,
       category,
-      story: story.trim().slice(0, 280),
+      story: cleanStory,
       imageUrl,
-      reactions: { cute: 1, envy: 0, waddle: 1 },
+      reactions: { cute: 0, envy: 0, waddle: 0 },
       comments: [],
       pinned: false,
       isStarterSample: false,
@@ -131,8 +136,19 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
 
     setSubmitting(true);
     try {
-      const res = await syncPondPostCreate(newPost);
-      onCreatedPost(res.post || newPost);
+      const res = await syncPondPostCreate({
+        collectorName: cleanName,
+        paddlingCount: parsedCount,
+        cityState: cleanCity,
+        category,
+        story: cleanStory,
+        imageUrl,
+      });
+      if (!res.ok) {
+        setError(res.error || 'Could not share to The Duck Pond right now. Please try again.');
+        return;
+      }
+      onCreatedPost(res.post || fallbackPost, res.bootstrap);
       resetForm();
       onClose();
     } finally {

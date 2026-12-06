@@ -57,7 +57,6 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<{
     inquiryId: string;
-    mode: 'live' | 'preview';
     payload: GuestDealSheetPayload;
   } | null>(null);
 
@@ -140,7 +139,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
         setError(res.error || 'Could not send Deal Sheet inquiry.');
         return;
       }
-      setReceipt({ inquiryId: res.inquiryId, mode: res.mode, payload });
+      setReceipt({ inquiryId: res.inquiryId, payload });
     } finally {
       setSubmitting(false);
     }
@@ -228,12 +227,10 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                   <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
                   <div className="space-y-1">
                     <h3 className="font-display text-lg font-bold text-emerald-950">
-                      {receipt.mode === 'preview'
-                        ? 'Preview Deal Sheet Ready (Connect Backend to Relay Email)'
-                        : 'Deal Sheet Sent Privately to the Collector!'}
+                      Deal Sheet Sent Privately to the Collector!
                     </h3>
                     <p className="text-xs leading-relaxed text-emerald-900">
-                      Reference <span className="font-mono font-bold">#{receipt.inquiryId}</span>. Neither email address is exposed publicly—when live, the seller receives your structured Deal Sheet with <span className="font-mono">Reply-To</span> set directly to your email.
+                      Reference <span className="font-mono font-bold">#{receipt.inquiryId}</span>. Neither email address is shown publicly—the collector receives your structured Deal Sheet privately with <span className="font-mono">Reply-To</span> set directly to your email.
                     </p>
                   </div>
                 </div>

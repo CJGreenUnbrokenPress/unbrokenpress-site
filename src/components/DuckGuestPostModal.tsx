@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   compressDuckPhotoFile,
+  DuckHouseBootstrapPayload,
   GuestDuckListing,
   submitGuestDuckListing,
   US_STATES,
@@ -25,7 +26,10 @@ import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 interface DuckGuestPostModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmittedGuestDuck: (listing: GuestDuckListing) => void;
+  onSubmittedGuestDuck: (
+    listing: GuestDuckListing,
+    bootstrap?: DuckHouseBootstrapPayload
+  ) => void;
 }
 
 interface GuestFormState {
@@ -71,7 +75,6 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState<{
     listing: GuestDuckListing;
-    mode: 'live' | 'preview';
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -182,6 +185,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
         state: form.state.trim().toUpperCase(),
         privateEmail: form.privateEmail.trim(),
         facebookName: form.facebookName.trim(),
+        sellerName: form.facebookName.trim(),
         openToSandra: form.openToSandra,
         description: form.description.trim().slice(0, 160),
         imageUrl: form.imageUrl,
@@ -192,8 +196,8 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
         setError(res.error || 'Could not post your community duck find.');
         return;
       }
-      onSubmittedGuestDuck(res.listing);
-      setSubmittedResult({ listing: res.listing, mode: res.mode });
+      onSubmittedGuestDuck(res.listing, res.bootstrap);
+      setSubmittedResult({ listing: res.listing });
     } finally {
       setSubmitting(false);
     }

@@ -1,19 +1,20 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 
 export const DUCK_HOUSE_API_URL: string =
-  import.meta.env.VITE_DUCK_HOUSE_API_URL || '';
+  import.meta.env.VITE_DUCK_HOUSE_API_URL ||
+  'https://script.google.com/macros/s/AKfycbyyQQkPUR3O98AWzpI6Sk8JAZCyMzqVrM0Tnlb0zEZAGuR3brxUEA7r_U65hw1NAblH/exec';
 
-export const DUCK_PAYPAL_CLIENT_ID: string =
-  import.meta.env.VITE_PAYPAL_CLIENT_ID || '';
+export const PAYPAL_CLIENT_ID: string =
+  import.meta.env.VITE_PAYPAL_CLIENT_ID ||
+  'BAA89Prk_hUsr_HUxlktr_XDk9qcokGvAB2Fb5TKXRub3DIDMQdjXkLngmkUZ7Xb3zd7kgi4YWjoCNsfII';
+
+export const DUCK_PAYPAL_CLIENT_ID: string = PAYPAL_CLIENT_ID;
 
 // Public city/ZIP origin only — never store street address or personal email in client code
 export const DUCK_ORIGIN_ZIP = '85032';
 export const DUCK_ORIGIN_DISPLAY = 'Ships from Phoenix, AZ (85032)';
 
-export const DUCK_INVENTORY_STORAGE_KEY = 'sandra_duck_house_inventory_v2';
-export const DUCK_INVENTORY_LEGACY_KEY = 'sandra_duck_house_inventory_v1';
 export const DUCK_BASKET_STORAGE_KEY = 'sandra_duck_house_basket_v1';
-export const DUCK_GUEST_LISTINGS_STORAGE_KEY = 'sandra_duck_house_guest_board_v1';
 export const DUCK_PACKAGING_TARE_OZ = 2.0;
 
 export type DuckCategory =
@@ -107,7 +108,6 @@ export interface DuckListing {
   heightIn: number;
   description: string;
   imageUrl: string;
-  isStarterDemo?: boolean;
   createdAt: string;
 }
 
@@ -119,6 +119,7 @@ export interface DuckBasketItem {
 export interface DuckShippingAddress {
   fullName: string;
   email: string;
+  phone: string;
   facebookName: string;
   street: string;
   apt: string;
@@ -140,13 +141,16 @@ export interface DuckParcelSpec {
   billableWeightOz: number;
 }
 
-export type DuckCarrierName = 'USPS' | 'UPS' | 'FedEx';
+export type DuckCarrierName = 'USPS' | 'UPS' | 'FedEx' | string;
 
 export interface DuckShippingQuote {
   id: string;
+  rateId: string;
   carrier: DuckCarrierName;
   serviceName: string;
   deliveryEstimate: string;
+  estimatedDays?: number | null;
+  durationTerms?: string;
   rate: number;
   zone: number;
   totalWeightOz: number;
@@ -154,29 +158,28 @@ export interface DuckShippingQuote {
   includesTracking: boolean;
   includesInsurance: string;
   isLowestCost?: boolean;
-  source: 'live-api' | 'commercial-estimate';
+  source: 'live-shippo';
 }
 
-export type DuckPaymentChannel = 'stripe' | 'paypal-venmo' | 'demo';
+export type DuckPaymentChannel = 'stripe' | 'paypal-venmo';
 
 export interface DuckOrderLineSnapshot {
   duckId: string;
   title: string;
-  category: DuckCategory;
+  category: string;
   unitPrice: number;
   quantity: number;
   weightOz: number;
   lengthIn: number;
   widthIn: number;
   heightIn: number;
-  remainingQtyAfterOrder: number;
+  remainingQtyAfterOrder?: number;
   imageUrl: string;
 }
 
 export interface DuckOrderConfirmation {
   orderId: string;
   createdAt: string;
-  mode: 'live' | 'demo';
   paymentChannel: DuckPaymentChannel;
   buyer: DuckShippingAddress;
   items: DuckOrderLineSnapshot[];
@@ -186,7 +189,7 @@ export interface DuckOrderConfirmation {
   totalPaid: number;
 }
 
-// Community Bulletin Board (Unverified Guest Finds)
+// Community Bulletin Board (Neighborly Duck Finds)
 export interface GuestDuckListing {
   id: string;
   title: string;
@@ -196,13 +199,12 @@ export interface GuestDuckListing {
   city: string;
   state: string;
   facebookName: string;
-  // Masked email hint for Sandra's private Booth Manager only — NEVER raw email on public UI
-  privateContactHint?: string;
+  sellerName?: string;
   openToSandra: boolean;
   description: string;
   imageUrl: string;
   approved: boolean;
-  isStarterSample?: boolean;
+  claimed?: boolean;
   createdAt: string;
 }
 
@@ -215,6 +217,7 @@ export interface GuestDuckSubmissionInput {
   state: string;
   privateEmail: string;
   facebookName: string;
+  sellerName?: string;
   openToSandra: boolean;
   description: string;
   imageUrl: string;
@@ -245,6 +248,12 @@ export interface GuestDealSheetPayload {
   preferredPayment: DealSheetPaymentPreference;
   message: string;
   confirmedCaveat: boolean;
+}
+
+export interface DuckHouseBootstrapPayload {
+  shelfDucks: DuckListing[];
+  guestFinds: GuestDuckListing[];
+  rawPondPosts: unknown[];
 }
 
 export const US_STATES: { code: string; name: string }[] = [
@@ -301,174 +310,55 @@ export const US_STATES: { code: string; name: string }[] = [
   { code: 'WY', name: 'Wyoming' },
 ];
 
-export const STARTER_DUCK_LISTINGS: DuckListing[] = [
-  {
-    id: 'duck-bullseye-cowboy',
-    title: 'Bullseye Rodeo Cowboy Duck',
-    category: 'Target / Bullseye',
-    price: 4.5,
-    qtyAvailable: 3,
-    weightTier: 'standard',
-    weightOz: 2.2,
-    lengthIn: 3.5,
-    widthIn: 3.0,
-    heightIn: 3.25,
-    description:
-      'Fresh Bullseye Playground shelf rescue with a molded felt-style tan cowboy hat and crisp red paisley bandana. Brand new, clean paint lines.',
-    imageUrl: '/src/assets/images/duck_bullseye_cowboy_1796560983631.jpg',
-    isStarterDemo: true,
-    createdAt: '2026-11-18T16:00:00.000Z',
-  },
-  {
-    id: 'duck-jeep-trail-blazer',
-    title: 'Desert Wrangler Trail Duck',
-    category: 'Jeep & Cruise',
-    price: 5.0,
-    qtyAvailable: 2,
-    weightTier: 'standard',
-    weightOz: 2.2,
-    lengthIn: 3.5,
-    widthIn: 3.0,
-    heightIn: 3.25,
-    description:
-      'Ready for the dashboard or trail ducking! Aviator shades and olive adventure vest with neat brass-tone pocket trim. Smoke-free Phoenix home.',
-    imageUrl: '/src/assets/images/duck_jeep_trail_blazer_1796560983453.jpg',
-    isStarterDemo: true,
-    createdAt: '2026-11-19T16:00:00.000Z',
-  },
-  {
-    id: 'duck-fivebelow-boba',
-    title: 'Duck Brew Boba Barista Duck',
-    category: 'Five Below',
-    price: 3.5,
-    qtyAvailable: 4,
-    weightTier: 'mini',
-    weightOz: 0.8,
-    lengthIn: 2.0,
-    widthIn: 2.0,
-    heightIn: 2.0,
-    description:
-      'Sweet pastel Five Below find wearing a striped cafe apron and holding a tiny iced tapioca boba cup. Super lightweight to bundle in any box.',
-    imageUrl: '/src/assets/images/duck_fivebelow_boba_1796560985173.jpg',
-    isStarterDemo: true,
-    createdAt: '2026-11-20T16:00:00.000Z',
-  },
-  {
-    id: 'duck-cruise-captain',
-    title: 'Deck 9 Cruise Captain Duck',
-    category: 'Jeep & Cruise',
-    price: 5.5,
-    qtyAvailable: 1,
-    weightTier: 'standard',
-    weightOz: 2.4,
-    lengthIn: 3.5,
-    widthIn: 3.0,
-    heightIn: 3.25,
-    description:
-      'Crisp white captain cap with gold anchor crest and navy sailor tie. Ideal hiding duck for upcoming Caribbean or Alaskan sailings.',
-    imageUrl: '/src/assets/images/duck_cruise_captain_1796560986037.jpg',
-    isStarterDemo: true,
-    createdAt: '2026-11-21T16:00:00.000Z',
-  },
-  {
-    id: 'duck-holiday-gingerbread',
-    title: 'Cozy Gingerbread Baker Duck',
-    category: 'Holiday & Seasonal',
-    price: 4.75,
-    qtyAvailable: 2,
-    weightTier: 'standard',
-    weightOz: 2.2,
-    lengthIn: 3.5,
-    widthIn: 3.0,
-    heightIn: 3.25,
-    description:
-      'Warm spiced-cookie brown finish with raised white icing swirls and a peppermint-striped bow tie. Seasonal display shelf rescue in mint condition.',
-    imageUrl: '/src/assets/images/duck_holiday_gingerbread_1796560985695.jpg',
-    isStarterDemo: true,
-    createdAt: '2026-11-22T16:00:00.000Z',
-  },
-  {
-    id: 'duck-rare-golden-crown',
-    title: '24K Shimmer Royal Collector Duck',
-    category: 'Rare & Special',
-    price: 12.0,
-    qtyAvailable: 1,
-    weightTier: 'boxed',
-    weightOz: 8.5,
-    lengthIn: 6.0,
-    widthIn: 5.0,
-    heightIn: 4.5,
-    description:
-      'Heavyweight pearlescent marigold collector edition topped with an ornate jeweled antique-brass crown. Packed with extra bubble wrap.',
-    imageUrl: '/src/assets/images/duck_rare_golden_crown_1796560987209.jpg',
-    isStarterDemo: true,
-    createdAt: '2026-11-23T16:00:00.000Z',
-  },
-];
-
-export const STARTER_GUEST_LISTINGS: GuestDuckListing[] = [
-  {
-    id: 'guest-duck-dino-hoodie',
-    title: 'Emerald Dino Hoodie Duck',
-    retailStoreFound: 'Target Bullseye Playground',
-    qtyAvailable: 2,
-    price: 5.0,
-    city: 'Tucson',
-    state: 'AZ',
-    facebookName: 'Megan R. (Sonoran Duck Hunters)',
-    privateContactHint: 'm***@example.com',
-    openToSandra: true,
-    description:
-      'Spotted two extras at our Tucson Target this morning! Clean stitched-look green dino hoodie with yellow dorsal spikes. Happy to sell or trade for cruise ducks.',
-    imageUrl: '/src/assets/images/duck_guest_dino_costume_1796562220798.jpg',
-    approved: true,
-    isStarterSample: true,
-    createdAt: '2026-11-24T15:30:00.000Z',
-  },
-  {
-    id: 'guest-duck-happy-camper',
-    title: 'Buffalo Plaid Happy Camper Duck',
-    retailStoreFound: 'Mountain Town Gift Shop',
-    qtyAvailable: 1,
-    price: 6.5,
-    city: 'Denver',
-    state: 'CO',
-    facebookName: 'Derek T. (Mile High Jeep Ducks)',
-    privateContactHint: 'd***@example.com',
-    openToSandra: true,
-    description:
-      'Cute buffalo plaid beanie duck holding a tiny "Happy Camper" enamel mug. Kept on a display shelf in a smoke-free home—ready to ship in a bubble box.',
-    imageUrl: '/src/assets/images/duck_guest_camping_ranger_1796562222406.jpg',
-    approved: true,
-    isStarterSample: true,
-    createdAt: '2026-11-25T17:15:00.000Z',
-  },
-];
-
-export function isSafeDuckImageUrl(url?: string): boolean {
-  if (!url) return false;
+export function isSafeDuckImageUrl(url?: unknown): boolean {
+  if (typeof url !== 'string' || !url.trim()) return false;
+  const trimmed = url.trim();
   return (
-    url.startsWith('/src/assets/images/') ||
-    url.startsWith('/images/') ||
-    /^https:\/\//i.test(url) ||
-    /^data:image\/(webp|jpeg|jpg|png);base64,/i.test(url)
+    trimmed.startsWith('/src/assets/images/') ||
+    trimmed.startsWith('/images/') ||
+    /^https:\/\//i.test(trimmed) ||
+    /^data:image\/(webp|jpeg|jpg|png);base64,/i.test(trimmed)
   );
 }
 
-export function maskPrivateEmail(email: string): string {
-  const clean = email.trim();
-  const atIdx = clean.indexOf('@');
-  if (atIdx <= 0) return 'private-on-file';
-  const domain = clean.slice(atIdx);
-  return `${clean[0]}***${domain}`;
+export function isSafeHttpsUrl(url?: unknown): url is string {
+  if (typeof url !== 'string' || !url.trim()) return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 export function normalizeWeightTier(rawTier: unknown): DuckWeightTierId {
-  if (rawTier === 'mini' || rawTier === 'standard' || rawTier === 'jumbo' || rawTier === 'boxed' || rawTier === 'custom') {
+  if (
+    rawTier === 'mini' ||
+    rawTier === 'standard' ||
+    rawTier === 'jumbo' ||
+    rawTier === 'boxed' ||
+    rawTier === 'custom'
+  ) {
     return rawTier;
   }
   if (rawTier === 'large') return 'boxed';
   return 'standard';
+}
+
+export function inferWeightTierFromSpecs(
+  weightOz: number,
+  lengthIn: number,
+  widthIn: number,
+  heightIn: number
+): DuckWeightTierId {
+  const matched = DUCK_SHIPPING_PRESETS.find(
+    (p) =>
+      Math.abs(p.weightOz - weightOz) < 0.01 &&
+      Math.abs(p.lengthIn - lengthIn) < 0.01 &&
+      Math.abs(p.widthIn - widthIn) < 0.01 &&
+      Math.abs(p.heightIn - heightIn) < 0.01
+  );
+  return matched ? matched.id : 'custom';
 }
 
 export function getPresetDefaults(tier: DuckWeightTierId): {
@@ -489,11 +379,6 @@ export function getPresetDefaults(tier: DuckWeightTierId): {
   return { ...DUCK_DEFAULT_SPECS };
 }
 
-export function getWeightTierShortLabel(tier: DuckWeightTierId): string {
-  const found = DUCK_SHIPPING_PRESETS.find((t) => t.id === tier);
-  return found ? found.shortLabel : 'Custom Spec';
-}
-
 export function formatDuckUsd(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.max(0, amount) : 0;
   return `$${safe.toFixed(2)}`;
@@ -508,60 +393,153 @@ export function formatDimensionsCompact(
   return `${fmt(lengthIn)}" × ${fmt(widthIn)}" × ${fmt(heightIn)}"`;
 }
 
-export function loadLocalDuckInventory(): DuckListing[] {
-  if (typeof window === 'undefined') return STARTER_DUCK_LISTINGS;
-  try {
-    const raw =
-      window.localStorage.getItem(DUCK_INVENTORY_STORAGE_KEY) ||
-      window.localStorage.getItem(DUCK_INVENTORY_LEGACY_KEY);
-    if (!raw) return STARTER_DUCK_LISTINGS;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return STARTER_DUCK_LISTINGS;
-    }
-    return parsed
-      .filter((item): item is Partial<DuckListing> => Boolean(item && typeof item === 'object'))
-      .filter(
-        (rec) =>
-          typeof rec.id === 'string' &&
-          typeof rec.title === 'string' &&
-          typeof rec.price === 'number' &&
-          typeof rec.qtyAvailable === 'number'
-      )
-      .map((item) => {
-        const tier = normalizeWeightTier(item.weightTier);
-        const fallback = getPresetDefaults(tier);
-        return {
-          id: String(item.id),
-          title: String(item.title),
-          category: (DUCK_CATEGORIES.includes(item.category as DuckCategory)
-            ? item.category
-            : 'Target / Bullseye') as DuckCategory,
-          price: Math.max(0, Number(item.price) || 0),
-          qtyAvailable: Math.max(0, Math.min(99, Math.floor(Number(item.qtyAvailable) || 0))),
-          weightTier: tier,
-          weightOz: Math.max(0.2, Number(item.weightOz) || fallback.weightOz),
-          lengthIn: Math.max(1, Number(item.lengthIn) || fallback.lengthIn),
-          widthIn: Math.max(1, Number(item.widthIn) || fallback.widthIn),
-          heightIn: Math.max(1, Number(item.heightIn) || fallback.heightIn),
-          description: typeof item.description === 'string' ? item.description : '',
-          imageUrl: isSafeDuckImageUrl(item.imageUrl) ? String(item.imageUrl) : '',
-          isStarterDemo: Boolean(item.isStarterDemo),
-          createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
-        };
-      });
-  } catch {
-    return STARTER_DUCK_LISTINGS;
-  }
+export function roundToHundredth(val: unknown, fallback = 0): number {
+  const parsed = Number(val);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.round(parsed * 100) / 100;
 }
 
-export function saveLocalDuckInventory(listings: DuckListing[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(DUCK_INVENTORY_STORAGE_KEY, JSON.stringify(listings));
-  } catch {
-    // Ignore storage quota issues in strict privacy browsing
+/**
+ * MANDATORY CORS-SAFE GOOGLE APPS SCRIPT FETCH WRAPPER
+ * Always posts directly to the exact /exec URL with text/plain;charset=utf-8
+ * (no sub-paths, no Authorization headers, no preflight OPTIONS trigger).
+ */
+export async function callDuckApi<T extends Record<string, unknown> = Record<string, unknown>>(
+  action: string,
+  payload: Record<string, unknown> = {}
+): Promise<T & { ok: true }> {
+  const res = await fetch(DUCK_HOUSE_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, ...payload }),
+    redirect: 'follow',
+  });
+  const data = (await res.json()) as (T & { ok?: boolean; error?: string }) | null;
+  if (!data || !data.ok) {
+    throw new Error(data?.error || 'Request failed');
   }
+  return data as T & { ok: true };
+}
+
+export function normalizeShelfDuck(raw: unknown): DuckListing | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Record<string, unknown>;
+  const id = typeof rec.id === 'string' ? rec.id.trim() : String(rec.id || '').trim();
+  const title = String(rec.name ?? rec.title ?? '').trim();
+  if (!id || !title) return null;
+
+  const weightOz = Math.max(0.01, roundToHundredth(rec.weightOz, DUCK_DEFAULT_SPECS.weightOz));
+  const lengthIn = Math.max(0.01, roundToHundredth(rec.lengthIn, DUCK_DEFAULT_SPECS.lengthIn));
+  const widthIn = Math.max(0.01, roundToHundredth(rec.widthIn, DUCK_DEFAULT_SPECS.widthIn));
+  const heightIn = Math.max(0.01, roundToHundredth(rec.heightIn, DUCK_DEFAULT_SPECS.heightIn));
+
+  const tier = rec.weightTier
+    ? normalizeWeightTier(rec.weightTier)
+    : inferWeightTierFromSpecs(weightOz, lengthIn, widthIn, heightIn);
+
+  const rawCategory = String(rec.category || '');
+  const category = (
+    DUCK_CATEGORIES.includes(rawCategory as DuckCategory) ? rawCategory : 'Target / Bullseye'
+  ) as DuckCategory;
+
+  return {
+    id,
+    title,
+    category,
+    price: Math.max(0.01, roundToHundredth(rec.price, 4.5)),
+    qtyAvailable: Math.max(0, Math.min(999, Math.floor(Number(rec.qtyAvailable ?? rec.qty ?? 0) || 0))),
+    weightTier: tier,
+    weightOz,
+    lengthIn,
+    widthIn,
+    heightIn,
+    description: typeof rec.description === 'string' ? rec.description : '',
+    imageUrl: isSafeDuckImageUrl(rec.imageUrl) ? String(rec.imageUrl) : '',
+    createdAt: typeof rec.createdAt === 'string' && rec.createdAt ? rec.createdAt : new Date().toISOString(),
+  };
+}
+
+export function normalizeGuestFind(raw: unknown): GuestDuckListing | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rec = raw as Record<string, unknown>;
+  const id = typeof rec.id === 'string' ? rec.id.trim() : String(rec.id || '').trim();
+  const title = String(rec.name ?? rec.title ?? '').trim();
+  if (!id || !title) return null;
+
+  const approvedVal = rec.approved;
+  const approved =
+    approvedVal === undefined || approvedVal === null
+      ? true
+      : approvedVal === true || approvedVal === 'true' || approvedVal === 'TRUE' || approvedVal === 1;
+
+  const claimedVal = rec.claimed;
+  const claimed =
+    claimedVal === true || claimedVal === 'true' || claimedVal === 'TRUE' || claimedVal === 1;
+
+  const openVal = rec.openToSandraTrade ?? rec.openToSandra;
+  const openToSandra =
+    openVal === true || openVal === 'true' || openVal === 'TRUE' || openVal === 1;
+
+  return {
+    id,
+    title,
+    retailStoreFound: String(rec.storeFound ?? rec.retailStoreFound ?? 'Local Retail Find').slice(0, 60),
+    qtyAvailable: Math.max(0, Math.min(99, Math.floor(Number(rec.qty ?? rec.qtyAvailable ?? 1) || 1))),
+    price: Math.max(0.01, roundToHundredth(rec.price, 4.0)),
+    city: String(rec.city || '').slice(0, 60),
+    state: String(rec.state || '').toUpperCase().slice(0, 2),
+    facebookName: String(rec.sellerFacebook ?? rec.facebookName ?? rec.sellerName ?? 'Community Collector').slice(0, 80),
+    sellerName: typeof rec.sellerName === 'string' ? rec.sellerName.slice(0, 80) : undefined,
+    openToSandra,
+    description: String(rec.description || '').slice(0, 160),
+    imageUrl: isSafeDuckImageUrl(rec.imageUrl) ? String(rec.imageUrl) : '',
+    approved,
+    claimed,
+    createdAt: typeof rec.createdAt === 'string' && rec.createdAt ? rec.createdAt : new Date().toISOString(),
+  };
+}
+
+export function normalizeBootstrapResponse(raw: unknown): DuckHouseBootstrapPayload {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const rawShelf = Array.isArray(obj.shelfDucks) ? obj.shelfDucks : [];
+  const rawGuests = Array.isArray(obj.guestFinds) ? obj.guestFinds : [];
+  const rawPond = Array.isArray(obj.pondPosts) ? obj.pondPosts : [];
+
+  const shelfDucks = rawShelf
+    .map(normalizeShelfDuck)
+    .filter((d): d is DuckListing => Boolean(d));
+
+  const guestFinds = rawGuests
+    .map(normalizeGuestFind)
+    .filter((g): g is GuestDuckListing => Boolean(g));
+
+  return {
+    shelfDucks,
+    guestFinds,
+    rawPondPosts: rawPond,
+  };
+}
+
+export async function fetchDuckHouseBootstrap(): Promise<DuckHouseBootstrapPayload> {
+  try {
+    const res = await fetch(`${DUCK_HOUSE_API_URL}?action=bootstrap`, {
+      redirect: 'follow',
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      shelfDucks?: unknown[];
+      guestFinds?: unknown[];
+      pondPosts?: unknown[];
+    };
+    if (data && data.ok) {
+      return normalizeBootstrapResponse(data);
+    }
+  } catch {
+    // Fall back to POST bootstrap action
+  }
+  const postData = await callDuckApi('bootstrap');
+  return normalizeBootstrapResponse(postData);
 }
 
 export function loadLocalDuckBasket(): DuckBasketItem[] {
@@ -590,66 +568,6 @@ export function saveLocalDuckBasket(items: DuckBasketItem[]): void {
     window.localStorage.setItem(DUCK_BASKET_STORAGE_KEY, JSON.stringify(items));
   } catch {
     // Ignore storage errors
-  }
-}
-
-export function loadLocalGuestDuckListings(): GuestDuckListing[] {
-  if (typeof window === 'undefined') return STARTER_GUEST_LISTINGS;
-  try {
-    const raw = window.localStorage.getItem(DUCK_GUEST_LISTINGS_STORAGE_KEY);
-    if (!raw) return STARTER_GUEST_LISTINGS;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return STARTER_GUEST_LISTINGS;
-    return parsed
-      .filter((item): item is Partial<GuestDuckListing> => Boolean(item && typeof item === 'object'))
-      .filter((rec) => typeof rec.id === 'string' && typeof rec.title === 'string')
-      .map((item) => ({
-        id: String(item.id),
-        title: String(item.title),
-        retailStoreFound: String(item.retailStoreFound || 'Local Retail Find'),
-        qtyAvailable: Math.max(1, Math.min(99, Math.floor(Number(item.qtyAvailable) || 1))),
-        price: Math.max(0.5, Number(item.price) || 4.0),
-        city: String(item.city || '').slice(0, 60),
-        state: String(item.state || '').toUpperCase().slice(0, 2),
-        facebookName: String(item.facebookName || 'Community Collector').slice(0, 80),
-        privateContactHint:
-          typeof item.privateContactHint === 'string' ? item.privateContactHint : 'private-on-file',
-        openToSandra: Boolean(item.openToSandra),
-        description: String(item.description || '').slice(0, 160),
-        imageUrl: isSafeDuckImageUrl(item.imageUrl) ? String(item.imageUrl) : '',
-        approved: item.approved !== false,
-        isStarterSample: Boolean(item.isStarterSample),
-        createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
-      }));
-  } catch {
-    return STARTER_GUEST_LISTINGS;
-  }
-}
-
-export function saveLocalGuestDuckListings(listings: GuestDuckListing[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    // Strip any accidental raw email fields before persisting to browser storage
-    const sanitized = listings.map((g) => ({
-      id: g.id,
-      title: g.title,
-      retailStoreFound: g.retailStoreFound,
-      qtyAvailable: g.qtyAvailable,
-      price: g.price,
-      city: g.city,
-      state: g.state,
-      facebookName: g.facebookName,
-      privateContactHint: g.privateContactHint,
-      openToSandra: g.openToSandra,
-      description: g.description,
-      imageUrl: g.imageUrl,
-      approved: g.approved,
-      isStarterSample: g.isStarterSample,
-      createdAt: g.createdAt,
-    }));
-    window.localStorage.setItem(DUCK_GUEST_LISTINGS_STORAGE_KEY, JSON.stringify(sanitized));
-  } catch {
-    // Ignore storage quota issues
   }
 }
 
@@ -691,7 +609,6 @@ export function computeSmartParcelSpec(
     };
   }
 
-  // Pack side-by-side in layers if stacked height exceeds 10" so shipping boxes remain realistic
   let boxL = maxL;
   let boxW = maxW;
   let boxH = summedH;
@@ -702,17 +619,19 @@ export function computeSmartParcelSpec(
     boxH = summedH / columns;
   }
 
-  const lengthIn = Math.max(6, Math.round(boxL * 10) / 10);
-  const widthIn = Math.max(4, Math.round(boxW * 10) / 10);
-  const heightIn = Math.max(4, Math.round(boxH * 10) / 10);
+  const lengthIn = Math.max(6, Math.round(boxL * 100) / 100);
+  const widthIn = Math.max(4, Math.round(boxW * 100) / 100);
+  const heightIn = Math.max(4, Math.round(boxH * 100) / 100);
 
-  const roundedDucksOz = Math.round(ducksWeightOz * 10) / 10;
-  const totalWeightOz = Math.round((roundedDucksOz + DUCK_PACKAGING_TARE_OZ) * 10) / 10;
+  const roundedDucksOz = Math.round(ducksWeightOz * 100) / 100;
+  const totalWeightOz = Math.round((roundedDucksOz + DUCK_PACKAGING_TARE_OZ) * 100) / 100;
 
-  // Standard carrier dimensional divisor (139 cu in/lb -> oz)
   const dimWeightLbs = (lengthIn * widthIn * heightIn) / 139;
-  const dimWeightOz = Math.round(dimWeightLbs * 16 * 10) / 10;
-  const billableWeightOz = Math.max(totalWeightOz, totalWeightOz >= 16 ? dimWeightOz : totalWeightOz);
+  const dimWeightOz = Math.round(dimWeightLbs * 16 * 100) / 100;
+  const billableWeightOz = Math.max(
+    totalWeightOz,
+    totalWeightOz >= 16 ? dimWeightOz : totalWeightOz
+  );
 
   return {
     totalDucks,
@@ -727,10 +646,6 @@ export function computeSmartParcelSpec(
   };
 }
 
-/**
- * Estimates Domestic Shipping Zone (1–8) from origin Phoenix, AZ (85032)
- * based on destination 5-digit ZIP prefix & state.
- */
 export function estimateZoneFromPhoenix85032(zip: string, state: string): number {
   const cleanZip = zip.replace(/\D/g, '');
   if (cleanZip.length !== 5) return 5;
@@ -741,7 +656,6 @@ export function estimateZoneFromPhoenix85032(zip: string, state: string): number
   if (upperState === 'HI' || upperState === 'AK') return 8;
   if (prefix3 >= 850 && prefix3 <= 853) return 1;
   if (upperState === 'AZ' || (prefix3 >= 854 && prefix3 <= 865)) return 2;
-
   if (
     upperState === 'NV' ||
     upperState === 'NM' ||
@@ -750,7 +664,6 @@ export function estimateZoneFromPhoenix85032(zip: string, state: string): number
   ) {
     return 3;
   }
-
   if (
     upperState === 'CA' ||
     upperState === 'CO' ||
@@ -760,7 +673,6 @@ export function estimateZoneFromPhoenix85032(zip: string, state: string): number
   ) {
     return 4;
   }
-
   if (
     upperState === 'TX' ||
     upperState === 'OR' ||
@@ -777,521 +689,629 @@ export function estimateZoneFromPhoenix85032(zip: string, state: string): number
   ) {
     return 5;
   }
-
   if (lead === 4 || lead === 5 || lead === 6) return 6;
   if (lead === 2 || lead === 3) return 7;
   return 8;
 }
 
-function interpolateZonePenny(minRate: number, maxRate: number, zone: number): number {
-  const clamped = Math.max(1, Math.min(8, zone));
-  const ratio = (clamped - 1) / 7;
-  return Math.round((minRate + (maxRate - minRate) * ratio) * 100) / 100;
+/**
+ * Formats carrier + service label cleanly without duplicating carrier prefixes
+ * (e.g., "USPS Ground Advantage" instead of "USPS USPS Ground Advantage").
+ */
+export function formatCarrierServiceLabel(
+  carrier: DuckCarrierName,
+  serviceName: string
+): string {
+  const cleanCarrier = String(carrier || '').trim();
+  const trimmed = String(serviceName || '').trim();
+  if (!trimmed) return cleanCarrier || 'Tracked Shipping';
+  if (cleanCarrier && trimmed.toLowerCase().startsWith(cleanCarrier.toLowerCase())) {
+    return trimmed;
+  }
+  return cleanCarrier ? `${cleanCarrier} ${trimmed}` : trimmed;
 }
 
-/**
- * Multi-Carrier 2026 Commercial Rate Fallback (Shippo / Pirate Ship commercial tiers)
- * calculated from Phoenix, AZ (85032) across USPS, UPS, and FedEx — sorted Lowest Price First.
- */
-export function calculateLocalMultiCarrierQuotes(
-  parcel: DuckParcelSpec,
-  zip: string,
-  state: string
-): DuckShippingQuote[] {
-  const safeWeightOz = Math.max(1, parcel.totalWeightOz);
-  const billableOz = Math.max(safeWeightOz, parcel.billableWeightOz);
-  const zone = estimateZoneFromPhoenix85032(zip, state);
-  const dimLabel = formatDimensionsCompact(parcel.lengthIn, parcel.widthIn, parcel.heightIn);
-  const extraLbsOver1 = Math.max(0, Math.ceil((billableOz - 16) / 16));
-  const extraLbsOver2 = Math.max(0, Math.ceil((billableOz - 32) / 16));
+// ============================================================================
+// LIVE ADMIN ACTIONS (Passcode verified server-side via Google Apps Script)
+// ============================================================================
 
-  // 1. USPS Ground Advantage Commercial
-  let uspsGround: number;
-  if (safeWeightOz <= 4) {
-    uspsGround = interpolateZonePenny(4.12, 4.86, zone);
-  } else if (safeWeightOz <= 8) {
-    uspsGround = interpolateZonePenny(4.58, 5.42, zone);
-  } else if (safeWeightOz <= 12) {
-    uspsGround = interpolateZonePenny(5.24, 6.28, zone);
-  } else if (safeWeightOz <= 15.9) {
-    uspsGround = interpolateZonePenny(5.96, 7.14, zone);
-  } else if (billableOz <= 32) {
-    uspsGround = interpolateZonePenny(6.92, 9.18, zone);
-  } else {
-    uspsGround =
-      Math.round((interpolateZonePenny(7.78, 10.35, zone) + extraLbsOver2 * 1.18) * 100) / 100;
+export async function verifyDuckAdminPasscode(
+  adminPasscode: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    await callDuckApi('verify-admin', { adminPasscode: adminPasscode.trim() });
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Passcode rejected. Please try again.',
+    };
   }
+}
 
-  // 2. UPS Ground Saver (Commercial Economy)
-  const upsGroundSaver =
-    Math.round(
-      (interpolateZonePenny(5.38, 7.64, zone) +
-        (safeWeightOz > 16 ? extraLbsOver1 * 0.72 : 0)) *
-        100
-    ) / 100;
+export async function saveLiveShelfDuck(
+  adminPasscode: string,
+  listing: DuckListing
+): Promise<{ ok: boolean; duck?: DuckListing; bootstrap?: DuckHouseBootstrapPayload; error?: string }> {
+  try {
+    const data = await callDuckApi<{
+      duck?: unknown;
+      bootstrap?: unknown;
+    }>('save-shelf-duck', {
+      adminPasscode: adminPasscode.trim(),
+      duck: {
+        id: listing.id,
+        name: listing.title,
+        category: listing.category,
+        price: roundToHundredth(listing.price, 1),
+        qtyAvailable: Math.max(0, Math.floor(listing.qtyAvailable)),
+        weightOz: roundToHundredth(listing.weightOz, DUCK_DEFAULT_SPECS.weightOz),
+        lengthIn: roundToHundredth(listing.lengthIn, DUCK_DEFAULT_SPECS.lengthIn),
+        widthIn: roundToHundredth(listing.widthIn, DUCK_DEFAULT_SPECS.widthIn),
+        heightIn: roundToHundredth(listing.heightIn, DUCK_DEFAULT_SPECS.heightIn),
+        description: listing.description,
+        imageUrl: listing.imageUrl,
+        createdAt: listing.createdAt,
+      },
+    });
+    const normalizedDuck = data.duck ? normalizeShelfDuck(data.duck) || listing : listing;
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    return { ok: true, duck: normalizedDuck, bootstrap };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not save duck to live shelf.',
+    };
+  }
+}
 
-  // 3. USPS Priority Mail (Commercial)
-  const uspsPriority =
-    Math.round(
-      (interpolateZonePenny(8.46, 12.18, zone) + extraLbsOver2 * 1.48) * 100
-    ) / 100;
+export async function deleteLiveShelfDuck(
+  adminPasscode: string,
+  id: string
+): Promise<{ ok: boolean; bootstrap?: DuckHouseBootstrapPayload; error?: string }> {
+  try {
+    const data = await callDuckApi<{ bootstrap?: unknown }>('delete-shelf-duck', {
+      adminPasscode: adminPasscode.trim(),
+      id,
+    });
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    return { ok: true, bootstrap };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not delete duck from live shelf.',
+    };
+  }
+}
 
-  // 4. FedEx Home Delivery / Ground (Commercial)
-  const fedexHome =
-    Math.round(
-      (interpolateZonePenny(8.84, 13.42, zone) + extraLbsOver1 * 0.88) * 100
-    ) / 100;
+export async function moderateLiveGuestFind(
+  adminPasscode: string,
+  params: { id: string; remove?: boolean; claimed?: boolean; approved?: boolean }
+): Promise<{ ok: boolean; bootstrap?: DuckHouseBootstrapPayload; error?: string }> {
+  try {
+    const data = await callDuckApi<{ bootstrap?: unknown }>('moderate-guest-find', {
+      adminPasscode: adminPasscode.trim(),
+      ...params,
+    });
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    return { ok: true, bootstrap };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not update guest find.',
+    };
+  }
+}
 
-  // 5. UPS Ground (Commercial)
-  const upsGround =
-    Math.round(
-      (interpolateZonePenny(9.12, 13.86, zone) + extraLbsOver1 * 0.92) * 100
-    ) / 100;
+export async function moderateLivePondItem(
+  adminPasscode: string,
+  params: { id: string; pinned?: boolean; removePost?: boolean; removeCommentId?: string }
+): Promise<{ ok: boolean; bootstrap?: DuckHouseBootstrapPayload; error?: string }> {
+  try {
+    const data = await callDuckApi<{ bootstrap?: unknown }>('moderate-pond-item', {
+      adminPasscode: adminPasscode.trim(),
+      ...params,
+    });
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    return { ok: true, bootstrap };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not update Duck Pond post.',
+    };
+  }
+}
 
-  // 6. UPS 2nd Day Air (Commercial)
-  const ups2ndDay =
-    Math.round(
-      (interpolateZonePenny(16.45, 25.85, zone) + extraLbsOver1 * 2.35) * 100
-    ) / 100;
+// ============================================================================
+// LIVE SHIPPO MULTI-CARRIER RATES (`shipping-quote`)
+// ============================================================================
 
-  // 7. USPS Priority Mail Express (Commercial)
-  const uspsExpress =
-    Math.round(
-      (interpolateZonePenny(26.95, 36.4, zone) + extraLbsOver1 * 2.95) * 100
-    ) / 100;
-
-  const quotes: DuckShippingQuote[] = [
-    {
-      id: 'usps-ground-advantage',
-      carrier: 'USPS',
-      serviceName: 'USPS Ground Advantage',
-      deliveryEstimate: zone <= 3 ? '2–4 Business Days' : '3–5 Business Days',
-      rate: uspsGround,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 USPS Insurance',
-      source: 'commercial-estimate',
-    },
-    {
-      id: 'ups-ground-saver',
-      carrier: 'UPS',
-      serviceName: 'UPS Ground Saver',
-      deliveryEstimate: zone <= 3 ? '3–5 Business Days' : '4–6 Business Days',
-      rate: upsGroundSaver,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 Carrier Coverage',
-      source: 'commercial-estimate',
-    },
-    {
-      id: 'usps-priority-mail',
-      carrier: 'USPS',
-      serviceName: 'USPS Priority Mail',
-      deliveryEstimate: zone <= 4 ? '2 Business Days' : '2–3 Business Days',
-      rate: uspsPriority,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 USPS Insurance',
-      source: 'commercial-estimate',
-    },
-    {
-      id: 'fedex-home-delivery',
-      carrier: 'FedEx',
-      serviceName: 'FedEx Home Delivery / Ground',
-      deliveryEstimate: zone <= 3 ? '2–3 Business Days' : '3–5 Business Days',
-      rate: fedexHome,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 Declared Value',
-      source: 'commercial-estimate',
-    },
-    {
-      id: 'ups-ground',
-      carrier: 'UPS',
-      serviceName: 'UPS Ground',
-      deliveryEstimate: zone <= 3 ? '2–3 Business Days' : '3–5 Business Days',
-      rate: upsGround,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 Declared Value',
-      source: 'commercial-estimate',
-    },
-    {
-      id: 'ups-2nd-day-air',
-      carrier: 'UPS',
-      serviceName: 'UPS 2nd Day Air',
-      deliveryEstimate: '2 Business Days',
-      rate: ups2ndDay,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 Declared Value',
-      source: 'commercial-estimate',
-    },
-    {
-      id: 'usps-priority-express',
-      carrier: 'USPS',
-      serviceName: 'USPS Priority Mail Express',
-      deliveryEstimate: '1–2 Business Days',
-      rate: uspsExpress,
-      zone,
-      totalWeightOz: safeWeightOz,
-      parcelDimensionsLabel: dimLabel,
-      includesTracking: true,
-      includesInsurance: '$100 USPS Insurance',
-      source: 'commercial-estimate',
-    },
-  ];
-
-  const sorted = quotes.sort((a, b) => a.rate - b.rate);
-  return sorted.map((q, idx) => ({ ...q, isLowestCost: idx === 0 }));
+export interface CheckoutLinePayload {
+  id: string;
+  duckId: string;
+  name: string;
+  quantity: number;
+  qty: number;
+  price: number;
+  unitPrice: number;
+  weightOz: number;
+  lengthIn: number;
+  widthIn: number;
+  heightIn: number;
 }
 
 export async function fetchDuckShippingQuotes(
   parcel: DuckParcelSpec,
-  address: DuckShippingAddress
-): Promise<DuckShippingQuote[]> {
-  if (!DUCK_HOUSE_API_URL) {
-    return calculateLocalMultiCarrierQuotes(parcel, address.zip, address.state);
-  }
-
+  address: DuckShippingAddress,
+  items: CheckoutLinePayload[]
+): Promise<{ ok: boolean; quotes: DuckShippingQuote[]; error?: string }> {
   try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/shipping-quote`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        originZip: DUCK_ORIGIN_ZIP,
-        toStreet: address.street.trim(),
-        toApt: address.apt.trim(),
-        toCity: address.city.trim(),
-        toState: address.state.trim().toUpperCase(),
-        toZip: address.zip.trim(),
+    const data = await callDuckApi<{
+      rates?: Record<string, unknown>[];
+      quotes?: Record<string, unknown>[];
+    }>('shipping-quote', {
+      toAddress: {
+        name: address.fullName.trim() || 'Duck Collector',
+        street1: address.street.trim(),
+        street2: address.apt.trim(),
+        city: address.city.trim(),
+        state: address.state.trim().toUpperCase(),
+        zip: address.zip.trim(),
+        phone: address.phone.trim(),
+        email: address.email.trim(),
+      },
+      parcel: {
         weightOz: parcel.totalWeightOz,
         lengthIn: parcel.lengthIn,
         widthIn: parcel.widthIn,
         heightIn: parcel.heightIn,
-      }),
+      },
+      items,
     });
-    if (!res.ok) {
-      throw new Error('Shipping quote endpoint unavailable');
-    }
-    const data = (await res.json()) as { quotes?: Partial<DuckShippingQuote>[] };
-    if (Array.isArray(data.quotes) && data.quotes.length > 0) {
-      const dimLabel = formatDimensionsCompact(parcel.lengthIn, parcel.widthIn, parcel.heightIn);
-      const zone = estimateZoneFromPhoenix85032(address.zip, address.state);
-      const normalized: DuckShippingQuote[] = data.quotes
-        .filter((q) => typeof q.rate === 'number' && Number.isFinite(q.rate) && q.rate >= 0)
-        .map((q, i) => ({
-          id: typeof q.id === 'string' && q.id ? q.id : `live-rate-${i}`,
-          carrier: (q.carrier === 'UPS' || q.carrier === 'FedEx' ? q.carrier : 'USPS') as DuckCarrierName,
-          serviceName: typeof q.serviceName === 'string' && q.serviceName ? q.serviceName : 'Tracked Parcel',
-          deliveryEstimate: typeof q.deliveryEstimate === 'string' && q.deliveryEstimate ? q.deliveryEstimate : '2–5 Business Days',
-          rate: Math.round(Number(q.rate) * 100) / 100,
-          zone: typeof q.zone === 'number' ? q.zone : zone,
+
+    const rawRates = Array.isArray(data.rates)
+      ? data.rates
+      : Array.isArray(data.quotes)
+        ? data.quotes
+        : [];
+
+    const dimLabel = formatDimensionsCompact(parcel.lengthIn, parcel.widthIn, parcel.heightIn);
+    const zone = estimateZoneFromPhoenix85032(address.zip, address.state);
+
+    const normalized: DuckShippingQuote[] = rawRates
+      .map((r, i): DuckShippingQuote | null => {
+        const rawAmount = Number(r.amount ?? r.rate);
+        if (!Number.isFinite(rawAmount) || rawAmount < 0) return null;
+
+        const rateId = String(r.rateId ?? r.object_id ?? r.id ?? `shippo-rate-${i}`);
+        const carrier = String(r.carrier ?? r.provider ?? 'USPS').trim() || 'USPS';
+        const serviceName =
+          String(r.serviceName ?? r.service ?? 'Tracked Parcel').trim() || 'Tracked Parcel';
+        const estDaysRaw = Number(r.estimatedDays ?? r.estimated_days);
+        const estimatedDays =
+          Number.isFinite(estDaysRaw) && estDaysRaw > 0 ? Math.round(estDaysRaw) : null;
+        const durationTerms =
+          typeof r.durationTerms === 'string' && r.durationTerms.trim()
+            ? r.durationTerms.trim()
+            : typeof r.duration_terms === 'string' && r.duration_terms.trim()
+              ? r.duration_terms.trim()
+              : '';
+
+        const deliveryEstimate = estimatedDays
+          ? `${estimatedDays} Business Day${estimatedDays === 1 ? '' : 's'}`
+          : durationTerms || 'Tracked Carrier Delivery';
+
+        return {
+          id: rateId,
+          rateId,
+          carrier,
+          serviceName,
+          deliveryEstimate,
+          estimatedDays,
+          durationTerms,
+          rate: Math.round(rawAmount * 100) / 100,
+          zone: typeof r.zone === 'number' ? r.zone : zone,
           totalWeightOz: parcel.totalWeightOz,
           parcelDimensionsLabel: dimLabel,
-          includesTracking: q.includesTracking !== false,
-          includesInsurance: typeof q.includesInsurance === 'string' ? q.includesInsurance : 'Carrier Tracking',
-          source: 'live-api' as const,
-        }))
-        .sort((a, b) => a.rate - b.rate);
+          includesTracking: true,
+          includesInsurance: carrier.toUpperCase().includes('USPS')
+            ? '$100 USPS Tracking & Coverage'
+            : 'Live Tracked Carrier Rate',
+          source: 'live-shippo',
+        };
+      })
+      .filter((q): q is DuckShippingQuote => Boolean(q))
+      .sort((a, b) => a.rate - b.rate)
+      .map((q, idx) => ({ ...q, isLowestCost: idx === 0 }));
 
-      if (normalized.length > 0) {
-        return normalized.map((q, idx) => ({ ...q, isLowestCost: idx === 0 }));
-      }
-    }
-  } catch {
-    // Fall back cleanly to built-in 2026 commercial multi-carrier rate engine
-  }
-
-  return calculateLocalMultiCarrierQuotes(parcel, address.zip, address.state);
-}
-
-export async function fetchLiveDuckInventory(): Promise<DuckListing[] | null> {
-  if (!DUCK_HOUSE_API_URL) return null;
-  try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/inventory`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { ducks?: DuckListing[] } | DuckListing[];
-    const list = Array.isArray(data) ? data : data.ducks;
-    if (!Array.isArray(list)) return null;
-    return list.map((item) => {
-      const tier = normalizeWeightTier(item.weightTier);
-      const defaults = getPresetDefaults(tier);
+    if (normalized.length === 0) {
       return {
-        ...item,
-        weightTier: tier,
-        price: Math.max(0, Number(item.price) || 0),
-        qtyAvailable: Math.max(0, Math.min(99, Math.floor(Number(item.qtyAvailable) || 0))),
-        weightOz: Math.max(0.2, Number(item.weightOz) || defaults.weightOz),
-        lengthIn: Math.max(1, Number(item.lengthIn) || defaults.lengthIn),
-        widthIn: Math.max(1, Number(item.widthIn) || defaults.widthIn),
-        heightIn: Math.max(1, Number(item.heightIn) || defaults.heightIn),
-        imageUrl: isSafeDuckImageUrl(item.imageUrl) ? item.imageUrl : '',
+        ok: false,
+        quotes: [],
+        error:
+          'Shippo did not return carrier rates for that address. Please double-check your street, city, state, and 5-digit ZIP.',
       };
-    });
-  } catch {
-    return null;
-  }
-}
-
-export async function fetchLiveGuestDuckListings(): Promise<GuestDuckListing[] | null> {
-  if (!DUCK_HOUSE_API_URL) return null;
-  try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/guest-listings`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { listings?: GuestDuckListing[] } | GuestDuckListing[];
-    const list = Array.isArray(data) ? data : data.listings;
-    if (!Array.isArray(list)) return null;
-    return list.map((item) => ({
-      id: String(item.id),
-      title: String(item.title || 'Community Duck Find'),
-      retailStoreFound: String(item.retailStoreFound || 'Local Retail'),
-      qtyAvailable: Math.max(1, Math.min(99, Math.floor(Number(item.qtyAvailable) || 1))),
-      price: Math.max(0.5, Number(item.price) || 4.0),
-      city: String(item.city || '').slice(0, 60),
-      state: String(item.state || '').toUpperCase().slice(0, 2),
-      facebookName: String(item.facebookName || 'Community Member').slice(0, 80),
-      openToSandra: Boolean(item.openToSandra),
-      description: String(item.description || '').slice(0, 160),
-      imageUrl: isSafeDuckImageUrl(item.imageUrl) ? item.imageUrl : '',
-      approved: item.approved !== false,
-      createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
-    }));
-  } catch {
-    return null;
-  }
-}
-
-export async function syncLiveDuckAdminMutation(
-  method: 'POST' | 'PATCH' | 'DELETE',
-  path: string,
-  adminToken: string,
-  payload?: unknown
-): Promise<{ ok: boolean; error?: string; duck?: DuckListing }> {
-  if (!DUCK_HOUSE_API_URL) {
-    return { ok: true };
-  }
-  try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}${path}`, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${adminToken.trim()}`,
-      },
-      body: payload !== undefined ? JSON.stringify(payload) : undefined,
-    });
-    if (!res.ok) {
-      const msg =
-        res.status === 401 || res.status === 403
-          ? 'Passcode rejected by Duck House backend. Please re-enter Sandra’s passcode.'
-          : `Unable to save change (${res.status}).`;
-      return { ok: false, error: msg };
     }
-    const data = (await res.json().catch(() => ({}))) as { duck?: DuckListing };
-    return { ok: true, duck: data.duck };
-  } catch {
-    return { ok: false, error: 'Could not reach the Duck House backend. Check your connection.' };
+
+    return { ok: true, quotes: normalized };
+  } catch (err) {
+    return {
+      ok: false,
+      quotes: [],
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Unable to fetch live USPS, UPS & FedEx rates right now. Please try again.',
+    };
   }
 }
 
-export interface LiveCheckoutPayload {
-  items: {
-    duckId: string;
-    title: string;
-    quantity: number;
-    unitPrice: number;
-    weightOz: number;
-    lengthIn: number;
-    widthIn: number;
-    heightIn: number;
-  }[];
-  buyer: DuckShippingAddress;
-  parcel: DuckParcelSpec;
-  shippingQuote: DuckShippingQuote;
-  ducksSubtotal: number;
-  totalDue: number;
-  returnUrl: string;
+// ============================================================================
+// LIVE STRIPE CHECKOUT & PAYPAL / VENMO PAYMENT ACTIONS
+// ============================================================================
+
+export interface LivePaymentRequest {
+  items: CheckoutLinePayload[];
+  selectedRate: {
+    rateId: string;
+    carrier: string;
+    serviceName: string;
+    amount: number;
+    estimatedDays?: number | null;
+    durationTerms?: string;
+  };
+  buyer: {
+    name: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    facebookName: string;
+    street1: string;
+    street2: string;
+    city: string;
+    state: string;
+    zip: string;
+    packingNote: string;
+  };
+  returnUrl?: string;
 }
 
 export async function createStripeDuckCheckoutSession(
-  payload: LiveCheckoutPayload
-): Promise<{ ok: boolean; checkoutUrl?: string; orderId?: string; error?: string }> {
-  if (!DUCK_HOUSE_API_URL) {
-    return { ok: false, error: 'Live backend endpoint not configured.' };
-  }
+  payload: LivePaymentRequest
+): Promise<{ ok: boolean; checkoutUrl?: string; sessionId?: string; error?: string }> {
   try {
-    const res = await fetch(
-      `${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/create-stripe-checkout`,
+    const data = await callDuckApi<{ checkoutUrl?: string; url?: string; sessionId?: string }>(
+      'create-stripe-checkout',
       {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        items: payload.items,
+        selectedRate: payload.selectedRate,
+        buyer: payload.buyer,
+        returnUrl: payload.returnUrl || `${window.location.origin}/ducks`,
       }
     );
-    if (!res.ok) {
-      return { ok: false, error: `Stripe checkout returned ${res.status}. Please try again.` };
+    const url = data.checkoutUrl || data.url;
+    if (!isSafeHttpsUrl(url)) {
+      return { ok: false, error: 'Stripe checkout did not return a valid HTTPS session link.' };
     }
-    const data = (await res.json()) as { checkoutUrl?: string; orderId?: string };
-    if (data.checkoutUrl && /^https:\/\//i.test(data.checkoutUrl)) {
-      return { ok: true, checkoutUrl: data.checkoutUrl, orderId: data.orderId };
-    }
-    return { ok: false, error: 'Stripe checkout did not return a valid HTTPS session link.' };
-  } catch {
-    return { ok: false, error: 'Network error reaching the Stripe checkout server.' };
+    return { ok: true, checkoutUrl: url, sessionId: data.sessionId };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not start Stripe payment session.',
+    };
+  }
+}
+
+export async function confirmStripeDuckSession(
+  sessionId: string
+): Promise<{
+  ok: boolean;
+  order?: Record<string, unknown>;
+  bootstrap?: DuckHouseBootstrapPayload;
+  error?: string;
+}> {
+  try {
+    const data = await callDuckApi<{
+      order?: Record<string, unknown>;
+      bootstrap?: unknown;
+    }>('confirm-stripe-session', { sessionId });
+    return {
+      ok: true,
+      order: data.order,
+      bootstrap: data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Unable to confirm Stripe order.',
+    };
   }
 }
 
 export async function createPayPalDuckOrder(
-  payload: LiveCheckoutPayload
-): Promise<{ ok: boolean; paypalOrderId?: string; error?: string }> {
-  if (!DUCK_HOUSE_API_URL) {
-    return { ok: false, error: 'Live backend endpoint not configured.' };
-  }
+  payload: LivePaymentRequest
+): Promise<{ ok: boolean; orderId?: string; error?: string }> {
   try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/create-paypal-order`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      return { ok: false, error: `PayPal order creation returned ${res.status}.` };
+    const data = await callDuckApi<{ orderId?: string; paypalOrderId?: string; id?: string }>(
+      'create-paypal-order',
+      {
+        items: payload.items,
+        selectedRate: payload.selectedRate,
+        buyer: payload.buyer,
+      }
+    );
+    const id = data.orderId || data.paypalOrderId || data.id;
+    if (!id || typeof id !== 'string') {
+      return { ok: false, error: 'PayPal order service did not return an order ID.' };
     }
-    const data = (await res.json()) as { id?: string; paypalOrderId?: string };
-    const id = data.paypalOrderId || data.id;
-    if (id && typeof id === 'string') {
-      return { ok: true, paypalOrderId: id };
-    }
-    return { ok: false, error: 'PayPal order service did not return an order ID.' };
-  } catch {
-    return { ok: false, error: 'Network error creating PayPal / Venmo order.' };
+    return { ok: true, orderId: id };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not initialize PayPal / Venmo order.',
+    };
   }
 }
 
 export async function capturePayPalDuckOrder(
-  paypalOrderId: string,
-  payload: LiveCheckoutPayload
-): Promise<{ ok: boolean; orderId?: string; error?: string }> {
-  if (!DUCK_HOUSE_API_URL) {
-    return { ok: false, error: 'Live backend endpoint not configured.' };
-  }
+  orderId: string
+): Promise<{
+  ok: boolean;
+  order?: Record<string, unknown>;
+  bootstrap?: DuckHouseBootstrapPayload;
+  error?: string;
+}> {
   try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/capture-paypal-order`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paypalOrderId, ...payload }),
-    });
-    if (!res.ok) {
-      return { ok: false, error: `PayPal capture failed (${res.status}).` };
-    }
-    const data = (await res.json().catch(() => ({}))) as { orderId?: string };
-    return { ok: true, orderId: data.orderId || paypalOrderId };
-  } catch {
-    return { ok: false, error: 'Network error capturing PayPal / Venmo payment.' };
+    const data = await callDuckApi<{
+      order?: Record<string, unknown>;
+      bootstrap?: unknown;
+    }>('capture-paypal-order', { orderId });
+    return {
+      ok: true,
+      order: data.order,
+      bootstrap: data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'PayPal / Venmo capture failed.',
+    };
   }
 }
 
-export async function submitGuestDuckListing(
-  input: GuestDuckSubmissionInput
-): Promise<{ ok: boolean; listing?: GuestDuckListing; mode: 'live' | 'preview'; error?: string }> {
-  const localListing: GuestDuckListing = {
-    id: `guest-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    title: input.title.trim().slice(0, 80),
-    retailStoreFound: input.retailStoreFound.trim().slice(0, 60),
-    qtyAvailable: Math.max(1, Math.min(99, Math.floor(input.qtyAvailable))),
-    price: Math.round(Math.max(0.5, input.price) * 100) / 100,
-    city: input.city.trim().slice(0, 60),
-    state: input.state.trim().toUpperCase().slice(0, 2),
-    facebookName: input.facebookName.trim().slice(0, 80),
-    privateContactHint: maskPrivateEmail(input.privateEmail),
-    openToSandra: Boolean(input.openToSandra),
-    description: input.description.trim().slice(0, 160),
-    imageUrl: isSafeDuckImageUrl(input.imageUrl) ? input.imageUrl : '',
-    approved: true,
-    isStarterSample: false,
-    createdAt: new Date().toISOString(),
+export function buildOrderConfirmationFromApi(
+  rawOrder: Record<string, unknown> | undefined,
+  channel: DuckPaymentChannel,
+  fallback?: {
+    orderId?: string;
+    buyer?: DuckShippingAddress;
+    items?: DuckOrderLineSnapshot[];
+    ducksSubtotal?: number;
+    parcel?: DuckParcelSpec;
+    shippingQuote?: DuckShippingQuote;
+    totalPaid?: number;
+  }
+): DuckOrderConfirmation {
+  const order = rawOrder || {};
+  const orderId = String(order.orderId || order.id || fallback?.orderId || `DUCK-${Date.now()}`);
+  const createdAt =
+    typeof order.createdAt === 'string' && order.createdAt
+      ? order.createdAt
+      : new Date().toISOString();
+
+  const rawBuyer =
+    order.buyer && typeof order.buyer === 'object'
+      ? (order.buyer as Record<string, unknown>)
+      : {};
+
+  const buyer: DuckShippingAddress = {
+    fullName: String(rawBuyer.name ?? rawBuyer.fullName ?? fallback?.buyer?.fullName ?? 'Duck Collector'),
+    email: String(rawBuyer.email ?? fallback?.buyer?.email ?? ''),
+    phone: String(rawBuyer.phone ?? fallback?.buyer?.phone ?? ''),
+    facebookName: String(rawBuyer.facebookName ?? fallback?.buyer?.facebookName ?? ''),
+    street: String(rawBuyer.street1 ?? rawBuyer.street ?? fallback?.buyer?.street ?? ''),
+    apt: String(rawBuyer.street2 ?? rawBuyer.apt ?? fallback?.buyer?.apt ?? ''),
+    city: String(rawBuyer.city ?? fallback?.buyer?.city ?? ''),
+    state: String(rawBuyer.state ?? fallback?.buyer?.state ?? ''),
+    zip: String(rawBuyer.zip ?? fallback?.buyer?.zip ?? ''),
+    packingNote: String(rawBuyer.packingNote ?? fallback?.buyer?.packingNote ?? ''),
   };
 
-  if (!DUCK_HOUSE_API_URL) {
-    return { ok: true, listing: localListing, mode: 'preview' };
-  }
+  const rawItems = Array.isArray(order.items) ? order.items : [];
+  const items: DuckOrderLineSnapshot[] =
+    rawItems.length > 0
+      ? rawItems.map((it, idx) => {
+          const rec = (it && typeof it === 'object' ? it : {}) as Record<string, unknown>;
+          return {
+            duckId: String(rec.id ?? rec.duckId ?? `item-${idx}`),
+            title: String(rec.name ?? rec.title ?? 'Collector Duck'),
+            category: String(rec.category ?? 'Verified Duck'),
+            unitPrice: roundToHundredth(rec.unitPrice ?? rec.price, 0),
+            quantity: Math.max(1, Math.floor(Number(rec.quantity ?? rec.qty ?? 1) || 1)),
+            weightOz: roundToHundredth(rec.weightOz, DUCK_DEFAULT_SPECS.weightOz),
+            lengthIn: roundToHundredth(rec.lengthIn, DUCK_DEFAULT_SPECS.lengthIn),
+            widthIn: roundToHundredth(rec.widthIn, DUCK_DEFAULT_SPECS.widthIn),
+            heightIn: roundToHundredth(rec.heightIn, DUCK_DEFAULT_SPECS.heightIn),
+            imageUrl: isSafeDuckImageUrl(rec.imageUrl) ? String(rec.imageUrl) : '',
+          };
+        })
+      : fallback?.items || [];
 
-  try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/guest-listings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
-    if (!res.ok) {
-      return {
-        ok: false,
-        mode: 'live',
-        error: `Could not submit community listing (${res.status}). Please try again.`,
+  const computedSub =
+    Math.round(items.reduce((s, it) => s + it.unitPrice * it.quantity, 0) * 100) / 100;
+  const ducksSubtotal = roundToHundredth(
+    order.subtotal ?? order.ducksSubtotal,
+    fallback?.ducksSubtotal ?? computedSub
+  );
+
+  const rawRate =
+    order.selectedRate && typeof order.selectedRate === 'object'
+      ? (order.selectedRate as Record<string, unknown>)
+      : order.shipping && typeof order.shipping === 'object'
+        ? (order.shipping as Record<string, unknown>)
+        : {};
+
+  const shippingAmount = roundToHundredth(
+    rawRate.amount ?? rawRate.rate ?? order.shippingAmount ?? order.shippingCost,
+    fallback?.shippingQuote?.rate ?? 0
+  );
+
+  const shippingQuote: DuckShippingQuote = fallback?.shippingQuote
+    ? {
+        ...fallback.shippingQuote,
+        rate: shippingAmount || fallback.shippingQuote.rate,
+      }
+    : {
+        id: String(rawRate.rateId ?? 'shippo-selected'),
+        rateId: String(rawRate.rateId ?? 'shippo-selected'),
+        carrier: String(rawRate.carrier ?? order.shippingCarrier ?? 'USPS'),
+        serviceName: String(rawRate.serviceName ?? order.shippingService ?? 'Tracked Shipping'),
+        deliveryEstimate: rawRate.estimatedDays
+          ? `${rawRate.estimatedDays} Business Days`
+          : String(rawRate.durationTerms ?? 'Tracked Delivery'),
+        rate: shippingAmount,
+        zone: estimateZoneFromPhoenix85032(buyer.zip, buyer.state),
+        totalWeightOz: fallback?.parcel?.totalWeightOz ?? 4.2,
+        parcelDimensionsLabel: '6" × 4" × 4"',
+        includesTracking: true,
+        includesInsurance: 'Carrier Tracking',
+        source: 'live-shippo',
       };
-    }
-    const data = (await res.json().catch(() => ({}))) as { listing?: GuestDuckListing };
-    return { ok: true, listing: data.listing || localListing, mode: 'live' };
-  } catch {
+
+  const totalPaid = roundToHundredth(
+    order.total ?? order.totalPaid ?? order.amountTotal,
+    fallback?.totalPaid ?? Math.round((ducksSubtotal + shippingQuote.rate) * 100) / 100
+  );
+
+  const parcel: DuckParcelSpec = fallback?.parcel || {
+    totalDucks: items.reduce((s, i) => s + i.quantity, 0),
+    ducksWeightOz: Math.round(items.reduce((s, i) => s + i.weightOz * i.quantity, 0) * 100) / 100,
+    packagingTareOz: DUCK_PACKAGING_TARE_OZ,
+    totalWeightOz:
+      Math.round(
+        (items.reduce((s, i) => s + i.weightOz * i.quantity, 0) + DUCK_PACKAGING_TARE_OZ) * 100
+      ) / 100,
+    lengthIn: 6,
+    widthIn: 4,
+    heightIn: 4,
+    dimWeightOz: 0,
+    billableWeightOz: 0,
+  };
+
+  return {
+    orderId,
+    createdAt,
+    paymentChannel: channel,
+    buyer,
+    items,
+    ducksSubtotal,
+    parcel,
+    shippingQuote,
+    totalPaid,
+  };
+}
+
+// ============================================================================
+// LIVE NEIGHBORLY FINDS & DEAL SHEET INQUIRY ACTIONS
+// ============================================================================
+
+export async function submitGuestDuckListing(
+  input: GuestDuckSubmissionInput
+): Promise<{
+  ok: boolean;
+  listing?: GuestDuckListing;
+  bootstrap?: DuckHouseBootstrapPayload;
+  error?: string;
+}> {
+  try {
+    const cleanFind = {
+      name: input.title.trim().slice(0, 80),
+      storeFound: input.retailStoreFound.trim().slice(0, 60),
+      price: roundToHundredth(Math.max(0.01, input.price), 4.0),
+      qty: Math.max(1, Math.min(99, Math.floor(input.qtyAvailable))),
+      city: input.city.trim().slice(0, 60),
+      state: input.state.trim().toUpperCase().slice(0, 2),
+      openToSandraTrade: Boolean(input.openToSandra),
+      description: input.description.trim().slice(0, 160),
+      imageUrl: isSafeDuckImageUrl(input.imageUrl) ? input.imageUrl : '',
+      sellerName: (input.sellerName || input.facebookName).trim().slice(0, 80),
+      sellerFacebook: input.facebookName.trim().slice(0, 80),
+      sellerEmail: input.privateEmail.trim(),
+    };
+
+    const data = await callDuckApi<{
+      find?: unknown;
+      listing?: unknown;
+      bootstrap?: unknown;
+    }>('post-guest-find', { find: cleanFind });
+
+    const bootstrap = data.bootstrap ? normalizeBootstrapResponse(data.bootstrap) : undefined;
+    const returned = normalizeGuestFind(data.find || data.listing) || {
+      id: `guest_${Date.now()}`,
+      title: cleanFind.name,
+      retailStoreFound: cleanFind.storeFound,
+      qtyAvailable: cleanFind.qty,
+      price: cleanFind.price,
+      city: cleanFind.city,
+      state: cleanFind.state,
+      facebookName: cleanFind.sellerFacebook,
+      sellerName: cleanFind.sellerName,
+      openToSandra: cleanFind.openToSandraTrade,
+      description: cleanFind.description,
+      imageUrl: cleanFind.imageUrl,
+      approved: true,
+      claimed: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    return { ok: true, listing: returned, bootstrap };
+  } catch (err) {
     return {
       ok: false,
-      mode: 'live',
-      error: 'Could not reach the Duck House server. Please check your connection.',
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Could not submit your community duck find. Please try again.',
     };
   }
 }
 
 export async function submitGuestDealSheetInquiry(
   payload: GuestDealSheetPayload
-): Promise<{ ok: boolean; inquiryId?: string; mode: 'live' | 'preview'; error?: string }> {
-  const previewId = `INQ-${Math.floor(100000 + Math.random() * 900000)}`;
-  if (!DUCK_HOUSE_API_URL) {
-    return { ok: true, inquiryId: previewId, mode: 'preview' };
-  }
-
+): Promise<{ ok: boolean; inquiryId?: string; error?: string }> {
   try {
-    const res = await fetch(`${DUCK_HOUSE_API_URL.replace(/\/+$/, '')}/guest-inquiry`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+    const data = await callDuckApi<{ inquiryId?: string }>('guest-inquiry', {
+      listingId: payload.guestListingId,
+      inquiry: {
+        buyerName: payload.buyerName.trim(),
+        buyerFacebook: payload.buyerFacebookName.trim(),
+        buyerEmail: payload.buyerEmail.trim(),
+        intent: payload.intent,
+        qty: payload.quantityWanted,
+        cityStateZip: `${payload.buyerCity.trim()}, ${payload.buyerState.trim().toUpperCase()} ${payload.buyerZip.trim()}`,
+        paymentMethod: payload.preferredPayment,
+        message: payload.message.trim(),
+        isSandraHost: payload.senderRole === 'sandra-host',
+      },
     });
-    if (!res.ok) {
-      return {
-        ok: false,
-        mode: 'live',
-        error: `Unable to send inquiry (${res.status}). Please try again shortly.`,
-      };
-    }
-    const data = (await res.json().catch(() => ({}))) as { inquiryId?: string };
-    return { ok: true, inquiryId: data.inquiryId || previewId, mode: 'live' };
-  } catch {
+    return {
+      ok: true,
+      inquiryId: data.inquiryId || `INQ-${Math.floor(100000 + Math.random() * 900000)}`,
+    };
+  } catch (err) {
     return {
       ok: false,
-      mode: 'live',
-      error: 'Network error delivering your Deal Sheet inquiry. Please retry.',
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Unable to deliver your Deal Sheet inquiry. Please retry.',
     };
   }
 }
 
 /**
  * Compresses & center-crops a phone camera / library image into a crisp
- * square (max 900x900px) WebP (with JPEG fallback) at 0.82 quality via HTML5 Canvas.
+ * square (max 720x720px) JPEG/WebP so it fits cleanly inside Google Sheets cells.
  */
 export async function compressDuckPhotoFile(
   file: File
@@ -1315,7 +1335,7 @@ export async function compressDuckPhotoFile(
     const naturalMin = Math.min(img.naturalWidth, img.naturalHeight);
     const sx = Math.floor((img.naturalWidth - naturalMin) / 2);
     const sy = Math.floor((img.naturalHeight - naturalMin) / 2);
-    const targetDim = Math.min(900, Math.max(320, naturalMin));
+    const targetDim = Math.min(640, Math.max(280, naturalMin));
 
     const canvas = document.createElement('canvas');
     canvas.width = targetDim;
@@ -1331,31 +1351,23 @@ export async function compressDuckPhotoFile(
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, sx, sy, naturalMin, naturalMin, 0, 0, targetDim, targetDim);
 
-    let dataUrl = canvas.toDataURL('image/webp', 0.82);
+    // Keep base64 payload comfortably under Google Sheets' 50,000-character cell cap
+    let quality = 0.78;
+    let dataUrl = canvas.toDataURL('image/webp', quality);
     if (!dataUrl.startsWith('data:image/webp')) {
-      dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    while (dataUrl.length > 46000 && quality > 0.35) {
+      quality = Math.round((quality - 0.1) * 100) / 100;
+      dataUrl = dataUrl.startsWith('data:image/webp')
+        ? canvas.toDataURL('image/webp', quality)
+        : canvas.toDataURL('image/jpeg', quality);
     }
     const approxKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
     return { dataUrl, width: targetDim, height: targetDim, approxKb };
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
-}
-
-/**
- * Formats carrier + service label cleanly without duplicating carrier prefixes
- * (e.g., "USPS Ground Advantage" instead of "USPS USPS Ground Advantage").
- */
-export function formatCarrierServiceLabel(
-  carrier: DuckCarrierName,
-  serviceName: string
-): string {
-  const trimmed = serviceName.trim();
-  if (!trimmed) return carrier;
-  if (trimmed.toLowerCase().startsWith(carrier.toLowerCase())) {
-    return trimmed;
-  }
-  return `${carrier} ${trimmed}`;
 }
 
 /**
@@ -1373,9 +1385,7 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
   const channelLabel =
     order.paymentChannel === 'stripe'
       ? 'Stripe (Card / Apple Pay / Google Pay / Cash App)'
-      : order.paymentChannel === 'paypal-venmo'
-        ? 'PayPal / Venmo'
-        : 'Demo Preview Simulation';
+      : 'PayPal / Venmo';
 
   const addressLines = [
     order.buyer.fullName,
@@ -1390,9 +1400,7 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
         item.unitPrice
       )} = ${formatDuckUsd(item.unitPrice * item.quantity)} | ${item.weightOz.toFixed(
         1
-      )} oz · ${formatDimensionsCompact(item.lengthIn, item.widthIn, item.heightIn)} | Remaining Stock: ${
-        item.remainingQtyAfterOrder
-      }`
+      )} oz · ${formatDimensionsCompact(item.lengthIn, item.widthIn, item.heightIn)}`
   );
 
   const parcelDimLabel = formatDimensionsCompact(
@@ -1403,7 +1411,7 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
 
   const bodyText = [
     `🔴 HIGH-PRIORITY PAID DUCK ORDER — PACKING SLIP`,
-    `Order ID: ${order.orderId}${order.mode === 'demo' ? ' (Preview / Demo Mode)' : ''}`,
+    `Order ID: ${order.orderId}`,
     `Payment Method: ${channelLabel}`,
     `Date: ${new Date(order.createdAt).toLocaleString()}`,
     `Origin: ${DUCK_ORIGIN_DISPLAY}`,
@@ -1412,6 +1420,7 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
     `Name: ${order.buyer.fullName}`,
     `Facebook Name: ${order.buyer.facebookName.trim() || '(Not provided)'}`,
     `Email (Tracking & Receipt): ${order.buyer.email}`,
+    order.buyer.phone.trim() ? `Phone: ${order.buyer.phone.trim()}` : null,
     ``,
     `SHIP TO`,
     ...addressLines,
@@ -1420,12 +1429,12 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
     `DUCKS CLAIMED (${duckCount} total)`,
     ...itemLines,
     ``,
-    `AUTO-PACKED PARCEL & CARRIER RATE`,
+    `AUTO-PACKED PARCEL & LIVE SHIPPO CARRIER RATE`,
     `Parcel Box Dimensions: ${parcelDimLabel}`,
     `Total Weight: ${order.parcel.totalWeightOz.toFixed(1)} oz (${order.parcel.ducksWeightOz.toFixed(
       1
     )} oz ducks + ${order.parcel.packagingTareOz.toFixed(1)} oz box tare)`,
-    `Selected Carrier: ${formatCarrierServiceLabel(order.shippingQuote.carrier, order.shippingQuote.serviceName)} (${order.shippingQuote.deliveryEstimate}, Zone ${order.shippingQuote.zone} from ${DUCK_ORIGIN_ZIP})`,
+    `Selected Carrier: ${formatCarrierServiceLabel(order.shippingQuote.carrier, order.shippingQuote.serviceName)} (${order.shippingQuote.deliveryEstimate})`,
     `Ducks Subtotal: ${formatDuckUsd(order.ducksSubtotal)}`,
     `Exact Shipping Rate: ${formatDuckUsd(order.shippingQuote.rate)}`,
     `TRUE TOTAL PAID: ${formatDuckUsd(order.totalPaid)}`,

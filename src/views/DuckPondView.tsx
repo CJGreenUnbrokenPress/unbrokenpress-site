@@ -1,41 +1,30 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  Camera,
-  MapPin,
-  Pin,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Camera, MapPin, Pin, Plus, Trash2 } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import {
-  DUCK_HOUSE_API_URL,
   DuckBasketItem,
+  DuckHouseBootstrapPayload,
   DuckListing,
   DuckOrderConfirmation,
+  fetchDuckHouseBootstrap,
   GuestDuckListing,
   loadLocalDuckBasket,
-  loadLocalDuckInventory,
-  loadLocalGuestDuckListings,
+  moderateLivePondItem,
   saveLocalDuckBasket,
-  saveLocalDuckInventory,
-  saveLocalGuestDuckListings,
-  STARTER_DUCK_LISTINGS,
 } from '../data/duckHouseData';
 import {
   DuckPondPost,
-  fetchLivePondPosts,
+  getInMemoryHostSession,
   isHostCaretakingUnlocked,
-  loadLocalPondPosts,
   loadMyPondReactions,
+  mergeLiveAndStarterPondPosts,
   MyPondReactionsMap,
   POND_CATEGORIES,
   PondComment,
   PondFilterCategory,
   PondReactionKey,
   PondSortMode,
-  saveLocalPondPosts,
   saveMyPondReactions,
   STARTER_POND_POSTS,
   subscribeHostSession,
@@ -65,9 +54,7 @@ const SORT_OPTIONS: { id: PondSortMode; label: string }[] = [
 ];
 
 export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
-  const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
-
-  const [posts, setPosts] = useState<DuckPondPost[]>(() => loadLocalPondPosts());
+  const [posts, setPosts] = useState<DuckPondPost[]>(() => STARTER_POND_POSTS);
   const [myReactions, setMyReactions] = useState<MyPondReactionsMap>(() =>
     loadMyPondReactions()
   );
@@ -79,14 +66,18 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
   const [boothOpen, setBoothOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
-  // Shared shelf / board / basket counts for the unified sunny header & modals
-  const [ducks, setDucks] = useState<DuckListing[]>(() => loadLocalDuckInventory());
-  const [guestDucks, setGuestDucks] = useState<GuestDuckListing[]>(() =>
-    loadLocalGuestDuckListings()
-  );
+  // Shared live shelf / board / basket state for the unified sunny header & modals
+  const [ducks, setDucks] = useState<DuckListing[]>([]);
+  const [guestDucks, setGuestDucks] = useState<GuestDuckListing[]>([]);
   const [basket, setBasket] = useState<DuckBasketItem[]>(() => loadLocalDuckBasket());
   const [hostUnlocked, setHostUnlocked] = useState<boolean>(() => isHostCaretakingUnlocked());
   const [toastMsg, setToastMsg] = useState('');
+
+  const applyBootstrap = useCallback((bootstrap: DuckHouseBootstrapPayload) => {
+    setDucks(bootstrap.shelfDucks);
+    setGuestDucks(bootstrap.guestFinds);
+    setPosts(mergeLiveAndStarterPondPosts(bootstrap.rawPondPosts));
+  }, []);
 
   useEffect(() => {
     return subscribeHostSession(() => {
@@ -95,34 +86,22 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    if (!isLiveBackend) return;
     let cancelled = false;
-    fetchLivePondPosts().then((live) => {
-      if (!cancelled && live && live.length > 0) {
-        setPosts(live);
-        saveLocalPondPosts(live);
-      }
-    });
+    fetchDuckHouseBootstrap()
+      .then((data) => {
+        if (!cancelled) applyBootstrap(data);
+      })
+      .catch(() => {
+        // Keep starter inspiration cards displayed warmly if offline
+      });
     return () => {
       cancelled = true;
     };
-  }, [isLiveBackend]);
-
-  useEffect(() => {
-    saveLocalPondPosts(posts);
-  }, [posts]);
+  }, [applyBootstrap]);
 
   useEffect(() => {
     saveMyPondReactions(myReactions);
   }, [myReactions]);
-
-  useEffect(() => {
-    saveLocalDuckInventory(ducks);
-  }, [ducks]);
-
-  useEffect(() => {
-    saveLocalGuestDuckListings(guestDucks);
-  }, [guestDucks]);
 
   useEffect(() => {
     saveLocalDuckBasket(basket);
@@ -132,7 +111,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
     setToastMsg(msg);
     window.setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? '' : prev));
-    }, 2800);
+    }, 3000);
   };
 
   const basketCount = useMemo(() => {
@@ -217,14 +196,26 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
     void syncPondReactionToggle(postId, key, delta);
   };
 
-  const handleCreatedPost = (post: DuckPondPost) => {
-    setPosts((prev) => [post, ...prev]);
+  const handleCreatedPost = (post: DuckPondPost, bootstrap?: DuckHouseBootstrapPayload) => {
+    if (bootstrap) {
+      applyBootstrap(bootstrap);
+    } else {
+      setPosts((prev) => [post, ...prev]);
+    }
     setActiveFilter('All Paddlings');
     setSortMode('newest');
     showToast(`Welcome to The Duck Pond, ${post.collectorName}! Your photo is now floating!`);
   };
 
-  const handleAddComment = (postId: string, comment: PondComment) => {
+  const handleAddComment = (
+    postId: string,
+    comment: PondComment,
+    bootstrap?: DuckHouseBootstrapPayload
+  ) => {
+    if (bootstrap) {
+      applyBootstrap(bootstrap);
+      return;
+    }
     setPosts((prev) =>
       prev.map((post) =>
         post.id === postId
@@ -235,15 +226,43 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
   };
 
   const handleTogglePinPost = (postId: string) => {
+    const target = posts.find((p) => p.id === postId);
+    const nextPinned = !target?.pinned;
+
+    // Optimistic update
     setPosts((prev) =>
-      prev.map((post) => (post.id === postId ? { ...post, pinned: !post.pinned } : post))
+      prev.map((post) => (post.id === postId ? { ...post, pinned: nextPinned } : post))
     );
+
+    if (postId.startsWith('pond_')) {
+      const adminToken = getInMemoryHostSession().adminToken;
+      if (!adminToken) return;
+      void moderateLivePondItem(adminToken, { id: postId, pinned: nextPinned }).then((res) => {
+        if (res.ok && res.bootstrap) {
+          applyBootstrap(res.bootstrap);
+        } else if (!res.ok) {
+          showToast(res.error || 'Could not update pin state on server.');
+        }
+      });
+    }
   };
 
   const handleDeletePost = (postId: string) => {
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     if (activeLightboxId === postId) {
       setActiveLightboxId(null);
+    }
+
+    if (postId.startsWith('pond_')) {
+      const adminToken = getInMemoryHostSession().adminToken;
+      if (!adminToken) return;
+      void moderateLivePondItem(adminToken, { id: postId, removePost: true }).then((res) => {
+        if (res.ok && res.bootstrap) {
+          applyBootstrap(res.bootstrap);
+        } else if (!res.ok) {
+          showToast(res.error || 'Could not remove pond post on server.');
+        }
+      });
     }
   };
 
@@ -255,14 +274,24 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
           : post
       )
     );
+
+    if (postId.startsWith('pond_')) {
+      const adminToken = getInMemoryHostSession().adminToken;
+      if (!adminToken) return;
+      void moderateLivePondItem(adminToken, {
+        id: postId,
+        removeCommentId: commentId,
+      }).then((res) => {
+        if (res.ok && res.bootstrap) {
+          applyBootstrap(res.bootstrap);
+        } else if (!res.ok) {
+          showToast(res.error || 'Could not remove comment on server.');
+        }
+      });
+    }
   };
 
-  const handleResetPondSamples = () => {
-    setPosts(STARTER_POND_POSTS);
-    showToast('Starter Duck Pond showcase cards restored.');
-  };
-
-  // Shared shelf/checkout handlers so header Basket & Booth Manager work seamlessly on /ducks/pond
+  // Shared shelf/checkout handlers so header Basket & Booth Manager work seamlessly on /ducks/pond/
   const handleUpdateBasketQty = (duckId: string, nextQty: number) => {
     const duck = ducks.find((d) => d.id === duckId);
     if (!duck) return;
@@ -282,16 +311,22 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
 
   const handleCompleteOrder = (
     _order: DuckOrderConfirmation,
-    purchasedQuantities: Record<string, number>
+    purchasedQuantities: Record<string, number>,
+    bootstrap?: DuckHouseBootstrapPayload
   ) => {
-    setDucks((prev) =>
-      prev.map((duck) => {
-        const bought = purchasedQuantities[duck.id] || 0;
-        if (!bought) return duck;
-        return { ...duck, qtyAvailable: Math.max(0, duck.qtyAvailable - bought) };
-      })
-    );
+    if (bootstrap) {
+      applyBootstrap(bootstrap);
+    } else {
+      setDucks((prev) =>
+        prev.map((duck) => {
+          const bought = purchasedQuantities[duck.id] || 0;
+          if (!bought) return duck;
+          return { ...duck, qtyAvailable: Math.max(0, duck.qtyAvailable - bought) };
+        })
+      );
+    }
     setBasket([]);
+    saveLocalDuckBasket([]);
   };
 
   return (
@@ -321,7 +356,8 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                 The Duck Pond Showcase
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#3D595F] sm:text-base">
-                Come Float on the Pond — Share Your Happy Little Waddles, Favorite Store Rescues &amp; Cozy Duck Families!
+                Come Float on the Pond — Share Your Happy Little Waddles, Favorite Store Rescues
+                &amp; Cozy Duck Families!
               </p>
             </div>
 
@@ -401,7 +437,8 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F5C563] bg-[#FFF8E6] px-4 py-3 text-xs text-[#5C3D0A]">
             <p>
               <strong>Sandra&rsquo;s Host Caretaking Active:</strong> Use the 1-tap{' '}
-              <strong>Pin to Top of Pond</strong> or <strong>Remove</strong> controls on any card or inside any photo&rsquo;s Kind Notes viewer.
+              <strong>Pin to Top of Pond</strong> or <strong>Remove</strong> controls on any card
+              or inside any photo&rsquo;s Kind Notes viewer.
             </p>
             <button
               type="button"
@@ -422,7 +459,8 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
               No Paddlings in This Category Yet!
             </h3>
             <p className="mx-auto max-w-md text-sm text-[#4C6469]">
-              Be the very first neighbor to share a cozy photo in {activeFilter}, or browse All Paddlings.
+              Be the very first neighbor to share a cozy photo in {activeFilter}, or browse All
+              Paddlings.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
               <button
@@ -480,7 +518,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                       </div>
                     )}
 
-                    {/* Top Floating Ribbons: Pinned by Sandra + 🌟 Pond Wish-List Favorite (10+ Envy) */}
+                    {/* Top Floating Ribbons: Pinned by Sandra + 🌟 Pond Wish-List Favorite */}
                     {(post.pinned || isWishlistFavorite) && (
                       <div className="pointer-events-none absolute left-2.5 top-2.5 right-2.5 flex flex-wrap gap-1.5">
                         {post.pinned && (
@@ -501,7 +539,6 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
 
                   {/* Card Details */}
                   <div className="p-4 space-y-3">
-                    {/* Collector Name, Optional Paddling Count & Clean Metadata */}
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <h3 className="font-display text-base font-bold leading-snug text-[#143036]">
@@ -595,7 +632,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                       </button>
                     </div>
 
-                    {/* 1-Tap Sandra Host Caretaking Controls (Visible Only When Booth Manager Unlocked) */}
+                    {/* 1-Tap Sandra Host Caretaking Controls */}
                     {hostUnlocked && (
                       <div className="flex items-center justify-between gap-2 border-t border-[#F5DFA8] pt-2.5">
                         <button
@@ -678,9 +715,12 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
         guestDucks={guestDucks}
         pondPosts={posts}
         initialTab="pond"
+        onApplyBootstrap={applyBootstrap}
         onSaveDuck={(savedDuck, isEdit) =>
           setDucks((prev) =>
-            isEdit ? prev.map((d) => (d.id === savedDuck.id ? savedDuck : d)) : [savedDuck, ...prev]
+            isEdit
+              ? prev.map((d) => (d.id === savedDuck.id ? savedDuck : d))
+              : [savedDuck, ...prev]
           )
         }
         onAdjustStock={(duckId, nextQty) =>
@@ -692,13 +732,14 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
           setDucks((prev) => prev.filter((d) => d.id !== duckId));
           setBasket((prev) => prev.filter((b) => b.duckId !== duckId));
         }}
-        onResetSamples={() => {
-          setDucks(STARTER_DUCK_LISTINGS);
-          setBasket([]);
-        }}
         onToggleApproveGuestDuck={(guestId, approved) =>
           setGuestDucks((prev) =>
             prev.map((g) => (g.id === guestId ? { ...g, approved } : g))
+          )
+        }
+        onToggleClaimedGuestDuck={(guestId, claimed) =>
+          setGuestDucks((prev) =>
+            prev.map((g) => (g.id === guestId ? { ...g, claimed } : g))
           )
         }
         onDeleteGuestDuck={(guestId) =>
@@ -706,7 +747,6 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
         }
         onTogglePinPondPost={handleTogglePinPost}
         onDeletePondPost={handleDeletePost}
-        onResetPondSamples={handleResetPondSamples}
       />
 
       {/* Basket Checkout Modal (Accessible Directly from Unified Header) */}

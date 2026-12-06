@@ -1,9 +1,11 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  Loader2,
+  Lock,
   MapPin,
   MessageSquare,
   Minus,
@@ -17,30 +19,25 @@ import {
 } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import {
+  buildOrderConfirmationFromApi,
+  confirmStripeDuckSession,
   DUCK_CATEGORIES,
-  DUCK_HOUSE_API_URL,
   DuckBasketItem,
   DuckCategory,
+  DuckHouseBootstrapPayload,
   DuckListing,
   DuckOrderConfirmation,
-  fetchLiveDuckInventory,
-  fetchLiveGuestDuckListings,
+  fetchDuckHouseBootstrap,
   formatDimensionsCompact,
   formatDuckUsd,
   GuestDuckListing,
   loadLocalDuckBasket,
-  loadLocalDuckInventory,
-  loadLocalGuestDuckListings,
   saveLocalDuckBasket,
-  saveLocalDuckInventory,
-  saveLocalGuestDuckListings,
-  STARTER_DUCK_LISTINGS,
 } from '../data/duckHouseData';
 import {
   DuckPondPost,
   isHostCaretakingUnlocked,
-  loadLocalPondPosts,
-  saveLocalPondPosts,
+  mergeLiveAndStarterPondPosts,
   STARTER_POND_POSTS,
   subscribeHostSession,
 } from '../data/duckPondData';
@@ -75,14 +72,13 @@ function readInitialDuckTabFromUrl(): StorefrontTab {
 }
 
 export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
-  const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
-
   const [activeTab, setActiveTab] = useState<StorefrontTab>(() => readInitialDuckTabFromUrl());
-  const [ducks, setDucks] = useState<DuckListing[]>(() => loadLocalDuckInventory());
-  const [guestDucks, setGuestDucks] = useState<GuestDuckListing[]>(() =>
-    loadLocalGuestDuckListings()
-  );
-  const [pondPosts, setPondPosts] = useState<DuckPondPost[]>(() => loadLocalPondPosts());
+  const [ducks, setDucks] = useState<DuckListing[]>([]);
+  const [guestDucks, setGuestDucks] = useState<GuestDuckListing[]>([]);
+  const [pondPosts, setPondPosts] = useState<DuckPondPost[]>(() => STARTER_POND_POSTS);
+  const [loadingBootstrap, setLoadingBootstrap] = useState(true);
+  const [bootstrapError, setBootstrapError] = useState('');
+
   const [basket, setBasket] = useState<DuckBasketItem[]>(() => loadLocalDuckBasket());
   const [cardQuantities, setCardQuantities] = useState<Record<string, number>>({});
   const [hostUnlocked, setHostUnlocked] = useState<boolean>(() => isHostCaretakingUnlocked());
@@ -99,7 +95,19 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   const [inquiryTarget, setInquiryTarget] = useState<GuestDuckListing | null>(null);
   const [lightboxMedia, setLightboxMedia] = useState<LightboxMedia | null>(null);
   const [toastMessage, setToastMessage] = useState('');
-  const [livePaidOrderBanner, setLivePaidOrderBanner] = useState<string | null>(null);
+
+  // Stripe redirect return confirmation flow (?stripe_session_id=...)
+  const [confirmingStripeOrder, setConfirmingStripeOrder] = useState(false);
+  const [stripeConfirmError, setStripeConfirmError] = useState('');
+  const [externalConfirmation, setExternalConfirmation] = useState<DuckOrderConfirmation | null>(
+    null
+  );
+
+  const applyBootstrap = useCallback((bootstrap: DuckHouseBootstrapPayload) => {
+    setDucks(bootstrap.shelfDucks);
+    setGuestDucks(bootstrap.guestFinds);
+    setPondPosts(mergeLiveAndStarterPondPosts(bootstrap.rawPondPosts));
+  }, []);
 
   useEffect(() => {
     return subscribeHostSession(() => {
@@ -116,55 +124,86 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
     return () => window.removeEventListener('popstate', syncTabFromUrl);
   }, []);
 
-  // Sync inventory & guest listings with live backend if configured, and handle ?order_status=paid&order_id=...
+  // Live Google Sheet bootstrap + Stripe Checkout return confirmation (?stripe_session_id=...)
   useEffect(() => {
     let cancelled = false;
     const params = new URLSearchParams(window.location.search);
-    const orderStatus = params.get('order_status');
-    const returnedOrderId = params.get('order_id');
+    const stripeSessionId = params.get('stripe_session_id');
+    const stripeCanceled = params.get('stripe_canceled') || params.get('canceled');
 
-    if (orderStatus === 'paid' && returnedOrderId) {
-      setLivePaidOrderBanner(returnedOrderId);
-      setBasket([]);
-      saveLocalDuckBasket([]);
-      window.history.replaceState(null, '', '/ducks');
-    }
+    const loadInitialBootstrap = async () => {
+      try {
+        const data = await fetchDuckHouseBootstrap();
+        if (!cancelled) {
+          applyBootstrap(data);
+          setBootstrapError('');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBootstrapError(
+            err instanceof Error
+              ? err.message
+              : 'Could not load live inventory right now. Please refresh shortly.'
+          );
+        }
+      } finally {
+        if (!cancelled) setLoadingBootstrap(false);
+      }
+    };
 
-    if (isLiveBackend) {
-      fetchLiveDuckInventory().then((live) => {
-        if (!cancelled && live && live.length > 0) {
-          setDucks(live);
-          saveLocalDuckInventory(live);
-        }
-      });
-      fetchLiveGuestDuckListings().then((liveGuests) => {
-        if (!cancelled && liveGuests) {
-          setGuestDucks(liveGuests);
-          saveLocalGuestDuckListings(liveGuests);
-        }
-      });
+    if (stripeSessionId && stripeSessionId.trim()) {
+      setConfirmingStripeOrder(true);
+      setStripeConfirmError('');
+      const cleanSessionId = stripeSessionId.trim();
+
+      confirmStripeDuckSession(cleanSessionId)
+        .then(async (res) => {
+          if (cancelled) return;
+          window.history.replaceState(null, '', '/ducks');
+          if (!res.ok) {
+            setStripeConfirmError(
+              res.error || 'We could not confirm your Stripe session automatically.'
+            );
+            await loadInitialBootstrap();
+            return;
+          }
+
+          setBasket([]);
+          saveLocalDuckBasket([]);
+          setCardQuantities({});
+
+          if (res.bootstrap) {
+            applyBootstrap(res.bootstrap);
+            setLoadingBootstrap(false);
+          } else {
+            await loadInitialBootstrap();
+          }
+
+          const confirmedOrder = buildOrderConfirmationFromApi(res.order, 'stripe', {
+            orderId: cleanSessionId.slice(-10).toUpperCase(),
+          });
+          setExternalConfirmation(confirmedOrder);
+          setCheckoutOpen(true);
+        })
+        .finally(() => {
+          if (!cancelled) setConfirmingStripeOrder(false);
+        });
+    } else {
+      if (stripeCanceled) {
+        window.history.replaceState(null, '', '/ducks');
+        setToastMessage('Checkout canceled — your ducks are still waiting in your basket!');
+      }
+      void loadInitialBootstrap();
     }
 
     return () => {
       cancelled = true;
     };
-  }, [isLiveBackend]);
-
-  useEffect(() => {
-    saveLocalDuckInventory(ducks);
-  }, [ducks]);
-
-  useEffect(() => {
-    saveLocalGuestDuckListings(guestDucks);
-  }, [guestDucks]);
+  }, [applyBootstrap]);
 
   useEffect(() => {
     saveLocalDuckBasket(basket);
   }, [basket]);
-
-  useEffect(() => {
-    saveLocalPondPosts(pondPosts);
-  }, [pondPosts]);
 
   useEffect(() => {
     if (!lightboxMedia) return;
@@ -179,7 +218,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
     setToastMessage(msg);
     window.setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? '' : curr));
-    }, 2800);
+    }, 3200);
   };
 
   const basketCount = useMemo(() => {
@@ -252,7 +291,9 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
     if (openCheckoutImmediately) {
       setCheckoutOpen(true);
     } else {
-      showToast(`Added ${qtyToAdd}× ${duck.title} to your basket — bundle ducks to save on shipping!`);
+      showToast(
+        `Added ${qtyToAdd}× ${duck.title} to your basket — bundle ducks to save on shipping!`
+      );
     }
   };
 
@@ -302,15 +343,15 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
     setBasket((prev) => prev.filter((item) => item.duckId !== duckId));
   };
 
-  const handleResetSamples = () => {
-    setDucks(STARTER_DUCK_LISTINGS);
-    setBasket([]);
-    setCardQuantities({});
-    showToast('Starter sample ducks restored.');
-  };
-
-  const handleSubmittedGuestDuck = (listing: GuestDuckListing) => {
-    setGuestDucks((prev) => [listing, ...prev]);
+  const handleSubmittedGuestDuck = (
+    listing: GuestDuckListing,
+    bootstrap?: DuckHouseBootstrapPayload
+  ) => {
+    if (bootstrap) {
+      applyBootstrap(bootstrap);
+    } else {
+      setGuestDucks((prev) => [listing, ...prev]);
+    }
     setActiveTab('community');
     window.history.replaceState(null, '', '/ducks?tab=board');
   };
@@ -318,6 +359,12 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   const handleToggleApproveGuestDuck = (guestId: string, approved: boolean) => {
     setGuestDucks((prev) =>
       prev.map((g) => (g.id === guestId ? { ...g, approved } : g))
+    );
+  };
+
+  const handleToggleClaimedGuestDuck = (guestId: string, claimed: boolean) => {
+    setGuestDucks((prev) =>
+      prev.map((g) => (g.id === guestId ? { ...g, claimed } : g))
     );
   };
 
@@ -333,11 +380,6 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
   const handleDeletePondPost = (postId: string) => {
     setPondPosts((prev) => prev.filter((p) => p.id !== postId));
-  };
-
-  const handleResetPondSamples = () => {
-    setPondPosts(STARTER_POND_POSTS);
-    showToast('Starter Duck Pond showcase cards restored.');
   };
 
   const handleSelectDestination = (dest: DuckCollectorDestination) => {
@@ -360,19 +402,25 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
   const handleCompleteOrder = (
     _order: DuckOrderConfirmation,
-    purchasedQuantities: Record<string, number>
+    purchasedQuantities: Record<string, number>,
+    bootstrap?: DuckHouseBootstrapPayload
   ) => {
-    setDucks((prev) =>
-      prev.map((duck) => {
-        const bought = purchasedQuantities[duck.id] || 0;
-        if (!bought) return duck;
-        return {
-          ...duck,
-          qtyAvailable: Math.max(0, duck.qtyAvailable - bought),
-        };
-      })
-    );
+    if (bootstrap) {
+      applyBootstrap(bootstrap);
+    } else {
+      setDucks((prev) =>
+        prev.map((duck) => {
+          const bought = purchasedQuantities[duck.id] || 0;
+          if (!bought) return duck;
+          return {
+            ...duck,
+            qtyAvailable: Math.max(0, duck.qtyAvailable - bought),
+          };
+        })
+      );
+    }
     setBasket([]);
+    saveLocalDuckBasket([]);
     setCardQuantities({});
   };
 
@@ -380,8 +428,6 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
     () => guestDucks.filter((g) => g.approved).length,
     [guestDucks]
   );
-
-  const hasStarterSamples = useMemo(() => ducks.some((d) => d.isStarterDemo), [ducks]);
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#FAF6EE] text-[#143036]">
@@ -398,19 +444,44 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
         isHostUnlocked={hostUnlocked}
       />
 
-      {/* Live Payment Return Banner */}
-      {livePaidOrderBanner && (
-        <div className="border-b border-emerald-200 bg-emerald-50">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-emerald-950 sm:px-6 lg:px-8">
-            <p className="font-medium">
-              Order <strong className="font-mono">#{livePaidOrderBanner}</strong> is confirmed and paid! Inventory below has been refreshed automatically.
-            </p>
+      {/* Stripe Confirmation Error Alert (if any) */}
+      {stripeConfirmError && (
+        <div className="border-b border-rose-200 bg-rose-50">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-rose-900 sm:px-6 lg:px-8">
+            <p className="font-medium">{stripeConfirmError}</p>
             <button
               type="button"
-              onClick={() => setLivePaidOrderBanner(null)}
-              className="text-xs font-semibold text-emerald-800 underline underline-offset-4 cursor-pointer"
+              onClick={() => setStripeConfirmError('')}
+              className="text-xs font-semibold text-rose-800 underline underline-offset-4 cursor-pointer"
             >
               Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Live Bootstrap Connection Notice (if offline) */}
+      {bootstrapError && (
+        <div className="border-b border-amber-300 bg-amber-50">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-amber-950 sm:px-6 lg:px-8">
+            <p className="font-medium">{bootstrapError}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadingBootstrap(true);
+                setBootstrapError('');
+                fetchDuckHouseBootstrap()
+                  .then((data) => applyBootstrap(data))
+                  .catch((err) =>
+                    setBootstrapError(
+                      err instanceof Error ? err.message : 'Unable to refresh live shelf.'
+                    )
+                  )
+                  .finally(() => setLoadingBootstrap(false));
+              }}
+              className="font-bold text-[#0E4B52] underline underline-offset-4 cursor-pointer"
+            >
+              Retry Live Sync
             </button>
           </div>
         </div>
@@ -440,7 +511,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                 <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
                   <span className="hidden items-center gap-1.5 text-xs font-medium text-[#4C6469] md:inline-flex">
                     <Package className="h-3.5 w-3.5 text-[#0E4B52]" aria-hidden="true" />
-                    <span>Bundle 2–5 ducks into 1 auto-packed box for lowest carrier rates</span>
+                    <span>Bundle 2–5 ducks into 1 auto-packed box for lowest live Shippo rates</span>
                   </span>
 
                   <label className="inline-flex cursor-pointer items-center gap-2.5 select-none text-xs font-semibold text-[#143036]">
@@ -492,28 +563,60 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
             </div>
           </section>
 
-          {/* Verified Retail Duck Catalog Grid */}
+          {/* Verified Retail Duck Catalog Grid (Strictly Real Google Sheet Inventory) */}
           <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
-            {hasStarterSamples && !isLiveBackend && (
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6D6B3] bg-white px-4 py-3 text-xs text-[#4C6469]">
-                <p>
-                  <strong className="text-[#143036]">Sandra&rsquo;s Verified Shelf Preview:</strong> Edit specs or post new ducks step-by-step inside{' '}
+            {loadingBootstrap ? (
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#DFD5BE] bg-white px-6 py-16 text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-[#0E4B52]" aria-hidden="true" />
+                <p className="font-display text-lg font-bold text-[#143036]">
+                  Loading Sandra&rsquo;s Verified Duck Shelf…
+                </p>
+                <p className="text-xs text-[#5A7175]">
+                  Checking live stock straight from Sandra&rsquo;s Duck Trading House.
+                </p>
+              </div>
+            ) : ducks.length === 0 ? (
+              /* Warm, Cheerful Empty-Shelf Card (Zero Fake Demo Ducks in Live Mode) */
+              <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#E8CE90] bg-gradient-to-b from-[#FFFDF7] to-white px-6 py-12 text-center shadow-sm sm:px-10">
+                <div
+                  aria-hidden="true"
+                  className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FEF3C7] text-3xl shadow-xs"
+                >
+                  🦆
+                </div>
+                <h2 className="mt-4 font-display text-2xl font-bold text-[#143036]">
+                  Sandra is Freshly Stocking the Duck Shelf!
+                </h2>
+                <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-[#4C6469]">
+                  Check back soon, browse Neighborly Finds &amp; The Duck Pond Showcase, or unlock
+                  Sandra&rsquo;s Booth Manager to post ducks.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectDestination('board')}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#92400E] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#78350F] cursor-pointer"
+                  >
+                    <span>Browse Neighborly Finds</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectDestination('pond')}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#0D5F59] cursor-pointer"
+                  >
+                    <span>Visit The Duck Pond Showcase</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setBoothOpen(true)}
-                    className="font-semibold text-[#0E4B52] underline underline-offset-4 hover:text-[#09363C] cursor-pointer"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#D4C7AD] bg-[#FFF8E6] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:border-[#0E4B52] cursor-pointer"
                   >
-                    Sandra&rsquo;s Booth Manager
+                    <Lock className="h-4 w-4 text-[#0E4B52]" aria-hidden="true" />
+                    <span>Unlock Sandra&rsquo;s Booth Manager</span>
                   </button>
-                  .
-                </p>
-                <span className="font-mono text-[11px] tabular-nums text-[#6B8084]">
-                  Showing {filteredDucks.length} of {ducks.length} ducks
-                </span>
+                </div>
               </div>
-            )}
-
-            {filteredDucks.length === 0 ? (
+            ) : filteredDucks.length === 0 ? (
               <div className="rounded-2xl border border-[#DFD5BE] bg-white px-6 py-14 text-center">
                 <h2 className="font-display text-xl font-bold text-[#143036]">
                   No Verified Ducks Match Those Filters
@@ -528,7 +631,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                     setActiveCategory('All Ducks');
                     setInStockOnly(false);
                   }}
-                  className="mt-5 inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#0E4B52] px-5 py-2 text-sm font-semibold text-white hover:bg-[#09363C] cursor-pointer"
+                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0E4B52] px-5 py-2 text-sm font-semibold text-white hover:bg-[#09363C] cursor-pointer"
                 >
                   Show All Verified Ducks
                 </button>
@@ -712,7 +815,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
           </main>
         </>
       ) : (
-        /* TAB 2: COMMUNITY DUCK BULLETIN BOARD (UNVERIFIED GUEST FINDS) */
+        /* TAB 2: COMMUNITY DUCK BULLETIN BOARD (NEIGHBORLY DUCK FINDS) */
         <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-7 sm:px-6 lg:px-8 space-y-6">
           {/* Mandatory High-Contrast Community Bulletin Board Caveat Banner */}
           <div
@@ -729,7 +832,12 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                 <strong className="font-bold text-[#3D1602]">
                   Community Bulletin Board Caveat:
                 </strong>{' '}
-                Guest listings below are posted independently by fellow collectors—NOT inspected, held, or verified by Sandra or Unbroken Press LLC. Sandra cannot guarantee item condition, pricing, or fulfillment and is not responsible for independent member-to-member transactions. Please communicate clearly and use buyer-protected payment options (such as PayPal Goods &amp; Services) when purchasing from fellow collectors.
+                Guest listings below are posted independently by fellow collectors—NOT inspected,
+                held, or verified by Sandra or Unbroken Press LLC. Sandra cannot guarantee item
+                condition, pricing, or fulfillment and is not responsible for independent
+                member-to-member transactions. Please communicate clearly and use buyer-protected
+                payment options (such as PayPal Goods &amp; Services) when purchasing from fellow
+                collectors.
               </p>
             </div>
           </div>
@@ -762,13 +870,23 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
           </div>
 
           {/* Guest Duck Cards Grid */}
-          {visibleGuestDucks.length === 0 ? (
+          {loadingBootstrap ? (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#E5C98B] bg-white px-6 py-14 text-center">
+              <Loader2 className="h-7 w-7 animate-spin text-[#92400E]" aria-hidden="true" />
+              <p className="text-sm font-semibold text-[#143036]">
+                Loading Neighborly Duck Finds…
+              </p>
+            </div>
+          ) : visibleGuestDucks.length === 0 ? (
             <div className="rounded-2xl border border-[#E5C98B] bg-white px-6 py-14 text-center space-y-3">
               <h2 className="font-display text-xl font-bold text-[#143036]">
-                No Community Guest Finds Match Right Now
+                {guestDucks.length === 0
+                  ? 'Be the First Neighbor to Post a Local Duck Find!'
+                  : 'No Community Guest Finds Match Right Now'}
               </h2>
               <p className="mx-auto max-w-md text-sm text-[#4C6469]">
-                Spotted an awesome duck at your local Target, Five Below, or road-trip stop? Share it with the community!
+                Spotted an awesome duck at your local Target, Five Below, or road-trip stop? Share
+                it with fellow collectors!
               </p>
               <button
                 type="button"
@@ -807,7 +925,9 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                         loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+                          guest.claimed ? 'grayscale opacity-65' : ''
+                        }`}
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#FAF2E0] to-[#F3E2BE] p-6 text-center">
@@ -820,7 +940,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
                     {/* Required Unverified Neighbor Post Amber Pill */}
                     <span className="absolute left-3 top-3 rounded-full border border-amber-300 bg-amber-100/95 px-3 py-1 text-xs font-bold text-[#78350F] shadow-xs">
-                      Unverified Neighbor Post
+                      {guest.claimed ? 'Claimed' : 'Unverified Neighbor Post'}
                     </span>
 
                     <span
@@ -833,7 +953,6 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
-                      {/* Store Found + City, ST Location + Qty (never street address or email) */}
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#7C4D12]">
                         <span className="font-semibold text-[#92400E]">
                           {guest.retailStoreFound}
@@ -860,7 +979,10 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
                       {guest.openToSandra && (
                         <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#0E4B52]/20 bg-[#0E4B52]/[0.06] px-2.5 py-1 text-xs font-semibold text-[#0E4B52]">
-                          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#D97706]" aria-hidden="true" />
+                          <Sparkles
+                            className="h-3.5 w-3.5 shrink-0 text-[#D97706]"
+                            aria-hidden="true"
+                          />
                           <span>Open to Selling/Trading with Sandra!</span>
                         </div>
                       )}
@@ -872,16 +994,27 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
                     {/* Deal Sheet Inquiry CTA ONLY — strictly NO direct checkout button */}
                     <div className="mt-5 border-t border-[#F0E3C7] pt-4 space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => setInquiryTarget(guest)}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#92400E] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#78350F] cursor-pointer whitespace-nowrap"
-                      >
-                        <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Send Clear Buy / Trade Inquiry</span>
-                      </button>
+                      {guest.claimed ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                        >
+                          Already Claimed
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setInquiryTarget(guest)}
+                          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#92400E] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#78350F] cursor-pointer whitespace-nowrap"
+                        >
+                          <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>Send Clear Buy / Trade Inquiry</span>
+                        </button>
+                      )}
                       <p className="text-center text-[11px] text-[#6B7D80]">
-                        Posted by {guest.facebookName} · Private Deal Sheet relay (no direct site checkout)
+                        Posted by {guest.facebookName} · Private Deal Sheet relay (no direct site
+                        checkout)
                       </p>
                     </div>
                   </div>
@@ -916,16 +1049,39 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
         >
           <Check className="h-4 w-4 shrink-0 text-[#FCD475]" aria-hidden="true" />
           <span className="line-clamp-2">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setToastMessage('');
-              setCheckoutOpen(true);
-            }}
-            className="ml-1 inline-flex min-h-[36px] shrink-0 items-center rounded-md bg-[#F4A91E] px-2.5 py-1 text-xs font-bold text-[#143036] hover:bg-[#E59912] cursor-pointer whitespace-nowrap"
-          >
-            View Basket
-          </button>
+          {basketCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setToastMessage('');
+                setCheckoutOpen(true);
+              }}
+              className="ml-1 inline-flex min-h-[36px] shrink-0 items-center rounded-md bg-[#F4A91E] px-2.5 py-1 text-xs font-bold text-[#143036] hover:bg-[#E59912] cursor-pointer whitespace-nowrap"
+            >
+              View Basket
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Stripe Order Confirmation Loading Modal */}
+      {confirmingStripeOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A2529]/75 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirming your duck order"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-[#DFD5BE] bg-[#FAF6EE] p-6 text-center shadow-2xl space-y-3">
+            <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0E4B52]" aria-hidden="true" />
+            <h2 className="font-display text-xl font-bold text-[#143036]">
+              Confirming your duck order...
+            </h2>
+            <p className="text-xs leading-relaxed text-[#4C6469]">
+              Verifying your Stripe payment, updating live shelf inventory, and preparing your
+              receipt.
+            </p>
+          </div>
         </div>
       )}
 
@@ -979,7 +1135,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* Sandra's Booth Manager Drawer (4-Step Wizard + Guest Moderation + Pond Caretaking) */}
+      {/* Sandra's Booth Manager Drawer (Live Passcode + 4-Step Wizard + Moderation + Pond Caretaking) */}
       <DuckBoothManagerDrawer
         isOpen={boothOpen}
         onClose={() => setBoothOpen(false)}
@@ -987,18 +1143,18 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
         guestDucks={guestDucks}
         pondPosts={pondPosts}
         initialTab={activeTab === 'community' ? 'moderation' : 'shelf'}
+        onApplyBootstrap={applyBootstrap}
         onSaveDuck={handleSaveDuckFromManager}
         onAdjustStock={handleAdjustStock}
         onDeleteDuck={handleDeleteDuck}
-        onResetSamples={handleResetSamples}
         onToggleApproveGuestDuck={handleToggleApproveGuestDuck}
+        onToggleClaimedGuestDuck={handleToggleClaimedGuestDuck}
         onDeleteGuestDuck={handleDeleteGuestDuck}
         onTogglePinPondPost={handleTogglePinPondPost}
         onDeletePondPost={handleDeletePondPost}
-        onResetPondSamples={handleResetPondSamples}
       />
 
-      {/* 3-Step Buyer Checkout Modal (Sandra's Verified Shelf Only) */}
+      {/* 3-Step Buyer Checkout Modal (Live Shippo + Stripe + PayPal/Venmo) */}
       <DuckCheckoutModal
         isOpen={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
@@ -1007,6 +1163,8 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
         onUpdateBasketQty={handleUpdateBasketQty}
         onRemoveBasketItem={handleRemoveBasketItem}
         onCompleteOrder={handleCompleteOrder}
+        externalConfirmation={externalConfirmation}
+        onClearExternalConfirmation={() => setExternalConfirmation(null)}
       />
 
       {/* Community Bulletin Board: Post Local Duck Find Modal */}
@@ -1017,10 +1175,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
       />
 
       {/* Community Bulletin Board: Structured Deal Sheet Inquiry Modal */}
-      <DuckDealSheetModal
-        guestDuck={inquiryTarget}
-        onClose={() => setInquiryTarget(null)}
-      />
+      <DuckDealSheetModal guestDuck={inquiryTarget} onClose={() => setInquiryTarget(null)} />
     </div>
   );
 };
