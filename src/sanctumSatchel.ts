@@ -500,7 +500,7 @@ declare global {
   let sanctumObserver: IntersectionObserver | null = null;
 
   function isSanctumHashActive(): boolean {
-    const h = (window.location.hash || '').toLowerCase().split('?')[0];
+    const h = (window.location.hash || '').trim().toLowerCase().replace(/^#\/?/, '#').split('?')[0];
     return (
       h === '#sanctum' ||
       h === '#three-engines' ||

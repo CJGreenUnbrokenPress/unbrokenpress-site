@@ -232,11 +232,12 @@ function resolveRouteString(
 }
 
 function isSanctumHash(rawHash: string): boolean {
-  const normalized = rawHash.trim().toLowerCase().split('?')[0];
+  const normalized = rawHash.trim().toLowerCase().replace(/^#\/?/, '#').split('?')[0];
   return (
     normalized === '#sanctum' ||
     normalized === '#three-engines' ||
-    normalized === '#waystation'
+    normalized === '#waystation' ||
+    normalized === '#sanctum-waystation'
   );
 }
 

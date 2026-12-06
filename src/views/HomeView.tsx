@@ -287,7 +287,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     className={`forge-stone forge-stone-shell forge-stone-enter group ${spanClass}`}
                   >
                     {/* Subtle gold-lacquer Kintsugi seam + carved watermark */}
-                    <div className="forge-stone-watermark pointer-events-none transition-opacity duration-100 md:group-hover:opacity-0 md:group-focus-within:opacity-0">
+                    <div className="forge-stone-watermark pointer-events-none transition-opacity duration-75 md:group-hover:opacity-0 md:group-focus-within:opacity-0 md:group-focus-visible:opacity-0">
                       <KintsugiStoneSeamOverlay variant={index} />
                       <div className={`pointer-events-none opacity-60 ${meta.accentText}`}>
                         <ForgeStoneSigil stoneId={gw.id} />
@@ -302,7 +302,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                         aria-label={`${gw.index} ${meta.visitorTitle} — ${meta.imprintBadge}. ${meta.hook}`}
                         className="flex h-full min-h-[96px] flex-1 flex-col justify-center px-5 py-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-400 md:min-h-[184px] md:px-6 md:py-5"
                       >
-                        <div className="forge-stone-resting-content transition-opacity duration-100 md:group-hover:opacity-0 md:group-focus-within:opacity-0">
+                        <div className="forge-stone-resting-content transition-opacity duration-75 md:group-hover:opacity-0 md:group-focus-within:opacity-0 md:group-focus-visible:opacity-0">
                           <div className="flex items-center gap-3">
                             <span
                               className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${meta.iconBg}`}
