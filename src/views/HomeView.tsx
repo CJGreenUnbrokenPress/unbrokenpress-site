@@ -31,6 +31,7 @@ import {
 import { KintsugiBanner } from '../components/KintsugiBanner';
 import { ForgeEmberField } from '../components/ForgeEmberField';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 import {
   ForgedSparkIcon,
   ForgeStoneSigil,
@@ -286,32 +287,36 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     className={`forge-stone forge-stone-shell forge-stone-enter group ${spanClass}`}
                   >
                     {/* Subtle gold-lacquer Kintsugi seam + carved watermark */}
-                    <KintsugiStoneSeamOverlay variant={index} />
-                    <div className={`pointer-events-none opacity-60 ${meta.accentText}`}>
-                      <ForgeStoneSigil stoneId={gw.id} />
+                    <div className="forge-stone-watermark pointer-events-none transition-opacity duration-100 md:group-hover:opacity-0 md:group-focus-within:opacity-0">
+                      <KintsugiStoneSeamOverlay variant={index} />
+                      <div className={`pointer-events-none opacity-60 ${meta.accentText}`}>
+                        <ForgeStoneSigil stoneId={gw.id} />
+                      </div>
                     </div>
 
                     {/* Resting Row: Clickable Stone Body + Dedicated Mobile/Touch Preview Button */}
-                    <div className="forge-stone-resting relative z-10 flex h-full items-center justify-between gap-2">
+                    <div className="relative z-10 flex h-full items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={openWing}
                         aria-label={`${gw.index} ${meta.visitorTitle} — ${meta.imprintBadge}. ${meta.hook}`}
                         className="flex h-full min-h-[96px] flex-1 flex-col justify-center px-5 py-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-400 md:min-h-[184px] md:px-6 md:py-5"
                       >
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${meta.iconBg}`}
-                          >
-                            {renderStoneIcon(gw.id)}
-                          </span>
-                          <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-400/90 tabular-nums">
-                            {gw.index}
-                          </span>
+                        <div className="forge-stone-resting-content transition-opacity duration-100 md:group-hover:opacity-0 md:group-focus-within:opacity-0">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${meta.iconBg}`}
+                            >
+                              {renderStoneIcon(gw.id)}
+                            </span>
+                            <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-400/90 tabular-nums">
+                              {gw.index}
+                            </span>
+                          </div>
+                          <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-white sm:text-[1.35rem]">
+                            {meta.visitorTitle}
+                          </h3>
                         </div>
-                        <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-white sm:text-[1.35rem]">
-                          {meta.visitorTitle}
-                        </h3>
                       </button>
 
                       {/* Touch / Mobile Preview Toggle Button (Hidden on desktop hover devices) */}
@@ -331,40 +336,42 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       </button>
                     </div>
 
-                    {/* Desktop Hover & Keyboard Focus Overlay Reveal (Zero Row Jitter) */}
+                    {/* Desktop Hover & Keyboard Focus Overlay Reveal (Solid Opaque bg-stone-950, Zero Ghosting) */}
                     <div
                       aria-hidden="true"
-                      className="forge-stone-desktop-overlay"
+                      className="forge-stone-desktop-overlay z-30 bg-stone-950 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase ${meta.accentText}`}
-                          >
-                            <span className="font-mono opacity-85">{gw.index}</span>
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase text-amber-400">
+                            <span className="font-mono">{gw.index}</span>
                             <span>·</span>
                             <span>{meta.imprintBadge}</span>
                           </span>
-                          <span className={meta.accentText}>{renderStoneIcon(gw.id)}</span>
+                          <span className="text-amber-400">{renderStoneIcon(gw.id)}</span>
                         </div>
 
-                        <p className="mt-2.5 text-[13px] font-medium leading-snug text-amber-50">
+                        <p className="mt-1.5 font-display text-base font-semibold leading-tight text-white">
+                          {meta.visitorTitle}
+                        </p>
+
+                        <p className="mt-1.5 text-[13px] leading-snug text-stone-100">
                           {meta.hook}
                         </p>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {meta.pills.map((pill) => (
                             <span
                               key={pill}
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${meta.pillClass}`}
+                              className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-100"
                             >
                               {pill}
                             </span>
                           ))}
                         </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 whitespace-nowrap">
                           <span>Enter Wing</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </span>
@@ -525,8 +532,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     aria-label="Order Hey Clanker, How Many Acorns Does One Squirrel Need? on Amazon"
                   >
                     <img
-                      src="/src/assets/images/cover_clanker_acorns_official.jpg"
+                      src={resolveAssetUrl('/src/assets/images/cover_clanker_acorns_official.jpg')}
                       alt="Hey Clanker, How Many Acorns Does One Squirrel Need? by CJ Green & Gemini — Official Book Cover"
+                      loading="eager"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-auto w-full rounded-[2px] object-contain"
                     />
@@ -649,8 +658,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   >
                     <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#0E1016] p-3 sm:col-span-5 sm:aspect-auto">
                       <img
-                        src={item.imageUrl}
+                        src={resolveAssetUrl(item.imageUrl)}
                         alt={item.title}
+                        loading="eager"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-full max-h-[200px] w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                       />

@@ -281,8 +281,16 @@ declare global {
     .up-satchel-wrap:has(.up-satchel-drawer.open) {
       z-index: 65;
     }
+    .up-satchel-wrap.up-satchel-hidden-sanctum,
+    body[data-sanctum-active="true"] #sanctum-satchel,
+    body[data-sanctum-active="true"] [id*="satchel-hud"],
+    body[data-sanctum-active="true"] .sanctum-satchel-root,
+    body[data-sanctum-active="true"] .up-satchel-wrap,
     body[data-sanctum-open="true"] .up-satchel-wrap {
-      z-index: 95;
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
     }
     body[data-modal-open="true"] .up-satchel-wrap,
     body:has([role="dialog"][aria-modal="true"]:not(.up-midway-modal):not(.sanctum-modal-root)) .up-satchel-wrap,
@@ -292,7 +300,14 @@ declare global {
       transform: translateY(16px);
       z-index: 10;
     }
-    @media (max-width: 1023px) {
+    @media (max-width: 767px) {
+      body[data-cookie-banner="open"] .up-satchel-wrap {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(16px);
+      }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
       body[data-cookie-banner="open"] .up-satchel-wrap {
         bottom: 168px;
       }
@@ -407,7 +422,8 @@ declare global {
   const isHub = !isSisterSite;
 
   const wrap = document.createElement('div');
-  wrap.className = 'up-satchel-wrap';
+  wrap.id = 'sanctum-satchel';
+  wrap.className = 'up-satchel-wrap sanctum-satchel-root';
   wrap.innerHTML = `
     <div class="up-satchel-drawer" id="upQuestDrawer">
       <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;font-weight:800;">
@@ -479,8 +495,81 @@ declare global {
     mapBtn.addEventListener('click', () => drawerEl.classList.toggle('open'));
   }
 
+  let sanctumIntersecting = false;
+  let observedSanctumEl: Element | null = null;
+  let sanctumObserver: IntersectionObserver | null = null;
+
+  function isSanctumHashActive(): boolean {
+    const h = (window.location.hash || '').toLowerCase().split('?')[0];
+    return (
+      h === '#sanctum' ||
+      h === '#three-engines' ||
+      h === '#sanctum-waystation' ||
+      h === '#waystation'
+    );
+  }
+
+  function syncSanctumHudVisibility(): void {
+    const shouldHide =
+      isSanctumHashActive() ||
+      sanctumIntersecting ||
+      document.body.getAttribute('data-sanctum-active') === 'true' ||
+      document.body.getAttribute('data-sanctum-open') === 'true' ||
+      Boolean(document.getElementById('sanctum')) ||
+      Boolean(document.querySelector('.sanctum-modal-root'));
+    wrap.classList.toggle('up-satchel-hidden-sanctum', shouldHide);
+    if (shouldHide) {
+      wrap.style.setProperty('display', 'none', 'important');
+      drawerEl.classList.remove('open');
+    } else {
+      wrap.style.removeProperty('display');
+    }
+  }
+
+  function bindSanctumObserver(): void {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const target =
+      document.getElementById('sanctum') || document.querySelector('.sanctum-modal-root');
+    if (target === observedSanctumEl) return;
+    if (sanctumObserver) {
+      sanctumObserver.disconnect();
+      sanctumObserver = null;
+    }
+    observedSanctumEl = target;
+    if (!target) {
+      sanctumIntersecting = false;
+      syncSanctumHudVisibility();
+      return;
+    }
+    sanctumObserver = new IntersectionObserver(
+      (entries) => {
+        sanctumIntersecting = entries.some((entry) => entry.isIntersecting);
+        syncSanctumHudVisibility();
+      },
+      { threshold: 0.01 }
+    );
+    sanctumObserver.observe(target);
+  }
+
+  const sanctumDomObserver = new MutationObserver(() => {
+    bindSanctumObserver();
+    syncSanctumHudVisibility();
+  });
+  sanctumDomObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['data-sanctum-active', 'data-sanctum-open'],
+  });
+
+  window.addEventListener('hashchange', syncSanctumHudVisibility);
+  window.addEventListener('popstate', syncSanctumHudVisibility);
+  window.addEventListener('unbroken:sanctumStateChange', syncSanctumHudVisibility);
+
   importInboundCarry();
   renderSatchel();
+  bindSanctumObserver();
+  syncSanctumHudVisibility();
 
   // Instant reactivity when Midway Master Bypass or Barrier Shards unlock
   window.addEventListener('unbroken:masterBypassUnlocked', () => {
@@ -489,7 +578,10 @@ declare global {
   });
   window.addEventListener('unbrokenpress:hunt-doors-changed', renderSatchel);
   window.addEventListener('storage', renderSatchel);
-  window.setInterval(renderSatchel, 2000);
+  window.setInterval(() => {
+    renderSatchel();
+    syncSanctumHudVisibility();
+  }, 2000);
 })();
 
 export {};

@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Download } from 'lucide-react';
 import { COMICS_CATALOG, ComicTitle, ViewId } from '../data/catalogData';
 import { BookCoverArt, CoverVariant } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface ComicsViewProps {
   onOpenReader: (comic: ComicTitle) => void;
@@ -64,20 +65,122 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                   <button
                     type="button"
                     onClick={() => onOpenReader(item)}
-                    className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400"
+                    className="group block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400"
                     aria-label={`Read 4-page preview of ${item.title}`}
                   >
-                    <BookCoverArt
-                      title={item.title}
-                      subtitle={item.subtitle}
-                      kicker={item.issueLabel}
-                      author="Unbroken Comics"
-                      imageUrl={item.imageUrl}
-                      isFinishedCover={item.isFinishedCover}
-                      aspectClass={item.isFinishedCover ? 'aspect-[2/3]' : undefined}
-                      variant={mapVariant(item)}
-                      compact
-                    />
+                    {item.id === 'comic-arch-1' ? (
+                      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-sm border border-amber-400/55 bg-[#0B0C10] p-2.5 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.18)] select-none">
+                        {/* Blended ink-wash cover study backdrop */}
+                        {item.imageUrl && (
+                          <img
+                            src={resolveAssetUrl(item.imageUrl)}
+                            alt=""
+                            aria-hidden="true"
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.classList.add('hidden');
+                            }}
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28 grayscale contrast-125 transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        )}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0B0C10]/85 via-[#0B0C10]/55 to-[#090A0E]/95"
+                        />
+
+                        {/* Architectural ink crosshatch border & gold Living Arch drafting geometry */}
+                        <svg
+                          viewBox="0 0 240 360"
+                          fill="none"
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 h-full w-full"
+                        >
+                          <defs>
+                            <pattern
+                              id="ink-crosshatch-arch-1"
+                              width="8"
+                              height="8"
+                              patternUnits="userSpaceOnUse"
+                              patternTransform="rotate(45)"
+                            >
+                              <line x1="0" y1="0" x2="0" y2="8" stroke="#F59E0B" strokeOpacity="0.22" strokeWidth="1" />
+                              <line x1="0" y1="0" x2="8" y2="0" stroke="#F59E0B" strokeOpacity="0.12" strokeWidth="0.7" />
+                            </pattern>
+                          </defs>
+                          {/* Crosshatch outer margin band */}
+                          <rect x="4" y="4" width="232" height="352" fill="none" stroke="url(#ink-crosshatch-arch-1)" strokeWidth="8" />
+                          {/* Inner gold drafting frame */}
+                          <rect x="13" y="13" width="214" height="334" stroke="#E5A13B" strokeOpacity="0.55" strokeWidth="1" />
+                          {/* Mitered gold corner accents */}
+                          <path d="M13 28V13H28M212 13H227V28M227 332V347H212M28 347H13V332" stroke="#FBBF24" strokeWidth="2" />
+                          {/* Architectural Living Arch & keystone centerline */}
+                          <path
+                            d="M44 274V162C44 108 78 72 120 72C162 72 196 108 196 162V274"
+                            stroke="#E5A13B"
+                            strokeOpacity="0.38"
+                            strokeWidth="1.5"
+                          />
+                          <path
+                            d="M68 274V166C68 124 91 96 120 96C149 96 172 124 172 166V274"
+                            stroke="#F59E0B"
+                            strokeOpacity="0.24"
+                            strokeDasharray="4 4"
+                            strokeWidth="1"
+                          />
+                          <path d="M110 72L120 96L130 72H110Z" fill="#F59E0B" fillOpacity="0.35" stroke="#FBBF24" strokeOpacity="0.6" strokeWidth="0.9" />
+                          <line x1="28" y1="274" x2="212" y2="274" stroke="#E5A13B" strokeOpacity="0.3" strokeWidth="1" />
+                        </svg>
+
+                        {/* Foreground Studio Plate Typography */}
+                        <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-1.5 border-b border-amber-400/30 pb-1.5">
+                              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-amber-300">
+                                In Production · Volume 1 Preview
+                              </span>
+                            </div>
+                            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
+                              {item.issueLabel}
+                            </p>
+                          </div>
+
+                          <div className="my-auto py-3 text-center">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-amber-400/85">
+                              Unbroken Visual Studio
+                            </p>
+                            <h4 className="mt-1.5 font-display text-lg font-bold leading-[1.12] tracking-tight text-white">
+                              {item.title}
+                            </h4>
+                            <p className="mt-1.5 text-[11px] leading-snug text-zinc-300">
+                              {item.subtitle}
+                            </p>
+                          </div>
+
+                          <div className="space-y-2 border-t border-amber-400/25 pt-2.5 text-center">
+                            <span className="inline-flex w-full items-center justify-center rounded-[2px] border border-amber-400/55 bg-amber-500/15 px-2 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                              100-Page B&amp;W Ink Edition · In Production
+                            </span>
+                            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-400">
+                              Tap to Open 4-Page Panel Preview
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <BookCoverArt
+                        title={item.title}
+                        subtitle={item.subtitle}
+                        kicker={item.issueLabel}
+                        author="Unbroken Comics"
+                        imageUrl={item.imageUrl}
+                        isFinishedCover={item.isFinishedCover}
+                        aspectClass={item.isFinishedCover ? 'aspect-[2/3]' : undefined}
+                        variant={mapVariant(item)}
+                        compact
+                      />
+                    )}
                   </button>
                 </div>
 

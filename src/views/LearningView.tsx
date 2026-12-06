@@ -27,6 +27,7 @@ import { DisclosurePanel } from '../components/DisclosurePanel';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
 import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface SavedLearningQuote {
   flipSide?: 'A' | 'B';
@@ -312,23 +313,25 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative h-full min-h-[240px] overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+              <div className="relative h-full min-h-[240px] overflow-hidden rounded-md border border-slate-200 bg-stone-900">
                 <img
-                  src={STUDIO_INFO.learningHeroImage}
+                  src={resolveAssetUrl(STUDIO_INFO.learningHeroImage)}
                   alt="Sunlit middle school science workbench with open reversible STEM workbook, glass prism, compass, and calculator"
+                  loading="eager"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />
                 <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F1E3A]/80 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-900/60 to-stone-900/20"
                   aria-hidden="true"
                 />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white">
                   <div>
-                    <p className="text-xs font-medium text-emerald-300">
+                    <p className="inline-block rounded-full bg-stone-950/75 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
                       AzSCI &amp; Arizona Standards Aligned
                     </p>
-                    <p className="mt-0.5 text-sm">
+                    <p className="mt-1.5 text-sm">
                       Reversible Student Workbooks + 192-Page 1-for-1 Master Teacher’s Guides
                     </p>
                   </div>

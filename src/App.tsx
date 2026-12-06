@@ -358,6 +358,8 @@ export default function App() {
   });
 
   const openSanctum = useCallback(() => {
+    document.body.setAttribute('data-sanctum-active', 'true');
+    document.body.setAttribute('data-sanctum-open', 'true');
     setSanctumOpen(true);
     if (!isSanctumHash(window.location.hash)) {
       window.history.replaceState(
@@ -366,9 +368,12 @@ export default function App() {
         `${window.location.pathname}${window.location.search}#sanctum`
       );
     }
+    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
   }, []);
 
   const openSanctumToSeer = useCallback(() => {
+    document.body.setAttribute('data-sanctum-active', 'true');
+    document.body.setAttribute('data-sanctum-open', 'true');
     setSanctumOpen(true);
     setSanctumExpandSeer(true);
     if (!isSanctumHash(window.location.hash)) {
@@ -378,18 +383,33 @@ export default function App() {
         `${window.location.pathname}${window.location.search}#sanctum`
       );
     }
+    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
   }, []);
 
   const closeSanctum = useCallback(() => {
+    document.body.removeAttribute('data-sanctum-active');
+    document.body.removeAttribute('data-sanctum-open');
+    document.body.style.overflow = '';
     setSanctumOpen(false);
     setSanctumExpandSeer(false);
-    if (isSanctumHash(window.location.hash)) {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`
-      );
+
+    const params = new URLSearchParams(window.location.search);
+    const hadWaystationParam = params.get('room') === 'waystation';
+    if (hadWaystationParam) {
+      params.delete('room');
     }
+    const nextSearch = params.toString() ? `?${params.toString()}` : '';
+    const hadSanctumHash = isSanctumHash(window.location.hash);
+    if (hadSanctumHash || hadWaystationParam) {
+      const nextUrl = `${window.location.pathname || '/'}${nextSearch}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
+    try {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch {
+      window.dispatchEvent(new Event('hashchange'));
+    }
+    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
   }, []);
 
   useEffect(() => {
@@ -570,8 +590,8 @@ export default function App() {
     resetScrollInstant();
   }, [activeView, partnerSlug, gildedSection, vaultScrollToPortal, resetScrollInstant]);
 
-  // Sync modal/drawer open states onto document.body so floating HUDs tuck cleanly behind or hide
-  useEffect(() => {
+  // Sync modal/drawer & Sanctum open states synchronously onto document.body so floating HUDs hide immediately
+  useLayoutEffect(() => {
     const anyOverlayOpen =
       searchOpen ||
       Boolean(inspectedBook) ||
@@ -585,10 +605,13 @@ export default function App() {
       delete document.body.dataset.modalOpen;
     }
     if (sanctumOpen) {
-      document.body.dataset.sanctumOpen = 'true';
+      document.body.setAttribute('data-sanctum-active', 'true');
+      document.body.setAttribute('data-sanctum-open', 'true');
     } else {
-      delete document.body.dataset.sanctumOpen;
+      document.body.removeAttribute('data-sanctum-active');
+      document.body.removeAttribute('data-sanctum-open');
     }
+    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
   }, [
     searchOpen,
     inspectedBook,
@@ -612,6 +635,10 @@ export default function App() {
   }, []);
 
   const navigateTo = useCallback((view: ViewId, itemId?: string) => {
+    setSanctumOpen(false);
+    setSanctumExpandSeer(false);
+    document.body.removeAttribute('data-sanctum-active');
+    document.body.removeAttribute('data-sanctum-open');
     setActiveView(view);
     if (view === 'gilded-ledger') {
       const anchor = itemId && GILDED_BOOK_ANCHORS.has(itemId) ? itemId : '';
@@ -822,11 +849,13 @@ export default function App() {
         active={colorMode === 'christmas'}
         onExitChristmas={() => handleChangeColorMode('dark')}
       />
-      <SanctumModal
-        isOpen={sanctumOpen}
-        onClose={closeSanctum}
-        initialExpandSeer={sanctumExpandSeer}
-      />
+      {sanctumOpen && (
+        <SanctumModal
+          isOpen={sanctumOpen}
+          onClose={closeSanctum}
+          initialExpandSeer={sanctumExpandSeer}
+        />
+      )}
     </div>
   );
 }

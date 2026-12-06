@@ -1140,6 +1140,7 @@ export const SanctumModal: React.FC<SanctumModalProps> = ({
 
   return (
     <div
+      id="sanctum"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sanctum-modal-title"

@@ -1,7 +1,9 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useState } from 'react';
 import { BookOpen, CreditCard, ExternalLink, Headphones, Moon, Sun, X } from 'lucide-react';
 import { FictionTitle, NonFictionTitle } from '../data/catalogData';
 import { BookCoverArt, CoverVariant } from './BookCoverArt';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 export type InspectableBook =
   | { kind: 'fiction'; item: FictionTitle }
@@ -58,7 +60,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const audibleUrl = isFiction ? book.item.audibleUrl : undefined;
   const narrator = isFiction ? book.item.narrator : undefined;
   const synopsis = book.item.synopsis;
-  const imageUrl = book.item.imageUrl;
+  const imageUrl = resolveAssetUrl(book.item.imageUrl);
 
   const omnibusTabs = isFiction ? book.item.omnibusTabs : undefined;
   const activeOmnibusTab =
@@ -161,6 +163,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-12">
             <div className="sm:col-span-5">
               <BookCoverArt
+                key={book.item.id}
                 title={title}
                 subtitle={subtitle}
                 kicker={kicker}

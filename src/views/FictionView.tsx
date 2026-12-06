@@ -13,6 +13,7 @@ import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface SavedFictionPrefs {
   seriesFilter?: SeriesFilter;
@@ -227,8 +228,10 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     >
                       <div className="aspect-[3/4] w-full bg-[#0D1117]">
                         <img
-                          src={book.coverUrl}
+                          src={resolveAssetUrl(book.coverUrl)}
                           alt={book.coverAlt}
+                          loading="eager"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="h-full w-full object-contain"
                         />

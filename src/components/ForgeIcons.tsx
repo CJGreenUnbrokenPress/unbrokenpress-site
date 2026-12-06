@@ -128,7 +128,7 @@ export const GuildLanternIcon: React.FC<IconProps> = ({ className = 'h-4 w-4' })
  */
 export const ForgeStoneSigil: React.FC<{ stoneId: string }> = ({ stoneId }) => {
   const svgClass =
-    'forge-sigil-svg pointer-events-none absolute -right-2.5 -top-2.5 h-32 w-32 opacity-[0.11] group-hover:opacity-[0.25]';
+    'forge-sigil-svg pointer-events-none absolute -right-2.5 -top-2.5 h-32 w-32 opacity-[0.11] md:group-hover:opacity-0 md:group-focus-within:opacity-0';
 
   const baseProps = {
     viewBox: '0 0 80 80',
