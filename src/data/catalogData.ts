@@ -17,7 +17,8 @@ export type ViewId =
   | 'author-guidance'
   | 'partners'
   | 'about'
-  | 'ducks';
+  | 'ducks'
+  | 'duck-pond';
 
 export interface IsbnEntry {
   label: string;

@@ -24,13 +24,15 @@ function buildRouteHtml(
   templateHtml: string,
   title: string,
   description: string,
-  canonicalUrl: string
+  canonicalUrl: string,
+  ogSiteName?: string,
+  ogImageUrl?: string
 ): string {
   const safeTitle = escapeHtmlAttr(title);
   const safeDesc = escapeHtmlAttr(description);
   const safeUrl = escapeHtmlAttr(canonicalUrl);
 
-  return templateHtml
+  let html = templateHtml
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(
       /<meta\s+name="description"[\s\S]*?\/>/i,
@@ -60,6 +62,24 @@ function buildRouteHtml(
       /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
       `<meta name="twitter:description" content="${safeDesc}" />`
     );
+
+  if (ogSiteName) {
+    const safeSiteName = escapeHtmlAttr(ogSiteName);
+    html = html.replace(
+      /<meta\s+property="og:site_name"[\s\S]*?\/>/i,
+      `<meta property="og:site_name" content="${safeSiteName}" />`
+    );
+  }
+
+  if (ogImageUrl) {
+    const safeImage = escapeHtmlAttr(ogImageUrl);
+    html = html.replace(
+      /<\/head>/i,
+      `    <meta property="og:image" content="${safeImage}" />\n    <meta name="twitter:image" content="${safeImage}" />\n  </head>`
+    );
+  }
+
+  return html;
 }
 
 export default defineConfig(() => {
@@ -88,8 +108,9 @@ export default defineConfig(() => {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
 
-          // Emit per-wing static HTML entry points + 404.html so GitHub Pages
-          // returns HTTP 200 with page-specific SEO tags for every clean path.
+          // Emit per-wing static HTML entry points (including /ducks & /ducks/pond)
+          // plus dist/404.html so GitHub Pages returns HTTP 200 with tailored
+          // Facebook / OpenGraph share cards for every direct link.
           const indexPath = path.join(distDir, 'index.html');
           if (fs.existsSync(indexPath)) {
             const baseHtml = fs.readFileSync(indexPath, 'utf-8');
@@ -99,18 +120,25 @@ export default defineConfig(() => {
               if (!slug) continue;
               const routeDir = path.join(distDir, slug);
               fs.mkdirSync(routeDir, {recursive: true});
+              const ogImageFullUrl = entry.ogImage
+                ? entry.ogImage.startsWith('http')
+                  ? entry.ogImage
+                  : `${SITE_ORIGIN}${entry.ogImage}`
+                : undefined;
               let routeHtml = buildRouteHtml(
                 baseHtml,
                 entry.title,
                 entry.description,
-                `${SITE_ORIGIN}${entry.path}`
+                `${SITE_ORIGIN}${entry.path}`,
+                entry.ogSiteName,
+                ogImageFullUrl
               );
               if (slug === 'learning') {
                 routeHtml = routeHtml.replace(
                   'class="bg-[#0C0D10] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-100"',
                   'class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-500/20 selection:text-slate-900"'
                 );
-              } else if (slug === 'ducks') {
+              } else if (slug === 'ducks' || slug === 'ducks/pond') {
                 routeHtml = routeHtml.replace(
                   'class="bg-[#0C0D10] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-100"',
                   'data-standalone-store="ducks" class="bg-[#FAF6EE] text-[#143036] antialiased selection:bg-amber-300/40 selection:text-[#143036]"'
@@ -129,12 +157,13 @@ export default defineConfig(() => {
                 baseHtml,
                 target.title,
                 target.description,
-                `${SITE_ORIGIN}${target.path}`
+                `${SITE_ORIGIN}${target.path}`,
+                target.ogSiteName
               );
               fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
             }
 
-            // SPA fallback for dynamic sub-paths (e.g. /partners/:slug) on GitHub Pages
+            // SPA fallback so any deep GitHub Pages route refreshes cleanly with zero 404s
             fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf-8');
           }
         },

@@ -10,6 +10,7 @@ import {
   EyeOff,
   Lock,
   Minus,
+  Pin,
   Plus,
   RotateCcw,
   Ruler,
@@ -33,6 +34,13 @@ import {
   GuestDuckListing,
   syncLiveDuckAdminMutation,
 } from '../data/duckHouseData';
+import {
+  clearInMemoryHostSession,
+  DuckPondPost,
+  getInMemoryHostSession,
+  setInMemoryHostSession,
+  subscribeHostSession,
+} from '../data/duckPondData';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface DuckBoothManagerDrawerProps {
@@ -40,12 +48,17 @@ interface DuckBoothManagerDrawerProps {
   onClose: () => void;
   ducks: DuckListing[];
   guestDucks: GuestDuckListing[];
+  pondPosts?: DuckPondPost[];
+  initialTab?: 'shelf' | 'moderation' | 'pond';
   onSaveDuck: (duck: DuckListing, isEdit: boolean) => void;
   onAdjustStock: (duckId: string, nextQty: number) => void;
   onDeleteDuck: (duckId: string) => void;
   onResetSamples: () => void;
   onToggleApproveGuestDuck: (guestId: string, approved: boolean) => void;
   onDeleteGuestDuck: (guestId: string) => void;
+  onTogglePinPondPost?: (postId: string) => void;
+  onDeletePondPost?: (postId: string) => void;
+  onResetPondSamples?: () => void;
 }
 
 interface DuckFormState {
@@ -85,22 +98,29 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
   onClose,
   ducks,
   guestDucks,
+  pondPosts = [],
+  initialTab = 'shelf',
   onSaveDuck,
   onAdjustStock,
   onDeleteDuck,
   onResetSamples,
   onToggleApproveGuestDuck,
   onDeleteGuestDuck,
+  onTogglePinPondPost,
+  onDeletePondPost,
+  onResetPondSamples,
 }) => {
   const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
 
-  // Kept strictly in React memory — never written to localStorage/sessionStorage
-  const [adminToken, setAdminToken] = useState('');
+  // Kept strictly in React / module memory — never written to localStorage/sessionStorage
+  const [adminToken, setAdminToken] = useState(() => getInMemoryHostSession().adminToken);
   const [passcodeInput, setPasscodeInput] = useState('');
-  const [previewUnlocked, setPreviewUnlocked] = useState(false);
+  const [previewUnlocked, setPreviewUnlocked] = useState(
+    () => getInMemoryHostSession().previewUnlocked
+  );
   const [authError, setAuthError] = useState('');
 
-  const [drawerTab, setDrawerTab] = useState<'shelf' | 'moderation'>('shelf');
+  const [drawerTab, setDrawerTab] = useState<'shelf' | 'moderation' | 'pond'>(initialTab);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
   const [form, setForm] = useState<DuckFormState>(INITIAL_FORM);
   const [photoStatus, setPhotoStatus] = useState('');
@@ -115,6 +135,20 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
 
   const isUnlocked = isLiveBackend ? Boolean(adminToken) : previewUnlocked;
   const isEditingExisting = Boolean(form.id);
+
+  useEffect(() => {
+    return subscribeHostSession(() => {
+      const next = getInMemoryHostSession();
+      setAdminToken(next.adminToken);
+      setPreviewUnlocked(next.previewUnlocked);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setDrawerTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -135,13 +169,12 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       return;
     }
     setAuthError('');
-    setAdminToken(trimmed);
+    setInMemoryHostSession({ adminToken: trimmed });
     setPasscodeInput('');
   };
 
   const handleLockBooth = () => {
-    setAdminToken('');
-    setPreviewUnlocked(false);
+    clearInMemoryHostSession();
     setPasscodeInput('');
     setAuthError('');
     setForm(INITIAL_FORM);
@@ -845,30 +878,41 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           </div>
         </div>
 
-        {/* Unlocked Sub-Tab Switcher: Shelf vs Community Moderation */}
+        {/* Unlocked Sub-Tab Switcher: Shelf vs Guest Board vs Pond Caretaking */}
         {isUnlocked && (
-          <div className="grid grid-cols-2 border-b border-[#DFD5BE] bg-white text-xs font-bold">
+          <div className="grid grid-cols-3 border-b border-[#DFD5BE] bg-white text-[11px] font-bold sm:text-xs">
             <button
               type="button"
               onClick={() => setDrawerTab('shelf')}
-              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`py-3 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 drawerTab === 'shelf'
                   ? 'border-[#0E4B52] bg-[#FAF6EE]/60 text-[#0E4B52]'
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
               }`}
             >
-              Sandra&rsquo;s Shelf ({ducks.length})
+              Shelf ({ducks.length})
             </button>
             <button
               type="button"
               onClick={() => setDrawerTab('moderation')}
-              className={`py-3 px-3 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`py-3 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 drawerTab === 'moderation'
                   ? 'border-[#B45309] bg-amber-50/70 text-[#92400E]'
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
               }`}
             >
-              Guest Board Moderation ({guestDucks.length})
+              Guest Board ({guestDucks.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerTab('pond')}
+              className={`py-3 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                drawerTab === 'pond'
+                  ? 'border-[#0F766E] bg-[#F2FBF9] text-[#0F766E]'
+                  : 'border-transparent text-[#5A7175] hover:text-[#143036]'
+              }`}
+            >
+              Duck Pond ({pondPosts.length})
             </button>
           </div>
         )}
@@ -939,12 +983,118 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setPreviewUnlocked(true)}
+                    onClick={() => setInMemoryHostSession({ previewUnlocked: true })}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#F4A91E] px-4 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] cursor-pointer"
                   >
                     <Unlock className="h-4 w-4" aria-hidden="true" />
                     <span>Enable Preview Mode &amp; Open Manager</span>
                   </button>
+                </div>
+              )}
+            </div>
+          ) : drawerTab === 'pond' ? (
+            /* THE DUCK POND SHOWCASE CARETAKING TAB */
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[#143036]">
+                    Duck Pond Host Caretaking
+                  </h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#4C6469]">
+                    1-tap pin favorite waddles to the top of The Duck Pond Showcase or remove posts &amp; sample cards.
+                  </p>
+                </div>
+                {!isLiveBackend && onResetPondSamples && (
+                  <button
+                    type="button"
+                    onClick={onResetPondSamples}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[#D4C7AD] bg-white px-2.5 py-1 text-xs font-medium text-[#4C6469] hover:border-[#0F766E] hover:text-[#0F766E] cursor-pointer whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset Samples</span>
+                  </button>
+                )}
+              </div>
+
+              {pondPosts.length === 0 ? (
+                <div className="rounded-xl border border-[#DFD5BE] bg-white p-8 text-center text-sm text-[#5A7175]">
+                  No posts on The Duck Pond Showcase right now.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {pondPosts.map((post) => (
+                    <div
+                      key={post.id}
+                      className="rounded-xl border border-[#DFD5BE] bg-white p-4 space-y-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
+                          {post.imageUrl ? (
+                            <img
+                              src={resolveAssetUrl(post.imageUrl)}
+                              alt={post.collectorName}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-[11px] text-[#8FA1A4]">
+                              No Photo
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-bold text-[#143036]">
+                              {post.collectorName}
+                            </p>
+                            {post.pinned && (
+                              <span className="text-[11px] font-bold text-[#0F766E]">
+                                📌 Pinned
+                              </span>
+                            )}
+                            {post.isStarterSample && (
+                              <span className="text-[10px] font-semibold text-[#6B8084]">
+                                Starter Sample
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs text-[#5A7175]">
+                            {post.category}
+                            {post.cityState ? ` · ${post.cityState}` : ''}
+                            {post.paddlingCount ? ` · ${post.paddlingCount} ducks` : ''}
+                          </p>
+                          <p className="mt-1 line-clamp-2 text-xs text-[#4C6469]">{post.story}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFE7D6] pt-2.5">
+                        {onTogglePinPondPost && (
+                          <button
+                            type="button"
+                            onClick={() => onTogglePinPondPost(post.id)}
+                            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${
+                              post.pinned
+                                ? 'border border-[#0F766E]/40 bg-[#F2FBF9] text-[#0F766E] hover:bg-[#E4F6F3]'
+                                : 'bg-[#0F766E] text-white hover:bg-[#0D5F59]'
+                            }`}
+                          >
+                            <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{post.pinned ? 'Unpin' : 'Pin to Top of Pond'}</span>
+                          </button>
+                        )}
+                        {onDeletePondPost && (
+                          <button
+                            type="button"
+                            onClick={() => onDeletePondPost(post.id)}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Remove Post</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

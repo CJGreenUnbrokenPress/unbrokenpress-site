@@ -4,17 +4,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
-  Lock,
   MapPin,
   MessageSquare,
   Minus,
   Package,
   Plus,
   Search,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Store,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -22,7 +19,6 @@ import { ViewId } from '../data/catalogData';
 import {
   DUCK_CATEGORIES,
   DUCK_HOUSE_API_URL,
-  DUCK_ORIGIN_DISPLAY,
   DuckBasketItem,
   DuckCategory,
   DuckListing,
@@ -40,6 +36,18 @@ import {
   saveLocalGuestDuckListings,
   STARTER_DUCK_LISTINGS,
 } from '../data/duckHouseData';
+import {
+  DuckPondPost,
+  isHostCaretakingUnlocked,
+  loadLocalPondPosts,
+  saveLocalPondPosts,
+  STARTER_POND_POSTS,
+  subscribeHostSession,
+} from '../data/duckPondData';
+import {
+  DuckCollectorDestination,
+  DuckCollectorHeader,
+} from '../components/DuckCollectorHeader';
 import { DuckBoothManagerDrawer } from '../components/DuckBoothManagerDrawer';
 import { DuckCheckoutModal } from '../components/DuckCheckoutModal';
 import { DuckGuestPostModal } from '../components/DuckGuestPostModal';
@@ -60,16 +68,24 @@ interface LightboxMedia {
   imageUrl: string;
 }
 
+function readInitialDuckTabFromUrl(): StorefrontTab {
+  if (typeof window === 'undefined') return 'verified';
+  const params = new URLSearchParams(window.location.search);
+  return params.get('tab') === 'board' ? 'community' : 'verified';
+}
+
 export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
 
-  const [activeTab, setActiveTab] = useState<StorefrontTab>('verified');
+  const [activeTab, setActiveTab] = useState<StorefrontTab>(() => readInitialDuckTabFromUrl());
   const [ducks, setDucks] = useState<DuckListing[]>(() => loadLocalDuckInventory());
   const [guestDucks, setGuestDucks] = useState<GuestDuckListing[]>(() =>
     loadLocalGuestDuckListings()
   );
+  const [pondPosts, setPondPosts] = useState<DuckPondPost[]>(() => loadLocalPondPosts());
   const [basket, setBasket] = useState<DuckBasketItem[]>(() => loadLocalDuckBasket());
   const [cardQuantities, setCardQuantities] = useState<Record<string, number>>({});
+  const [hostUnlocked, setHostUnlocked] = useState<boolean>(() => isHostCaretakingUnlocked());
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('All Ducks');
@@ -84,6 +100,21 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   const [lightboxMedia, setLightboxMedia] = useState<LightboxMedia | null>(null);
   const [toastMessage, setToastMessage] = useState('');
   const [livePaidOrderBanner, setLivePaidOrderBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeHostSession(() => {
+      setHostUnlocked(isHostCaretakingUnlocked());
+    });
+  }, []);
+
+  // Keep ?tab=board synced on browser back/forward navigation
+  useEffect(() => {
+    const syncTabFromUrl = () => {
+      setActiveTab(readInitialDuckTabFromUrl());
+    };
+    window.addEventListener('popstate', syncTabFromUrl);
+    return () => window.removeEventListener('popstate', syncTabFromUrl);
+  }, []);
 
   // Sync inventory & guest listings with live backend if configured, and handle ?order_status=paid&order_id=...
   useEffect(() => {
@@ -130,6 +161,10 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   useEffect(() => {
     saveLocalDuckBasket(basket);
   }, [basket]);
+
+  useEffect(() => {
+    saveLocalPondPosts(pondPosts);
+  }, [pondPosts]);
 
   useEffect(() => {
     if (!lightboxMedia) return;
@@ -277,6 +312,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   const handleSubmittedGuestDuck = (listing: GuestDuckListing) => {
     setGuestDucks((prev) => [listing, ...prev]);
     setActiveTab('community');
+    window.history.replaceState(null, '', '/ducks?tab=board');
   };
 
   const handleToggleApproveGuestDuck = (guestId: string, approved: boolean) => {
@@ -287,6 +323,39 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
 
   const handleDeleteGuestDuck = (guestId: string) => {
     setGuestDucks((prev) => prev.filter((g) => g.id !== guestId));
+  };
+
+  const handleTogglePinPondPost = (postId: string) => {
+    setPondPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, pinned: !p.pinned } : p))
+    );
+  };
+
+  const handleDeletePondPost = (postId: string) => {
+    setPondPosts((prev) => prev.filter((p) => p.id !== postId));
+  };
+
+  const handleResetPondSamples = () => {
+    setPondPosts(STARTER_POND_POSTS);
+    showToast('Starter Duck Pond showcase cards restored.');
+  };
+
+  const handleSelectDestination = (dest: DuckCollectorDestination) => {
+    if (dest === 'pond') {
+      onNavigate('duck-pond');
+      return;
+    }
+    if (dest === 'board') {
+      setActiveTab('community');
+      if (`${window.location.pathname}${window.location.search}` !== '/ducks?tab=board') {
+        window.history.pushState(null, '', '/ducks?tab=board');
+      }
+      return;
+    }
+    setActiveTab('verified');
+    if (`${window.location.pathname}${window.location.search}` !== '/ducks') {
+      window.history.pushState(null, '', '/ducks');
+    }
   };
 
   const handleCompleteOrder = (
@@ -307,154 +376,27 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
     setCardQuantities({});
   };
 
-  const totalAvailableDucks = useMemo(
-    () => ducks.reduce((sum, d) => sum + d.qtyAvailable, 0),
-    [ducks]
+  const totalApprovedGuests = useMemo(
+    () => guestDucks.filter((g) => g.approved).length,
+    [guestDucks]
   );
 
   const hasStarterSamples = useMemo(() => ducks.some((d) => d.isStarterDemo), [ducks]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6EE] text-[#143036]">
-      {/* Warm Deep Teal-Pond Storefront Header */}
-      <header className="border-b border-[#0A3A40] bg-[#0E4B52] text-white">
-        <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#FCD475]">
-                <span>{DUCK_ORIGIN_DISPLAY}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
-                  {totalAvailableDucks} Verified Duck{totalAvailableDucks === 1 ? '' : 's'} Ready
-                </span>
-              </div>
-              <h1 className="mt-1.5 font-display text-[clamp(1.85rem,3.6vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.02em] text-white text-balance">
-                Sandra&rsquo;s Duck Trading House
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#D8ECEE] sm:text-base">
-                Sandra&rsquo;s Verified Duck Shelf with penny-accurate multi-carrier shipping—plus our Community Duck Bulletin Board for fellow collectors.
-              </p>
-            </div>
-
-            {/* Primary Basket CTA + Discreet Booth Manager */}
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(true)}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] shadow-sm transition-colors hover:bg-[#E59912] cursor-pointer whitespace-nowrap"
-              >
-                <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="tabular-nums">Basket ({basketCount}) · Checkout</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBoothOpen(true)}
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer whitespace-nowrap"
-              >
-                <Lock className="h-3.5 w-3.5 text-[#FCD475] shrink-0" aria-hidden="true" />
-                <span>Sandra&rsquo;s Booth Manager</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Prominent 2-Tab Storefront Split Switcher */}
-      <nav
-        aria-label="Storefront sections"
-        className="border-b border-[#DFD5BE] bg-white"
-      >
-        <div className="mx-auto max-w-[1240px] px-4 py-3 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {/* Tab 1: Sandra's Verified Shelf */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'verified'}
-              onClick={() => setActiveTab('verified')}
-              className={`flex min-h-[54px] items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all cursor-pointer ${
-                activeTab === 'verified'
-                  ? 'border-[#0E4B52] bg-[#0E4B52] text-white shadow-sm'
-                  : 'border-[#DFD5BE] bg-[#FAF6EE]/70 text-[#143036] hover:border-[#0E4B52]/60'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <ShieldCheck
-                  className={`h-5 w-5 shrink-0 ${
-                    activeTab === 'verified' ? 'text-[#FCD475]' : 'text-[#0E4B52]'
-                  }`}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold leading-snug">
-                    Sandra&rsquo;s Verified Duck Shelf (Direct Checkout)
-                  </p>
-                  <p
-                    className={`truncate text-xs ${
-                      activeTab === 'verified' ? 'text-[#CBE5E8]' : 'text-[#5A7175]'
-                    }`}
-                  >
-                    Inspected by Sandra · USPS, UPS &amp; FedEx · Stripe, PayPal &amp; Venmo
-                  </p>
-                </div>
-              </div>
-              <span
-                className={`shrink-0 rounded-lg px-2 py-0.5 font-mono text-xs font-bold tabular-nums ${
-                  activeTab === 'verified'
-                    ? 'bg-white/15 text-[#FCD475]'
-                    : 'bg-[#0E4B52]/10 text-[#0E4B52]'
-                }`}
-              >
-                {ducks.length}
-              </span>
-            </button>
-
-            {/* Tab 2: Community Duck Bulletin Board */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'community'}
-              onClick={() => setActiveTab('community')}
-              className={`flex min-h-[54px] items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all cursor-pointer ${
-                activeTab === 'community'
-                  ? 'border-[#92400E] bg-[#92400E] text-white shadow-sm'
-                  : 'border-[#E5C98B] bg-[#FFF8E8] text-[#4E2E06] hover:border-[#92400E]/70'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Store
-                  className={`h-5 w-5 shrink-0 ${
-                    activeTab === 'community' ? 'text-[#FDE68A]' : 'text-[#B45309]'
-                  }`}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold leading-snug">
-                    Community Duck Bulletin Board (Unverified Guest Finds)
-                  </p>
-                  <p
-                    className={`truncate text-xs ${
-                      activeTab === 'community' ? 'text-[#FEF3C7]' : 'text-[#7C4D12]'
-                    }`}
-                  >
-                    Independent collector finds · Direct Deal Sheet buy/trade inquiries
-                  </p>
-                </div>
-              </div>
-              <span
-                className={`shrink-0 rounded-lg px-2 py-0.5 font-mono text-xs font-bold tabular-nums ${
-                  activeTab === 'community'
-                    ? 'bg-white/15 text-[#FDE68A]'
-                    : 'bg-amber-200/70 text-[#78350F]'
-                }`}
-              >
-                {visibleGuestDucks.length}
-              </span>
-            </button>
-          </div>
-        </div>
-      </nav>
+      {/* Unified Sunny 3-Pill Collector Header */}
+      <DuckCollectorHeader
+        activeDestination={activeTab === 'verified' ? 'shelf' : 'board'}
+        onSelectDestination={handleSelectDestination}
+        shelfCount={ducks.length}
+        boardCount={totalApprovedGuests}
+        pondCount={pondPosts.length}
+        basketCount={basketCount}
+        onOpenCheckout={() => setCheckoutOpen(true)}
+        onOpenBoothManager={() => setBoothOpen(true)}
+        isHostUnlocked={hostUnlocked}
+      />
 
       {/* Live Payment Return Banner */}
       {livePaidOrderBanner && (
@@ -876,9 +818,9 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                       </div>
                     )}
 
-                    {/* Required Unverified Guest Post Amber Pill */}
+                    {/* Required Unverified Neighbor Post Amber Pill */}
                     <span className="absolute left-3 top-3 rounded-full border border-amber-300 bg-amber-100/95 px-3 py-1 text-xs font-bold text-[#78350F] shadow-xs">
-                      Unverified Guest Post
+                      Unverified Neighbor Post
                     </span>
 
                     <span
@@ -1037,18 +979,23 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
         </div>
       )}
 
-      {/* Sandra's Booth Manager Drawer (4-Step Wizard + Guest Moderation) */}
+      {/* Sandra's Booth Manager Drawer (4-Step Wizard + Guest Moderation + Pond Caretaking) */}
       <DuckBoothManagerDrawer
         isOpen={boothOpen}
         onClose={() => setBoothOpen(false)}
         ducks={ducks}
         guestDucks={guestDucks}
+        pondPosts={pondPosts}
+        initialTab={activeTab === 'community' ? 'moderation' : 'shelf'}
         onSaveDuck={handleSaveDuckFromManager}
         onAdjustStock={handleAdjustStock}
         onDeleteDuck={handleDeleteDuck}
         onResetSamples={handleResetSamples}
         onToggleApproveGuestDuck={handleToggleApproveGuestDuck}
         onDeleteGuestDuck={handleDeleteGuestDuck}
+        onTogglePinPondPost={handleTogglePinPondPost}
+        onDeletePondPost={handleDeletePondPost}
+        onResetPondSamples={handleResetPondSamples}
       />
 
       {/* 3-Step Buyer Checkout Modal (Sandra's Verified Shelf Only) */}

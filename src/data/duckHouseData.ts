@@ -1350,7 +1350,7 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
   bodyText: string;
 } {
   const duckCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
-  const subject = `🔴 [PAID DUCK ORDER] #${order.orderId} — ${order.buyer.fullName} claimed ${duckCount} duck${
+  const subject = `🔴🟡 [PAID DUCK ORDER] #${order.orderId} — ${order.buyer.fullName} claimed ${duckCount} duck${
     duckCount === 1 ? '' : 's'
   } (${formatDuckUsd(order.totalPaid)})`;
 

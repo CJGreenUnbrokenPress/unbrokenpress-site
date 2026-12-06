@@ -514,8 +514,12 @@ declare global {
 
   function isStandaloneDuckStoreActive(): boolean {
     const cleanPath = (window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+    const cleanHash = (window.location.hash || '').trim().toLowerCase().replace(/^#\/?/, '#').split('?')[0];
     return (
       cleanPath === '/ducks' ||
+      cleanPath.startsWith('/ducks/') ||
+      cleanHash === '#ducks' ||
+      cleanHash === '#duck-pond' ||
       document.body.getAttribute('data-standalone-store') === 'ducks'
     );
   }

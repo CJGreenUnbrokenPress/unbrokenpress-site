@@ -3,6 +3,8 @@ export interface RouteSeoEntry {
   title: string;
   description: string;
   indexable?: boolean;
+  ogSiteName?: string;
+  ogImage?: string;
 }
 
 export const SITE_ORIGIN = 'https://unbrokenpress.com';
@@ -122,10 +124,21 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   ducks: {
     path: '/ducks',
-    title: "Sandra's Duck Trading House | Collector Rubber Ducks",
+    title: "Sandra's Duck Trading House — Cute Collector Duck Finds & Fair Tracked Shipping",
     description:
-      "Browse Sandra's curated collector rubber ducks — Target Bullseye, Five Below, Jeep & Cruise, Holiday, and Rare finds — with instant combined USPS shipping.",
+      "Browse Sandra's verified collector rubber ducks with penny-accurate multi-carrier tracked shipping from Phoenix, AZ (85032), explore neighborly finds, and visit The Duck Pond Showcase!",
     indexable: false,
+    ogSiteName: "Sandra's Duck Trading House",
+    ogImage: '/src/assets/images/pond_shelf_panorama_1796563269113.jpg',
+  },
+  'duck-pond': {
+    path: '/ducks/pond',
+    title: 'The Duck Pond Showcase — Share Your Happy Little Waddles & Duck Families!',
+    description:
+      'Come float on the pond! A wholesome community photo gallery for rubber duck collectors to share happy little waddles, favorite store rescues, cruise ducks, and cozy duck families.',
+    indexable: false,
+    ogSiteName: 'The Duck Pond Showcase',
+    ogImage: '/src/assets/images/pond_shelf_panorama_1796563269113.jpg',
   },
 };
 

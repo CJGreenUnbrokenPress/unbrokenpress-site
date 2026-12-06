@@ -45,6 +45,7 @@ import { AuthorGuidanceView } from './views/AuthorGuidanceView';
 import { PartnerPressView } from './views/PartnerPressView';
 import { SpeakingView } from './views/SpeakingView';
 import { DuckHouseView } from './views/DuckHouseView';
+import { DuckPondView } from './views/DuckPondView';
 import {
   resolveInternalChamberView,
   verifyUnbrokenPhrase,
@@ -68,6 +69,7 @@ const VALID_VIEWS: ViewId[] = [
   'partners',
   'about',
   'ducks',
+  'duck-pond',
 ];
 
 const GILDED_BOOK_ANCHORS = new Set([
@@ -87,6 +89,7 @@ interface ParsedRouteState {
 
 function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): string {
   if (view === 'home') return '/';
+  if (view === 'duck-pond') return '/ducks/pond';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -195,6 +198,26 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/author-guidance',
+      fromLegacyHash,
+    };
+  }
+  if (normalizedRoute === 'ducks/pond' || normalizedRoute === 'duck-pond') {
+    return {
+      view: 'duck-pond',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/ducks/pond',
+      fromLegacyHash,
+    };
+  }
+  if (normalizedRoute === 'ducks') {
+    return {
+      view: 'ducks',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/ducks',
       fromLegacyHash,
     };
   }
@@ -316,6 +339,7 @@ function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
   };
 
   setMetaContent('meta[name="description"]', entry.description);
+  setMetaContent('meta[property="og:site_name"]', entry.ogSiteName || 'Unbroken Press');
   setMetaContent('meta[property="og:title"]', entry.title);
   setMetaContent('meta[property="og:description"]', entry.description);
   setMetaContent('meta[property="og:url"]', canonicalUrl);
@@ -424,7 +448,7 @@ export default function App() {
     };
   }, [openSanctumToSeer]);
 
-  const isStandaloneDuckHouse = activeView === 'ducks';
+  const isStandaloneDuckHouse = activeView === 'ducks' || activeView === 'duck-pond';
   const isNativeLightView = activeView === 'learning' || isStandaloneDuckHouse;
   const isLightTheme =
     isStandaloneDuckHouse ||
@@ -687,12 +711,25 @@ export default function App() {
       return;
     }
 
+    if (view === 'ducks') {
+      setGildedSection('');
+      setVaultScrollToPortal(false);
+      setPortalFeedback('');
+      setPartnerSlug('');
+      const targetUrl = itemId === 'board' ? '/ducks?tab=board' : '/ducks';
+      if (`${window.location.pathname}${window.location.search}` !== targetUrl || window.location.hash) {
+        window.history.pushState(null, '', targetUrl);
+      }
+      resetScrollInstant();
+      return;
+    }
+
     setGildedSection('');
     setVaultScrollToPortal(false);
     setPortalFeedback('');
     setPartnerSlug('');
     const targetPath = buildCanonicalPath(view);
-    if (window.location.pathname !== targetPath || window.location.hash) {
+    if (window.location.pathname !== targetPath || window.location.search || window.location.hash) {
       window.history.pushState(null, '', targetPath);
     }
     resetScrollInstant();
@@ -751,6 +788,7 @@ export default function App() {
 
       <main ref={mainRef} className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
         {activeView === 'ducks' && <DuckHouseView onNavigate={navigateTo} />}
+        {activeView === 'duck-pond' && <DuckPondView onNavigate={navigateTo} />}
         {activeView === 'home' && (
           <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
         )}

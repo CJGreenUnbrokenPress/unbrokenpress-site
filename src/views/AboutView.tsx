@@ -151,6 +151,19 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   <p className="text-zinc-400">
                     Co-author of the <em className="text-zinc-200">Unbroken Press™ Arizona Science 2-in-1 Reversible Flip-Books</em>, the expanded 192-page <em className="text-zinc-200">Master Teacher&rsquo;s Guides</em>, and the <em className="text-zinc-200">Middle School Mathematics Problem-Solving &amp; Formula Vault</em> editions for Grades 6–8—engineered for classroom pacing, Title I accessibility, and Arizona ESA families.
                   </p>
+                  <div className="pt-2 border-t border-white/10">
+                    <a
+                      href="/ducks"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate('ducks');
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-300/60 hover:bg-amber-500/20 hover:text-amber-100"
+                    >
+                      <span aria-hidden="true">🦆</span>
+                      <span>Visit Sandra&rsquo;s Duck Trading House &amp; Pond Showcase →</span>
+                    </a>
+                  </div>
                 </div>
               </DisclosurePanel>
             </article>
