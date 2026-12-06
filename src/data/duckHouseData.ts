@@ -1343,6 +1343,22 @@ export async function compressDuckPhotoFile(
 }
 
 /**
+ * Formats carrier + service label cleanly without duplicating carrier prefixes
+ * (e.g., "USPS Ground Advantage" instead of "USPS USPS Ground Advantage").
+ */
+export function formatCarrierServiceLabel(
+  carrier: DuckCarrierName,
+  serviceName: string
+): string {
+  const trimmed = serviceName.trim();
+  if (!trimmed) return carrier;
+  if (trimmed.toLowerCase().startsWith(carrier.toLowerCase())) {
+    return trimmed;
+  }
+  return `${carrier} ${trimmed}`;
+}
+
+/**
  * Formats Sandra's Red High-Priority Order Notification Email & 1-click Packing Slip text.
  */
 export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
@@ -1409,7 +1425,7 @@ export function buildSandraOrderEmailPayload(order: DuckOrderConfirmation): {
     `Total Weight: ${order.parcel.totalWeightOz.toFixed(1)} oz (${order.parcel.ducksWeightOz.toFixed(
       1
     )} oz ducks + ${order.parcel.packagingTareOz.toFixed(1)} oz box tare)`,
-    `Selected Carrier: ${order.shippingQuote.carrier} — ${order.shippingQuote.serviceName} (${order.shippingQuote.deliveryEstimate}, Zone ${order.shippingQuote.zone} from ${DUCK_ORIGIN_ZIP})`,
+    `Selected Carrier: ${formatCarrierServiceLabel(order.shippingQuote.carrier, order.shippingQuote.serviceName)} (${order.shippingQuote.deliveryEstimate}, Zone ${order.shippingQuote.zone} from ${DUCK_ORIGIN_ZIP})`,
     `Ducks Subtotal: ${formatDuckUsd(order.ducksSubtotal)}`,
     `Exact Shipping Rate: ${formatDuckUsd(order.shippingQuote.rate)}`,
     `TRUE TOTAL PAID: ${formatDuckUsd(order.totalPaid)}`,

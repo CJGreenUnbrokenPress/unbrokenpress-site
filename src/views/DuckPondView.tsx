@@ -295,7 +295,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6EE] text-[#143036]">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#FAF6EE] text-[#143036]">
       {/* Unified Sunny 3-Pill Collector Header */}
       <DuckCollectorHeader
         activeDestination="pond"
@@ -354,7 +354,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveFilter(cat)}
-                    className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-[#0F766E] text-white shadow-xs'
                         : 'border border-[#DDD1B8] bg-white text-[#27484E] hover:border-[#0F766E]/60 hover:text-[#0F766E]'
@@ -370,7 +370,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
             <div
               role="group"
               aria-label="Sort Duck Pond showcase"
-              className="inline-flex items-center gap-1 self-start rounded-xl border border-[#DFD5BE] bg-white p-1 shrink-0"
+              className="flex flex-wrap items-center gap-1 self-start rounded-xl border border-[#DFD5BE] bg-white p-1 shrink-0"
             >
               {SORT_OPTIONS.map((opt) => {
                 const active = sortMode === opt.id;
@@ -380,7 +380,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSortMode(opt.id)}
-                    className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                       active
                         ? 'bg-[#F4A91E] text-[#143036] shadow-2xs'
                         : 'text-[#4C6469] hover:text-[#143036]'
@@ -538,7 +538,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                         type="button"
                         aria-pressed={Boolean(mine.cute)}
                         onClick={() => handleToggleReaction(post.id, 'cute')}
-                        className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                           mine.cute
                             ? 'border-[#D97706] bg-[#FEF3C7] text-[#78350F]'
                             : 'border-[#E5DAC2] bg-[#FAF6EE]/70 text-[#27484E] hover:border-[#D97706]/60'
@@ -554,7 +554,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                         aria-pressed={Boolean(mine.envy)}
                         onClick={() => handleToggleReaction(post.id, 'envy')}
                         title="Ooh, adding this cutie to my wish list!"
-                        className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                           mine.envy
                             ? 'border-[#C2410C] bg-[#FFEDD5] text-[#7C2D12]'
                             : 'border-[#E5DAC2] bg-[#FAF6EE]/70 text-[#27484E] hover:border-[#C2410C]/60'
@@ -569,7 +569,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                         type="button"
                         aria-pressed={Boolean(mine.waddle)}
                         onClick={() => handleToggleReaction(post.id, 'waddle')}
-                        className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                           mine.waddle
                             ? 'border-[#0F766E] bg-[#CCFBF1] text-[#115E59]'
                             : 'border-[#E5DAC2] bg-[#FAF6EE]/70 text-[#27484E] hover:border-[#0F766E]/60'
@@ -586,7 +586,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                       <button
                         type="button"
                         onClick={() => setActiveLightboxId(post.id)}
-                        className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#F4EFE4]/85 px-3 py-1.5 text-xs font-bold text-[#0E4B52] transition-colors hover:bg-[#E7F4F2] cursor-pointer"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#F4EFE4]/85 px-3 py-2 text-xs font-bold text-[#0E4B52] transition-colors hover:bg-[#E7F4F2] cursor-pointer"
                       >
                         <span aria-hidden="true">💬</span>
                         <span className="tabular-nums">
@@ -601,17 +601,17 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
                         <button
                           type="button"
                           onClick={() => handleTogglePinPost(post.id)}
-                          className="inline-flex min-h-[32px] flex-1 items-center justify-center gap-1 rounded-lg bg-[#0E4B52] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#09363C] cursor-pointer whitespace-nowrap"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-[#0E4B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#09363C] cursor-pointer whitespace-nowrap"
                         >
-                          <Pin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <Pin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{post.pinned ? 'Unpin' : 'Pin to Top'}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeletePost(post.id)}
-                          className="inline-flex min-h-[32px] items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
                         >
-                          <Trash2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>Remove</span>
                         </button>
                       </div>
@@ -644,7 +644,7 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-xl border border-[#0D5952] bg-[#0F766E] px-4 py-3 text-xs font-bold text-white shadow-xl"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 rounded-xl border border-[#0D5952] bg-[#0F766E] px-4 py-3 text-center text-xs font-bold text-white shadow-xl"
         >
           {toastMsg}
         </div>

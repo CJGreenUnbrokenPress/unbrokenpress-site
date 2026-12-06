@@ -131,7 +131,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
         </div>
 
         {/* Right Column: Story, Reactions, Host Controls & Kind Notes */}
-        <div className="flex flex-1 flex-col overflow-y-auto bg-[#FAF6EE] p-5 sm:p-6 lg:max-h-[92vh]">
+        <div className="flex flex-1 flex-col overflow-y-auto bg-[#FAF6EE] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6 lg:max-h-[92vh]">
           <div className="space-y-3 pr-9">
             {/* Ribbons (Pinned & Pond Wish-List Favorite) */}
             {(post.pinned || isWishlistFavorite) && (
@@ -189,7 +189,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
               type="button"
               aria-pressed={Boolean(mine.cute)}
               onClick={() => onToggleReaction(post.id, 'cute')}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 mine.cute
                   ? 'border-[#D97706] bg-[#FEF3C7] text-[#78350F]'
                   : 'border-[#DFD5BE] bg-white text-[#143036] hover:border-[#D97706]/60'
@@ -205,7 +205,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
               aria-pressed={Boolean(mine.envy)}
               onClick={() => onToggleReaction(post.id, 'envy')}
               title="Ooh, adding this cutie to my wish list!"
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 mine.envy
                   ? 'border-[#C2410C] bg-[#FFEDD5] text-[#7C2D12]'
                   : 'border-[#DFD5BE] bg-white text-[#143036] hover:border-[#C2410C]/60'
@@ -220,7 +220,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
               type="button"
               aria-pressed={Boolean(mine.waddle)}
               onClick={() => onToggleReaction(post.id, 'waddle')}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 mine.waddle
                   ? 'border-[#0F766E] bg-[#CCFBF1] text-[#115E59]'
                   : 'border-[#DFD5BE] bg-white text-[#143036] hover:border-[#0F766E]/60'
@@ -240,7 +240,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onTogglePinPost(post.id)}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#0E4B52] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#09363C] cursor-pointer whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-[#0E4B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#09363C] cursor-pointer whitespace-nowrap"
                 >
                   <Pin className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{post.pinned ? 'Unpin Post' : 'Pin to Top of Pond'}</span>
@@ -251,7 +251,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
                     onDeletePost(post.id);
                     onClose();
                   }}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Remove Post</span>
@@ -326,7 +326,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="Your Name"
-                className="w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-xs text-[#143036] focus:border-[#0F766E] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-base text-[#143036] focus:border-[#0F766E] focus:bg-white focus:outline-none"
               />
               <textarea
                 id="pond-note-body"
@@ -336,7 +336,7 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Write something kind & encouraging! (No links or profanity)"
-                className="w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-xs leading-relaxed text-[#143036] focus:border-[#0F766E] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-base leading-relaxed text-[#143036] focus:border-[#0F766E] focus:bg-white focus:outline-none"
               />
               {commentError && (
                 <p
@@ -349,9 +349,9 @@ export const DuckPondLightboxModal: React.FC<DuckPondLightboxModalProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0D5F59] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0D5F59] disabled:opacity-60 cursor-pointer"
               >
-                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                <Send className="h-4 w-4" aria-hidden="true" />
                 <span>{submitting ? 'Posting Note…' : 'Post Kind Note'}</span>
               </button>
             </form>

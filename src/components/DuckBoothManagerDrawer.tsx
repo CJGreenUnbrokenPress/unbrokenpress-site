@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Camera,
   Check,
+  ChevronDown,
   Edit3,
   Eye,
   EyeOff,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
   Ruler,
   Scale,
+  Smartphone,
   Trash2,
   Unlock,
   Upload,
@@ -112,13 +114,14 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
 }) => {
   const isLiveBackend = Boolean(DUCK_HOUSE_API_URL);
 
-  // Kept strictly in React / module memory — never written to localStorage/sessionStorage
+  // Persisted strictly in tab-scoped sessionStorage (wipes when tab closes; never localStorage)
   const [adminToken, setAdminToken] = useState(() => getInMemoryHostSession().adminToken);
   const [passcodeInput, setPasscodeInput] = useState('');
   const [previewUnlocked, setPreviewUnlocked] = useState(
     () => getInMemoryHostSession().previewUnlocked
   );
   const [authError, setAuthError] = useState('');
+  const [homeTipOpen, setHomeTipOpen] = useState(false);
 
   const [drawerTab, setDrawerTab] = useState<'shelf' | 'moderation' | 'pond'>(initialTab);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
@@ -284,8 +287,8 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     }
     if (stepNum === 3) {
       const parsedPrice = Number.parseFloat(form.priceText);
-      if (!Number.isFinite(parsedPrice) || parsedPrice < 0.5 || parsedPrice > 999.99) {
-        setFormError('Enter an asking price between $0.50 and $999.99.');
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0.01 || parsedPrice > 999.99) {
+        setFormError('Enter an asking price between $0.01 and $999.99.');
         return false;
       }
       return true;
@@ -294,22 +297,22 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
     const l = Number.parseFloat(form.lengthInText);
     const wi = Number.parseFloat(form.widthInText);
     const h = Number.parseFloat(form.heightInText);
-    if (!Number.isFinite(w) || w < 0.2 || w > 160) {
-      setFormError('Enter a valid weight between 0.2 oz and 160 oz.');
+    if (!Number.isFinite(w) || w < 0.01 || w > 160) {
+      setFormError('Enter a valid weight between 0.01 oz and 160 oz.');
       return false;
     }
     if (
       !Number.isFinite(l) ||
-      l < 1 ||
+      l < 0.01 ||
       l > 36 ||
       !Number.isFinite(wi) ||
-      wi < 1 ||
+      wi < 0.01 ||
       wi > 36 ||
       !Number.isFinite(h) ||
-      h < 1 ||
+      h < 0.01 ||
       h > 36
     ) {
-      setFormError('Enter realistic dimensions (Length, Width, and Height between 1" and 36").');
+      setFormError('Enter realistic dimensions (Length, Width, and Height between 0.01" and 36").');
       return false;
     }
     return true;
@@ -329,11 +332,11 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       return;
     }
 
-    const parsedPrice = Math.round(Number.parseFloat(form.priceText) * 100) / 100;
-    const parsedWeight = Math.round(Number.parseFloat(form.weightOzText) * 10) / 10;
-    const parsedL = Math.round(Number.parseFloat(form.lengthInText) * 100) / 100;
-    const parsedW = Math.round(Number.parseFloat(form.widthInText) * 100) / 100;
-    const parsedH = Math.round(Number.parseFloat(form.heightInText) * 100) / 100;
+    const parsedPrice = Math.round(Number(form.priceText) * 100) / 100;
+    const parsedWeight = Math.round(Number(form.weightOzText) * 100) / 100;
+    const parsedL = Math.round(Number(form.lengthInText) * 100) / 100;
+    const parsedW = Math.round(Number(form.widthInText) * 100) / 100;
+    const parsedH = Math.round(Number(form.heightInText) * 100) / 100;
 
     const isEdit = Boolean(form.id);
     const nextListing: DuckListing = {
@@ -562,7 +565,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           value={form.title}
           onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
           placeholder="e.g., Target Bullseye Summer Lifeguard Duck"
-          className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-3 text-sm text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
+          className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-2.5 text-base text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
         />
       </div>
 
@@ -579,7 +582,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setForm((prev) => ({ ...prev, category: cat }))}
-                className={`min-h-[38px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#0E4B52] text-white shadow-xs'
                     : 'border border-[#D4C7AD] bg-[#FAF6EE] text-[#143036] hover:border-[#0E4B52]'
@@ -616,6 +619,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           </button>
           <input
             type="number"
+            inputMode="numeric"
             min={0}
             max={99}
             aria-label="Quantity available"
@@ -664,7 +668,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           value={form.description}
           onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
           placeholder="Condition, tag status, store find, or fun details collectors love..."
-          className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-2.5 text-sm leading-relaxed text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
+          className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3.5 py-2.5 text-base leading-relaxed text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
         />
       </div>
     </div>
@@ -686,8 +690,9 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           <input
             id="duck-price-input"
             type="number"
-            step="0.25"
-            min="0.50"
+            inputMode="decimal"
+            step="0.01"
+            min="0.01"
             max="999.99"
             required
             value={form.priceText}
@@ -695,13 +700,13 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             className="w-full rounded-xl border border-[#D4C7AD] bg-[#FAF6EE]/70 py-3.5 pl-10 pr-4 font-mono text-2xl font-bold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:bg-white focus:outline-none"
           />
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className="mt-2.5 flex flex-wrap gap-2">
           {QUICK_PRICE_SUGGESTIONS.map((val) => (
             <button
               key={val}
               type="button"
               onClick={() => setForm((prev) => ({ ...prev, priceText: val }))}
-              className={`min-h-[34px] rounded-lg px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-xl px-3.5 py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
                 form.priceText === val
                   ? 'bg-[#0E4B52] text-white'
                   : 'border border-[#D4C7AD] bg-white text-[#143036] hover:border-[#0E4B52]'
@@ -735,7 +740,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 key={preset.id}
                 type="button"
                 onClick={() => handleApplyPreset(preset.id)}
-                className={`rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                className={`min-h-[48px] rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                   isSelected
                     ? 'border-[#0E4B52] bg-[#0E4B52] text-white'
                     : 'border-[#D4C7AD] bg-[#FAF6EE] text-[#143036] hover:border-[#0E4B52]'
@@ -759,7 +764,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
       <div className="rounded-xl border border-[#E5DAC2] bg-[#FAF6EE]/70 p-3.5 space-y-2.5">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0E4B52]">
           <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Exact Per-Duck Measurements (Editable)</span>
+          <span>Exact Per-Duck Measurements (Editable to 0.01)</span>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div>
@@ -769,13 +774,14 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <input
               id="duck-weight-oz"
               type="number"
-              step="0.1"
-              min="0.2"
+              inputMode="decimal"
+              step="0.01"
+              min="0.01"
               max="160"
               required
               value={form.weightOzText}
               onChange={(e) => handleManualSpecChange('weightOzText', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-base font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
             />
           </div>
           <div>
@@ -785,13 +791,14 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <input
               id="duck-length-in"
               type="number"
-              step="0.1"
-              min="1"
+              inputMode="decimal"
+              step="0.01"
+              min="0.01"
               max="36"
               required
               value={form.lengthInText}
               onChange={(e) => handleManualSpecChange('lengthInText', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-base font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
             />
           </div>
           <div>
@@ -801,13 +808,14 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <input
               id="duck-width-in"
               type="number"
-              step="0.1"
-              min="1"
+              inputMode="decimal"
+              step="0.01"
+              min="0.01"
               max="36"
               required
               value={form.widthInText}
               onChange={(e) => handleManualSpecChange('widthInText', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-base font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
             />
           </div>
           <div>
@@ -817,13 +825,14 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <input
               id="duck-height-in"
               type="number"
-              step="0.1"
-              min="1"
+              inputMode="decimal"
+              step="0.01"
+              min="0.01"
               max="36"
               required
               value={form.heightInText}
               onChange={(e) => handleManualSpecChange('heightInText', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-sm font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 font-mono text-base font-semibold tabular-nums text-[#143036] focus:border-[#0E4B52] focus:outline-none"
             />
           </div>
         </div>
@@ -861,7 +870,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
               <button
                 type="button"
                 onClick={handleLockBooth}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer whitespace-nowrap"
               >
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Lock</span>
@@ -871,7 +880,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close Booth Manager"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white/90 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 text-white/90 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -884,7 +893,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <button
               type="button"
               onClick={() => setDrawerTab('shelf')}
-              className={`py-3 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] py-2.5 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 drawerTab === 'shelf'
                   ? 'border-[#0E4B52] bg-[#FAF6EE]/60 text-[#0E4B52]'
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
@@ -895,7 +904,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <button
               type="button"
               onClick={() => setDrawerTab('moderation')}
-              className={`py-3 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] py-2.5 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 drawerTab === 'moderation'
                   ? 'border-[#B45309] bg-amber-50/70 text-[#92400E]'
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
@@ -906,7 +915,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <button
               type="button"
               onClick={() => setDrawerTab('pond')}
-              className={`py-3 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] py-2.5 px-2 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 drawerTab === 'pond'
                   ? 'border-[#0F766E] bg-[#F2FBF9] text-[#0F766E]'
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
@@ -918,7 +927,50 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
         )}
 
         {/* Scrollable Drawer Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5 sm:px-5">
+          {/* Compact Collapsible Phone Home-Screen Shortcut Tip */}
+          <div className="rounded-xl border border-[#DFD5BE] bg-white overflow-hidden">
+            <button
+              type="button"
+              aria-expanded={homeTipOpen}
+              onClick={() => setHomeTipOpen((v) => !v)}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-bold text-[#0E4B52] hover:bg-[#FAF6EE]/70 transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <Smartphone className="h-4 w-4 shrink-0 text-[#D97706]" aria-hidden="true" />
+                <span className="truncate">📱 Tip: Add Duck House to Your Phone Home Screen</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-[#5A7175] transition-transform ${
+                  homeTipOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            {homeTipOpen && (
+              <div className="border-t border-[#EFE7D6] bg-[#FFFDF7] px-4 py-3 text-xs leading-relaxed text-[#355359] space-y-2">
+                <p>
+                  Save a 1-tap sunny duck shortcut icon right on your phone for quick daily booth updates:
+                </p>
+                <ul className="space-y-1.5 pl-1">
+                  <li>
+                    <strong className="text-[#143036]">iPhone (Safari):</strong> Tap the{' '}
+                    <strong>Share</strong> button (square with up arrow) at the bottom → tap{' '}
+                    <strong>Add to Home Screen</strong> → tap <strong>Add</strong>.
+                  </li>
+                  <li>
+                    <strong className="text-[#143036]">Android (Chrome):</strong> Tap the{' '}
+                    <strong>Menu (⋮)</strong> button in the top corner → tap{' '}
+                    <strong>Add to Home screen</strong> → tap <strong>Add</strong>.
+                  </li>
+                </ul>
+                <p className="text-[11px] text-[#5A7175]">
+                  Opened from Facebook? Tap <strong>•••</strong> → <strong>Open in Safari / Chrome</strong> first so the Home Screen button appears.
+                </p>
+              </div>
+            )}
+          </div>
+
           {!isUnlocked ? (
             <div className="rounded-xl border border-[#DFD5BE] bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3">
@@ -951,10 +1003,10 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                       value={passcodeInput}
                       onChange={(e) => setPasscodeInput(e.target.value)}
                       placeholder="Enter backend-verified passcode"
-                      className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE] px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#0E4B52] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE] px-3.5 py-2.5 text-base text-[#143036] focus:border-[#0E4B52] focus:outline-none"
                     />
                     <p className="mt-1.5 text-xs text-[#5A7175]">
-                      Verified by your backend via Authorization header and held strictly in memory for this session.
+                      Verified by your backend via Authorization header and held strictly in this browser tab session (clears automatically when you close the tab).
                     </p>
                   </div>
                   {authError && (
@@ -1072,7 +1124,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => onTogglePinPondPost(post.id)}
-                            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap ${
                               post.pinned
                                 ? 'border border-[#0F766E]/40 bg-[#F2FBF9] text-[#0F766E] hover:bg-[#E4F6F3]'
                                 : 'bg-[#0F766E] text-white hover:bg-[#0D5F59]'
@@ -1086,7 +1138,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeletePondPost(post.id)}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Remove Post</span>
@@ -1170,7 +1222,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleModerateApprove(guest)}
-                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap ${
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap ${
                             guest.approved
                               ? 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
                               : 'bg-emerald-700 text-white hover:bg-emerald-800'
@@ -1191,7 +1243,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleModerateDelete(guest)}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer whitespace-nowrap"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Remove Guest Post</span>
@@ -1443,11 +1495,11 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                             onClick={() => void handleQuickQty(duck, -1)}
                             disabled={duck.qtyAvailable <= 0}
                             aria-label={`Decrease stock for ${duck.title}`}
-                            className="inline-flex h-9 w-8 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
+                            className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
                           >
-                            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Minus className="h-4 w-4" aria-hidden="true" />
                           </button>
-                          <span className="min-w-[2.25rem] text-center font-mono text-xs font-bold tabular-nums text-[#143036]">
+                          <span className="min-w-[2.25rem] text-center font-mono text-sm font-bold tabular-nums text-[#143036]">
                             {duck.qtyAvailable}
                           </span>
                           <button
@@ -1455,9 +1507,9 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                             onClick={() => void handleQuickQty(duck, 1)}
                             disabled={duck.qtyAvailable >= 99}
                             aria-label={`Increase stock for ${duck.title}`}
-                            className="inline-flex h-9 w-8 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
+                            className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-40 cursor-pointer"
                           >
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Plus className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
 
@@ -1466,7 +1518,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                             type="button"
                             onClick={() => handleStartEdit(duck)}
                             aria-label={`Edit ${duck.title}`}
-                            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#D4C7AD] bg-white px-2.5 text-xs font-semibold text-[#143036] hover:border-[#0E4B52] hover:text-[#0E4B52] cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#D4C7AD] bg-white px-3 text-xs font-semibold text-[#143036] hover:border-[#0E4B52] hover:text-[#0E4B52] cursor-pointer"
                           >
                             <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Edit</span>
@@ -1476,7 +1528,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleMarkSoldOut(duck)}
-                              className="inline-flex h-9 items-center rounded-lg border border-amber-300 bg-amber-50 px-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                              className="inline-flex min-h-[44px] items-center rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
                             >
                               Sold Out
                             </button>
@@ -1486,9 +1538,9 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                             type="button"
                             onClick={() => void handleRemove(duck)}
                             aria-label={`Delete ${duck.title}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
                           >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>

@@ -128,8 +128,8 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
     }
     if (s === 2) {
       const parsedPrice = Number.parseFloat(form.priceText);
-      if (!Number.isFinite(parsedPrice) || parsedPrice < 0.5 || parsedPrice > 999.99) {
-        setError('Enter an asking price between $0.50 and $999.99.');
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0.01 || parsedPrice > 999.99) {
+        setError('Enter an asking price between $0.01 and $999.99.');
         return false;
       }
       if (!form.city.trim()) {
@@ -177,7 +177,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
         title: form.title.trim(),
         retailStoreFound: form.retailStoreFound.trim(),
         qtyAvailable: Math.max(1, Math.min(99, Math.floor(form.qtyAvailable))),
-        price: Math.round(Number.parseFloat(form.priceText) * 100) / 100,
+        price: Math.round(Number(form.priceText) * 100) / 100,
         city: form.city.trim(),
         state: form.state.trim().toUpperCase(),
         privateEmail: form.privateEmail.trim(),
@@ -260,7 +260,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="flex-1 overflow-y-auto p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
           {submittedResult ? (
             <div className="space-y-5 text-center py-3">
               <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -324,7 +324,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                           type="button"
                           disabled={photoCompressing}
                           onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#92400E] px-4 py-2 text-xs font-bold text-white hover:bg-[#78350F] disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#92400E] px-4 py-2 text-xs font-bold text-white hover:bg-[#78350F] disabled:opacity-60 cursor-pointer whitespace-nowrap"
                         >
                           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
@@ -354,7 +354,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                       value={form.title}
                       onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                       placeholder="e.g., Target Bullseye Pumpkin Latte Duck"
-                      className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                     />
                   </div>
 
@@ -370,7 +370,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                       value={form.retailStoreFound}
                       onChange={(e) => setForm((p) => ({ ...p, retailStoreFound: e.target.value }))}
                       placeholder="e.g., Target Bullseye, Five Below, Cracker Barrel, Buc-ee's"
-                      className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                     />
                   </div>
                 </>
@@ -394,6 +394,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                         </button>
                         <input
                           type="number"
+                          inputMode="numeric"
                           min={1}
                           max={99}
                           aria-label="Quantity available"
@@ -429,13 +430,14 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                       <input
                         id="guest-duck-price"
                         type="number"
-                        step="0.25"
-                        min="0.50"
+                        inputMode="decimal"
+                        step="0.01"
+                        min="0.01"
                         max="999.99"
                         required
                         value={form.priceText}
                         onChange={(e) => setForm((p) => ({ ...p, priceText: e.target.value }))}
-                        className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 font-mono text-base font-bold tabular-nums text-[#143036] focus:border-[#92400E] focus:outline-none"
+                        className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 font-mono text-base font-bold tabular-nums text-[#143036] focus:border-[#92400E] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -459,7 +461,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                           value={form.city}
                           onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
                           placeholder="Tucson"
-                          className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-sm text-[#143036] focus:border-[#92400E] focus:bg-white focus:outline-none"
+                          className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-base text-[#143036] focus:border-[#92400E] focus:bg-white focus:outline-none"
                         />
                       </div>
                       <div className="sm:col-span-5">
@@ -471,7 +473,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                           required
                           value={form.state}
                           onChange={(e) => setForm((p) => ({ ...p, state: e.target.value }))}
-                          className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-sm text-[#143036] focus:border-[#92400E] focus:bg-white focus:outline-none"
+                          className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-[#FAF6EE]/60 px-3 py-2 text-base text-[#143036] focus:border-[#92400E] focus:bg-white focus:outline-none"
                         >
                           <option value="">State…</option>
                           {US_STATES.map((st) => (
@@ -501,7 +503,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                       value={form.description}
                       onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                       placeholder="Condition, tags, smoke-free home, or ducks you'd love to trade for..."
-                      className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                      className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                     />
                   </div>
                 </>
@@ -529,7 +531,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                       value={form.privateEmail}
                       onChange={(e) => setForm((p) => ({ ...p, privateEmail: e.target.value }))}
                       placeholder="you@example.com"
-                      className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                     />
                     <p className="mt-1 text-[11px] text-[#5A7175]">
                       Kept private—never shown publicly; used only to deliver structured buyer inquiries.
@@ -548,7 +550,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                       value={form.facebookName}
                       onChange={(e) => setForm((p) => ({ ...p, facebookName: e.target.value }))}
                       placeholder="e.g., Alex M. (Southwest Rubber Duck Group)"
-                      className="mt-1.5 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                     />
                   </div>
 

@@ -171,7 +171,7 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
         </div>
 
         {/* Easy 3-Field Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 space-y-5">
           {/* Field 1: Photo (Natural Aspect Ratio Preserved up to 1200px) */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[#143036]">
@@ -255,7 +255,7 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
                   value={collectorName}
                   onChange={(e) => setCollectorName(e.target.value)}
                   placeholder="e.g., Sunny Sarah"
-                  className="mt-1 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#0F766E] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
               <div>
@@ -271,7 +271,7 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
                   value={paddlingCountText}
                   onChange={(e) => setPaddlingCountText(e.target.value.replace(/\D/g, '').slice(0, 4))}
                   placeholder="Optional (e.g., 28)"
-                  className="mt-1 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#143036] focus:border-[#0F766E] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 font-mono text-base tabular-nums text-[#143036] focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
             </div>
@@ -288,7 +288,7 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
                   value={cityState}
                   onChange={(e) => setCityState(e.target.value)}
                   placeholder="e.g., Phoenix, AZ"
-                  className="mt-1 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#0F766E] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
 
@@ -300,7 +300,7 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
                   id="pond-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as PondCategory)}
-                  className="mt-1 w-full rounded-xl border border-[#D4C7AD] bg-white px-3 py-2.5 text-sm text-[#143036] focus:border-[#0F766E] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-[#D4C7AD] bg-white px-3 py-2.5 text-base text-[#143036] focus:border-[#0F766E] focus:outline-none"
                 >
                   {POND_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -330,7 +330,7 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
               value={story}
               onChange={(e) => setStory(e.target.value)}
               placeholder="Where did you rescue them, who gifted them, or what makes this little waddle special?"
-              className="w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#143036] focus:border-[#0F766E] focus:outline-none"
+              className="w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base leading-relaxed text-[#143036] focus:border-[#0F766E] focus:outline-none"
             />
             <p className="text-[11px] text-[#5A7175]">
               Wholesome &amp; spam-free pond rule: website links and profanity are automatically filtered.

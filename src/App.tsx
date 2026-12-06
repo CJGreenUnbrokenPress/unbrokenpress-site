@@ -89,7 +89,7 @@ interface ParsedRouteState {
 
 function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): string {
   if (view === 'home') return '/';
-  if (view === 'duck-pond') return '/ducks/pond';
+  if (view === 'duck-pond') return '/ducks/pond/';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -207,7 +207,7 @@ function resolveRouteString(
       code,
       sectionId: '',
       partnerSlug: '',
-      canonicalPath: '/ducks/pond',
+      canonicalPath: '/ducks/pond/',
       fromLegacyHash,
     };
   }
@@ -323,15 +323,36 @@ function parseLocationState(): ParsedRouteState {
   };
 }
 
+const DUCK_APPLE_TOUCH_ICON_DATA_URI =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">' +
+      '<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#FFF4CC"/><stop offset="68%" stop-color="#FDE68A"/><stop offset="100%" stop-color="#0F766E"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="180" height="180" rx="40" fill="url(#bg)"/>' +
+      '<path d="M0 128 Q45 116 90 128 T180 128 L180 180 L0 180 Z" fill="#0F766E"/>' +
+      '<path d="M0 144 Q45 135 90 144 T180 144 L180 180 L0 180 Z" fill="#0E4B52" opacity="0.55"/>' +
+      '<ellipse cx="86" cy="118" rx="48" ry="30" fill="#FACC15" stroke="#B45309" stroke-width="4"/>' +
+      '<circle cx="114" cy="74" r="28" fill="#FACC15" stroke="#B45309" stroke-width="4"/>' +
+      '<path d="M138 72 Q158 75 154 84 Q146 90 134 84 Z" fill="#F97316" stroke="#B45309" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<circle cx="122" cy="68" r="5" fill="#143036"/>' +
+      '<circle cx="123.5" cy="66.5" r="1.8" fill="#FFFFFF"/>' +
+      '<path d="M62 114 Q86 104 102 120 Q84 130 62 124 Z" fill="#FDE047" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M108 48 Q112 36 118 46 Q124 38 124 49" fill="none" stroke="#B45309" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>'
+  );
+
 function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
   const entry = ROUTE_SEO_MAP[view] || ROUTE_SEO_MAP.home;
+  const isDuckView = view === 'ducks' || view === 'duck-pond';
   const canonicalPath =
     view === 'partners' && partnerSlug
       ? `/partners/${encodeURIComponent(partnerSlug)}`
       : entry.path;
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
-  document.title = entry.title;
+  document.title = isDuckView ? "Sandra's Duck Trading House" : entry.title;
 
   const setMetaContent = (selector: string, content: string) => {
     const el = document.querySelector<HTMLMetaElement>(selector);
@@ -349,6 +370,39 @@ function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
   const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonicalLink) {
     canonicalLink.setAttribute('href', canonicalUrl);
+  }
+
+  // Dynamic 1-tap phone home-screen title & sunny duck icon on /ducks and /ducks/pond/
+  const existingAppleTitle = document.querySelector<HTMLMetaElement>(
+    'meta[name="apple-mobile-web-app-title"][data-duck-shortcut="true"]'
+  );
+  const existingAppleIcon = document.querySelector<HTMLLinkElement>(
+    'link[rel="apple-touch-icon"][data-duck-shortcut="true"]'
+  );
+
+  if (isDuckView) {
+    if (existingAppleTitle) {
+      existingAppleTitle.setAttribute('content', "Sandra's Ducks");
+    } else {
+      const meta = document.createElement('meta');
+      meta.name = 'apple-mobile-web-app-title';
+      meta.content = "Sandra's Ducks";
+      meta.dataset.duckShortcut = 'true';
+      document.head.appendChild(meta);
+    }
+
+    if (existingAppleIcon) {
+      existingAppleIcon.setAttribute('href', DUCK_APPLE_TOUCH_ICON_DATA_URI);
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'apple-touch-icon';
+      link.href = DUCK_APPLE_TOUCH_ICON_DATA_URI;
+      link.dataset.duckShortcut = 'true';
+      document.head.appendChild(link);
+    }
+  } else {
+    existingAppleTitle?.remove();
+    existingAppleIcon?.remove();
   }
 }
 

@@ -189,7 +189,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="flex-1 overflow-y-auto p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
           {/* Compact Listing Reference Strip */}
           <div className="mb-5 flex items-center gap-3.5 rounded-xl border border-[#E5DAC2] bg-white p-3">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E7DEC9] bg-[#FAF6EE]">
@@ -285,7 +285,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectRole('collector')}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[48px] rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-colors cursor-pointer ${
                       senderRole === 'collector'
                         ? 'border-[#92400E] bg-[#92400E] text-white'
                         : 'border-[#D4C7AD] bg-white text-[#143036] hover:border-[#92400E]'
@@ -296,13 +296,18 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectRole('sandra-host')}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition-colors cursor-pointer ${
                       senderRole === 'sandra-host'
-                        ? 'border-[#0E4B52] bg-[#0E4B52] text-[#FCD475]'
-                        : 'border-[#D4C7AD] bg-white text-[#143036] hover:border-[#0E4B52]'
+                        ? 'bg-teal-900 text-white border-2 border-amber-400 shadow-sm'
+                        : 'border border-[#D4C7AD] bg-white text-[#143036] hover:border-[#0E4B52]'
                     }`}
                   >
-                    <Star className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+                    <Star
+                      className={`h-3.5 w-3.5 shrink-0 fill-current ${
+                        senderRole === 'sandra-host' ? 'text-amber-300' : 'text-[#D97706]'
+                      }`}
+                      aria-hidden="true"
+                    />
                     <span>Inquiry from Sandra (Host of Sandra&rsquo;s Duck Trading House)</span>
                   </button>
                 </div>
@@ -317,7 +322,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                   {(['buy', 'trade', 'question'] as DealSheetIntent[]).map((opt) => (
                     <label
                       key={opt}
-                      className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                         intent === opt
                           ? 'border-[#92400E] bg-amber-50/90 text-[#143036]'
                           : 'border-[#DFD5BE] bg-white text-[#3C565B] hover:border-[#92400E]/50'
@@ -346,11 +351,11 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                       aria-label="Decrease quantity wanted"
                       onClick={() => setQuantityWanted((q) => Math.max(1, q - 1))}
                       disabled={quantityWanted <= 1}
-                      className="inline-flex h-10 w-10 items-center justify-center text-[#143036] hover:bg-[#FAF6EE] disabled:opacity-40 cursor-pointer"
+                      className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#FAF6EE] disabled:opacity-40 cursor-pointer"
                     >
-                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Minus className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <span className="flex-1 text-center font-mono text-sm font-bold tabular-nums text-[#143036]">
+                    <span className="flex-1 text-center font-mono text-base font-bold tabular-nums text-[#143036]">
                       {quantityWanted}
                     </span>
                     <button
@@ -360,9 +365,9 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                         setQuantityWanted((q) => Math.min(guestDuck.qtyAvailable, q + 1))
                       }
                       disabled={quantityWanted >= guestDuck.qtyAvailable}
-                      className="inline-flex h-10 w-10 items-center justify-center text-[#143036] hover:bg-[#FAF6EE] disabled:opacity-40 cursor-pointer"
+                      className="inline-flex h-11 w-11 items-center justify-center text-[#143036] hover:bg-[#FAF6EE] disabled:opacity-40 cursor-pointer"
                     >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Plus className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -377,7 +382,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                     onChange={(e) =>
                       setPreferredPayment(e.target.value as DealSheetPaymentPreference)
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#D4C7AD] bg-white px-3 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                    className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-3 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                   >
                     {PAYMENT_PREFERENCES.map((pm) => (
                       <option key={pm} value={pm}>
@@ -401,7 +406,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                     value={buyerName}
                     onChange={(e) => setBuyerName(e.target.value)}
                     placeholder="Jordan Collector"
-                    className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -415,7 +420,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                     value={buyerFacebookName}
                     onChange={(e) => setBuyerFacebookName(e.target.value)}
                     placeholder="Jordan P. (Jeep Duckers AZ)"
-                    className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -431,7 +436,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                   value={buyerEmail}
                   onChange={(e) => setBuyerEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                 />
               </div>
 
@@ -447,7 +452,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                     value={buyerCity}
                     onChange={(e) => setBuyerCity(e.target.value)}
                     placeholder="Phoenix"
-                    className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-3 py-2 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-3 py-2 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-4">
@@ -459,7 +464,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                     required
                     value={buyerState}
                     onChange={(e) => setBuyerState(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-2.5 py-2 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                   >
                     <option value="">State…</option>
                     {US_STATES.map((st) => (
@@ -484,7 +489,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                       setBuyerZip(e.target.value.replace(/\D/g, '').slice(0, 5))
                     }
                     placeholder="85032"
-                    className="mt-1 w-full rounded-lg border border-[#D4C7AD] bg-white px-3 py-2 font-mono text-sm tabular-nums text-[#143036] focus:border-[#92400E] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-lg border border-[#D4C7AD] bg-white px-3 py-2 font-mono text-base tabular-nums text-[#143036] focus:border-[#92400E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -507,7 +512,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share your shipping ZIP quote request, ducks you are offering to trade, or condition question..."
-                  className="mt-1 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-sm text-[#143036] focus:border-[#92400E] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4C7AD] bg-white px-3.5 py-2.5 text-base text-[#143036] focus:border-[#92400E] focus:outline-none"
                 />
               </div>
 

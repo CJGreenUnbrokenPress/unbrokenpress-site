@@ -132,7 +132,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     ogImage: '/src/assets/images/pond_shelf_panorama_1796563269113.jpg',
   },
   'duck-pond': {
-    path: '/ducks/pond',
+    path: '/ducks/pond/',
     title: 'The Duck Pond Showcase — Share Your Happy Little Waddles & Duck Families!',
     description:
       'Come float on the pond! A wholesome community photo gallery for rubber duck collectors to share happy little waddles, favorite store rescues, cruise ducks, and cozy duck families.',

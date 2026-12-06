@@ -70,7 +70,7 @@ export const DuckCollectorHeader: React.FC<DuckCollectorHeaderProps> = ({
     },
     {
       id: 'pond',
-      href: '/ducks/pond',
+      href: '/ducks/pond/',
       emoji: '🌸',
       label: 'The Duck Pond Showcase',
       subtitle: 'Community waddles & photo gallery',

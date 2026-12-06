@@ -384,7 +384,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
   const hasStarterSamples = useMemo(() => ducks.some((d) => d.isStarterDemo), [ducks]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6EE] text-[#143036]">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#FAF6EE] text-[#143036]">
       {/* Unified Sunny 3-Pill Collector Header */}
       <DuckCollectorHeader
         activeDestination={activeTab === 'verified' ? 'shelf' : 'board'}
@@ -433,7 +433,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search Sandra's verified ducks..."
                     aria-label="Search Sandra's verified ducks"
-                    className="w-full rounded-xl border border-[#D8CCB3] bg-white py-2.5 pl-10 pr-4 text-sm text-[#143036] placeholder:text-[#7A8F93] focus:border-[#0E4B52] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-[#D8CCB3] bg-white py-2.5 pl-10 pr-4 text-base text-[#143036] placeholder:text-[#7A8F93] focus:border-[#0E4B52] focus:outline-none"
                   />
                 </div>
 
@@ -478,7 +478,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveCategory(cat)}
-                      className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         isActive
                           ? 'bg-[#0E4B52] text-white shadow-xs'
                           : 'border border-[#DDD1B8] bg-white text-[#2F4B50] hover:border-[#0E4B52]/50 hover:text-[#0E4B52]'
@@ -655,9 +655,9 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                                     onClick={() => handleSetCardQty(duck, selectedQty - 1)}
                                     disabled={selectedQty <= 1}
                                     aria-label={`Decrease quantity for ${duck.title}`}
-                                    className="inline-flex h-[44px] w-9 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-35 cursor-pointer"
+                                    className="inline-flex h-[44px] w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-35 cursor-pointer"
                                   >
-                                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <Minus className="h-4 w-4" aria-hidden="true" />
                                   </button>
                                   <span
                                     aria-label="Selected quantity"
@@ -670,9 +670,9 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                                     onClick={() => handleSetCardQty(duck, selectedQty + 1)}
                                     disabled={selectedQty >= duck.qtyAvailable}
                                     aria-label={`Increase quantity for ${duck.title}`}
-                                    className="inline-flex h-[44px] w-9 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-35 cursor-pointer"
+                                    className="inline-flex h-[44px] w-11 items-center justify-center text-[#143036] hover:bg-[#ECE3CE] disabled:opacity-35 cursor-pointer"
                                   >
-                                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <Plus className="h-4 w-4" aria-hidden="true" />
                                   </button>
                                 </div>
 
@@ -690,7 +690,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                                 <button
                                   type="button"
                                   onClick={() => handleAddToBasket(duck, true)}
-                                  className="font-semibold text-[#0E4B52] underline decoration-[#0E4B52]/40 underline-offset-4 hover:text-[#09363C] cursor-pointer"
+                                  className="inline-flex min-h-[44px] items-center font-semibold text-[#0E4B52] underline decoration-[#0E4B52]/40 underline-offset-4 hover:text-[#09363C] cursor-pointer"
                                 >
                                   Buy Duck Now →
                                 </button>
@@ -747,7 +747,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                 onChange={(e) => setCommunitySearch(e.target.value)}
                 placeholder="Search guest finds by duck, store, or city..."
                 aria-label="Search community guest finds"
-                className="w-full rounded-xl border border-[#DFC48F] bg-[#FAF6EE]/70 py-2.5 pl-10 pr-4 text-sm text-[#143036] placeholder:text-[#8A7556] focus:border-[#92400E] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-[#DFC48F] bg-[#FAF6EE]/70 py-2.5 pl-10 pr-4 text-base text-[#143036] placeholder:text-[#8A7556] focus:border-[#92400E] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -912,17 +912,17 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-xl border border-[#0A3A40] bg-[#0E4B52] px-4 py-3 text-xs font-semibold text-white shadow-xl"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-xl border border-[#0A3A40] bg-[#0E4B52] px-4 py-3 text-xs font-semibold text-white shadow-xl"
         >
           <Check className="h-4 w-4 shrink-0 text-[#FCD475]" aria-hidden="true" />
-          <span>{toastMessage}</span>
+          <span className="line-clamp-2">{toastMessage}</span>
           <button
             type="button"
             onClick={() => {
               setToastMessage('');
               setCheckoutOpen(true);
             }}
-            className="ml-1 rounded-md bg-[#F4A91E] px-2.5 py-1 text-xs font-bold text-[#143036] hover:bg-[#E59912] cursor-pointer whitespace-nowrap"
+            className="ml-1 inline-flex min-h-[36px] shrink-0 items-center rounded-md bg-[#F4A91E] px-2.5 py-1 text-xs font-bold text-[#143036] hover:bg-[#E59912] cursor-pointer whitespace-nowrap"
           >
             View Basket
           </button>

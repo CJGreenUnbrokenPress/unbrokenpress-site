@@ -53,19 +53,53 @@ export interface DuckPondPost {
 
 export type MyPondReactionsMap = Record<string, Partial<Record<PondReactionKey, boolean>>>;
 
+const DUCK_HOST_SESSION_STORAGE_KEY = 'sandra_duck_host_session_v1';
+
 /**
- * In-memory Host Caretaking session shared between /ducks and /ducks/pond during a single
- * browser session. Never persisted to localStorage or sessionStorage.
+ * Tab-scoped Host Caretaking session shared between /ducks and /ducks/pond/.
+ * Persisted ONLY in sessionStorage (never localStorage) so accidental phone
+ * pull-to-refresh does not lock Sandra out mid-session, while wiping cleanly
+ * as soon as she closes her browser tab.
  */
 interface HostSessionState {
   adminToken: string;
   previewUnlocked: boolean;
 }
 
-let hostSession: HostSessionState = {
-  adminToken: '',
-  previewUnlocked: false,
-};
+function loadHostSessionFromTabStorage(): HostSessionState {
+  if (typeof window === 'undefined') {
+    return { adminToken: '', previewUnlocked: false };
+  }
+  try {
+    const raw = window.sessionStorage.getItem(DUCK_HOST_SESSION_STORAGE_KEY);
+    if (!raw) return { adminToken: '', previewUnlocked: false };
+    const parsed = JSON.parse(raw) as Partial<HostSessionState> | null;
+    if (!parsed || typeof parsed !== 'object') {
+      return { adminToken: '', previewUnlocked: false };
+    }
+    return {
+      adminToken: typeof parsed.adminToken === 'string' ? parsed.adminToken : '',
+      previewUnlocked: Boolean(parsed.previewUnlocked),
+    };
+  } catch {
+    return { adminToken: '', previewUnlocked: false };
+  }
+}
+
+function saveHostSessionToTabStorage(state: HostSessionState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!state.adminToken && !state.previewUnlocked) {
+      window.sessionStorage.removeItem(DUCK_HOST_SESSION_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(DUCK_HOST_SESSION_STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch {
+    // Ignore restricted storage mode gracefully
+  }
+}
+
+let hostSession: HostSessionState = loadHostSessionFromTabStorage();
 
 const hostSessionListeners = new Set<() => void>();
 
@@ -79,11 +113,13 @@ export function isHostCaretakingUnlocked(): boolean {
 
 export function setInMemoryHostSession(next: Partial<HostSessionState>): void {
   hostSession = { ...hostSession, ...next };
+  saveHostSessionToTabStorage(hostSession);
   hostSessionListeners.forEach((fn) => fn());
 }
 
 export function clearInMemoryHostSession(): void {
   hostSession = { adminToken: '', previewUnlocked: false };
+  saveHostSessionToTabStorage(hostSession);
   hostSessionListeners.forEach((fn) => fn());
 }
 
