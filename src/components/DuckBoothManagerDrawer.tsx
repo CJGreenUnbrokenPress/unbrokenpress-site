@@ -1014,7 +1014,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
               id="booth-manager-title"
               className="truncate font-display text-xl font-bold tracking-tight text-white"
             >
-              Sandra&rsquo;s Booth Manager
+              🔒 Sandra&rsquo;s Post Manager
             </h2>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -1031,7 +1031,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Booth Manager"
+              aria-label="Close Post Manager"
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 text-white/90 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -1039,7 +1039,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
           </div>
         </div>
 
-        {/* Unlocked Sub-Tab Switcher: Shelf vs Guest Board vs Pond Caretaking */}
+        {/* Unlocked Sub-Tab Switcher: Trading Post vs Trading Board vs Duck Pond */}
         {isUnlocked && (
           <div className="grid grid-cols-3 border-b border-[#DFD5BE] bg-white text-[11px] font-bold sm:text-xs">
             <button
@@ -1051,7 +1051,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
               }`}
             >
-              Shelf ({ducks.length})
+              Trading Post ({ducks.length})
             </button>
             <button
               type="button"
@@ -1062,7 +1062,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   : 'border-transparent text-[#5A7175] hover:text-[#143036]'
               }`}
             >
-              Guest Board ({guestDucks.length})
+              Trading Board ({guestDucks.length})
             </button>
             <button
               type="button"
@@ -1090,7 +1090,9 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 <Smartphone className="h-4 w-4 shrink-0 text-[#D97706]" aria-hidden="true" />
-                <span className="truncate">📱 Tip: Add Duck House to Your Phone Home Screen</span>
+                <span className="truncate">
+                  📱 Tip: Add Sandra&rsquo;s Duck Pond to Your Phone Home Screen
+                </span>
               </span>
               <ChevronDown
                 className={`h-4 w-4 shrink-0 text-[#5A7175] transition-transform ${
@@ -1102,7 +1104,8 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             {homeTipOpen && (
               <div className="border-t border-[#EFE7D6] bg-[#FFFDF7] px-4 py-3 text-xs leading-relaxed text-[#355359] space-y-2">
                 <p>
-                  Save a 1-tap sunny duck shortcut icon right on your phone for quick daily booth updates:
+                  Save a 1-tap <strong>Sandra&rsquo;s Duck Pond</strong> sunny duck shortcut icon
+                  right on your phone for quick daily Trading Post updates:
                 </p>
                 <ul className="space-y-1.5 pl-1">
                   <li>
@@ -1117,7 +1120,8 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   </li>
                 </ul>
                 <p className="text-[11px] text-[#5A7175]">
-                  Opened from Facebook? Tap <strong>•••</strong> → <strong>Open in Safari / Chrome</strong> first so the Home Screen button appears.
+                  Opened from Facebook? Tap <strong>•••</strong> →{' '}
+                  <strong>Open in Safari / Chrome</strong> first so the Home Screen button appears.
                 </p>
               </div>
             )}
@@ -1131,10 +1135,11 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                 </span>
                 <div>
                   <h3 className="font-display text-lg font-bold text-[#143036]">
-                    Sandra&rsquo;s Live Booth Passcode
+                    Sandra&rsquo;s Live Post Passcode
                   </h3>
                   <p className="text-xs text-[#4C6469]">
-                    Unlock live shelf inventory, guest board moderation, and Duck Pond caretaking.
+                    Unlock live Trading Post inventory, Neighborly Trading Board moderation, and
+                    Duck Pond caretaking.
                   </p>
                 </div>
               </div>
@@ -1181,7 +1186,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                   ) : (
                     <>
                       <Unlock className="h-4 w-4" aria-hidden="true" />
-                      <span>Unlock Live Booth</span>
+                      <span>Unlock Live Post Manager</span>
                     </>
                   )}
                 </button>
@@ -1296,10 +1301,11 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
             <div className="space-y-4">
               <div>
                 <h3 className="font-display text-lg font-bold text-[#143036]">
-                  Community Bulletin Board Moderation
+                  Neighborly Trading Board Moderation
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[#4C6469]">
-                  1-tap approve, hide, mark claimed, or remove guest posts from Neighborly Duck Finds. Guest emails stay private on the server.
+                  1-tap approve, hide, mark claimed, or remove guest posts from the Neighborly
+                  Trading Board. Guest emails stay private on the server.
                 </p>
               </div>
 
@@ -1582,7 +1588,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
                         className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>{saving ? 'Posting Live…' : 'Post Duck to Verified Shelf'}</span>
+                        <span>{saving ? 'Posting Live…' : 'Post Duck to Trading Post'}</span>
                       </button>
                     )}
                   </div>
@@ -1593,7 +1599,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
               <div className="space-y-3">
                 <div>
                   <h3 className="font-display text-base font-bold text-[#143036]">
-                    Sandra&rsquo;s Live Shelf ({ducks.length})
+                    Sandra&rsquo;s Live Trading Post ({ducks.length})
                   </h3>
                   <p className="text-xs text-[#5A7175]">
                     1-tap live stock updates, quick 1-screen edit, mark sold out, or delete.
@@ -1602,7 +1608,7 @@ export const DuckBoothManagerDrawer: React.FC<DuckBoothManagerDrawerProps> = ({
 
                 {ducks.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[#D4C7AD] bg-white p-6 text-center text-xs text-[#5A7175]">
-                    Your live Google Sheet shelf is fresh and empty! Post a duck above or tap{' '}
+                    Your live Trading Post is fresh and empty! Post a duck above or tap{' '}
                     <strong>Fill $1.00 Test Duck</strong> to run a quick live order test.
                   </div>
                 ) : (

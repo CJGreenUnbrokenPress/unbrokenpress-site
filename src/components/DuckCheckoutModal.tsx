@@ -570,8 +570,8 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
           <div className="min-w-0">
             <p className="text-xs font-medium text-[#FCD475]">
               {activeConfirmation
-                ? 'Paid Order Confirmed & Live Inventory Updated'
-                : `Sandra's Verified Duck Shelf · ${DUCK_ORIGIN_DISPLAY}`}
+                ? "Sandra's Duck Pond & Trading Post · Paid Order Confirmed"
+                : `Sandra's Trading Post · ${DUCK_ORIGIN_DISPLAY}`}
             </p>
             <h2
               id="duck-checkout-title"
@@ -646,10 +646,11 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                       Payment Verified — Your Ducks Are Claimed!
                     </h3>
                     <p className="text-xs leading-relaxed text-emerald-900">
-                      Thank you! Order{' '}
+                      Thank you for shopping at{' '}
+                      <strong>Sandra&rsquo;s Duck Pond &amp; Trading Post</strong>! Order{' '}
                       <span className="font-mono font-bold">#{activeConfirmation.orderId}</span> is
-                      confirmed, live shelf inventory has been updated, and Sandra has been notified
-                      to pack your box from Phoenix, AZ.
+                      confirmed, live Trading Post inventory has been updated, and Sandra has been
+                      notified to pack your box from Phoenix, AZ.
                     </p>
                   </div>
                 </div>
@@ -659,6 +660,9 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
               <div className="rounded-xl border border-[#DFD5BE] bg-white p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDE4D0] pb-3">
                   <div>
+                    <p className="font-display text-sm font-bold text-[#143036]">
+                      Sandra&rsquo;s Duck Pond &amp; Trading Post
+                    </p>
                     <p className="font-mono text-xs font-bold text-[#0E4B52]">
                       Order #{activeConfirmation.orderId}
                     </p>
@@ -773,7 +777,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 onClick={handleCloseModal}
                 className="inline-flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#F4A91E] px-5 py-2.5 text-sm font-bold text-[#143036] hover:bg-[#E59912] cursor-pointer"
               >
-                Back to Sandra&rsquo;s Duck Trading House
+                Back to Sandra&rsquo;s Duck Pond &amp; Trading Post
               </button>
             </div>
           ) : resolvedBasketLines.length === 0 ? (
@@ -792,7 +796,7 @@ export const DuckCheckoutModal: React.FC<DuckCheckoutModalProps> = ({
                 onClick={handleCloseModal}
                 className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0E4B52] px-5 py-2 text-sm font-semibold text-white hover:bg-[#09363C] cursor-pointer"
               >
-                Browse Sandra&rsquo;s Verified Shelf
+                Browse Sandra&rsquo;s Trading Post
               </button>
             </div>
           ) : step === 1 ? (

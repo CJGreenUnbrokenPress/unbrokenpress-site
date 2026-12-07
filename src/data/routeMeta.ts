@@ -124,20 +124,20 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   ducks: {
     path: '/ducks',
-    title: "Sandra's Duck Trading House — Cute Collector Duck Finds & Fair Tracked Shipping",
+    title: "Sandra's Duck Pond & Trading Post",
     description:
-      "Browse Sandra's verified collector rubber ducks with penny-accurate multi-carrier tracked shipping from Phoenix, AZ (85032), explore neighborly finds, and visit The Duck Pond Showcase!",
+      'Browse cute local rubber duck rescues with penny-accurate tracked shipping, post neighborly duck finds, and share your happy little waddles on the Pond!',
     indexable: false,
-    ogSiteName: "Sandra's Duck Trading House",
+    ogSiteName: "Sandra's Duck Pond & Trading Post",
     ogImage: '/src/assets/images/pond_shelf_panorama_1796563269113.jpg',
   },
   'duck-pond': {
     path: '/ducks/pond/',
-    title: 'The Duck Pond Showcase — Share Your Happy Little Waddles & Duck Families!',
+    title: "The Duck Pond Showcase · Sandra's Duck Pond & Trading Post",
     description:
-      'Come float on the pond! A wholesome community photo gallery for rubber duck collectors to share happy little waddles, favorite store rescues, cruise ducks, and cozy duck families.',
+      'Come float on the Pond — share photos of your favorite rubber ducks, cozy shelves, and happy little paddlings!',
     indexable: false,
-    ogSiteName: 'The Duck Pond Showcase',
+    ogSiteName: "Sandra's Duck Pond & Trading Post",
     ogImage: '/src/assets/images/pond_shelf_panorama_1796563269113.jpg',
   },
 };

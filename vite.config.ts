@@ -139,10 +139,15 @@ export default defineConfig(() => {
                   'class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-500/20 selection:text-slate-900"'
                 );
               } else if (slug === 'ducks' || slug === 'ducks/pond') {
-                routeHtml = routeHtml.replace(
-                  'class="bg-[#0C0D10] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-100"',
-                  'data-standalone-store="ducks" class="bg-[#FAF6EE] text-[#143036] antialiased selection:bg-amber-300/40 selection:text-[#143036]"'
-                );
+                routeHtml = routeHtml
+                  .replace(
+                    /<\/head>/i,
+                    `    <meta name="apple-mobile-web-app-title" content="Sandra's Duck Pond" />\n  </head>`
+                  )
+                  .replace(
+                    'class="bg-[#0C0D10] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-100"',
+                    'data-standalone-store="ducks" class="bg-[#FAF6EE] text-[#143036] antialiased selection:bg-amber-300/40 selection:text-[#143036]"'
+                  );
               }
               fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
             }

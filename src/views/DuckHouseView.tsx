@@ -502,8 +502,8 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Sandra's verified ducks..."
-                    aria-label="Search Sandra's verified ducks"
+                    placeholder="Search Sandra's Trading Post ducks..."
+                    aria-label="Search Sandra's Trading Post ducks"
                     className="min-h-[44px] w-full rounded-xl border border-[#D8CCB3] bg-white py-2.5 pl-10 pr-4 text-base text-[#143036] placeholder:text-[#7A8F93] focus:border-[#0E4B52] focus:outline-none"
                   />
                 </div>
@@ -569,42 +569,42 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
               <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#DFD5BE] bg-white px-6 py-16 text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-[#0E4B52]" aria-hidden="true" />
                 <p className="font-display text-lg font-bold text-[#143036]">
-                  Loading Sandra&rsquo;s Verified Duck Shelf…
+                  Loading Sandra&rsquo;s Trading Post…
                 </p>
                 <p className="text-xs text-[#5A7175]">
-                  Checking live stock straight from Sandra&rsquo;s Duck Trading House.
+                  Checking live stock straight from Sandra&rsquo;s Duck Pond &amp; Trading Post.
                 </p>
               </div>
             ) : ducks.length === 0 ? (
               /* Warm, Cheerful Empty-Shelf Card (Zero Fake Demo Ducks in Live Mode) */
-              <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#E8CE90] bg-gradient-to-b from-[#FFFDF7] to-white px-6 py-12 text-center shadow-sm sm:px-10">
+              <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#E8CE90] bg-gradient-to-b from-[#FFFDF7] via-white to-[#F4FAF7] px-6 py-12 text-center shadow-sm sm:px-10">
                 <div
                   aria-hidden="true"
                   className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FEF3C7] text-3xl shadow-xs"
                 >
                   🦆
                 </div>
-                <h2 className="mt-4 font-display text-2xl font-bold text-[#143036]">
-                  Sandra is Freshly Stocking the Duck Shelf!
+                <h2 className="mt-4 font-display text-2xl font-bold text-[#143036] sm:text-3xl">
+                  Sandra is Freshly Stocking the Trading Post! 🦆✨
                 </h2>
-                <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-[#4C6469]">
-                  Check back soon, browse Neighborly Finds &amp; The Duck Pond Showcase, or unlock
-                  Sandra&rsquo;s Booth Manager to post ducks.
+                <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#4C6469] sm:text-base">
+                  Check back soon, float over to The Duck Pond Showcase, or unlock Sandra&rsquo;s
+                  Post Manager to add ducks.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectDestination('board')}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#92400E] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#78350F] cursor-pointer"
-                  >
-                    <span>Browse Neighborly Finds</span>
-                  </button>
                   <button
                     type="button"
                     onClick={() => handleSelectDestination('pond')}
                     className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#0D5F59] cursor-pointer"
                   >
-                    <span>Visit The Duck Pond Showcase</span>
+                    <span>Float Over to The Duck Pond</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectDestination('board')}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#92400E] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#78350F] cursor-pointer"
+                  >
+                    <span>Browse Neighborly Trading Board</span>
                   </button>
                   <button
                     type="button"
@@ -612,17 +612,18 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                     className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#D4C7AD] bg-[#FFF8E6] px-5 py-2.5 text-sm font-bold text-[#143036] transition-colors hover:border-[#0E4B52] cursor-pointer"
                   >
                     <Lock className="h-4 w-4 text-[#0E4B52]" aria-hidden="true" />
-                    <span>Unlock Sandra&rsquo;s Booth Manager</span>
+                    <span>Unlock Sandra&rsquo;s Post Manager</span>
                   </button>
                 </div>
               </div>
             ) : filteredDucks.length === 0 ? (
               <div className="rounded-2xl border border-[#DFD5BE] bg-white px-6 py-14 text-center">
                 <h2 className="font-display text-xl font-bold text-[#143036]">
-                  No Verified Ducks Match Those Filters
+                  No Trading Post Ducks Match Those Filters
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-sm text-[#4C6469]">
-                  Clear your search or switch back to All Ducks to browse Sandra&rsquo;s full shelf.
+                  Clear your search or switch back to All Ducks to browse Sandra&rsquo;s full
+                  Trading Post.
                 </p>
                 <button
                   type="button"
@@ -633,7 +634,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
                   }}
                   className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0E4B52] px-5 py-2 text-sm font-semibold text-white hover:bg-[#09363C] cursor-pointer"
                 >
-                  Show All Verified Ducks
+                  Show All Trading Post Ducks
                 </button>
               </div>
             ) : (
@@ -820,7 +821,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
           {/* Mandatory High-Contrast Community Bulletin Board Caveat Banner */}
           <div
             role="note"
-            aria-label="Community Bulletin Board Caveat"
+            aria-label="Neighborly Trading Board Caveat"
             className="rounded-2xl border-2 border-[#D97706] bg-[#FFF4D6] p-5 text-[#451A03] shadow-xs"
           >
             <div className="flex items-start gap-3.5">
@@ -830,14 +831,14 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
               />
               <p className="text-sm leading-relaxed">
                 <strong className="font-bold text-[#3D1602]">
-                  Community Bulletin Board Caveat:
+                  Neighborly Trading Board Caveat:
                 </strong>{' '}
                 Guest listings below are posted independently by fellow collectors—NOT inspected,
-                held, or verified by Sandra or Unbroken Press LLC. Sandra cannot guarantee item
-                condition, pricing, or fulfillment and is not responsible for independent
-                member-to-member transactions. Please communicate clearly and use buyer-protected
-                payment options (such as PayPal Goods &amp; Services) when purchasing from fellow
-                collectors.
+                held, or verified by Sandra&rsquo;s Duck Pond &amp; Trading Post or Unbroken Press
+                LLC. Sandra cannot guarantee item condition, pricing, or fulfillment and is not
+                responsible for independent member-to-member transactions. Please communicate
+                clearly and use buyer-protected payment options (such as PayPal Goods &amp;
+                Services) when purchasing from fellow collectors.
               </p>
             </div>
           </div>
@@ -874,7 +875,7 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
             <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#E5C98B] bg-white px-6 py-14 text-center">
               <Loader2 className="h-7 w-7 animate-spin text-[#92400E]" aria-hidden="true" />
               <p className="text-sm font-semibold text-[#143036]">
-                Loading Neighborly Duck Finds…
+                Loading Neighborly Trading Board…
               </p>
             </div>
           ) : visibleGuestDucks.length === 0 ? (
@@ -1078,8 +1079,8 @@ export const DuckHouseView: React.FC<DuckHouseViewProps> = ({ onNavigate }) => {
               Confirming your duck order...
             </h2>
             <p className="text-xs leading-relaxed text-[#4C6469]">
-              Verifying your Stripe payment, updating live shelf inventory, and preparing your
-              receipt.
+              Verifying your Stripe payment, updating Sandra&rsquo;s Trading Post inventory, and
+              preparing your receipt.
             </p>
           </div>
         </div>

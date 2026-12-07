@@ -345,19 +345,19 @@ export const DuckPondView: React.FC<DuckPondViewProps> = ({ onNavigate }) => {
       />
 
       {/* Wholesome Pond Showcase Hero Banner */}
-      <section className="border-b border-[#E3D8BE] bg-gradient-to-b from-[#FFFDF7] via-[#FAF6EE] to-[#F4EFE4]/80">
+      <section className="border-b border-[#DCE4D9] bg-gradient-to-b from-[#FFFDF7] via-[#FAF6EE] to-[#EEF6F2]/80">
         <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs font-bold tracking-wide text-[#0F766E]">
                 A Paddling on Water · A Waddle on Land · 100% Family-Friendly
               </p>
-              <h2 className="mt-1.5 font-display text-[clamp(2rem,4vw,3.1rem)] font-bold leading-[1.06] tracking-[-0.02em] text-[#143036] text-balance">
+              <h2 className="mt-1.5 font-display text-[clamp(2rem,4vw,3.1rem)] font-bold leading-[1.06] tracking-[-0.015em] text-[#143036] text-balance">
                 The Duck Pond Showcase
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#3D595F] sm:text-base">
-                Come Float on the Pond — Share Your Happy Little Waddles, Favorite Store Rescues
-                &amp; Cozy Duck Families!
+                Come float on the Pond — share photos of your favorite rubber ducks, cozy shelves,
+                and happy little paddlings!
               </p>
             </div>
 

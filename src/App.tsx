@@ -352,7 +352,7 @@ function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
       : entry.path;
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
-  document.title = isDuckView ? "Sandra's Duck Trading House" : entry.title;
+  document.title = isDuckView ? "Sandra's Duck Pond & Trading Post" : entry.title;
 
   const setMetaContent = (selector: string, content: string) => {
     const el = document.querySelector<HTMLMetaElement>(selector);
@@ -382,11 +382,11 @@ function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
 
   if (isDuckView) {
     if (existingAppleTitle) {
-      existingAppleTitle.setAttribute('content', "Sandra's Ducks");
+      existingAppleTitle.setAttribute('content', "Sandra's Duck Pond");
     } else {
       const meta = document.createElement('meta');
       meta.name = 'apple-mobile-web-app-title';
-      meta.content = "Sandra's Ducks";
+      meta.content = "Sandra's Duck Pond";
       meta.dataset.duckShortcut = 'true';
       document.head.appendChild(meta);
     }

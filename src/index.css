@@ -1837,4 +1837,12 @@ body:has(.up-midway-modal.open) [data-christmas-hud="true"] {
   }
 }
 
-
+/* Warm lakeside-signboard Fraunces optical softness strictly on /ducks and /ducks/pond/ */
+body[data-standalone-store="ducks"] h1,
+body[data-standalone-store="ducks"] h2,
+body[data-standalone-store="ducks"] h3,
+body[data-standalone-store="ducks"] .font-display {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 100, "opsz" 48;
+  text-wrap: balance;
+}

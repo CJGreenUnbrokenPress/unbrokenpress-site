@@ -171,7 +171,9 @@ export const DuckPondUploadModal: React.FC<DuckPondUploadModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-[#0D5952] bg-gradient-to-r from-[#0F766E] to-[#0E4B52] px-5 py-4 text-white">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#FDE68A]">The Duck Pond Showcase</p>
+            <p className="text-xs font-semibold text-[#FDE68A]">
+              Sandra&rsquo;s Duck Pond &amp; Trading Post · The Duck Pond Showcase
+            </p>
             <h2 id="pond-upload-title" className="truncate font-display text-xl font-bold text-white">
               Share Your Duck Family
             </h2>

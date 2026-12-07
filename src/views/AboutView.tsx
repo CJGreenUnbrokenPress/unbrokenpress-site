@@ -161,7 +161,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                       className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-300/60 hover:bg-amber-500/20 hover:text-amber-100"
                     >
                       <span aria-hidden="true">🦆</span>
-                      <span>Visit Sandra&rsquo;s Duck Trading House &amp; Pond Showcase →</span>
+                      <span>Visit Sandra&rsquo;s Duck Pond &amp; Trading Post →</span>
                     </a>
                   </div>
                 </div>

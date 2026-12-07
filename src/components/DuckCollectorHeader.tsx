@@ -44,8 +44,8 @@ export const DuckCollectorHeader: React.FC<DuckCollectorHeaderProps> = ({
       id: 'shelf',
       href: '/ducks',
       emoji: '🛍️',
-      label: "Sandra's Duck Shelf",
-      subtitle: 'Verified ducks · Multi-carrier quotes',
+      label: "Sandra's Trading Post",
+      subtitle: 'Verified ducks · Ships from Phoenix, AZ 85032',
       count: shelfCount,
       activeClass:
         'border-[#0E4B52] bg-[#0E4B52] text-white shadow-[0_6px_18px_rgba(14,75,82,0.18)]',
@@ -58,8 +58,8 @@ export const DuckCollectorHeader: React.FC<DuckCollectorHeaderProps> = ({
       id: 'board',
       href: '/ducks?tab=board',
       emoji: '📌',
-      label: 'Neighborly Duck Finds',
-      subtitle: 'Unverified guest board · Deal Sheet',
+      label: 'Neighborly Trading Board',
+      subtitle: 'Unverified collector finds · Deal Sheet',
       count: boardCount,
       activeClass:
         'border-[#B45309] bg-[#B45309] text-white shadow-[0_6px_18px_rgba(180,83,9,0.2)]',
@@ -73,41 +73,45 @@ export const DuckCollectorHeader: React.FC<DuckCollectorHeaderProps> = ({
       href: '/ducks/pond/',
       emoji: '🌸',
       label: 'The Duck Pond Showcase',
-      subtitle: 'Community waddles & photo gallery',
+      subtitle: 'Share duck families & happy little waddles',
       count: pondCount,
       activeClass:
         'border-[#0F766E] bg-gradient-to-r from-[#0F766E] to-[#115E59] text-white shadow-[0_6px_18px_rgba(15,118,110,0.22)]',
       idleClass:
-        'border-[#BFE1DC] bg-[#F2FBF9] text-[#11423F] hover:border-[#0F766E]/70 hover:bg-[#E4F6F3]',
+        'border-[#C4DDD3] bg-[#F2F9F6] text-[#14403A] hover:border-[#0F766E]/70 hover:bg-[#E4F4EE]',
       countActiveClass: 'bg-white/15 text-[#FDE68A]',
       countIdleClass: 'bg-[#0F766E]/12 text-[#0F766E]',
     },
   ];
 
   return (
-    <header className="relative overflow-hidden border-b border-[#DFD5BE] bg-gradient-to-b from-[#0E4B52] via-[#125B63] to-[#156870] text-white">
-      {/* Warm sunlit radial glow accent */}
+    <header className="relative overflow-hidden border-b border-[#DFD5BE] bg-gradient-to-b from-[#0E4B52] via-[#125A61] to-[#186B6E] text-white">
+      {/* Warm sunlit marigold & reed-sage lakeside glow accents */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 right-10 h-56 w-56 rounded-full bg-[#FCD475]/20 blur-3xl"
+        className="pointer-events-none absolute -top-20 right-10 h-56 w-56 rounded-full bg-[#FCD475]/22 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 left-8 h-48 w-48 rounded-full bg-[#5EEAD4]/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-16 left-8 h-48 w-48 rounded-full bg-[#9FD5BE]/20 blur-3xl"
       />
 
       <div className="relative mx-auto max-w-[1280px] px-4 pt-5 pb-4 sm:px-6 lg:px-8">
-        {/* Top Row: Brand Title + Primary Basket & Booth Manager Actions */}
+        {/* Top Row: Lakeside Signboard Title + Basket & Post Manager Actions */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#FDE68A]">
               <span>{DUCK_ORIGIN_DISPLAY}</span>
               <span aria-hidden="true">·</span>
-              <span>Kind Collector Community</span>
+              <span className="text-[#D5EFE5]">Kind Collector Community</span>
             </div>
-            <h1 className="mt-1 font-display text-[clamp(1.65rem,3.1vw,2.45rem)] font-bold leading-[1.1] tracking-[-0.02em] text-white text-balance">
-              Sandra&rsquo;s Duck Trading House &amp; Pond
+            <h1 className="mt-1 font-display text-[clamp(1.7rem,3.2vw,2.55rem)] font-bold leading-[1.08] tracking-[-0.015em] text-white text-balance">
+              Sandra&rsquo;s Duck Pond &amp; Trading Post
             </h1>
+            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#E7F4EF] sm:text-sm">
+              Welcome to the Pond — Cute Local Duck Rescues, Neighborly Finds &amp; Happy Little
+              Waddles!
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -135,15 +139,15 @@ export const DuckCollectorHeader: React.FC<DuckCollectorHeaderProps> = ({
                 <Lock className="h-3.5 w-3.5 text-[#FCD475] shrink-0" aria-hidden="true" />
               )}
               <span>
-                {isHostUnlocked ? 'Host Caretaking Active' : "Sandra's Booth Manager"}
+                {isHostUnlocked ? 'Host Caretaking Active' : "Sandra's Post Manager"}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Unified 3-Pill Destination Switcher */}
+        {/* Unified 3-Destination Collector Switcher */}
         <nav
-          aria-label="Duck Trading House and Pond navigation"
+          aria-label="Sandra's Duck Pond and Trading Post navigation"
           className="mt-4 rounded-2xl border border-white/20 bg-[#FAF6EE]/95 p-2 shadow-sm"
         >
           <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
@@ -167,7 +171,9 @@ export const DuckCollectorHeader: React.FC<DuckCollectorHeaderProps> = ({
                       {dest.emoji}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold leading-snug">{dest.label}</p>
+                      <p className="truncate font-display text-sm font-bold leading-snug">
+                        {dest.label}
+                      </p>
                       <p
                         className={`truncate text-[11px] leading-tight ${
                           isActive ? 'text-white/85' : 'text-[#5A7175]'

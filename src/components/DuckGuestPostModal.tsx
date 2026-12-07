@@ -158,7 +158,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
       return false;
     }
     if (!form.agreedToCaveat) {
-      setError('Please check the Community Bulletin Board caveat box to post your duck.');
+      setError('Please check the Neighborly Trading Board caveat box to post your duck.');
       return false;
     }
     return true;
@@ -219,7 +219,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
         <div className="flex items-center justify-between gap-4 border-b border-[#8C4A08] bg-[#92400E] px-5 py-4 text-white">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#FDE68A]">
-              Community Duck Bulletin Board · Unverified Guest Post
+              Neighborly Trading Board · Unverified Guest Post
             </p>
             <h2
               id="guest-post-modal-title"
@@ -276,8 +276,9 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                 </h3>
                 <p className="mx-auto max-w-md text-sm leading-relaxed text-[#4C6469]">
                   <strong>{submittedResult.listing.title}</strong> ({submittedResult.listing.city},{' '}
-                  {submittedResult.listing.state}) is now listed under{' '}
-                  <strong>Community Duck Bulletin Board</strong>. Your private email is never shown on the website—structured buyer Deal Sheets will be relayed privately to you.
+                  {submittedResult.listing.state}) is now listed on the{' '}
+                  <strong>Neighborly Trading Board</strong>. Your private email is never shown on the
+                  website—structured buyer Deal Sheets will be relayed privately to you.
                 </p>
               </div>
               <button
@@ -285,7 +286,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                 onClick={handleClose}
                 className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#92400E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#78350F] cursor-pointer"
               >
-                View on Community Bulletin Board
+                View on Neighborly Trading Board
               </button>
             </div>
           ) : (
@@ -583,7 +584,10 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                         <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         Required Agreement:
                       </strong>{' '}
-                      I understand this is an unverified Community Bulletin Board post. I am solely responsible for item accuracy, communication, and fulfillment, and neither Sandra nor Unbroken Press LLC guarantees or mediates independent member-to-member transactions.
+                      I understand this is an unverified Neighborly Trading Board post. I am solely
+                      responsible for item accuracy, communication, and fulfillment, and neither
+                      Sandra&rsquo;s Duck Pond &amp; Trading Post nor Unbroken Press LLC guarantees
+                      or mediates independent member-to-member transactions.
                     </span>
                   </label>
                 </>
@@ -639,7 +643,7 @@ export const DuckGuestPostModal: React.FC<DuckGuestPostModalProps> = ({
                     className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#F4A91E] px-5 py-2 text-sm font-bold text-[#143036] hover:bg-[#E59912] disabled:opacity-60 cursor-pointer"
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
-                    <span>{submitting ? 'Posting…' : 'Post to Community Bulletin Board'}</span>
+                    <span>{submitting ? 'Posting…' : 'Post to Neighborly Trading Board'}</span>
                   </button>
                 )}
               </div>

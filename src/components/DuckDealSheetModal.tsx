@@ -77,7 +77,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
   const handleSelectRole = (nextRole: DealSheetSenderRole) => {
     setSenderRole(nextRole);
     if (nextRole === 'sandra-host' && !buyerName.trim()) {
-      setBuyerName('Sandra (Host — Sandra’s Duck Trading House)');
+      setBuyerName('Sandra (Host — Sandra’s Duck Pond & Trading Post)');
       if (!buyerCity.trim()) setBuyerCity('Phoenix');
       if (!buyerState) setBuyerState('AZ');
       if (!buyerZip.trim()) setBuyerZip('85032');
@@ -169,7 +169,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
         <div className="flex items-center justify-between gap-4 border-b border-[#8C4A08] bg-[#92400E] px-5 py-4 text-white">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#FDE68A]">
-              Structured Community Deal Sheet · Private Email Relay
+              Neighborly Trading Board · Structured Deal Sheet · Private Email Relay
             </p>
             <h2
               id="deal-sheet-title"
@@ -244,7 +244,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                 <p>
                   <strong>From:</strong>{' '}
                   {receipt.payload.senderRole === 'sandra-host'
-                    ? "⭐ Sandra (Host of Sandra's Duck Trading House)"
+                    ? "⭐ Sandra (Host — Sandra's Duck Pond & Trading Post)"
                     : `${receipt.payload.buyerName} (${receipt.payload.buyerFacebookName})`}
                 </p>
                 <p>
@@ -268,7 +268,7 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                 onClick={onClose}
                 className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#92400E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#78350F] cursor-pointer"
               >
-                Back to Community Bulletin Board
+                Back to Neighborly Trading Board
               </button>
             </div>
           ) : (
@@ -305,7 +305,9 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                       }`}
                       aria-hidden="true"
                     />
-                    <span>Inquiry from Sandra (Host of Sandra&rsquo;s Duck Trading House)</span>
+                    <span>
+                      Inquiry from Sandra (Host — Sandra&rsquo;s Duck Pond &amp; Trading Post)
+                    </span>
                   </button>
                 </div>
               </div>
@@ -527,7 +529,10 @@ export const DuckDealSheetModal: React.FC<DuckDealSheetModalProps> = ({
                     <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Independent Peer-to-Peer Caveat:
                   </strong>{' '}
-                  I understand this is an independent Community Bulletin Board inquiry not inspected, held, or guaranteed by Sandra or Unbroken Press LLC, and I agree to use buyer-protected payment options when purchasing from fellow collectors.
+                  I understand this is an independent Neighborly Trading Board inquiry not
+                  inspected, held, or guaranteed by Sandra&rsquo;s Duck Pond &amp; Trading Post or
+                  Unbroken Press LLC, and I agree to use buyer-protected payment options when
+                  purchasing from fellow collectors.
                 </span>
               </label>
 
