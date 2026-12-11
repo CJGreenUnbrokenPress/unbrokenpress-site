@@ -211,7 +211,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
               variant="dark"
               className="mt-5 border-t border-white/10 pt-4"
             >
-              <dl className="grid grid-cols-1 gap-3 rounded-md border border-white/10 bg-[#0D0F15] p-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-3.5 rounded-md border border-white/10 bg-[#0D0F15] p-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <dt className="text-zinc-500">Legal Entity</dt>
                   <dd className="mt-0.5 font-medium text-zinc-200">{STUDIO_INFO.companyName}</dd>
@@ -219,6 +219,18 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                 <div>
                   <dt className="text-zinc-500">Headquarters</dt>
                   <dd className="mt-0.5 font-medium text-zinc-200">{STUDIO_INFO.location}</dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Dun &amp; Bradstreet D-U-N-S® Number</dt>
+                  <dd className="mt-0.5 font-mono text-amber-300">15-254-5514 <span className="text-zinc-400">(152545514)</span></dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Arizona Corporation Commission (ACC) Entity ID</dt>
+                  <dd className="mt-0.5 font-mono text-amber-300">25141590</dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Primary NAICS Code</dt>
+                  <dd className="mt-0.5 font-mono text-zinc-200">513130 <span className="font-sans text-zinc-400">(Book Publishers)</span></dd>
                 </div>
                 <div>
                   <dt className="text-zinc-500">Bowker ISBN Prefix</dt>
@@ -229,10 +241,6 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   <dd className="mt-0.5 font-medium text-zinc-200">Ingram Content Group / IngramSpark</dd>
                 </div>
                 <div>
-                  <dt className="text-zinc-500">School Procurement</dt>
-                  <dd className="mt-0.5 font-medium text-zinc-200">Direct POs · W-9 · AZ ESA / ClassWallet</dd>
-                </div>
-                <div>
                   <dt className="text-zinc-500">Press &amp; Rights Desk</dt>
                   <dd className="mt-0.5">
                     <a
@@ -241,6 +249,18 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                     >
                       {STUDIO_INFO.email}
                     </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Tax / Vendor Documentation</dt>
+                  <dd className="mt-0.5 font-medium leading-relaxed text-zinc-200">
+                    Signed IRS Form W-9 furnished upon School District PO or Corporate Vendor onboarding
+                  </dd>
+                </div>
+                <div className="sm:col-span-2 lg:col-span-3 border-t border-white/10 pt-3">
+                  <dt className="text-zinc-500">School &amp; Institutional Procurement</dt>
+                  <dd className="mt-0.5 font-medium leading-relaxed text-zinc-200">
+                    School District PO &amp; W-9 Ready • Arizona ESA / ClassWallet Educational Materials Vendor (Itemized Invoice &amp; DirectPay Ready)
                   </dd>
                 </div>
               </dl>

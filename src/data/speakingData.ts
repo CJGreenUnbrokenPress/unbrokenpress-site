@@ -8,7 +8,7 @@ export const SPEAKER_ONE_SHEET_PREVIEW_IMG_URL =
 export const PROCUREMENT_TRUST_ITEMS: string[] = [
   'Active Public-School Educators & Published Authors',
   'Solo Keynote or Dynamic Husband-and-Wife Duo Format',
-  'Approved Arizona Dept. of Education Vendor · W-9 & District PO Ready',
+  'School District PO & W-9 Ready • Arizona ESA / ClassWallet Educational Materials Vendor (Itemized Invoice & DirectPay Ready)',
   'Custom All-Staff Book Bundles Available',
 ];
 

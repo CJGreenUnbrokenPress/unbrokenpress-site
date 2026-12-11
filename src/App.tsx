@@ -118,14 +118,14 @@ function resolveRouteString(
     };
   }
 
-  // Alias /spill, /three-doors, or /#spill -> Free Vault & Friends
+  // Alias /spill, /vault, /#spill, or /#vault -> Free Vault & Friends
   if (normalizedRoute === 'spill' || normalizedRoute === 'vault') {
     return {
       view: 'vault',
       code,
       sectionId: '',
       partnerSlug: '',
-      canonicalPath: '/vault',
+      canonicalPath: normalizedRoute === 'spill' ? '/spill' : '/vault',
       fromLegacyHash,
     };
   }

@@ -106,7 +106,7 @@ export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
     category: 'flip-books',
     gradeBand: 'Grade 8 · 8.5" × 11" AzSCI Capstone',
     asin: 'B0HSL3JLVB',
-    isbn: '979-8-953160-37-7',
+    isbn: '979-8-953160-86-5',
     amazonUrl: 'https://www.amazon.com/dp/B0HSL3JLVB',
   },
   {
@@ -151,9 +151,10 @@ export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
     gradeBand: 'Grades 7–12 · Live Paperback & Hardcover',
     isbn: '979-8-953160-44-5',
     hardcoverIsbn: '979-8-953160-45-2',
+    asin: 'B0HSKPXZR6',
     copyTitleEnabled: true,
-    statusNote: 'Paste Paperback ISBN in Amazon Business for print edition',
-    amazonUrl: 'https://www.amazon.com/dp/B0HSKKKY4R',
+    statusNote: 'Paste Paperback ISBN (979-8-953160-44-5) or ASIN B0HSKPXZR6 in Amazon Business',
+    amazonUrl: 'https://www.amazon.com/dp/B0HSKPXZR6',
   },
   {
     id: 'dc-clanker-coloring',

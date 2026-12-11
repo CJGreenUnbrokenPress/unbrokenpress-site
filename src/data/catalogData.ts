@@ -25,6 +25,13 @@ export interface IsbnEntry {
   value: string;
 }
 
+export interface FormatLink {
+  label: string;
+  url: string;
+  asin?: string;
+  isbn?: string;
+}
+
 export interface OmnibusSampleTab {
   id: string;
   tabLabel: string;
@@ -61,6 +68,8 @@ export interface FictionTitle {
   asin?: string;
   amazonUrl?: string;
   audibleUrl?: string;
+  directPrintUrl?: string;
+  directPrintLabel?: string;
   ingramNote: string;
   imageUrl?: string;
   isFinishedCover?: boolean;
@@ -102,6 +111,10 @@ export interface NonFictionTitle {
   isbns?: IsbnEntry[];
   asin?: string;
   amazonUrl: string;
+  universalUrl?: string;
+  audiobookUrl?: string;
+  audiobookLabel?: string;
+  formatLinks?: FormatLink[];
   formats: string[];
   imageUrl?: string;
   isFinishedCover?: boolean;
@@ -141,6 +154,8 @@ export interface ComicTitle {
   imageUrl?: string;
   isFinishedCover?: boolean;
   samplePdfUrl?: string;
+  directPrintUrl?: string;
+  directPrintLabel?: string;
   showcaseView?: ViewId;
   accent: 'ember' | 'crimson' | 'cyan' | 'gold';
   synopsis: string;
@@ -285,7 +300,8 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
     title: '60-Minute Keynotes & Convocations',
     description:
       'Active public-school science and math educators delivering energizing co-presented keynotes on human-first AI, high-trust culture, and real tools for districts and companies.',
-    metaLine: 'CJ & Sandra Green · AZ Dept. of Education Vendor · W-9 & PO Ready',
+    metaLine:
+      'School District PO & W-9 Ready • Arizona ESA / ClassWallet Educational Materials Vendor (Itemized Invoice & DirectPay Ready)',
     accentClass: 'text-[#C99E4C]',
   },
   {
@@ -471,19 +487,20 @@ export const FICTION_CATALOG: FictionTitle[] = [
     bookNumber: 'Book 1',
     status: 'Available Now',
     releaseDate: 'Published 2026',
-    formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
     narrator: 'EC Hart',
     isbn: '979-8-953160-02-5',
     asin: 'B0HKGK33L7',
     isbns: [
       { label: 'Print Paperback ASIN', value: 'B0HKGK33L7' },
-      { label: 'Kindle / KU ASIN', value: 'B0HKGK33JF' },
+      { label: 'Kindle+ ASIN', value: 'B0HKGK33JF' },
       { label: 'Paperback ISBN-13', value: '979-8-953160-02-5' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-03-2' },
       { label: 'Audiobook ISBN-13 (EC Hart)', value: '979-8-953160-20-9' },
+      { label: 'Audible ASIN (EC Hart)', value: 'B0HT4HZW13' },
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HKGK33L7',
-    audibleUrl: 'https://www.audible.com/search?keywords=Unbroken+Uncrowned+CJ+Green',
+    audibleUrl: 'https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13',
     ingramNote: 'Official Bowker ISBNs · Global bookstore & library wholesale via Ingram Content Group',
     imageUrl: '/src/assets/images/cover_unbroken_uncrowned.jpg',
     isFinishedCover: true,
@@ -505,19 +522,21 @@ export const FICTION_CATALOG: FictionTitle[] = [
     bookNumber: 'Book 2',
     status: 'Available Now',
     releaseDate: 'Published 2026',
-    formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
     narrator: 'EC Hart',
     isbn: '979-8-953160-08-7',
-    asin: 'B0HK31VLHQ',
+    asin: 'B0HKGN5VZX',
     isbns: [
-      { label: 'Kindle / KU ASIN', value: 'B0HK31VLHQ' },
+      { label: 'Kindle+ ASIN', value: 'B0HKGN5VZX' },
       { label: 'Paperback ISBN-13', value: '979-8-953160-08-7' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-01-8' },
       { label: 'Audiobook ISBN-13 (EC Hart)', value: '979-8-953160-21-6' },
     ],
-    amazonUrl: 'https://www.amazon.com/Chainbreak-Book-Two-Unbroken-Mark-ebook/dp/B0HKGN5VZX',
+    amazonUrl: 'https://www.amazon.com/dp/B0HKGN5VZX',
     audibleUrl: 'https://www.audible.com/search?keywords=Chainbreak+CJ+Green',
-    ingramNote: 'Official Bowker ISBNs · Global bookstore & library wholesale via Ingram Content Group',
+    directPrintUrl: 'https://shop.ingramspark.com/b/084?params=iQkjNJgHiC9cmVuHHMUhxyvyqKc390lIYxhC0QYaUq3',
+    directPrintLabel: "Order Collector's Hardcover Direct",
+    ingramNote: 'Official Bowker ISBNs · Direct Collector’s Hardcover & global wholesale via IngramSpark',
     imageUrl: '/src/assets/images/cover_chainbreak.jpg',
     isFinishedCover: true,
     coverStyle: 'iron',
@@ -538,14 +557,14 @@ export const FICTION_CATALOG: FictionTitle[] = [
     bookNumber: 'Book 3',
     status: 'Available Now',
     releaseDate: 'Published 2026',
-    formats: ['Kindle / Kindle Unlimited', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
     narrator: 'EC Hart',
     isbn: '979-8-953160-05-6',
     asin: 'B0HL3XT8D2',
     isbns: [
       { label: 'Paperback ISBN-13', value: '979-8-953160-05-6' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-06-3' },
-      { label: 'Amazon ASIN', value: 'B0HL3XT8D2' },
+      { label: 'Kindle+ ASIN', value: 'B0HL3XT8D2' },
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HL3XT8D2',
     ingramNote: 'Official Bowker ISBNs · Global bookstore & library wholesale via Ingram Content Group',
@@ -569,7 +588,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     bookNumber: 'Omnibus Vol. 1 · Books 1–3',
     status: 'Available Now',
     releaseDate: 'Published 2026',
-    formats: ['Kindle / eBook', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    formats: ['Kindle / Kindle+', 'Wide Print Paperback', 'Hardcover', 'Unabridged Audiobook'],
     isbn: '979-8-953160-41-4',
     asin: 'B0HQWKXH84',
     isbns: [
@@ -626,15 +645,15 @@ export const FICTION_CATALOG: FictionTitle[] = [
     bookNumber: 'Book 4',
     status: 'Pre-Order — Dec 24, 2026',
     releaseDate: 'December 24, 2026 (Nochebuena / Christmas Eve)',
-    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
     isbn: '979-8-953160-00-1',
     asin: 'B0HL6R9PN6',
     isbns: [
       { label: 'Hardcover ISBN-13', value: '979-8-953160-00-1' },
-      { label: 'Amazon ASIN', value: 'B0HL6R9PN6' },
+      { label: 'Kindle+ ASIN', value: 'B0HL6R9PN6' },
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HL6R9PN6',
-    ingramNote: 'Pre-order open now — releasing December 24, 2026 in Kindle, Paperback & Hardcover',
+    ingramNote: 'Releasing December 24, 2026 in Kindle, Kindle+, Paperback & Hardcover',
     imageUrl: '/src/assets/images/cover_cold_iron_road_official.jpg',
     isFinishedCover: true,
     coverStyle: 'frost',
@@ -734,7 +753,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Hardcover ISBN-13', value: '979-8-953160-19-3' },
       { label: 'Amazon ASIN', value: 'B0HNN3D417' },
     ],
-    amazonUrl: 'https://www.amazon.com/gp/product/B0HNN3D417',
+    amazonUrl: 'https://www.amazon.com/dp/B0HNN3D417',
     ingramNote: 'Scheduled for April 30, 2027 · Pre-order open on Amazon & Ingram',
     imageUrl: '/src/assets/images/cover_the_sunken_needle.jpg',
     isFinishedCover: true,
@@ -825,7 +844,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
     asin: 'B0HNN3BM25',
     isbns: [{ label: 'Amazon ASIN', value: 'B0HNN3BM25' }],
-    amazonUrl: 'https://www.amazon.com/gp/product/B0HNN3BM25',
+    amazonUrl: 'https://www.amazon.com/dp/B0HNN3BM25',
     ingramNote: 'Labor Day Weekend Grand Finale — September 3, 2027 · Pre-order open',
     imageUrl: '/src/assets/images/cover_the_living_hearth.jpg',
     isFinishedCover: true,
@@ -1030,17 +1049,17 @@ export const FICTION_CATALOG: FictionTitle[] = [
     series: 'translations',
     seriesLabel: 'La Marca Firme (Español)',
     bookNumber: 'Libro 1',
-    status: 'Available Now',
+    status: 'Available Now · Kindle+, Paperback & Hardcover',
     releaseDate: 'Published 2026',
-    formats: ['Kindle eBook', 'Paperback', 'Hardcover'],
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
     isbn: '979-8-953160-04-9',
-    asin: 'B0HKHH7FRB',
+    asin: 'B0HKHR8ZQW',
     isbns: [
       { label: 'Paperback ISBN-13', value: '979-8-953160-04-9' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-07-0' },
-      { label: 'Amazon ASIN', value: 'B0HKHH7FRB' },
+      { label: 'Amazon ASIN', value: 'B0HKHR8ZQW' },
     ],
-    amazonUrl: 'https://www.amazon.com/dp/B0HKHH7FRB',
+    amazonUrl: 'https://www.amazon.com/dp/B0HKHR8ZQW',
     ingramNote: 'Edición oficial en español · Próximamente: Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia',
     imageUrl: '/src/assets/images/cover_inquebrantable_sin_corona.jpg',
     isFinishedCover: true,
@@ -1090,8 +1109,11 @@ export const NONFICTION_CATALOG: NonFictionTitle[] = [
       { label: 'Audiobook ISBN-13', value: '979-8-953160-27-8' },
       { label: 'Amazon ASIN', value: 'B0HP795DLG' },
     ],
-    amazonUrl: 'https://www.amazon.com/Dont-Blame-Clanker-Kitchens-Nonfiction-ebook/dp/B0HP795DLG',
-    formats: ['Kindle eBook', 'Paperback', 'Hardcover', 'Audiobook'],
+    amazonUrl: 'https://www.amazon.com/dp/B0HP795DLG',
+    universalUrl: 'https://buy.bookfunnel.com/34qtpx4ktz',
+    audiobookUrl: 'https://elevenreader.io/audiobooks/don-t-blame-the-clanker-audiobook/pj_pcTnA3aCthfQfpVs1mfL',
+    audiobookLabel: 'Stream 2-Voice Audiobook on ElevenReader',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover', '2-Voice Audiobook (ElevenReader)'],
     imageUrl: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
     isFinishedCover: true,
     epigraph:
@@ -1177,17 +1199,29 @@ export const NONFICTION_CATALOG: NonFictionTitle[] = [
     subtitle:
       'Pharaohs, Billionaire Bunkers, Restaurant Kitchens, and What an AI Reveals About Greed, Fear, and Enough',
     author: 'CJ Green (with Gemini)',
-    status: 'New Release — Nov 2026',
+    status: 'Available Now · Nov 2026',
     isbn: '979-8-953160-44-5',
     asin: 'B0HSKKKY4R',
     isbns: [
+      { label: 'Kindle eBook ASIN', value: 'B0HSKKKY4R' },
+      { label: 'Paperback ASIN', value: 'B0HSKPXZR6' },
       { label: 'Paperback ISBN-13', value: '979-8-953160-44-5' },
+      { label: 'Hardcover ASIN', value: 'B0HSKVFZ8G' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-45-2' },
       { label: 'Audiobook ISBN-13', value: '979-8-953160-46-9' },
-      { label: 'Amazon ASIN', value: 'B0HSKKKY4R' },
     ],
-    amazonUrl: 'https://www.amazon.com/dp/B0HSKKKY4R',
-    formats: ['Kindle eBook', 'Paperback', 'Hardcover', 'Audiobook'],
+    amazonUrl: 'https://www.amazon.com/dp/B0HSKPXZR6',
+    formatLinks: [
+      {
+        label: 'Trade Paperback / Kindle+',
+        url: 'https://www.amazon.com/dp/B0HSKPXZR6',
+        asin: 'B0HSKPXZR6',
+        isbn: '979-8-953160-44-5',
+      },
+      { label: 'Hardcover', url: 'https://www.amazon.com/dp/B0HSKVFZ8G', asin: 'B0HSKVFZ8G' },
+      { label: 'Kindle eBook', url: 'https://www.amazon.com/dp/B0HSKKKY4R', asin: 'B0HSKKKY4R' },
+    ],
+    formats: ['Kindle / Kindle+', 'Trade Paperback', 'Hardcover', 'Audiobook'],
     imageUrl: '/src/assets/images/cover_clanker_acorns_official.jpg',
     isFinishedCover: true,
     accent: 'amber',
@@ -1250,6 +1284,8 @@ export const COMICS_CATALOG: ComicTitle[] = [
     formatSpec: '8.5" × 11" Paperback · 126 Pages · $14.99 USD · Family & Single-Classroom Permission',
     imageUrl: '/src/assets/images/cover_heroes_living_arch_mockup_1795892254000.jpg',
     isFinishedCover: true,
+    directPrintUrl: 'https://shop.ingramspark.com/b/084?params=uG0FDfaj96uHytptBEU3dWlo1z33WKE7re4NWE8wwpu',
+    directPrintLabel: 'Order Print Edition Direct',
     accent: 'gold',
     synopsis:
       '60 epic mirrored two-page spreads from Books One through Four of The Unbroken Mark! Every left-hand story page features a kid-and-family-friendly narrative guide, canon chapter anchor, and a classic 16-color crayon/colored-pencil palette facing a crisp, single-sided full-page black-and-white line-art plate—from Brother Grimslam, single-tusked baker Grok with little Chop, and Marshal Milicent to Sky-Runner Wrenna Quor on giant antlered Skath and Elder Silver Dragon Silyra. Includes family & single-classroom coloring permission plus an official "Holder of the Ceiling" Charter Certificate.',
@@ -1673,21 +1709,21 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     editionType: 'student',
     grade: '8th Grade',
     subject: 'Science',
-    title: '8th Grade Science 2-in-1 Reversible Flip-Book · AzSCI Capstone',
+    title: '8th Grade Science 2-in-1 Flip-Book: AzSCI Test Edition',
     subtitle: '144 Pages · 50 CER Labs, 24 Flashcards, All 38 AzSCI Standards & Echo the Lab-Coat Bat Flip-Toons',
     authors: 'C.J. Green & Sandra Green',
     trimSize: '8.5" × 11" Full Classroom Reversible',
     pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
-    isbn: '979-8-953160-37-7',
+    isbn: '979-8-953160-86-5',
     asin: 'B0HSL3JLVB',
     isbns: [
-      { label: 'Student Edition ISBN-13', value: '979-8-953160-37-7' },
+      { label: 'Student Edition ISBN-13', value: '979-8-953160-86-5' },
       { label: 'Amazon ASIN', value: 'B0HSL3JLVB' },
       { label: "Paired 192-Page Teacher's Guide ISBN-13", value: '979-8-953160-49-0' },
     ],
     price: 16.88,
     status: 'Available Now · POs & AZ ESA Accepted',
-    amazonUrl: 'https://www.amazon.com/Grade-Science-Flip-Book-AzSCI-Ready/dp/B0HSL3JLVB',
+    amazonUrl: 'https://www.amazon.com/dp/B0HSL3JLVB',
     imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
     isFinishedCover: true,
     alignment: 'All 38 Grades 6–8 Arizona Science Standards (AzSCI Capstone)',
@@ -1719,7 +1755,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     isbns: [{ label: 'Amazon ASIN', value: 'B0HPZTD325' }],
     price: 7.0,
     status: 'Available Now · $7.00 on Amazon',
-    amazonUrl: 'https://www.amazon.com/8th-Grade-Science-Flip-Book-Reasoning/dp/B0HPZTD325',
+    amazonUrl: 'https://www.amazon.com/dp/B0HPZTD325',
     imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook_compact.jpg',
     isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 8',
@@ -1756,7 +1792,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     ],
     price: 7.0,
     status: 'Available Now · $7.00 on Amazon',
-    amazonUrl: 'https://www.amazon.com/7th-Grade-Science-Flip-Book-Reasoning/dp/B0HQ2ML2LP',
+    amazonUrl: 'https://www.amazon.com/dp/B0HQ2ML2LP',
     imageUrl: '/src/assets/images/cover_7th_grade_science_flipbook.jpg',
     isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 7 (~32% of Grade 8 AzSCI!)',
@@ -1916,7 +1952,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     isbn: '979-8-953160-49-0',
     isbns: [
       { label: "Teacher's Guide ISBN-13", value: '979-8-953160-49-0' },
-      { label: 'Paired Student Flip-Book ISBN-13', value: '979-8-953160-37-7' },
+      { label: 'Paired Student Flip-Book ISBN-13', value: '979-8-953160-86-5' },
     ],
     price: 39.99,
     status: '2027–2028 AzSCI Capstone Edition',

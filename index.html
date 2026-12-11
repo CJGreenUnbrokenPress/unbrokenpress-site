@@ -44,16 +44,23 @@
         "@graph": [
           {
             "@type": "WebSite",
+            "@id": "https://unbrokenpress.com/#website",
             "name": "Unbroken Press",
             "alternateName": "Unbroken Press LLC",
-            "url": "https://unbrokenpress.com/",
+            "url": "https://unbrokenpress.com",
+            "publisher": {
+              "@id": "https://unbrokenpress.com/#organization"
+            },
             "inLanguage": ["en", "es"]
           },
           {
             "@type": "Organization",
+            "@id": "https://unbrokenpress.com/#organization",
             "name": "Unbroken Press",
-            "alternateName": "Unbroken Press LLC",
-            "url": "https://unbrokenpress.com/",
+            "legalName": "Unbroken Press LLC",
+            "url": "https://unbrokenpress.com",
+            "duns": "152545514",
+            "naics": "513130",
             "logo": "https://unbrokenpress.com/favicon.svg",
             "email": "cjgreen@unbrokenpress.com",
             "address": {
@@ -65,19 +72,18 @@
             "founder": [
               {
                 "@type": "Person",
-                "name": "C.J. Green"
+                "name": "Cameron Joseph Green",
+                "alternateName": "CJ Green",
+                "sameAs": ["https://orcid.org/0009-0002-6445-6309"]
               },
               {
                 "@type": "Person",
-                "name": "Sandra Green"
+                "name": "Sandra Lynn Green"
               }
             ],
             "sameAs": [
               "https://www.youtube.com/channel/UCKldfz27jgN6thu-e3UNjlw",
-              "https://www.facebook.com/p/CJ-Green-The-Unbroken-Mark-61594567000446/",
-              "https://brainsblaster.com/",
-              "https://evocrush.com/",
-              "https://living-arch.com/"
+              "https://www.facebook.com/p/CJ-Green-The-Unbroken-Mark-61594567000446/"
             ]
           },
           {
@@ -85,11 +91,12 @@
             "name": "The Unbroken Mark / La Marca Firme",
             "author": {
               "@type": "Person",
-              "name": "C.J. Green"
+              "name": "Cameron Joseph Green",
+              "alternateName": "CJ Green",
+              "sameAs": ["https://orcid.org/0009-0002-6445-6309"]
             },
             "publisher": {
-              "@type": "Organization",
-              "name": "Unbroken Press LLC"
+              "@id": "https://unbrokenpress.com/#organization"
             },
             "inLanguage": ["en", "es"],
             "hasPart": [
@@ -107,13 +114,143 @@
               },
               {
                 "@type": "Book",
-                "name": "Rompocadenas",
-                "inLanguage": "es"
+                "name": "Cold Iron Road",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-00-1"
               },
               {
                 "@type": "Book",
-                "name": "Hey Clanker?",
-                "inLanguage": "en"
+                "name": "Hey Clanker, How Many Acorns Does One Squirrel Need?",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-44-5"
+              },
+              {
+                "@type": "Book",
+                "name": "Before the Stone Had Names",
+                "position": "0.01",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/Before_the_stone_had_names_fb763567.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Weight of Silver",
+                "position": "0.02",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_Weight_of_silver_cover_2fe60c97.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "Shaft Three",
+                "position": "0.03",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/Shaft_three_cover_8ab5d036.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Glass Seal",
+                "position": "0.04",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_Glass_Seal_cover_eab86908.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Slag-Chapel",
+                "position": "0.05",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_Slag_Chapel_f6320211.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Tenth-Night Scale",
+                "position": "0.06",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/the_Tenth_Night_Scale_cover_66f3ef7c.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Quiet Arithmetic of Stone",
+                "position": "0.07",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/the_quite_arith_of_stone_cover_f5b549f8.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Law of the Haul",
+                "position": "0.08",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/Law_of_the_haul_cover_1d67fc20.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Keystone's Measure",
+                "position": "0.09",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_keystone_meauser_cover_18a61958.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Red Vest in the Peat",
+                "position": "0.10",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/the_red_vest_in_the_peat_cover_7567a499.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The Spill at the High Seam",
+                "position": "0.11",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_Spill_at_the_high_seam_010f2eb1.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The First Loaf",
+                "position": "0.12",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_first_loaf_cover_fefcf976.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The High Rigger's Line",
+                "position": "0.13",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_high_rigger_line_cover_4f91341a.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "The First Bellows",
+                "position": "0.14",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/The_first_bellows_9ad967ea.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "Three Aces in the Glass Spine",
+                "position": "0.15",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/Three_Aces_cover_b48ae8a3.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
+              },
+              {
+                "@type": "Book",
+                "name": "Songs of the Blackwater",
+                "position": "0.16",
+                "inLanguage": "en",
+                "image": "https://unbrokenpress.com/assets/aistudio/Songs_of_the_Black_water_Cover_ea2313c1.jpeg",
+                "url": "https://unbrokenpress.com/vault#vault"
               }
             ]
           }

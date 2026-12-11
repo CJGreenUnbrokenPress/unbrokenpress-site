@@ -366,6 +366,41 @@ export const Footer: React.FC<FooterProps> = ({
                   A Friendly Hand for New Authors
                 </a>
               </li>
+              <li className="pt-2">
+                <p
+                  className={`text-[11px] font-semibold uppercase tracking-wider ${
+                    isLightTheme ? 'text-slate-500' : 'text-zinc-500'
+                  }`}
+                >
+                  Zero-Ad Browser Games
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+                  <a
+                    href="https://evocrush.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    EvoCrush
+                  </a>
+                  <a
+                    href="https://living-arch.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    Living Arch
+                  </a>
+                  <a
+                    href="https://brainsblaster.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    BrainsBlaster
+                  </a>
+                </div>
+              </li>
             </ul>
           </div>
         </div>

@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React from 'react';
-import { ArrowRight, BookOpen, Download, ExternalLink, Play } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, ExternalLink, Headphones, Play } from 'lucide-react';
 import {
   NONFICTION_CATALOG,
   NonFictionTitle,
@@ -136,27 +136,81 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-3 text-xs text-zinc-400">
                           <span>By {book.author}</span>
                           <span>{book.formats.join(' · ')}</span>
-                          {book.isbn && (
+                          {book.formatLinks && book.formatLinks.length > 0 ? (
                             <span className="font-mono tabular-nums text-amber-200">
-                              PB ISBN {book.isbn}
-                              {book.asin ? ` · ASIN ${book.asin}` : ''}
+                              {book.formatLinks
+                                .map((fl) =>
+                                  `${fl.label}: ${fl.asin || ''}${fl.isbn ? ` (ISBN ${fl.isbn})` : ''}`
+                                )
+                                .join(' · ')}
                             </span>
+                          ) : (
+                            book.isbn && (
+                              <span className="font-mono tabular-nums text-amber-200">
+                                PB ISBN {book.isbn}
+                                {book.asin ? ` · ASIN ${book.asin}` : ''}
+                              </span>
+                            )
                           )}
                         </div>
                       </div>
                     </DisclosurePanel>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
-                    <a
-                      href={book.amazonUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors"
-                    >
-                      <span>Order on Amazon</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
+                    {book.formatLinks && book.formatLinks.length > 0 ? (
+                      book.formatLinks.map((fl, idx) => (
+                        <a
+                          key={fl.label}
+                          href={fl.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={
+                            idx === 0
+                              ? 'inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-yellow-300 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors'
+                              : 'inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-yellow-300/40 bg-yellow-300/10 px-3.5 py-2 text-xs font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/20 transition-colors'
+                          }
+                        >
+                          <span>{fl.label}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ))
+                    ) : (
+                      <a
+                        href={book.amazonUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors"
+                      >
+                        <span>Order on Amazon</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+
+                    {book.audiobookUrl && (
+                      <a
+                        href={book.audiobookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#F5C451]/60 bg-[#F5C451]/15 px-3.5 py-2 text-xs font-bold text-[#F5C451] whitespace-nowrap hover:bg-[#F5C451]/25 transition-colors"
+                      >
+                        <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{book.audiobookLabel || 'Stream 2-Voice Audiobook on ElevenReader'}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
+
+                    {book.universalUrl && (
+                      <a
+                        href={book.universalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-yellow-300/60 hover:text-yellow-200 transition-colors"
+                      >
+                        <span>All Stores (Universal Link)</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )}
 
                     <button
                       type="button"

@@ -156,6 +156,8 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
       `Payment / Contracting Method: ${form.contractingMethod || '(Not selected)'}`,
       'Event Theme, Audience & Desired Takeaways:',
       form.eventThemeNotes.trim() || '(Not provided)',
+      '',
+      'Vendor Credentials: Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready',
     ];
     return lines.join('\n');
   }, [form]);
@@ -361,6 +363,13 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onNavigate }) => {
                 <p className="mt-1 text-xs font-medium leading-snug text-[#F8FAFC] sm:text-sm">{item}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-3 rounded-md border border-[#C99E4C]/30 bg-[#162033]/80 px-4 py-2.5">
+            <p className="font-mono text-[11px] leading-relaxed text-slate-200">
+              <strong className="font-semibold text-[#C99E4C]">Vendor Credentials:</strong>{' '}
+              Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready
+            </p>
           </div>
         </div>
       </section>

@@ -23,8 +23,10 @@ export interface DirectFreeDownload {
 export interface LimitedFreeKindleRun {
   id: string;
   title: string;
-  startDate: string; // YYYY-MM-DD (local time)
-  endDate: string; // YYYY-MM-DD (local time)
+  startDate: string; // YYYY-MM-DD (local time fallback)
+  endDate: string; // YYYY-MM-DD (local time fallback)
+  startUtc?: string; // Exact ISO UTC start (optional)
+  endUtc?: string; // Exact ISO UTC end (optional)
   badge: string;
   url: string;
 }
@@ -211,10 +213,12 @@ export const limitedFreeKindleRuns: LimitedFreeKindleRun[] = [
   },
   {
     id: 'kindle-honest-mark-holiday',
-    title: 'The Honest Mark (Holiday Pre-Launch $0.00 Encore)',
+    title: 'The Honest Mark (Book Three of The Unbroken Mark)',
     startDate: '2026-12-17',
     endDate: '2026-12-19',
-    badge: 'HOLIDAY $0.00 KINDLE ENCORE!',
+    startUtc: '2026-12-17T08:00:00Z',
+    endUtc: '2026-12-20T07:59:59Z',
+    badge: '$0.00 FREE ON KINDLE · DEC 17–19',
     url: 'https://www.amazon.com/dp/B0HL3XT8D2',
   },
 ];
@@ -230,20 +234,25 @@ const VAULT_BOARD_META: Record<
   string,
   { organizer: string; rawEntryCount: number; ownBooksIncluded: number }
 > = {
+  'fantastic-friendships-dec-2026': { organizer: 'December SFF Guild', rawEntryCount: 36, ownBooksIncluded: 1 },
+  'free-sff-reads-dec-2026': { organizer: 'Indie SFF Collective', rawEntryCount: 58, ownBooksIncluded: 1 },
   'dark-fantasy-dec-2026': { organizer: 'Jenn · Dark Fantasy Collective', rawEntryCount: 44, ownBooksIncluded: 1 },
+  'sff-mania-dec-2026': { organizer: 'Ryver Knight & Kris Ruhler', rawEntryCount: 72, ownBooksIncluded: 1 },
   'indie-fantasy-adventure-dec-2026': { organizer: 'Joe Vasicek', rawEntryCount: 48, ownBooksIncluded: 1 },
   'winter-nights-sff-dec-2026': { organizer: 'Evan J. Wilder', rawEntryCount: 54, ownBooksIncluded: 1 },
-  'fantastic-friendships-dec-2026': { organizer: 'December SFF Guild', rawEntryCount: 36, ownBooksIncluded: 1 },
-  'sff-mania-dec-2026': { organizer: 'Ryver Knight & Kris Ruhler', rawEntryCount: 72, ownBooksIncluded: 1 },
-  'ongoing-best-free-fantasy-2026': { organizer: 'Indie Fantasy Collective', rawEntryCount: 105, ownBooksIncluded: 2 },
+  'ongoing-best-free-fantasy-2026': { organizer: 'Indie Fantasy Collective', rawEntryCount: 105, ownBooksIncluded: 1 },
   'gift-of-connection-dec-2026': { organizer: 'Linda Dunn', rawEntryCount: 28, ownBooksIncluded: 1 },
-  'unique-reader-magnets-nf': { organizer: 'BookFunnel Non-Fiction', rawEntryCount: 27, ownBooksIncluded: 1 },
   'front-porch-cozy-season-2026': { organizer: 'Front Porch Book Fair', rawEntryCount: 32, ownBooksIncluded: 1 },
+  'unique-reader-magnets-nf': { organizer: 'BookFunnel Non-Fiction', rawEntryCount: 27, ownBooksIncluded: 1 },
   'gockel-sff-dec15-jan18': { organizer: 'C. Gockel', rawEntryCount: 105, ownBooksIncluded: 2 },
   'epic-sff-dec15-jan15': { organizer: 'Jay Toney', rawEntryCount: 52, ownBooksIncluded: 1 },
+  'dark-fantasy-jan-2027': { organizer: 'Jenn · Dark Fantasy Collective', rawEntryCount: 44, ownBooksIncluded: 1 },
+  'magical-new-year-2027': { organizer: 'New Year SFF Collective', rawEntryCount: 64, ownBooksIncluded: 1 },
   'freebooksfriday-jan-2027': { organizer: 'Jack Shilkaitis', rawEntryCount: 65, ownBooksIncluded: 1 },
   'choose-your-weapon-jan-2027': { organizer: 'H.C. Southwark', rawEntryCount: 38, ownBooksIncluded: 1 },
   'ongoing-best-free-fantasy-2027': { organizer: 'Morgan A. Drake', rawEntryCount: 105, ownBooksIncluded: 2 },
+  'gockel-sff-jan15-feb15-2027': { organizer: 'C. Gockel', rawEntryCount: 105, ownBooksIncluded: 1 },
+  'front-porch-fireside-finds-2027': { organizer: 'Front Porch Book Fair', rawEntryCount: 34, ownBooksIncluded: 1 },
 };
 
 function extractBookFunnelSlug(url: string): string {
@@ -301,8 +310,8 @@ export const partnerSpotlights: PartnerSpotlight[] = [
         kind: 'secondary',
       },
       {
-        label: 'Hear Him on Unbroken, Uncrowned',
-        url: 'https://www.amazon.com/dp/B0HKGK33L7',
+        label: 'Hear Him on Unbroken, Uncrowned (Audible)',
+        url: 'https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13',
         kind: 'secondary',
       },
     ],

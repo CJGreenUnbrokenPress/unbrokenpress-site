@@ -158,12 +158,17 @@ export function useLiveVaultStats(): LiveVaultStats {
   return useMemo(() => {
     const nowMs = now.getTime();
 
+    const getKindleRunStatus = (run: LimitedFreeKindleRun) =>
+      run.startUtc && run.endUtc
+        ? getVaultIsoWindowStatus(run.startUtc, run.endUtc, now)
+        : getDateWindowStatus(run.startDate, run.endDate, now);
+
     const activeKindleRuns = limitedFreeKindleRuns
-      .filter((run) => getDateWindowStatus(run.startDate, run.endDate, now) === 'live')
+      .filter((run) => getKindleRunStatus(run) === 'live')
       .sort((a, b) => a.endDate.localeCompare(b.endDate));
 
     const upcomingKindleRuns = limitedFreeKindleRuns
-      .filter((run) => getDateWindowStatus(run.startDate, run.endDate, now) === 'upcoming')
+      .filter((run) => getKindleRunStatus(run) === 'upcoming')
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
     // Strict UTC ISO date-gating: now >= new Date(v.liveFrom) && now <= new Date(v.expiresAt)
@@ -287,7 +292,7 @@ export function useLiveVaultStats(): LiveVaultStats {
         id: run.id,
         title: run.title,
         endDate: run.endDate,
-        endMs: parseLocalEndOfDay(run.endDate).getTime(),
+        endMs: run.endUtc ? new Date(run.endUtc).getTime() : parseLocalEndOfDay(run.endDate).getTime(),
         url: run.url,
       })),
       ...boardBreakdowns.map((row) => ({

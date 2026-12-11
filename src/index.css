@@ -1716,53 +1716,81 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   opacity: 1;
 }
 
-/* Desktop hover/focus overlay reveal (strictly mutually exclusive layers, zero ghosting across Stones 01–10) */
-.forge-stone-resting-content,
-.forge-stone-watermark {
-  transition: opacity 90ms ease-out;
-}
-
-.forge-stone-desktop-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
+/* Single-DOM Forged Stone Card — Desktop Hover/Focus Reveal + Mobile In-Place Disclosure (Zero DOM Duplication) */
+.forge-stone-shell {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+}
+
+.forge-stone-watermark {
+  transition: opacity 110ms ease-out;
+}
+
+.forge-stone-body {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.forge-stone-header {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 1.15rem 1.25rem;
-  background-color: #0c0a09 !important;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 150ms ease-out;
+  gap: 0.5rem;
+}
+
+.forge-stone-trigger {
+  transition: padding 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.forge-stone-details-inner {
+  padding: 0.8rem 1.25rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @media (hover: hover) and (min-width: 768px) {
   .forge-stone-shell {
-    min-height: 184px;
+    min-height: 212px;
   }
-  .forge-stone-shell:hover .forge-stone-resting-content,
-  .forge-stone-shell:focus-within .forge-stone-resting-content,
+  .forge-stone-shell:hover,
+  .forge-stone-shell:focus-within {
+    background: #0c0a09;
+  }
   .forge-stone-shell:hover .forge-stone-watermark,
   .forge-stone-shell:focus-within .forge-stone-watermark {
     opacity: 0 !important;
     visibility: hidden;
     pointer-events: none;
   }
-  .forge-stone-shell:hover .forge-stone-desktop-overlay,
-  .forge-stone-shell:focus-within .forge-stone-desktop-overlay {
-    opacity: 1 !important;
+  .forge-stone-shell:hover .forge-stone-trigger,
+  .forge-stone-shell:focus-within .forge-stone-trigger {
+    padding-top: 0.9rem;
+    padding-bottom: 0.45rem;
   }
-  .forge-stone-touch-toggle,
-  .forge-stone-touch-drawer {
-    display: none;
+  .forge-stone-details {
+    pointer-events: none;
+  }
+  .forge-stone-shell:hover .forge-stone-details,
+  .forge-stone-shell:focus-within .forge-stone-details {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .forge-stone-details-inner {
+    padding: 0.45rem 1.25rem 0.95rem;
+    border-top-color: transparent;
+  }
+  .forge-stone-touch-toggle {
+    display: none !important;
   }
 }
 
 /* Touch devices & mobile/iPad (<768px or hover: none): compact resting card + dedicated right-edge toggle */
 @media (hover: none), (max-width: 767px) {
-  .forge-stone-desktop-overlay {
-    display: none !important;
-  }
   .forge-stone-touch-toggle {
     display: inline-flex;
   }
@@ -1775,9 +1803,11 @@ html[data-color-mode="christmas"] main[data-native-light="true"] > div > section
   border-color: rgba(15, 23, 42, 0.14);
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
 }
-:root[data-theme="light"] .forge-stone-desktop-overlay,
-:root[data-color-mode="light"] .forge-stone-desktop-overlay {
-  background-color: #0c0a09 !important;
+:root[data-theme="light"] .forge-stone-shell:hover,
+:root[data-theme="light"] .forge-stone-shell:focus-within,
+:root[data-color-mode="light"] .forge-stone-shell:hover,
+:root[data-color-mode="light"] .forge-stone-shell:focus-within {
+  background: #fdfbf6;
 }
 
 /* Hide external floating Sanctum Satchel & Holiday HUDs completely on Sanctum and standalone /ducks storefront */
@@ -1829,9 +1859,9 @@ body:has(.up-midway-modal.open) [data-christmas-hud="true"] {
   .forge-stone-shell,
   .forge-stone-shell::before,
   .forge-stone-shell::after,
-  .forge-stone-resting-content,
+  .forge-stone-trigger,
   .forge-stone-watermark,
-  .forge-stone-desktop-overlay {
+  .forge-stone-details {
     transition: none !important;
     transform: none !important;
   }

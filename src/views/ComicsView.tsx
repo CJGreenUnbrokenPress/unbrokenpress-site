@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React from 'react';
-import { ArrowRight, BookOpen, Download } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, ExternalLink } from 'lucide-react';
 import { COMICS_CATALOG, ComicTitle, ViewId } from '../data/catalogData';
 import { BookCoverArt, CoverVariant } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
@@ -287,6 +287,11 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                           ${item.price.toFixed(2)} USD
                         </span>
                       )}
+                      {item.isbn && (
+                        <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] font-medium text-zinc-200 tabular-nums">
+                          ISBN {item.isbn}
+                        </span>
+                      )}
                     </div>
                     <h3 className="mt-2.5 font-display text-xl font-semibold text-white">
                       {item.title}
@@ -336,6 +341,18 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                         <span>Full Page</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
+                    )}
+
+                    {item.directPrintUrl && (
+                      <a
+                        href={item.directPrintUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#F5C451] px-3.5 py-2 text-xs font-bold text-[#060709] whitespace-nowrap hover:bg-[#F4B860] transition-colors"
+                      >
+                        <span>{item.directPrintLabel || 'Order Print Edition Direct'}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
                     )}
 
                     {item.samplePdfUrl && (

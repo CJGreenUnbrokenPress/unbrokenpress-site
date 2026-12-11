@@ -23,6 +23,7 @@ import {
 import {
   formatVaultCloseDate,
   formatVaultOpenDate,
+  getUpcomingVaultCount,
 } from '../data/freeBookVaults';
 import { useLiveVaultStats } from '../hooks/useLiveVaultStats';
 import { TimesSquareVaultTicker } from '../components/TimesSquareVaultTicker';
@@ -40,6 +41,7 @@ import {
 import { ViewId } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 
 interface SavedVaultPrefs {
   activeTab?: PromoFilterTab;
@@ -48,7 +50,7 @@ interface SavedVaultPrefs {
 
 interface VaultViewProps {
   initialCode?: string;
-  onNavigate?: (view: ViewId) => void;
+  onNavigate?: (view: ViewId, itemId?: string) => void;
   scrollToKeyPortal?: boolean;
   initialPortalFeedback?: string;
 }
@@ -56,14 +58,12 @@ interface VaultViewProps {
 type PromoFilterTab =
   | 'All Live Vaults'
   | 'Epic & Dark Fantasy'
-  | 'Non-Fiction & Clanker Guides'
-  | 'Opening Soon (Dec 15 & Jan 1)';
+  | 'Non-Fiction & Memoir';
 
 const VALID_VAULT_TABS: PromoFilterTab[] = [
   'All Live Vaults',
   'Epic & Dark Fantasy',
-  'Non-Fiction & Clanker Guides',
-  'Opening Soon (Dec 15 & Jan 1)',
+  'Non-Fiction & Memoir',
 ];
 
 function extractCleanBookFunnelCode(raw: string): string {
@@ -198,11 +198,16 @@ export const VaultView: React.FC<VaultViewProps> = ({
     if (activeTab === 'Epic & Dark Fantasy') {
       return liveGroupPromos.filter((p) => p.category === 'fantasy');
     }
-    if (activeTab === 'Non-Fiction & Clanker Guides') {
+    if (activeTab === 'Non-Fiction & Memoir') {
       return liveGroupPromos.filter((p) => p.category === 'nonfiction');
     }
-    return [];
+    return liveGroupPromos;
   }, [activeTab, liveGroupPromos]);
+
+  const upcomingCount = useMemo(
+    () => getUpcomingVaultCount(vaultStats.now),
+    [vaultStats.now]
+  );
 
   const filterTabs: { id: PromoFilterTab; label: string; count: number }[] = useMemo(
     () => [
@@ -213,17 +218,12 @@ export const VaultView: React.FC<VaultViewProps> = ({
         count: liveGroupPromos.filter((p) => p.category === 'fantasy').length,
       },
       {
-        id: 'Non-Fiction & Clanker Guides',
-        label: 'Non-Fiction & Clanker Guides',
+        id: 'Non-Fiction & Memoir',
+        label: 'Non-Fiction & Memoir',
         count: liveGroupPromos.filter((p) => p.category === 'nonfiction').length,
       },
-      {
-        id: 'Opening Soon (Dec 15 & Jan 1)',
-        label: 'Opening Soon (Dec 15 & Jan 1)',
-        count: upcomingGroupPromos.length,
-      },
     ],
-    [liveGroupPromos, upcomingGroupPromos]
+    [liveGroupPromos]
   );
 
   const activePartners = useMemo(
@@ -571,6 +571,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
         </div>
       </section>
 
+      {/* 2A. 16 PREQUEL CHRONICLES — COMING SOON TO THE READER VAULT (#vault) */}
+      <PrequelChroniclesVault onNavigate={onNavigate} />
+
       {/* 2B. THREE DOORS KEY PHRASE PORTAL (ENGINE I HEART · ENGINE II HAND · ENGINE III BRAIN) */}
       <ThreeDoorsHuntSection
         onNavigate={onNavigate}
@@ -598,180 +601,171 @@ export const VaultView: React.FC<VaultViewProps> = ({
             </div>
           </div>
 
-          {/* Filter Pills */}
-          <div
-            className="mt-7 flex flex-wrap gap-2"
-            role="tablist"
-            aria-label="Filter BookFunnel giveaways"
-          >
-            {filterTabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectVaultTab(tab.id)}
-                  className={`forge-cta-ghost inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold cursor-pointer sm:text-sm ${
-                    isActive
-                      ? 'border-amber-400 bg-amber-500 text-zinc-950 shadow-[0_6px_18px_-4px_rgba(245,184,65,0.45)]'
-                      : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-amber-400/40 hover:text-white'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${
-                      isActive ? 'bg-zinc-950/15 text-zinc-950' : 'bg-white/5 text-zinc-400'
+          {/* Filter Pills + Dynamic Upcoming Auto-Unlock Micro-Label */}
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Filter BookFunnel giveaways"
+            >
+              {filterTabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleSelectVaultTab(tab.id)}
+                    className={`forge-cta-ghost inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-semibold cursor-pointer sm:text-sm ${
+                      isActive
+                        ? 'border-[#F5C451] bg-[#F5C451] text-[#060709] shadow-[0_6px_18px_-4px_rgba(245,196,81,0.45)]'
+                        : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-[#F5C451]/45 hover:text-white'
                     }`}
                   >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${
+                        isActive ? 'bg-[#060709]/15 text-[#060709]' : 'bg-white/5 text-zinc-400'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {upcomingCount > 0 && (
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-200/80">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                <span>
+                  {upcomingCount} more winter vaults auto-unlocking Dec 15 &amp; Jan 1
+                </span>
+              </p>
+            )}
           </div>
 
           {/* LIVE BUNDLES GRID */}
-          {activeTab !== 'Opening Soon (Dec 15 & Jan 1)' && (
-            <div className="mt-8">
-              {filteredLivePromos.length === 0 ? (
-                <div className="rounded-xl border border-white/10 bg-[#13161E] p-8 text-center">
-                  <p className="text-sm text-zinc-300">
-                    No active bundles in this category right now—check{' '}
-                    <button
-                      type="button"
-                      onClick={() => handleSelectVaultTab('Opening Soon (Dec 15 & Jan 1)')}
-                      className="font-semibold text-amber-400 underline cursor-pointer"
+          <div className="mt-8">
+            {filteredLivePromos.length === 0 ? (
+              <div className="rounded-xl border border-white/10 bg-[#13161E] p-8 text-center">
+                <p className="text-sm text-zinc-300">
+                  No active vaults in this category right now—switch to{' '}
+                  <button
+                    type="button"
+                    onClick={() => handleSelectVaultTab('All Live Vaults')}
+                    className="font-semibold text-[#F5C451] underline cursor-pointer"
+                  >
+                    All Live Vaults
+                  </button>{' '}
+                  or check back as our winter vaults auto-unlock!
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filteredLivePromos.map((promo) => {
+                  const breakdown = breakdownById.get(promo.id);
+                  const daysLeft = breakdown?.daysLeft ?? 0;
+                  const partnerCount =
+                    breakdown?.partnerCount ??
+                    Math.max(0, promo.rawEntryCount - promo.ownBooksIncluded);
+                  const isUrgent = daysLeft >= 0 && daysLeft <= 5;
+                  const isHighlighted = highlightedBoardId === promo.id;
+                  const isNonFiction = promo.category === 'nonfiction';
+                  const closeDateLabel = formatVaultCloseDate(promo.expiresAt);
+
+                  return (
+                    <article
+                      key={promo.id}
+                      id={`vault-board-${promo.id}`}
+                      className={`forge-card flex scroll-mt-36 flex-col justify-between rounded-xl border bg-[#13161E] p-5 ${
+                        isHighlighted
+                          ? 'border-[#F5C451] ring-2 ring-[#F5C451]/60 shadow-[0_0_24px_rgba(245,196,81,0.3)]'
+                          : isUrgent
+                            ? 'border-amber-400/50 hover:border-amber-300'
+                            : isNonFiction
+                              ? 'border-yellow-400/25 hover:border-yellow-300/60'
+                              : 'border-white/10 hover:border-emerald-400/45'
+                      }`}
                     >
-                      Opening Soon (Dec 15 &amp; Jan 1)
-                    </button>{' '}
-                    to preview the next scheduled drops!
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {filteredLivePromos.map((promo) => {
-                    const breakdown = breakdownById.get(promo.id);
-                    const daysLeft = breakdown?.daysLeft ?? 0;
-                    const partnerCount =
-                      breakdown?.partnerCount ??
-                      Math.max(0, promo.rawEntryCount - promo.ownBooksIncluded);
-                    const isUrgent = daysLeft >= 0 && daysLeft <= 5;
-                    const isHighlighted = highlightedBoardId === promo.id;
-                    const isNonFiction = promo.category === 'nonfiction';
-                    const closeDateLabel = formatVaultCloseDate(promo.expiresAt);
-
-                    return (
-                      <article
-                        key={promo.id}
-                        id={`vault-board-${promo.id}`}
-                        className={`forge-card flex scroll-mt-36 flex-col justify-between rounded-xl border bg-[#13161E] p-5 ${
-                          isHighlighted
-                            ? 'border-amber-400 ring-2 ring-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.3)]'
-                            : isUrgent
-                              ? 'border-amber-400/50 hover:border-amber-300'
-                              : isNonFiction
-                                ? 'border-yellow-400/25 hover:border-yellow-300/60'
-                                : 'border-white/10 hover:border-emerald-400/45'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
-                                isNonFiction
-                                  ? 'border-yellow-300/35 bg-yellow-400/10 text-yellow-200'
-                                  : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-                              }`}
-                            >
-                              <Tag className="h-3 w-3" aria-hidden="true" />
-                              <span>{promo.badge}</span>
-                            </span>
-
-                            {isUrgent ? (
-                              <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
-                                <span>⏳ Ends {closeDateLabel} — Last Chance!</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
-                                <Clock className="h-3 w-3" aria-hidden="true" />
-                                <span>Ends {closeDateLabel}</span>
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-white">
-                            {promo.title}
-                          </h3>
-
-                          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-                            <span>
-                              {isNonFiction ? 'Non-Fiction · ' : 'Fantasy & SFF · '}
-                              <span className="text-zinc-200">{promo.organizer}</span>
-                            </span>
-                            <span className="rounded border border-white/10 bg-[#0D1017] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
-                              {partnerCount} partner books
-                            </span>
-                          </div>
-
-                          <p className="mt-3 rounded-md border border-white/10 bg-[#0D1017] px-3 py-2 text-xs font-medium text-amber-200">
-                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                              Unbroken Press Feature
-                            </span>
-                            {promo.featuredUnbrokenTitle}
-                          </p>
-
-                          <DisclosurePanel
-                            label="Bundle Details"
-                            variant="dark"
-                            className="mt-3"
-                            triggerClassName="w-full"
-                          >
-                            <p className="flex items-start gap-1.5 rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
-                              <ForgedSparkIcon
-                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                                  isNonFiction ? 'text-yellow-300' : 'text-emerald-400'
-                                }`}
-                              />
-                              <span>{promo.description}</span>
-                            </p>
-                          </DisclosurePanel>
-                        </div>
-
-                        <div className="mt-5 border-t border-white/10 pt-4">
-                          <a
-                            href={promo.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`forge-cta inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-xs font-bold whitespace-nowrap ${
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
                               isNonFiction
-                                ? 'bg-yellow-300 text-zinc-950 hover:bg-yellow-200'
-                                : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                                ? 'border-yellow-300/35 bg-yellow-400/10 text-yellow-200'
+                                : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
                             }`}
                           >
-                            <span>Browse Free Bundle ($0.00)</span>
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
+                            <Tag className="h-3 w-3" aria-hidden="true" />
+                            <span>{promo.badge}</span>
+                          </span>
+
+                          {isUrgent ? (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                              <span>Open through {closeDateLabel} · Last Chance</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                              <span>Open through {closeDateLabel}</span>
+                            </span>
+                          )}
                         </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+
+                        <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-white">
+                          {promo.title}
+                        </h3>
+
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+                          <span>
+                            {isNonFiction ? 'Non-Fiction & Memoir · ' : 'Epic & Dark Fantasy · '}
+                            <span className="text-zinc-200">{promo.organizer}</span>
+                          </span>
+                          <span className="rounded border border-white/10 bg-[#0D1017] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                            {partnerCount} partner books
+                          </span>
+                        </div>
+
+                        <p className="mt-3 rounded-md border border-white/10 bg-[#0D1017] px-3 py-2 text-xs font-medium text-amber-200">
+                          <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                            Unbroken Press Feature
+                          </span>
+                          {promo.featuredUnbrokenTitle}
+                        </p>
+
+                        <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
+                          <ForgedSparkIcon
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                              isNonFiction ? 'text-[#F5C451]' : 'text-emerald-400'
+                            }`}
+                          />
+                          <span>{promo.description}</span>
+                        </p>
+                      </div>
+
+                      <div className="mt-5 border-t border-white/10 pt-4">
+                        <a
+                          href={promo.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="forge-cta inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-[#060709] whitespace-nowrap transition-colors hover:bg-[#F4B860]"
+                        >
+                          <span>Browse Free Vault →</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* OPENING SOON (DEC 15 & JAN 1 AUTO-UNLOCK) GRID */}
-          {(activeTab === 'Opening Soon (Dec 15 & Jan 1)' ||
-            (activeTab === 'All Live Vaults' && upcomingGroupPromos.length > 0)) && (
-            <div
-              className={
-                activeTab === 'All Live Vaults'
-                  ? 'mt-12 border-t border-white/10 pt-10'
-                  : 'mt-8'
-              }
-            >
+          {upcomingGroupPromos.length > 0 && (
+            <div className="mt-12 border-t border-white/10 pt-10">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold tracking-wide uppercase text-sky-300">

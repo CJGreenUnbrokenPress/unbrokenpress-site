@@ -50,7 +50,7 @@ interface QuoteGradeSelection {
 }
 
 const QUOTE_ITEMS = [
-  { key: 'sci8', label: '8th Grade Science Flip-Book (8.5" × 11")', code: 'ISBN 979-8-953160-37-7', price: 16.88 },
+  { key: 'sci8', label: '8th Grade Science Flip-Book (8.5" × 11")', code: 'ISBN 979-8-953160-86-5', price: 16.88 },
   { key: 'sci8cer', label: '8th Grade Science Flip-Book: CER (6" × 9")', code: 'ASIN B0HPZTD325', price: 7.0 },
   { key: 'sci7', label: '7th Grade Science Flip-Book: CER (6" × 9")', code: 'ISBN 979-8-953160-47-6', price: 7.0 },
   { key: 'sci6', label: '6th Grade Science Flip-Book', code: 'ISBN 979-8-953160-48-3', price: 16.88 },
@@ -219,6 +219,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     lines.push(`Complimentary 192-Page Master Teacher's Guides Included: ${quoteMath.complimentaryTeacherGuides}`);
     lines.push('');
     lines.push('Please send an official PDF Quote & Signed W-9 for Unbroken Press LLC.');
+    lines.push('');
+    lines.push('Vendor Credentials: Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready');
     return lines.join('\n');
   }, [buyerName, schoolName, purchaseType, counts, quoteMath]);
 
@@ -1037,7 +1039,14 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     Arizona ESA &amp; ClassWallet Families
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    Formatted for Arizona Empowerment Scholarship Account (ESA) curriculum reimbursement and ClassWallet educational materials ordering, with itemized ISBN invoices showing grade and subject alignment.
+                    School District PO &amp; W-9 Ready • Arizona ESA / ClassWallet Educational Materials Vendor (Itemized Invoice &amp; DirectPay Ready), with itemized ISBN invoices showing grade and subject alignment.
+                  </p>
+                </div>
+
+                <div className="border-t border-slate-200 bg-slate-50 -mx-6 -mb-6 rounded-b-md px-6 py-4">
+                  <p className="font-mono text-[11px] leading-relaxed text-slate-700">
+                    <strong className="font-semibold text-[#0F1E3A]">Vendor Credentials:</strong>{' '}
+                    Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready
                   </p>
                 </div>
               </div>

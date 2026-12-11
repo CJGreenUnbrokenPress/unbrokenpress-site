@@ -4,12 +4,18 @@ import { ArrowRight, BookOpen, CreditCard, ExternalLink, Headphones } from 'luci
 import {
   FICTION_CATALOG,
   FictionTitle,
-  PREQUEL_CHRONICLES,
   STUDIO_INFO,
   UNBROKEN_ROADMAP,
   ViewId,
 } from '../data/catalogData';
+import { PREQUEL_VAULT_DATA } from '../data/prequelVaultData';
 import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
+import {
+  getColdIronRoadBadge,
+  getColdIronRoadCtaLabel,
+  isColdIronRoadReleased,
+  isHonestMarkFreeKindleWindow,
+} from '../data/freeBookVaults';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
@@ -29,8 +35,15 @@ interface FictionViewProps {
 type SeriesFilter = 'all' | 'unbroken-mark' | 'sister-sagas' | 'translations';
 type AvailabilityFilter = 'all' | 'available' | 'upcoming';
 
-const isBookAvailableNow = (book: FictionTitle): boolean =>
-  book.status.toLowerCase().includes('available now');
+const isBookAvailableNow = (book: FictionTitle, now: Date): boolean => {
+  if (book.id === 'um-book-4' && isColdIronRoadReleased(now)) {
+    return true;
+  }
+  return (
+    book.status.toLowerCase().includes('available now') ||
+    book.status.toLowerCase().includes('live now')
+  );
+};
 
 const SERIES_TABS: { id: SeriesFilter; label: string }[] = [
   { id: 'all', label: 'All Fiction Worlds' },
@@ -74,6 +87,15 @@ export const FictionView: React.FC<FictionViewProps> = ({
   }, [seriesFilter, selectedRoadmapNum]);
 
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const honestMarkFreeActive = isHonestMarkFreeKindleWindow(now);
+  const coldIronReleased = isColdIronRoadReleased(now);
 
   const seriesScopedBooks = useMemo(() => {
     if (seriesFilter === 'all') return FICTION_CATALOG;
@@ -81,20 +103,20 @@ export const FictionView: React.FC<FictionViewProps> = ({
   }, [seriesFilter]);
 
   const availabilityCounts = useMemo(() => {
-    const available = seriesScopedBooks.filter(isBookAvailableNow).length;
+    const available = seriesScopedBooks.filter((b) => isBookAvailableNow(b, now)).length;
     const upcoming = seriesScopedBooks.length - available;
     return { all: seriesScopedBooks.length, available, upcoming };
-  }, [seriesScopedBooks]);
+  }, [seriesScopedBooks, now]);
 
   const filteredBooks = useMemo(() => {
     if (availabilityFilter === 'available') {
-      return seriesScopedBooks.filter(isBookAvailableNow);
+      return seriesScopedBooks.filter((b) => isBookAvailableNow(b, now));
     }
     if (availabilityFilter === 'upcoming') {
-      return seriesScopedBooks.filter((b) => !isBookAvailableNow(b));
+      return seriesScopedBooks.filter((b) => !isBookAvailableNow(b, now));
     }
     return seriesScopedBooks;
-  }, [seriesScopedBooks, availabilityFilter]);
+  }, [seriesScopedBooks, availabilityFilter, now]);
 
   const activeRoadmap =
     UNBROKEN_ROADMAP.find((r) => r.number === selectedRoadmapNum) ||
@@ -180,7 +202,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
       </section>
 
       {/* Catalog Grid */}
-      <section className="border-b border-white/10 py-12">
+      <section id="books" className="scroll-mt-24 border-b border-white/10 py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           {/* Compact 2027 Trilogy Feature Strip for The Gilded Ledger */}
           {(seriesFilter === 'all' || seriesFilter === 'sister-sagas') && (
@@ -268,14 +290,37 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     />
                   </button>
 
-                  {/* Compact Format/Status Chips (Max 3) */}
+                  {/* Compact Format/Status Chips */}
                   <div className="mt-4 flex flex-wrap items-center gap-1.5">
                     <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
                       {book.bookNumber}
                     </span>
-                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200">
-                      {book.status}
-                    </span>
+                    {book.id === 'um-book-4' ? (
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wide ${
+                          coldIronReleased
+                            ? 'border-[#F5C451] bg-[#F5C451] text-[#060709]'
+                            : 'border-sky-400/45 bg-sky-500/15 text-sky-200'
+                        }`}
+                      >
+                        {getColdIronRoadBadge(now)}
+                      </span>
+                    ) : (
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${
+                          isBookAvailableNow(book, now)
+                            ? 'border-emerald-400/35 bg-emerald-500/12 text-emerald-200'
+                            : 'border-white/12 bg-white/5 text-zinc-200'
+                        }`}
+                      >
+                        {book.status}
+                      </span>
+                    )}
+                    {book.id === 'um-book-3' && honestMarkFreeActive && (
+                      <span className="rounded-full border border-[#F5C451] bg-[#F5C451] px-2.5 py-0.5 font-mono text-[10px] font-extrabold tracking-wide text-[#060709]">
+                        $0.00 FREE ON KINDLE · DEC 17–19
+                      </span>
+                    )}
                     {book.directPreOrder && (
                       <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
                         ${book.directPreOrder.paperbackPrice.toFixed(2)}+
@@ -334,7 +379,13 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
                     >
-                      <span>Amazon</span>
+                      <span>
+                        {book.id === 'um-book-4'
+                          ? getColdIronRoadCtaLabel(now)
+                          : book.id === 'um-book-3' && honestMarkFreeActive
+                            ? '$0.00 Kindle Freebie'
+                            : 'Amazon / Kindle+'}
+                      </span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   ) : book.directPreOrder ? (
@@ -359,9 +410,133 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
+
+                  {book.directPrintUrl && (
+                    <a
+                      href={book.directPrintUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#F5C451]/45 bg-[#F5C451]/10 px-3.5 py-2 text-xs font-semibold text-[#F5C451] whitespace-nowrap hover:bg-[#F5C451]/20 transition-colors"
+                    >
+                      <span>{book.directPrintLabel || "Order Collector's Hardcover Direct"}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </article>
             ))}
+          </div>
+
+          {/* Accessible Formats, Omnibus & Companion Print Editions Strip */}
+          <div className="mt-10 rounded-xl border border-amber-500/25 bg-[#12151C] p-5 sm:p-6">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5C451]">
+                  Accessible Formats &amp; Collector Editions
+                </p>
+                <h2 className="mt-1 font-display text-xl font-semibold text-white">
+                  Read, Listen, or Color Tormor Your Way
+                </h2>
+              </div>
+              <p className="text-xs text-zinc-400">
+                Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo), Español &amp; Direct Print.
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                    Audible Unabridged Audio
+                  </p>
+                  <h3 className="mt-1 font-display text-base font-semibold text-white">
+                    Unbroken, Uncrowned
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    Narrated by EC Hart · Audiobook ISBN 979-8-953160-20-9.
+                  </p>
+                </div>
+                <a
+                  href="https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
+                >
+                  <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Listen on Audible</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                    EasyReader (Hi-Lo) &amp; Español
+                  </p>
+                  <h3 className="mt-1 font-display text-base font-semibold text-white">
+                    High-Interest / Low-Readability &amp; La Marca Firme
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    Accessible Hi-Lo editions alongside <em className="text-zinc-200">Inquebrantable, Sin Corona</em> (PB ISBN 979-8-953160-04-9).
+                  </p>
+                </div>
+                <a
+                  href="https://www.amazon.com/dp/B0HKHR8ZQW"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+                >
+                  <span>Spanish Edition on Amazon</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                    Complete Books 1–3 Omnibus
+                  </p>
+                  <h3 className="mt-1 font-display text-base font-semibold text-white">
+                    The Living Arch Omnibus
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    Wide Print ISBN 979-8-953160-41-4 · Kindle+, Paperback &amp; Hardcover.
+                  </p>
+                </div>
+                <a
+                  href="https://www.amazon.com/dp/B0HQWKXH84"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200"
+                >
+                  <span>Order Omnibus on Amazon</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F5C451]">
+                    Direct Print Companion
+                  </p>
+                  <h3 className="mt-1 font-display text-base font-semibold text-white">
+                    Heroes of the Living Arch
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                    Official Coloring &amp; Story Companion · ISBN 979-8-953160-52-0.
+                  </p>
+                </div>
+                <a
+                  href="https://shop.ingramspark.com/b/084?params=uG0FDfaj96uHytptBEU3dWlo1z33WKE7re4NWE8wwpu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
+                >
+                  <span>Order Print Edition Direct</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -458,7 +633,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
             )}
           </div>
 
-          {/* Free Founding Crew Prequel Chronicles (Progressive Disclosure List) */}
+          {/* 16 Standalone Prequel Chronicles Cross-Link to #vault */}
           <div className="mt-8 rounded-lg border border-amber-500/25 bg-[#14161B] p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -466,43 +641,55 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   Free Reader Circle Archive · {STUDIO_INFO.readerMagnetDisplay}
                 </p>
                 <h2 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
-                  Six Free Founding Crew Prequel Chronicles
+                  16 Standalone Prequel Chronicles — Coming Soon to the Reader Vault
                 </h2>
                 <p className="mt-1 text-sm text-zinc-300">
-                  Download standalone origin novellas free via BookFunnel or unlock them inside <em className="text-amber-200">The Living Arch™</em>.
+                  Explore all 16 ~10,000-word spoiler-free origin novelettes across the Founding Crew, First-Age &amp; Dragon Lore, and Northern &amp; Western Fronts.
                 </p>
               </div>
-              <a
-                href={STUDIO_INFO.readerMagnetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 self-start rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors sm:self-auto"
-              >
-                <span>Claim Free Prequels</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('vault')}
+                  className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
+                >
+                  <span>Explore All 16 in Reader Vault</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <a
+                  href={STUDIO_INFO.readerMagnetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20 transition-colors"
+                >
+                  <span>BookFunnel Starter</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <DisclosurePanel
-              label="Browse All 6 Founding Crew Prequels"
-              badge={`${PREQUEL_CHRONICLES.length}`}
+              label="Preview All 16 Prequel Chronicles"
+              badge={`${PREQUEL_VAULT_DATA.length}`}
               variant="dark"
               className="mt-4"
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {PREQUEL_CHRONICLES.map((story, idx) => (
-                  <div
-                    key={story.title}
-                    className="rounded border border-white/10 bg-[#0E1015] p-3.5"
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {PREQUEL_VAULT_DATA.map((story) => (
+                  <button
+                    key={story.id}
+                    type="button"
+                    onClick={() => onNavigate('vault')}
+                    className="rounded border border-white/10 bg-[#0E1015] p-3.5 text-left transition-colors hover:border-amber-400/50 cursor-pointer"
                   >
-                    <p className="font-mono text-[10px] text-amber-400">
-                      PREQUEL 0{idx + 1}
+                    <p className="font-mono text-[10px] text-amber-400 tabular-nums">
+                      CHRONICLE {story.id}
                     </p>
                     <p className="mt-1 font-display text-sm font-semibold text-white">
                       {story.title}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-400">{story.focus}</p>
-                  </div>
+                    <p className="mt-1 text-xs text-zinc-400">{story.pairing}</p>
+                  </button>
                 ))}
               </div>
             </DisclosurePanel>

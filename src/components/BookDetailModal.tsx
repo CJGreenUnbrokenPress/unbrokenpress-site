@@ -245,8 +245,25 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
               {/* Retail & Wholesale Links */}
               <div className="space-y-2.5 pt-2">
-                <div className="flex flex-wrap gap-2.5">
-                  {amazonUrl ? (
+                <div className="flex flex-wrap gap-2">
+                  {!isFiction && book.item.formatLinks && book.item.formatLinks.length > 0 ? (
+                    book.item.formatLinks.map((fl, idx) => (
+                      <a
+                        key={fl.label}
+                        href={fl.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={
+                          idx === 0
+                            ? 'inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors'
+                            : 'inline-flex items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/12 px-3.5 py-2.5 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/22 transition-colors'
+                        }
+                      >
+                        <span>{fl.label}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ))
+                  ) : amazonUrl ? (
                     <a
                       href={amazonUrl}
                       target="_blank"
@@ -281,6 +298,40 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     >
                       <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Audible</span>
+                    </a>
+                  )}
+                  {isFiction && book.item.directPrintUrl && (
+                    <a
+                      href={book.item.directPrintUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#F5C451]/55 bg-[#F5C451]/12 px-3.5 py-2.5 text-xs font-semibold text-[#F5C451] whitespace-nowrap hover:bg-[#F5C451]/22 transition-colors"
+                    >
+                      <span>{book.item.directPrintLabel || "Order Collector's Hardcover Direct"}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                  {!isFiction && book.item.audiobookUrl && (
+                    <a
+                      href={book.item.audiobookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-md border border-[#F5C451]/55 bg-[#F5C451]/15 px-3.5 py-2.5 text-xs font-semibold text-[#F5C451] whitespace-nowrap hover:bg-[#F5C451]/25 transition-colors"
+                    >
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{book.item.audiobookLabel || 'Stream 2-Voice Audiobook on ElevenReader'}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                  {!isFiction && book.item.universalUrl && (
+                    <a
+                      href={book.item.universalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-zinc-100 whitespace-nowrap hover:border-amber-400/50 transition-colors"
+                    >
+                      <span>All Stores (Universal Link)</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
                 </div>

@@ -27,6 +27,7 @@ import {
 import {
   formatVaultCloseDate,
   getActiveBookVaults,
+  getColdIronRoadBadge,
 } from '../data/freeBookVaults';
 import { KintsugiBanner } from '../components/KintsugiBanner';
 import { ForgeEmberField } from '../components/ForgeEmberField';
@@ -87,7 +88,7 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
     visitorTitle: 'Speaking & Keynotes',
     imprintBadge: 'Speaking & Keynotes',
     hook: 'Active Arizona educators delivering energizing 60-minute keynotes on human-first AI and culture.',
-    pills: ['CJ & Sandra', 'ADE Vendor', 'PO Ready'],
+    pills: ['CJ & Sandra', 'AZ ESA / ClassWallet', 'PO & W-9 Ready'],
     accentText: 'text-[#E5C37C]',
     pillClass: 'border-[#C99E4C]/35 bg-[#C99E4C]/12 text-[#F0D59B]',
     iconBg: 'border-[#C99E4C]/35 bg-[#C99E4C]/12 text-[#E5C37C]',
@@ -181,7 +182,7 @@ const SECONDARY_SPOTLIGHT_META: Record<
 > = {
   'spot-cold-iron': {
     hook: 'The Hand at Thunder’s Anvil slips its leash as Milicent’s crew crosses the razor-sharp Sun-Shorn Waste.',
-    pills: ['Pre-Order Dec 24', 'Unbroken Mark · Book 4', 'Kindle & Print'],
+    pills: [getColdIronRoadBadge(), 'Unbroken Mark · Book 4', 'Kindle+ · Paperback · Hardcover'],
   },
   'spot-flipbook': {
     hook: '50 CER labs, 24 root-word flashcards, and 130 daily logs packed into one reversible AzSCI workbook.',
@@ -287,133 +288,104 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     className={`forge-stone forge-stone-shell forge-stone-enter group ${spanClass}`}
                   >
                     {/* Subtle gold-lacquer Kintsugi seam + carved watermark */}
-                    <div className="forge-stone-watermark pointer-events-none transition-opacity duration-75 md:group-hover:opacity-0 md:group-focus-within:opacity-0 md:group-focus-visible:opacity-0">
+                    <div
+                      aria-hidden="true"
+                      className="forge-stone-watermark pointer-events-none"
+                    >
                       <KintsugiStoneSeamOverlay variant={index} />
                       <div className={`pointer-events-none opacity-60 ${meta.accentText}`}>
                         <ForgeStoneSigil stoneId={gw.id} />
                       </div>
                     </div>
 
-                    {/* Resting Row: Clickable Stone Body + Dedicated Mobile/Touch Preview Button */}
-                    <div className="relative z-10 flex h-full items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={openWing}
-                        aria-label={`${gw.index} ${meta.visitorTitle} — ${meta.imprintBadge}. ${meta.hook}`}
-                        className="flex h-full min-h-[96px] flex-1 flex-col justify-center px-5 py-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-400 md:min-h-[184px] md:px-6 md:py-5"
-                      >
-                        <div className="forge-stone-resting-content transition-opacity duration-75 md:group-hover:opacity-0 md:group-focus-within:opacity-0 md:group-focus-visible:opacity-0">
-                          <div className="flex items-center gap-3">
+                    {/* Single-DOM Card Content (Zero Duplicate Text for SEO & Screen Readers) */}
+                    <div className="forge-stone-body">
+                      {/* Header Row: Primary Clickable Stone Trigger + Mobile Preview Toggle */}
+                      <div className="forge-stone-header">
+                        <button
+                          type="button"
+                          onClick={openWing}
+                          className="forge-stone-trigger flex min-h-[84px] flex-1 flex-col justify-center px-5 py-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-400 md:min-h-0 md:px-5 md:py-5"
+                        >
+                          <div className="flex items-center gap-2.5">
                             <span
-                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${meta.iconBg}`}
+                              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${meta.iconBg}`}
                             >
                               {renderStoneIcon(gw.id)}
                             </span>
-                            <span className="font-mono text-xs font-bold tracking-[0.22em] text-zinc-400/90 tabular-nums">
+                            <span className="font-mono text-xs font-bold tracking-[0.2em] text-zinc-400/90 tabular-nums">
                               {gw.index}
                             </span>
+                            <span className={`truncate text-[10px] font-semibold tracking-wide uppercase ${meta.accentText}`}>
+                              · {meta.imprintBadge}
+                            </span>
                           </div>
-                          <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-white sm:text-[1.35rem]">
+                          <h3 className="mt-2 font-display text-lg font-semibold leading-snug tracking-tight text-white sm:text-xl">
                             {meta.visitorTitle}
                           </h3>
-                        </div>
-                      </button>
+                        </button>
 
-                      {/* Touch / Mobile Preview Toggle Button (Hidden on desktop hover devices) */}
-                      <button
-                        type="button"
-                        onClick={() => toggleStonePreview(gw.id)}
-                        aria-expanded={isTouchExpanded}
-                        aria-controls={`stone-drawer-${gw.id}`}
-                        aria-label={`Preview ${meta.visitorTitle}`}
-                        className="forge-stone-touch-toggle mr-3 h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-zinc-300 transition-colors hover:border-amber-400/60 hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
+                        {/* Touch / Mobile Preview Toggle Button (Hidden on desktop hover devices) */}
+                        <button
+                          type="button"
+                          onClick={() => toggleStonePreview(gw.id)}
+                          aria-expanded={isTouchExpanded}
+                          aria-controls={`stone-drawer-${gw.id}`}
+                          aria-label={`Preview ${meta.visitorTitle}`}
+                          className="forge-stone-touch-toggle mr-3 h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-zinc-300 transition-colors hover:border-amber-400/60 hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
+                        >
+                          {isTouchExpanded ? (
+                            <ChevronDown className="h-4 w-4 rotate-180 transition-transform" aria-hidden="true" />
+                          ) : (
+                            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+
+                      {/* Single Progressive Details Region (Reveals on Desktop Hover/Focus & Mobile Toggle) */}
+                      <div
+                        id={`stone-drawer-${gw.id}`}
+                        data-open={isTouchExpanded ? 'true' : 'false'}
+                        className="forge-stone-details disclosure-grid"
                       >
-                        {isTouchExpanded ? (
-                          <ChevronDown className="h-4 w-4 rotate-180 transition-transform" aria-hidden="true" />
-                        ) : (
-                          <HelpCircle className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
-
-                    {/* Desktop Hover & Keyboard Focus Overlay Reveal (Solid Opaque bg-stone-950, Zero Ghosting) */}
-                    <div
-                      aria-hidden="true"
-                      className="forge-stone-desktop-overlay z-30 bg-stone-950 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase text-amber-400">
-                            <span className="font-mono">{gw.index}</span>
-                            <span>·</span>
-                            <span>{meta.imprintBadge}</span>
-                          </span>
-                          <span className="text-amber-400">{renderStoneIcon(gw.id)}</span>
-                        </div>
-
-                        <p className="mt-1.5 font-display text-base font-semibold leading-tight text-white">
-                          {meta.visitorTitle}
-                        </p>
-
-                        <p className="mt-1.5 text-[13px] leading-snug text-stone-100">
-                          {meta.hook}
-                        </p>
-                      </div>
-
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {meta.pills.map((pill) => (
-                            <span
-                              key={pill}
-                              className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-100"
-                            >
-                              {pill}
-                            </span>
-                          ))}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 whitespace-nowrap">
-                          <span>Enter Wing</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Touch / Mobile In-Place Expandable Drawer */}
-                    <div
-                      id={`stone-drawer-${gw.id}`}
-                      data-open={isTouchExpanded ? 'true' : 'false'}
-                      aria-hidden={!isTouchExpanded}
-                      className="forge-stone-touch-drawer disclosure-grid relative z-10"
-                    >
-                      <div className="disclosure-inner">
-                        <div className="border-t border-white/10 bg-black/35 px-5 py-3.5">
-                          <p
-                            className={`text-[11px] font-semibold tracking-wide uppercase ${meta.accentText}`}
+                        <div className="disclosure-inner">
+                          <div
+                            onClick={openWing}
+                            className="forge-stone-details-inner cursor-pointer"
                           >
-                            {meta.imprintBadge}
-                          </p>
-                          <p className="mt-1.5 text-xs leading-relaxed text-zinc-200">
-                            {meta.hook}
-                          </p>
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap gap-1.5">
-                              {meta.pills.map((pill) => (
-                                <span
-                                  key={pill}
-                                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${meta.pillClass}`}
-                                >
-                                  {pill}
-                                </span>
-                              ))}
+                            <p className="text-[12.5px] leading-snug text-stone-200">
+                              {meta.hook}
+                            </p>
+                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/12 pt-2.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {(gw.id === 'gw-vault'
+                                  ? [
+                                      meta.pills[0],
+                                      meta.pills[1],
+                                      `${activeBookVaults.length} Live Vaults`,
+                                    ]
+                                  : meta.pills
+                                ).map((pill) => (
+                                  <span
+                                    key={pill}
+                                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${meta.pillClass}`}
+                                  >
+                                    {pill}
+                                  </span>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openWing();
+                                }}
+                                className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2.5 py-1 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300 transition-colors cursor-pointer md:bg-transparent md:px-0 md:py-0 md:text-amber-300 md:hover:bg-transparent md:hover:text-amber-200"
+                              >
+                                <span>Enter Wing</span>
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={openWing}
-                              className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-3 py-1.5 text-xs font-bold text-zinc-950 whitespace-nowrap cursor-pointer"
-                            >
-                              <span>Enter Wing</span>
-                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -480,15 +452,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-300">
                       La Marca Firme · Español
                     </span>
-                    <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-                      Libro 1 &amp; 2
+                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                      Live Now · Dec 2026
                     </span>
-                    <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
-                      Kindle · Print
+                    <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                      Kindle · Paperback · Hardcover
                     </span>
                   </div>
                   <p className="mt-1.5 text-sm text-zinc-200">
-                    Read official Spanish editions <strong className="text-amber-200">Inquebrantable, Sin Corona</strong> and <strong className="text-amber-200">Rompocadenas</strong> alongside our English catalog.
+                    Read the official Spanish edition <strong className="text-amber-200">Inquebrantable, Sin Corona</strong> — live now across Kindle, Paperback, and Hardcover (followed by <strong className="text-amber-200">Rompocadenas</strong>).
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -501,7 +473,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <a
-                    href="https://www.amazon.com/dp/B0HKHH7FRB"
+                    href="https://www.amazon.com/dp/B0HKHR8ZQW"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20"
@@ -553,7 +525,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                         The Clanker Series · Book 3
                       </span>
                       <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] text-zinc-300">
-                        Kindle · Print · Hardcover
+                        Kindle+ · Print · Hardcover
                       </span>
                     </div>
 
@@ -566,25 +538,45 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </p>
                   </div>
 
-                  {/* Primary Action Buttons */}
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                  {/* Primary Action Buttons (Direct Format Links for Kindle+, Paperback & Hardcover) */}
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <a
                       href="https://www.amazon.com/dp/B0HSKKKY4R"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="forge-cta inline-flex min-h-[44px] items-center gap-2 rounded-md bg-yellow-300 px-5 py-2.5 text-sm font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200"
+                      className="forge-cta inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200"
                     >
-                      <span>Order on Amazon</span>
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      <span>Kindle / Kindle+</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+
+                    <a
+                      href="https://www.amazon.com/dp/B0HSKPXZR6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-yellow-300/45 bg-yellow-300/12 px-4 py-2 text-xs font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/22"
+                    >
+                      <span>Paperback</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+
+                    <a
+                      href="https://www.amazon.com/dp/B0HSKVFZ8G"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-yellow-300/45 bg-yellow-300/12 px-4 py-2 text-xs font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/22"
+                    >
+                      <span>Hardcover</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
 
                     <button
                       type="button"
                       onClick={() => onNavigate('nonfiction', 'clanker-3')}
-                      className="forge-cta-ghost inline-flex min-h-[44px] items-center gap-2 rounded-md border border-yellow-300/40 bg-yellow-300/10 px-4 py-2.5 text-sm font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/20 cursor-pointer"
+                      className="forge-cta-ghost inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-100 whitespace-nowrap hover:border-yellow-300/50 hover:text-yellow-100 cursor-pointer"
                     >
                       <span>Read Excerpt</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -600,7 +592,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                           <strong className="text-zinc-100">Authors:</strong> CJ Green &amp; Gemini (following the Amazon Bestseller <em>Hey Clanker?</em>)
                         </p>
                         <p className="font-mono text-[11px] text-amber-200">
-                          Paperback ISBN-13: 979-8-953160-44-5 · ASIN: B0HSKKKY4R
+                          Kindle ASIN: B0HSKKKY4R · Paperback ASIN: B0HSKPXZR6 (ISBN-13: 979-8-953160-44-5) · Hardcover ASIN: B0HSKVFZ8G
                         </p>
                         <p className="text-zinc-400">
                           Formats: Kindle eBook, Trade Paperback, Hardcover + YouTube Whiteboard companion series.
