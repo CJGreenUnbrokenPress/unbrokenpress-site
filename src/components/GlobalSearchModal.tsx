@@ -12,6 +12,7 @@ interface GlobalSearchModalProps {
 const CATEGORY_FILTERS = [
   'All Products',
   'Epic Fantasy',
+  'Prequel Chronicles',
   'Nonfiction (Clanker)',
   'Coloring & Companions',
   'K–12 Science & POs',
@@ -27,7 +28,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All Products');
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsContainerRef = useRef<HTMLDivElement>(null);
 
   const allItems = useMemo(() => getAllSearchableItems(), []);
 
@@ -35,21 +38,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     if (isOpen) {
       const saved = getJsonCookie<{ items?: string[] }>(COOKIE_NAMES.recentSearches, {});
       setRecentQueries(Array.isArray(saved.items) ? saved.items.slice(0, 4) : []);
+      setActiveIndex(0);
       setTimeout(() => inputRef.current?.focus(), 40);
     } else {
       setQuery('');
       setSelectedCategory('All Products');
+      setActiveIndex(0);
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,7 +57,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     });
   }, [allItems, query, selectedCategory]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, selectedCategory]);
 
   const handleChoose = (item: SearchableItem) => {
     const term = query.trim();
@@ -76,6 +74,47 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     onSelectResult(item.view, item.id);
     onClose();
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (results.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex((prev) => {
+          const next = (prev + 1) % results.length;
+          resultsContainerRef.current
+            ?.querySelector<HTMLElement>(`[data-search-index="${next}"]`)
+            ?.scrollIntoView({ block: 'nearest' });
+          return next;
+        });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex((prev) => {
+          const next = (prev - 1 + results.length) % results.length;
+          resultsContainerRef.current
+            ?.querySelector<HTMLElement>(`[data-search-index="${next}"]`)
+            ?.scrollIntoView({ block: 'nearest' });
+          return next;
+        });
+      } else if (e.key === 'Enter' && document.activeElement === inputRef.current) {
+        const chosen = results[activeIndex];
+        if (chosen) {
+          e.preventDefault();
+          handleChoose(chosen);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose, results, activeIndex, query, recentQueries]);
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -97,7 +136,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search books, ISBNs, AzSCI grade levels, comics, or games..."
+            placeholder="Search books, 16 prequels (0.01–0.16), ISBNs, AzSCI grades, comics, or games..."
+            aria-autocomplete="list"
+            aria-activedescendant={
+              results[activeIndex] ? `search-option-${activeIndex}` : undefined
+            }
             className="w-full bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
           />
           <button
@@ -152,47 +195,67 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         )}
 
         {/* Results */}
-        <div className="max-h-[55vh] overflow-y-auto divide-y divide-white/8">
+        <div
+          ref={resultsContainerRef}
+          role="listbox"
+          aria-label="Catalog search results"
+          className="max-h-[55vh] overflow-y-auto divide-y divide-white/8"
+        >
           {results.length === 0 ? (
             <div className="px-6 py-12 text-center">
               <p className="text-sm font-medium text-zinc-200">
                 No titles match "{query}".
               </p>
               <p className="mt-1 text-xs text-zinc-500">
-                Try searching by series name, grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.
+                Try searching by series name, prequel number (0.01–0.16), grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.
               </p>
             </div>
           ) : (
-            results.map((item) => (
-              <button
-                key={`${item.view}-${item.id}`}
-                type="button"
-                onClick={() => handleChoose(item)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-white/5 cursor-pointer"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-amber-400">
-                    <span>{item.imprint}</span>
-                    <span aria-hidden="true" className="text-zinc-600">·</span>
-                    <span className="font-mono text-zinc-400">{item.meta}</span>
+            results.map((item, idx) => {
+              const isHighlighted = idx === activeIndex;
+              return (
+                <button
+                  key={`${item.view}-${item.id}`}
+                  id={`search-option-${idx}`}
+                  data-search-index={idx}
+                  role="option"
+                  aria-selected={isHighlighted}
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => handleChoose(item)}
+                  className={`flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors cursor-pointer ${
+                    isHighlighted ? 'bg-amber-500/12' : 'hover:bg-white/5'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-amber-400">
+                      <span>{item.imprint}</span>
+                      <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <span className="font-mono text-zinc-400">{item.meta}</span>
+                    </div>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-white">
+                      {item.title}
+                    </p>
+                    <p className="truncate text-xs text-zinc-400">{item.subtitle}</p>
                   </div>
-                  <p className="mt-0.5 truncate text-sm font-semibold text-white">
-                    {item.title}
-                  </p>
-                  <p className="truncate text-xs text-zinc-400">{item.subtitle}</p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
-              </button>
-            ))
+                  <ArrowRight
+                    className={`h-4 w-4 shrink-0 transition-transform ${
+                      isHighlighted ? 'translate-x-0.5 text-amber-400' : 'text-zinc-500'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })
           )}
         </div>
 
         {/* Footer Count */}
-        <div className="flex items-center justify-between border-t border-white/10 bg-[#0E1015] px-4 py-2.5 text-xs text-zinc-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0E1015] px-4 py-2.5 text-xs text-zinc-500">
           <span className="tabular-nums">
-            Showing {results.length} of {allItems.length} books, workbooks, comics &amp; games
+            Showing {results.length} of {allItems.length} books, prequels, workbooks, comics &amp; games
           </span>
-          <span>Press Esc to close</span>
+          <span>↑↓ Navigate · Enter Open · Esc Close</span>
         </div>
       </div>
     </div>

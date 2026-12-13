@@ -52,6 +52,9 @@ interface VaultViewProps {
   initialCode?: string;
   onNavigate?: (view: ViewId, itemId?: string) => void;
   scrollToKeyPortal?: boolean;
+  scrollToPrequelVault?: boolean;
+  initialPrequelId?: string;
+  onClearInitialPrequel?: () => void;
   initialPortalFeedback?: string;
 }
 
@@ -98,6 +101,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
   initialCode = '',
   onNavigate,
   scrollToKeyPortal = false,
+  scrollToPrequelVault = false,
+  initialPrequelId = '',
+  onClearInitialPrequel,
   initialPortalFeedback = '',
 }) => {
   const savedVaultPrefs = getJsonCookie<SavedVaultPrefs>(COOKIE_NAMES.vaultPrefs, {});
@@ -160,6 +166,17 @@ export const VaultView: React.FC<VaultViewProps> = ({
     }, 80);
     return () => window.clearTimeout(timer);
   }, [scrollToKeyPortal]);
+
+  useEffect(() => {
+    if (!scrollToPrequelVault || initialPrequelId) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('vault');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [scrollToPrequelVault, initialPrequelId]);
 
   // Live 1-second ticking stats, deduplicated book counts & countdown engine
   const vaultStats = useLiveVaultStats();
@@ -572,7 +589,11 @@ export const VaultView: React.FC<VaultViewProps> = ({
       </section>
 
       {/* 2A. 16 PREQUEL CHRONICLES — COMING SOON TO THE READER VAULT (#vault) */}
-      <PrequelChroniclesVault onNavigate={onNavigate} />
+      <PrequelChroniclesVault
+        onNavigate={onNavigate}
+        initialChronicleId={initialPrequelId}
+        onClearInitialChronicle={onClearInitialPrequel}
+      />
 
       {/* 2B. THREE DOORS KEY PHRASE PORTAL (ENGINE I HEART · ENGINE II HAND · ENGINE III BRAIN) */}
       <ThreeDoorsHuntSection

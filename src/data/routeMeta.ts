@@ -8,6 +8,7 @@ export interface RouteSeoEntry {
 }
 
 export const SITE_ORIGIN = 'https://unbrokenpress.com';
+export const DEFAULT_OG_IMAGE = '/src/assets/images/hero_living_arch_1795834648576.jpg';
 
 export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   home: {
@@ -16,6 +17,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Unbroken Press LLC — Independent Phoenix publishing house by educators and authors CJ & Sandra Green. Epic fantasy & LitRPG, the Hey Clanker pop-science series, K–12 Arizona Science Flip-Books, keynotes, browser games, and friendly guidance for new indie authors.',
     indexable: true,
+    ogImage: DEFAULT_OG_IMAGE,
   },
   fiction: {
     path: '/fiction',
@@ -23,6 +25,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Explore thermodynamics-driven epic fantasy and LitRPG from Unbroken Press, featuring The Unbroken Mark series and The Gilded Ledger trilogy by CJ Green.',
     indexable: true,
+    ogImage: '/src/assets/images/hero_living_arch_1795834648576.jpg',
   },
   'gilded-ledger': {
     path: '/gilded-ledger',
@@ -30,6 +33,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Discover The Gilded Ledger trilogy — Velvet & Iron, The Siphon War, and The Sovereign Ledger — gaslamp industrial fantasy and LitRPG published by Unbroken Press.',
     indexable: true,
+    ogImage: '/assets/aistudio/Velvet_and_Iron_Cover_57f762de.jpg',
   },
   nonfiction: {
     path: '/nonfiction',
@@ -37,6 +41,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Clear, funny, human-first pop-science guides to AI and critical thinking from Unbroken Press, including Hey Clanker! and Don’t Blame the Clanker.',
     indexable: true,
+    ogImage: '/src/assets/images/cover_hey_clanker.jpg',
   },
   'clanker-coloring': {
     path: '/clanker-coloring',
@@ -44,6 +49,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Preview sample pages, workshop plates, and classroom science activities from the official Hey Clanker! Coloring Companion by Unbroken Press.',
     indexable: true,
+    ogImage: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
   },
   comics: {
     path: '/comics',
@@ -51,6 +57,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Browse sequential art, graphic novel previews, and illustrated workshop companions from Unbroken Press LLC in Phoenix, Arizona.',
     indexable: true,
+    ogImage: '/src/assets/images/cover_heroes_living_arch_mockup_1795892254000.jpg',
   },
   games: {
     path: '/games',
@@ -58,6 +65,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Play free browser arcade and strategy games built by Unbroken Press Interactive, inspired by The Unbroken Mark and the Hey Clanker universe.',
     indexable: true,
+    ogImage: '/src/assets/images/game_living_arch_keyart_1795834651897.jpg',
   },
   speaking: {
     path: '/speaking',
@@ -65,6 +73,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'Book 60-minute keynotes, school convocations, and educator workshops with CJ & Sandra Green on practical AI literacy, classroom science, and resilient storytelling.',
     indexable: true,
+    ogImage: DEFAULT_OG_IMAGE,
   },
   learning: {
     path: '/learning',
@@ -72,13 +81,15 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     description:
       'AzSCI-ready 7th and 8th grade Arizona Science Flip-Books, classroom desk references, and streamlined school purchase order quotes from Unbroken Learning.',
     indexable: true,
+    ogImage: '/src/assets/images/learning_classroom_desk_1795834652840.jpg',
   },
   vault: {
     path: '/vault',
     title: 'Free Vault & Friends · Reader Magnets & Indie Guild | Unbroken Press',
     description:
-      'Unlock free bonus chapters, reader magnets, printable guides, and indie author spotlights in the Unbroken Press Free Vault.',
+      'Unlock free bonus chapters, 16 standalone Prequel Chronicles, reader magnets, printable guides, and indie author spotlights in the Unbroken Press Free Vault.',
     indexable: true,
+    ogImage: '/assets/aistudio/The_Spill_at_the_high_seam_010f2eb1.jpeg',
   },
   'chamber-heart': {
     path: '/chamber-heart',

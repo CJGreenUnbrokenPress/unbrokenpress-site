@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   COMICS_CATALOG,
   ComicTitle,
@@ -9,20 +9,12 @@ import {
   ViewId,
 } from './data/catalogData';
 import { UNBROKEN_GAMES, UnbrokenGame } from './data/gamesData';
-import { ROUTE_SEO_MAP, SITE_ORIGIN } from './data/routeMeta';
+import { DEFAULT_OG_IMAGE, ROUTE_SEO_MAP, SITE_ORIGIN } from './data/routeMeta';
 import { TopNav } from './components/TopNav';
 import { Footer } from './components/Footer';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
-import { BookDetailModal, InspectableBook } from './components/BookDetailModal';
-import { ComicReaderModal } from './components/ComicReaderModal';
-import { GameLaunchModal } from './components/GameLaunchModal';
-import { PreOrderModal } from './components/PreOrderModal';
 import { CookieConsent } from './components/CookieConsent';
-import { SillyModeOverlay } from './components/SillyModeOverlay';
-import { DustWindOverlay } from './components/DustWindOverlay';
-import { UnbrokenMineOverlay } from './components/UnbrokenMineOverlay';
-import { ChristmasModeOverlay } from './components/ChristmasModeOverlay';
-import { SanctumModal } from './components/SanctumModal';
+import { ViewErrorBoundary } from './components/ViewErrorBoundary';
+import type { InspectableBook } from './components/BookDetailModal';
 import {
   COOKIE_CHANGE_EVENT,
   ColorMode,
@@ -30,26 +22,70 @@ import {
   loadColorMode,
   saveColorMode,
 } from './utils/cookies';
-import { HomeView } from './views/HomeView';
-import { FictionView } from './views/FictionView';
-import { GildedLedgerView } from './views/GildedLedgerView';
-import { NonFictionView } from './views/NonFictionView';
-import { ClankerColoringView } from './views/ClankerColoringView';
-import { ComicsView } from './views/ComicsView';
-import { GamesView } from './views/GamesView';
-import { LearningView } from './views/LearningView';
-import { VaultView } from './views/VaultView';
-import { ChamberView } from './views/ChamberView';
-import { AboutView } from './views/AboutView';
-import { AuthorGuidanceView } from './views/AuthorGuidanceView';
-import { PartnerPressView } from './views/PartnerPressView';
-import { SpeakingView } from './views/SpeakingView';
-import { DuckHouseView } from './views/DuckHouseView';
-import { DuckPondView } from './views/DuckPondView';
 import {
   resolveInternalChamberView,
   verifyUnbrokenPhrase,
 } from './data/unbrokenHuntConfig';
+
+// Lazy-loaded route views for fast initial paint and lean per-wing chunks
+const HomeView = lazy(() => import('./views/HomeView').then((m) => ({ default: m.HomeView })));
+const FictionView = lazy(() => import('./views/FictionView').then((m) => ({ default: m.FictionView })));
+const GildedLedgerView = lazy(() =>
+  import('./views/GildedLedgerView').then((m) => ({ default: m.GildedLedgerView }))
+);
+const NonFictionView = lazy(() =>
+  import('./views/NonFictionView').then((m) => ({ default: m.NonFictionView }))
+);
+const ClankerColoringView = lazy(() =>
+  import('./views/ClankerColoringView').then((m) => ({ default: m.ClankerColoringView }))
+);
+const ComicsView = lazy(() => import('./views/ComicsView').then((m) => ({ default: m.ComicsView })));
+const GamesView = lazy(() => import('./views/GamesView').then((m) => ({ default: m.GamesView })));
+const LearningView = lazy(() => import('./views/LearningView').then((m) => ({ default: m.LearningView })));
+const VaultView = lazy(() => import('./views/VaultView').then((m) => ({ default: m.VaultView })));
+const ChamberView = lazy(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
+const AboutView = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
+const AuthorGuidanceView = lazy(() =>
+  import('./views/AuthorGuidanceView').then((m) => ({ default: m.AuthorGuidanceView }))
+);
+const PartnerPressView = lazy(() =>
+  import('./views/PartnerPressView').then((m) => ({ default: m.PartnerPressView }))
+);
+const SpeakingView = lazy(() => import('./views/SpeakingView').then((m) => ({ default: m.SpeakingView })));
+const DuckHouseView = lazy(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
+const DuckPondView = lazy(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
+
+// Lazy-loaded on-demand modals and theme overlays
+const GlobalSearchModal = lazy(() =>
+  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
+);
+const BookDetailModal = lazy(() =>
+  import('./components/BookDetailModal').then((m) => ({ default: m.BookDetailModal }))
+);
+const PreOrderModal = lazy(() =>
+  import('./components/PreOrderModal').then((m) => ({ default: m.PreOrderModal }))
+);
+const ComicReaderModal = lazy(() =>
+  import('./components/ComicReaderModal').then((m) => ({ default: m.ComicReaderModal }))
+);
+const GameLaunchModal = lazy(() =>
+  import('./components/GameLaunchModal').then((m) => ({ default: m.GameLaunchModal }))
+);
+const SanctumModal = lazy(() =>
+  import('./components/SanctumModal').then((m) => ({ default: m.SanctumModal }))
+);
+const SillyModeOverlay = lazy(() =>
+  import('./components/SillyModeOverlay').then((m) => ({ default: m.SillyModeOverlay }))
+);
+const DustWindOverlay = lazy(() =>
+  import('./components/DustWindOverlay').then((m) => ({ default: m.DustWindOverlay }))
+);
+const UnbrokenMineOverlay = lazy(() =>
+  import('./components/UnbrokenMineOverlay').then((m) => ({ default: m.UnbrokenMineOverlay }))
+);
+const ChristmasModeOverlay = lazy(() =>
+  import('./components/ChristmasModeOverlay').then((m) => ({ default: m.ChristmasModeOverlay }))
+);
 
 const VALID_VIEWS: ViewId[] = [
   'home',
@@ -359,13 +395,20 @@ function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
     if (el) el.setAttribute('content', content);
   };
 
+  const rawOgImage = entry.ogImage || DEFAULT_OG_IMAGE;
+  const fullOgImage = rawOgImage.startsWith('http')
+    ? rawOgImage
+    : `${SITE_ORIGIN}${rawOgImage}`;
+
   setMetaContent('meta[name="description"]', entry.description);
   setMetaContent('meta[property="og:site_name"]', entry.ogSiteName || 'Unbroken Press');
   setMetaContent('meta[property="og:title"]', entry.title);
   setMetaContent('meta[property="og:description"]', entry.description);
   setMetaContent('meta[property="og:url"]', canonicalUrl);
+  setMetaContent('meta[property="og:image"]', fullOgImage);
   setMetaContent('meta[name="twitter:title"]', entry.title);
   setMetaContent('meta[name="twitter:description"]', entry.description);
+  setMetaContent('meta[name="twitter:image"]', fullOgImage);
 
   const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (canonicalLink) {
@@ -414,6 +457,13 @@ export default function App() {
   const [vaultScrollToPortal, setVaultScrollToPortal] = useState<boolean>(
     initialRoute.sectionId === 'unbroken-key-portal'
   );
+  const [vaultScrollToPrequels, setVaultScrollToPrequels] = useState<boolean>(
+    () =>
+      initialRoute.view === 'vault' &&
+      typeof window !== 'undefined' &&
+      window.location.hash.toLowerCase() === '#vault'
+  );
+  const [vaultInitialPrequelId, setVaultInitialPrequelId] = useState<string>('');
   const [portalFeedback, setPortalFeedback] = useState<string>('');
   const [partnerSlug, setPartnerSlug] = useState<string>(initialRoute.partnerSlug);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -661,26 +711,67 @@ export default function App() {
   }, []);
 
   useLayoutEffect(() => {
+    const rawHash = window.location.hash || '';
+    const hashTargetId = rawHash.length > 1 && !isSanctumHash(rawHash) ? rawHash.slice(1) : '';
+
     if (!hasMountedRouteRef.current) {
       hasMountedRouteRef.current = true;
+      if (hashTargetId) {
+        let attempts = 0;
+        const tryScroll = () => {
+          const anchorEl = document.getElementById(hashTargetId);
+          if (anchorEl) {
+            anchorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          if (attempts < 12) {
+            attempts += 1;
+            window.setTimeout(tryScroll, 80);
+          }
+        };
+        window.setTimeout(tryScroll, 60);
+      }
       return;
     }
-    const rawHash = window.location.hash || '';
+
     const hasExplicitAnchor =
       rawHash.length > 1 &&
       (isSanctumHash(rawHash) ||
         Boolean(document.getElementById(rawHash.slice(1))));
-    if (hasExplicitAnchor || gildedSection || vaultScrollToPortal) {
-      if (rawHash.length > 1 && !isSanctumHash(rawHash)) {
-        const anchorEl = document.getElementById(rawHash.slice(1));
-        if (anchorEl) {
-          anchorEl.scrollIntoView({ behavior: 'smooth' });
-        }
+    if (
+      hasExplicitAnchor ||
+      gildedSection ||
+      vaultScrollToPortal ||
+      vaultScrollToPrequels ||
+      Boolean(vaultInitialPrequelId)
+    ) {
+      if (hashTargetId) {
+        let attempts = 0;
+        const tryScroll = () => {
+          const anchorEl = document.getElementById(hashTargetId);
+          if (anchorEl) {
+            anchorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          if (attempts < 10) {
+            attempts += 1;
+            window.setTimeout(tryScroll, 80);
+          }
+        };
+        tryScroll();
       }
       return;
     }
     resetScrollInstant();
-  }, [activeView, partnerSlug, gildedSection, vaultScrollToPortal, resetScrollInstant]);
+  }, [
+    activeView,
+    partnerSlug,
+    gildedSection,
+    vaultScrollToPortal,
+    vaultScrollToPrequels,
+    vaultInitialPrequelId,
+    resetScrollInstant,
+  ]);
 
   // Sync modal/drawer, Sanctum, and standalone store states synchronously onto document.body so floating HUDs hide immediately
   useLayoutEffect(() => {
@@ -778,8 +869,25 @@ export default function App() {
       return;
     }
 
+    if (view === 'vault' && (itemId === 'vault' || itemId?.startsWith('prequel-'))) {
+      const chronicleId = itemId.startsWith('prequel-') ? itemId.slice('prequel-'.length) : '';
+      setGildedSection('');
+      setVaultScrollToPortal(false);
+      setPortalFeedback('');
+      setPartnerSlug('');
+      setVaultScrollToPrequels(true);
+      setVaultInitialPrequelId(chronicleId);
+      const targetUrl = '/vault#vault';
+      if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
+      }
+      return;
+    }
+
     setGildedSection('');
     setVaultScrollToPortal(false);
+    setVaultScrollToPrequels(false);
+    setVaultInitialPrequelId('');
     setPortalFeedback('');
     setPartnerSlug('');
     const targetPath = buildCanonicalPath(view);
@@ -803,7 +911,7 @@ export default function App() {
       const found = UNBROKEN_GAMES.find((g) => g.id === itemId);
       if (found) setActiveGameModal(found);
     }
-  }, []);
+  }, [resetScrollInstant]);
 
   const rootShellClass = isStandaloneDuckHouse
     ? 'bg-[#FAF6EE] text-[#143036]'
@@ -823,11 +931,39 @@ export default function App() {
                   ? 'bg-[#F8FAFC] text-slate-900'
                   : 'bg-[#0C0D10] text-zinc-100';
 
+  const clearInitialPrequel = useCallback(() => {
+    setVaultInitialPrequelId('');
+  }, []);
+
+  const routeFallback = (
+    <div
+      className="mx-auto flex min-h-[50vh] max-w-[1240px] items-center justify-center px-4 py-20"
+      aria-live="polite"
+    >
+      <div className="flex items-center gap-3 text-xs font-mono tracking-[0.14em] uppercase opacity-75">
+        <span
+          className={`h-4 w-4 animate-spin rounded-full border-2 border-t-transparent ${
+            isLightTheme ? 'border-emerald-700' : 'border-amber-400'
+          }`}
+          aria-hidden="true"
+        />
+        <span>Opening Wing...</span>
+      </div>
+    </div>
+  );
+
   return (
     <div
       ref={appShellRef}
       className={`min-h-screen flex flex-col transition-colors duration-200 ${rootShellClass}`}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-amber-500 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-zinc-950 focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {!isStandaloneDuckHouse && (
         <TopNav
           activeView={activeView}
@@ -840,73 +976,89 @@ export default function App() {
         />
       )}
 
-      <main ref={mainRef} className="flex-1" data-native-light={isNativeLightView ? 'true' : 'false'}>
-        {activeView === 'ducks' && <DuckHouseView onNavigate={navigateTo} />}
-        {activeView === 'duck-pond' && <DuckPondView onNavigate={navigateTo} />}
-        {activeView === 'home' && (
-          <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
-        )}
-        {activeView === 'fiction' && (
-          <FictionView
-            onNavigate={navigateTo}
-            onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
-            onPreOrderBook={(item) => setPreOrderBook(item)}
-          />
-        )}
-        {activeView === 'gilded-ledger' && (
-          <GildedLedgerView
-            initialSectionId={gildedSection}
-            onNavigate={navigateTo}
-            onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
-          />
-        )}
-        {activeView === 'nonfiction' && (
-          <NonFictionView
-            onNavigate={navigateTo}
-            onInspectBook={(item) => setInspectedBook({ kind: 'nonfiction', item })}
-          />
-        )}
-        {activeView === 'clanker-coloring' && (
-          <ClankerColoringView onNavigate={navigateTo} />
-        )}
-        {activeView === 'comics' && (
-          <ComicsView
-            onOpenReader={(comic) => setActiveComic(comic)}
-            onNavigate={navigateTo}
-          />
-        )}
-        {activeView === 'games' && (
-          <GamesView
-            onLaunchModal={(game) => setActiveGameModal(game)}
-            onNavigate={navigateTo}
-          />
-        )}
-        {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
-        {activeView === 'learning' && <LearningView onNavigate={navigateTo} />}
-        {activeView === 'vault' && (
-          <VaultView
-            initialCode={vaultCode}
-            onNavigate={navigateTo}
-            scrollToKeyPortal={vaultScrollToPortal}
-            initialPortalFeedback={portalFeedback}
-          />
-        )}
-        {activeView === 'chamber-heart' && (
-          <ChamberView engineId="heart" onNavigate={navigateTo} />
-        )}
-        {activeView === 'chamber-hand' && (
-          <ChamberView engineId="hand" onNavigate={navigateTo} />
-        )}
-        {activeView === 'chamber-brain' && (
-          <ChamberView engineId="brain" onNavigate={navigateTo} />
-        )}
-        {activeView === 'author-guidance' && (
-          <AuthorGuidanceView onNavigate={navigateTo} />
-        )}
-        {activeView === 'partners' && (
-          <PartnerPressView slug={partnerSlug} onNavigate={navigateTo} />
-        )}
-        {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
+      <main
+        id="main-content"
+        ref={mainRef}
+        className="flex-1 focus:outline-none"
+        data-native-light={isNativeLightView ? 'true' : 'false'}
+      >
+        <ViewErrorBoundary
+          resetKey={`${activeView}:${partnerSlug}`}
+          isLightTheme={isLightTheme}
+          onReturnHome={() => navigateTo('home')}
+        >
+          <Suspense fallback={routeFallback}>
+            {activeView === 'ducks' && <DuckHouseView onNavigate={navigateTo} />}
+            {activeView === 'duck-pond' && <DuckPondView onNavigate={navigateTo} />}
+            {activeView === 'home' && (
+              <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
+            )}
+            {activeView === 'fiction' && (
+              <FictionView
+                onNavigate={navigateTo}
+                onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
+                onPreOrderBook={(item) => setPreOrderBook(item)}
+              />
+            )}
+            {activeView === 'gilded-ledger' && (
+              <GildedLedgerView
+                initialSectionId={gildedSection}
+                onNavigate={navigateTo}
+                onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
+              />
+            )}
+            {activeView === 'nonfiction' && (
+              <NonFictionView
+                onNavigate={navigateTo}
+                onInspectBook={(item) => setInspectedBook({ kind: 'nonfiction', item })}
+              />
+            )}
+            {activeView === 'clanker-coloring' && (
+              <ClankerColoringView onNavigate={navigateTo} />
+            )}
+            {activeView === 'comics' && (
+              <ComicsView
+                onOpenReader={(comic) => setActiveComic(comic)}
+                onNavigate={navigateTo}
+              />
+            )}
+            {activeView === 'games' && (
+              <GamesView
+                onLaunchModal={(game) => setActiveGameModal(game)}
+                onNavigate={navigateTo}
+              />
+            )}
+            {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
+            {activeView === 'learning' && <LearningView onNavigate={navigateTo} />}
+            {activeView === 'vault' && (
+              <VaultView
+                initialCode={vaultCode}
+                onNavigate={navigateTo}
+                scrollToKeyPortal={vaultScrollToPortal}
+                scrollToPrequelVault={vaultScrollToPrequels}
+                initialPrequelId={vaultInitialPrequelId}
+                onClearInitialPrequel={clearInitialPrequel}
+                initialPortalFeedback={portalFeedback}
+              />
+            )}
+            {activeView === 'chamber-heart' && (
+              <ChamberView engineId="heart" onNavigate={navigateTo} />
+            )}
+            {activeView === 'chamber-hand' && (
+              <ChamberView engineId="hand" onNavigate={navigateTo} />
+            )}
+            {activeView === 'chamber-brain' && (
+              <ChamberView engineId="brain" onNavigate={navigateTo} />
+            )}
+            {activeView === 'author-guidance' && (
+              <AuthorGuidanceView onNavigate={navigateTo} />
+            )}
+            {activeView === 'partners' && (
+              <PartnerPressView slug={partnerSlug} onNavigate={navigateTo} />
+            )}
+            {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
+          </Suspense>
+        </ViewErrorBoundary>
       </main>
 
       {!isStandaloneDuckHouse && (
@@ -919,62 +1071,83 @@ export default function App() {
             colorMode={colorMode}
           />
 
-          {/* Interactive Modals & Drawers */}
-          <GlobalSearchModal
-            isOpen={searchOpen}
-            onClose={() => setSearchOpen(false)}
-            onSelectResult={navigateTo}
-          />
-          <BookDetailModal
-            book={inspectedBook}
-            onClose={() => setInspectedBook(null)}
-            onPreOrderBook={(item) => setPreOrderBook(item)}
-          />
-          <PreOrderModal
-            book={preOrderBook}
-            onClose={() => setPreOrderBook(null)}
-          />
-          <ComicReaderModal
-            comic={activeComic}
-            onClose={() => setActiveComic(null)}
-          />
-          <GameLaunchModal
-            game={activeGameModal}
-            onClose={() => setActiveGameModal(null)}
-            onOpenThreeDoors={() => {
-              setActiveView('vault');
-              setVaultScrollToPortal(true);
-              window.history.pushState(null, '', '/three-doors');
-            }}
-          />
+          {/* Interactive Modals & Theme Overlays (Loaded on demand) */}
+          <Suspense fallback={null}>
+            {searchOpen && (
+              <GlobalSearchModal
+                isOpen={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                onSelectResult={navigateTo}
+              />
+            )}
+            {inspectedBook && (
+              <BookDetailModal
+                book={inspectedBook}
+                onClose={() => setInspectedBook(null)}
+                onPreOrderBook={(item) => setPreOrderBook(item)}
+              />
+            )}
+            {preOrderBook && (
+              <PreOrderModal
+                book={preOrderBook}
+                onClose={() => setPreOrderBook(null)}
+              />
+            )}
+            {activeComic && (
+              <ComicReaderModal
+                comic={activeComic}
+                onClose={() => setActiveComic(null)}
+              />
+            )}
+            {activeGameModal && (
+              <GameLaunchModal
+                game={activeGameModal}
+                onClose={() => setActiveGameModal(null)}
+                onOpenThreeDoors={() => {
+                  setActiveView('vault');
+                  setVaultScrollToPortal(true);
+                  window.history.pushState(null, '', '/three-doors');
+                }}
+              />
+            )}
+            {colorMode === 'silly' && (
+              <SillyModeOverlay
+                active
+                onExitSilly={() => handleChangeColorMode('dark')}
+              />
+            )}
+            {colorMode === 'dust' && (
+              <DustWindOverlay
+                active
+                onExitDust={() => handleChangeColorMode('dark')}
+              />
+            )}
+            {colorMode === 'unbroken' && (
+              <UnbrokenMineOverlay
+                active
+                onExitUnbroken={() => handleChangeColorMode('dark')}
+              />
+            )}
+            {colorMode === 'christmas' && (
+              <ChristmasModeOverlay
+                active
+                onExitChristmas={() => handleChangeColorMode('dark')}
+              />
+            )}
+            {sanctumOpen && (
+              <SanctumModal
+                isOpen={sanctumOpen}
+                onClose={closeSanctum}
+                initialExpandSeer={sanctumExpandSeer}
+              />
+            )}
+          </Suspense>
+
           <CookieConsent
             isLightTheme={isLightTheme}
             modalOpen={cookiePrefsOpen}
             onCloseModal={() => setCookiePrefsOpen(false)}
           />
-          <SillyModeOverlay
-            active={colorMode === 'silly'}
-            onExitSilly={() => handleChangeColorMode('dark')}
-          />
-          <DustWindOverlay
-            active={colorMode === 'dust'}
-            onExitDust={() => handleChangeColorMode('dark')}
-          />
-          <UnbrokenMineOverlay
-            active={colorMode === 'unbroken'}
-            onExitUnbroken={() => handleChangeColorMode('dark')}
-          />
-          <ChristmasModeOverlay
-            active={colorMode === 'christmas'}
-            onExitChristmas={() => handleChangeColorMode('dark')}
-          />
-          {sanctumOpen && (
-            <SanctumModal
-              isOpen={sanctumOpen}
-              onClose={closeSanctum}
-              initialExpandSeer={sanctumExpandSeer}
-            />
-          )}
         </>
       )}
     </div>

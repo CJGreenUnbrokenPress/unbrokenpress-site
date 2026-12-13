@@ -73,10 +73,29 @@ function buildRouteHtml(
 
   if (ogImageUrl) {
     const safeImage = escapeHtmlAttr(ogImageUrl);
-    html = html.replace(
-      /<\/head>/i,
-      `    <meta property="og:image" content="${safeImage}" />\n    <meta name="twitter:image" content="${safeImage}" />\n  </head>`
-    );
+    if (/<meta\s+property="og:image"[\s\S]*?\/>/i.test(html)) {
+      html = html.replace(
+        /<meta\s+property="og:image"[\s\S]*?\/>/i,
+        `<meta property="og:image" content="${safeImage}" />`
+      );
+    } else {
+      html = html.replace(
+        /<\/head>/i,
+        `    <meta property="og:image" content="${safeImage}" />\n  </head>`
+      );
+    }
+
+    if (/<meta\s+name="twitter:image"[\s\S]*?\/>/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name="twitter:image"[\s\S]*?\/>/i,
+        `<meta name="twitter:image" content="${safeImage}" />`
+      );
+    } else {
+      html = html.replace(
+        /<\/head>/i,
+        `    <meta name="twitter:image" content="${safeImage}" />\n  </head>`
+      );
+    }
   }
 
   return html;

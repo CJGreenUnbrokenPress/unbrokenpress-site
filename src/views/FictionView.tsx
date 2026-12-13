@@ -650,7 +650,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
               <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
                 <button
                   type="button"
-                  onClick={() => onNavigate('vault')}
+                  onClick={() => onNavigate('vault', 'vault')}
                   className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
                 >
                   <span>Explore All 16 in Reader Vault</span>
@@ -679,7 +679,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   <button
                     key={story.id}
                     type="button"
-                    onClick={() => onNavigate('vault')}
+                    onClick={() => onNavigate('vault', `prequel-${story.id}`)}
                     className="rounded border border-white/10 bg-[#0E1015] p-3.5 text-left transition-colors hover:border-amber-400/50 cursor-pointer"
                   >
                     <p className="font-mono text-[10px] text-amber-400 tabular-nums">

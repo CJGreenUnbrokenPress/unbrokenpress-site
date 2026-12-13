@@ -21,6 +21,8 @@ import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface PrequelChroniclesVaultProps {
   onNavigate?: (view: ViewId, itemId?: string) => void;
+  initialChronicleId?: string;
+  onClearInitialChronicle?: () => void;
 }
 
 type FilterOption = 'all' | PrequelEraGroup;
@@ -188,6 +190,8 @@ const PrequelCoverArt: React.FC<PrequelCoverProps> = ({ chronicle, size = 'card'
 
 export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
   onNavigate,
+  initialChronicleId = '',
+  onClearInitialChronicle,
 }) => {
   const [activeFilter, setActiveFilter] = useState<FilterOption>('all');
   const [selectedChronicle, setSelectedChronicle] = useState<PrequelChronicle | null>(null);
@@ -195,6 +199,22 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
   const [notifyEmail, setNotifyEmail] = useState<string>('');
   const [notifyError, setNotifyError] = useState<string>('');
   const [notifySubmitted, setNotifySubmitted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!initialChronicleId) return;
+    const target = PREQUEL_VAULT_DATA.find((item) => item.id === initialChronicleId);
+    if (!target) return;
+    setActiveFilter('all');
+    const timer = window.setTimeout(() => {
+      const section = document.getElementById('vault');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      setSelectedChronicle(target);
+      onClearInitialChronicle?.();
+    }, 90);
+    return () => window.clearTimeout(timer);
+  }, [initialChronicleId, onClearInitialChronicle]);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -517,6 +537,17 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
                     >
                       <span>Open BookFunnel Starter Pack</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={`mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
+                        `Reader Vault Early Access${notifyBookTitle ? ` — ${notifyBookTitle}` : ''}`
+                      )}&body=${encodeURIComponent(
+                        `Please add ${notifyEmail} to the Unbroken Press Reader Circle for Prequel Chronicles early access${notifyBookTitle ? ` (${notifyBookTitle})` : ''}.`
+                      )}`}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#2C323D] bg-[#0E1013] px-3 py-2 text-xs font-semibold text-[#F4EFE6] whitespace-nowrap hover:border-[#D9822B]/60 hover:text-[#F0A24B]"
+                    >
+                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Confirm by Email</span>
                     </a>
                     <button
                       type="button"

@@ -1,4 +1,5 @@
 import { UNBROKEN_GAMES } from './gamesData';
+import { PREQUEL_VAULT_DATA } from './prequelVaultData';
 
 export type ViewId =
   | 'home'
@@ -1983,6 +1984,7 @@ export interface SearchableItem {
   imprint: string;
   category:
     | 'Epic Fantasy'
+    | 'Prequel Chronicles'
     | 'Nonfiction (Clanker)'
     | 'Coloring & Companions'
     | 'K–12 Science & POs'
@@ -2071,5 +2073,16 @@ export function getAllSearchableItems(): SearchableItem[] {
       'hey clanker official workshop science coloring companion room c105 rubber ducks 16-color crayon box 979-8-953160-53-7 doubling staircase prize cart road trip stem ai literacy grades 3-8 homeschool classroom printable sample pdf'.toLowerCase(),
   };
 
-  return [...fiction, ...nonfiction, clankerColoringSearchItem, ...comics, ...games, ...learning];
+  const prequels: SearchableItem[] = PREQUEL_VAULT_DATA.map((p) => ({
+    id: `prequel-${p.id}`,
+    title: p.title,
+    subtitle: p.pairing,
+    imprint: 'Prequel Chronicles · Reader Vault',
+    category: 'Prequel Chronicles',
+    view: 'vault',
+    meta: `Book ${p.id} · ${p.group}`,
+    keywords: `prequel chronicle ${p.id} book ${p.id} ${p.title} ${p.pairing} ${p.group} ${p.blurb} reader vault free novelette unbroken mark`.toLowerCase(),
+  }));
+
+  return [...fiction, ...prequels, ...nonfiction, clankerColoringSearchItem, ...comics, ...games, ...learning];
 }
