@@ -17,6 +17,7 @@ import {
   isHonestMarkFreeKindleWindow,
 } from '../data/freeBookVaults';
 import { BookCoverArt } from '../components/BookCoverArt';
+import { AudioSamplePlayer } from '../components/AudioSamplePlayer';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -126,6 +127,18 @@ export const FictionView: React.FC<FictionViewProps> = ({
     if (!bookId) return;
     const found = FICTION_CATALOG.find((b) => b.id === bookId);
     if (found) onInspectBook(found);
+  };
+
+  const bookOneAudioTitle = useMemo(
+    () => FICTION_CATALOG.find((b) => b.id === 'um-book-1'),
+    []
+  );
+
+  const scrollToAudioPreview = () => {
+    const el = document.getElementById('audiobook-preview');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
 
   return (
@@ -411,6 +424,17 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     </a>
                   )}
 
+                  {book.audioSample && (
+                    <button
+                      type="button"
+                      onClick={scrollToAudioPreview}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/12 px-3.5 py-2 text-xs font-semibold text-[#F5C451] whitespace-nowrap hover:bg-amber-500/22 transition-colors cursor-pointer"
+                    >
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Listen: {book.audioSample.title}</span>
+                    </button>
+                  )}
+
                   {book.directPrintUrl && (
                     <a
                       href={book.directPrintUrl}
@@ -442,6 +466,26 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo), Español &amp; Direct Print.
               </p>
             </div>
+
+            {/* Featured Interactive Audiobook Preview Player */}
+            {bookOneAudioTitle?.audioSample && (
+              <div id="audiobook-preview" className="mt-5 scroll-mt-24">
+                <AudioSamplePlayer
+                  variant="featured"
+                  sample={{
+                    ...bookOneAudioTitle.audioSample,
+                    title: `${bookOneAudioTitle.title} — ${bookOneAudioTitle.audioSample.title}`,
+                    bookTitle: bookOneAudioTitle.title,
+                    narrator: bookOneAudioTitle.narrator,
+                    coverUrl: bookOneAudioTitle.imageUrl,
+                    externalUrl: bookOneAudioTitle.audibleUrl,
+                    externalLabel: 'Full Audiobook on Audible',
+                  }}
+                  onInspectBook={() => onInspectBook(bookOneAudioTitle)}
+                  inspectLabel="Look Inside Book 1"
+                />
+              </div>
+            )}
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">

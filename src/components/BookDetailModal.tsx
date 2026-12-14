@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, CreditCard, ExternalLink, Headphones, Moon, Sun, X } from 'lucide-react';
 import { FictionTitle, NonFictionTitle } from '../data/catalogData';
 import { BookCoverArt, CoverVariant } from './BookCoverArt';
+import { AudioSamplePlayer } from './AudioSamplePlayer';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 export type InspectableBook =
@@ -424,6 +425,30 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               <p className="mt-2 text-xs leading-relaxed text-zinc-300">
                 {book.item.compilationDisclosure}
               </p>
+            </section>
+          )}
+
+          {/* Interactive Audiobook Preview Player */}
+          {book.item.audioSample && (
+            <section className="border-t border-white/10 pt-6">
+              <AudioSamplePlayer
+                key={`${book.item.id}-audio`}
+                variant="embedded"
+                sample={{
+                  ...book.item.audioSample,
+                  bookTitle: title,
+                  narrator: narrator || (isFiction ? 'EC Hart' : undefined),
+                  coverUrl: book.item.imageUrl,
+                  externalUrl:
+                    audibleUrl ||
+                    (!isFiction ? book.item.audiobookUrl : undefined) ||
+                    'https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13',
+                  externalLabel:
+                    !isFiction && book.item.audiobookLabel
+                      ? book.item.audiobookLabel
+                      : 'Full Audiobook on Audible',
+                }}
+              />
             </section>
           )}
 

@@ -41,6 +41,15 @@ export interface OmnibusSampleTab {
   paragraphs: string[];
 }
 
+export interface AudioSample {
+  url: string;
+  title: string;
+  chapterLabel?: string;
+  durationHint?: string;
+  note?: string;
+  isbn?: string;
+}
+
 export interface ImprintGateway {
   id: string;
   view: ViewId;
@@ -89,6 +98,7 @@ export interface FictionTitle {
   excerptTitle?: string;
   excerpt: string[];
   omnibusTabs?: OmnibusSampleTab[];
+  audioSample?: AudioSample;
 }
 
 export interface RoadmapBook {
@@ -126,6 +136,7 @@ export interface NonFictionTitle {
   keyTakeaways: string[];
   excerptTitle: string;
   excerpt: string[];
+  audioSample?: AudioSample;
 }
 
 export interface ComicPagePlate {
@@ -513,6 +524,14 @@ export const FICTION_CATALOG: FictionTitle[] = [
       'Thermodynamic Constraint: Every kinetic deflection in the Living Arch dumps equal waste heat into the nearest iron anchor or living bone. No spell escapes conservation of energy.',
     excerptTitle: 'Chapter One: The Law of the Haul',
     excerpt: EXCERPT_BOOK_1,
+    audioSample: {
+      url: '/assets/aistudio/Chapter_Seventeen_For_Tommy_c4f1778b.mp3',
+      title: 'Chapter 17: For Tommy',
+      chapterLabel: 'Full Unabridged Chapter Preview',
+      durationHint: '13:07',
+      note: 'At the watch cabin above the quarry pit, Milicent, Eli, Grimslam, Izzy, Brom, and Grok draw the line that binds the Founding Crew.',
+      isbn: '979-8-953160-20-9',
+    },
   },
   {
     id: 'um-book-2',
@@ -613,6 +632,14 @@ export const FICTION_CATALOG: FictionTitle[] = [
       "Includes unified world appendices, The Miner's Song, The Seeker's Seam, The Charter of Fifty Percent, and a Book Four sneak peek.",
     excerptTitle: 'Book 1 Opening — Chapter One: The Law of the Haul',
     excerpt: EXCERPT_BOOK_1,
+    audioSample: {
+      url: '/assets/aistudio/Chapter_Seventeen_For_Tommy_c4f1778b.mp3',
+      title: 'Book 1 · Chapter 17: For Tommy',
+      chapterLabel: 'Unabridged Audiobook Preview (From Book One)',
+      durationHint: '13:07',
+      note: 'Sample the unabridged narration of Unbroken, Uncrowned—collected in full inside The Living Arch Omnibus.',
+      isbn: '979-8-953160-20-9',
+    },
     omnibusTabs: [
       {
         id: 'omni-b1',
