@@ -299,6 +299,15 @@ export const ComicReaderModal: React.FC<ComicReaderModalProps> = ({ comic, onClo
 
   useEffect(() => {
     if (!comic) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [comic]);
+
+  useEffect(() => {
+    if (!comic) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') {

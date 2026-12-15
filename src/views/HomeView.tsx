@@ -6,6 +6,7 @@ import {
   Building2,
   Check,
   ChevronDown,
+  Compass,
   Cpu,
   ExternalLink,
   Flame,
@@ -13,17 +14,22 @@ import {
   Gift,
   GraduationCap,
   Handshake,
+  Headphones,
   HelpCircle,
   Mail,
   Mic,
   Palette,
+  Pause,
+  Play,
 } from 'lucide-react';
 import {
   FEATURED_SPOTLIGHTS,
+  FICTION_CATALOG,
   IMPRINT_GATEWAYS,
   STUDIO_INFO,
   ViewId,
 } from '../data/catalogData';
+import { useAudioPreview } from '../context/AudioPreviewContext';
 import {
   formatVaultCloseDate,
   getActiveBookVaults,
@@ -190,14 +196,119 @@ const SECONDARY_SPOTLIGHT_META: Record<
   },
 };
 
+type StartPathId = 'fantasy' | 'ai' | 'educator' | 'free';
+
+interface StartPathOption {
+  id: StartPathId;
+  label: string;
+  shortDesc: string;
+  recommendationTitle: string;
+  recommendationBody: string;
+  primaryCta: string;
+  primaryView: ViewId;
+  primaryItemId?: string;
+  secondaryCta: string;
+  secondaryView: ViewId;
+  secondaryItemId?: string;
+  accentBorder: string;
+  accentText: string;
+}
+
+const START_HERE_PATHS: StartPathOption[] = [
+  {
+    id: 'fantasy',
+    label: 'Epic Fantasy Reader',
+    shortDesc: 'Hard-magic dark fantasy & LitRPG',
+    recommendationTitle: 'Begin with Book 1: Unbroken, Uncrowned (or Book 1–3 Omnibus)',
+    recommendationBody:
+      'Start at the Iron Ridge where magic obeys thermodynamics—sample Chapter 1 in Look Inside, listen to EC Hart’s Chapter 17 audiobook preview, or dive straight into the 3-book Living Arch Omnibus.',
+    primaryCta: 'Open Unbroken, Uncrowned',
+    primaryView: 'fiction',
+    primaryItemId: 'um-book-1',
+    secondaryCta: 'Browse All Fiction Worlds',
+    secondaryView: 'fiction',
+    accentBorder: 'border-amber-400/45',
+    accentText: 'text-amber-300',
+  },
+  {
+    id: 'ai',
+    label: 'Curious About AI',
+    shortDesc: 'Practical, funny human-first guides',
+    recommendationTitle: 'Start with Hey Clanker! (Book 1) or Acorns (Book 3)',
+    recommendationBody:
+      'Unvarnished Socratic conversations from Phoenix’s Room C105 science bench pairing 25 years of working kitchens with Google’s Gemini AI—no hype, no jargon, and live two-voice audiobooks.',
+    primaryCta: 'Look Inside Hey Clanker!',
+    primaryView: 'nonfiction',
+    primaryItemId: 'clanker-1',
+    secondaryCta: 'Explore All 3 Clanker Books',
+    secondaryView: 'nonfiction',
+    accentBorder: 'border-yellow-300/45',
+    accentText: 'text-yellow-300',
+  },
+  {
+    id: 'educator',
+    label: 'Teacher or Parent',
+    shortDesc: 'AzSCI flip-books, POs & ESA',
+    recommendationTitle: 'Explore K–12 Science Flip-Books & School PO Desk',
+    recommendationBody:
+      'Reversible 2-in-1 Arizona Science & Math flip-books with CER lab sheets, root-word flashcards, and 192-page Master Teacher’s Guides—ready for School POs, AZ ESA / ClassWallet, and DonorsChoose.',
+    primaryCta: 'Visit Unbroken Learning',
+    primaryView: 'learning',
+    secondaryCta: 'Keynotes & Educator Workshops',
+    secondaryView: 'speaking',
+    accentBorder: 'border-sky-400/45',
+    accentText: 'text-sky-300',
+  },
+  {
+    id: 'free',
+    label: 'Want Free Stories First',
+    shortDesc: '$0.00 prequels & live BookFunnel vaults',
+    recommendationTitle: 'Enter the Free Reader Vault & 16 Prequel Chronicles',
+    recommendationBody:
+      'Browse live date-gated $0.00 BookFunnel indie fantasy & nonfiction showcases, redeem bonus reader codes, and preview all 16 standalone spoiler-free Prequel Chronicles of Tormor.',
+    primaryCta: 'Open the Free Vault',
+    primaryView: 'vault',
+    secondaryCta: 'Browse 16 Prequel Chronicles',
+    secondaryView: 'vault',
+    secondaryItemId: 'prequels',
+    accentBorder: 'border-emerald-400/45',
+    accentText: 'text-emerald-300',
+  },
+];
+
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es'>('all');
+  const [startPathId, setStartPathId] = useState<StartPathId>('fantasy');
   const [formError, setFormError] = useState('');
   const [errorShakeKey, setErrorShakeKey] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [expandedStones, setExpandedStones] = useState<Record<string, boolean>>({});
+
+  const { activeSample, isPlaying, toggleSample } = useAudioPreview();
+  const bookOne = useMemo(
+    () => FICTION_CATALOG.find((b) => b.id === 'um-book-1'),
+    []
+  );
+  const homeAudioSample = useMemo(() => {
+    if (!bookOne?.audioSample) return null;
+    return {
+      ...bookOne.audioSample,
+      title: `${bookOne.title} — ${bookOne.audioSample.title}`,
+      bookTitle: bookOne.title,
+      bookId: bookOne.id,
+      narrator: bookOne.narrator,
+      coverUrl: bookOne.imageUrl,
+      externalUrl: bookOne.audibleUrl,
+      externalLabel: 'Full Audiobook on Audible',
+    };
+  }, [bookOne]);
+  const isHomePreviewPlaying = Boolean(
+    isPlaying && homeAudioSample && activeSample?.url === homeAudioSample.url
+  );
+  const activeStartPath =
+    START_HERE_PATHS.find((p) => p.id === startPathId) || START_HERE_PATHS[0];
 
   const activeBookVaults = useMemo(() => getActiveBookVaults(), []);
   const featuredHomeVaults = useMemo(() => {
@@ -241,6 +352,29 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             <p className="mx-auto mt-3.5 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
               Educator-built epic fantasy, Socratic pop-science, sequential art, browser games, and AzSCI-ready K–12 study systems.
             </p>
+
+            {homeAudioSample && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => toggleSample(homeAudioSample)}
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-amber-400/50 bg-[#141720]/90 px-4 py-2 text-xs font-semibold text-amber-200 shadow-sm transition-colors hover:border-[#F5C451] hover:bg-amber-500/18 hover:text-white cursor-pointer"
+                >
+                  {isHomePreviewPlaying ? (
+                    <Pause className="h-3.5 w-3.5 fill-current text-[#F5C451]" aria-hidden="true" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 fill-current text-[#F5C451]" aria-hidden="true" />
+                  )}
+                  <Headphones className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+                  <span>
+                    {isHomePreviewPlaying
+                      ? 'Pause Chapter 17 Preview'
+                      : 'Listen: Chapter 17 Audiobook Preview'}
+                  </span>
+                  <span className="font-mono text-[10px] text-amber-300/80">13:07 · EC Hart</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -393,6 +527,79 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   </div>
                 );
               })}
+            </div>
+          </div>
+          {/* Compact 4-Path "Where Should I Start?" Compass */}
+          <div className="mt-6 rounded-xl border border-white/10 bg-[#111319] p-4 sm:p-5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center gap-2">
+                <Compass className="h-4 w-4 text-amber-400 shrink-0" aria-hidden="true" />
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-amber-300">
+                  First Visit? Where Should I Start?
+                </p>
+              </div>
+
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="tablist"
+                aria-label="Choose your reader path"
+              >
+                {START_HERE_PATHS.map((path) => {
+                  const active = path.id === startPathId;
+                  return (
+                    <button
+                      key={path.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setStartPathId(path.id)}
+                      className={`rounded-md border px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        active
+                          ? 'border-amber-400 bg-amber-500 text-zinc-950'
+                          : 'border-white/12 bg-[#0B0D12] text-zinc-300 hover:border-amber-400/45 hover:text-white'
+                      }`}
+                    >
+                      {path.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div
+              className={`mt-4 flex flex-col gap-4 rounded-lg border bg-[#0A0C10] p-4 sm:flex-row sm:items-center sm:justify-between ${activeStartPath.accentBorder}`}
+            >
+              <div className="min-w-0">
+                <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${activeStartPath.accentText}`}>
+                  Recommended Starting Point · {activeStartPath.shortDesc}
+                </p>
+                <h3 className="mt-1 font-display text-base font-semibold text-white sm:text-lg">
+                  {activeStartPath.recommendationTitle}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                  {activeStartPath.recommendationBody}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onNavigate(activeStartPath.primaryView, activeStartPath.primaryItemId)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
+                >
+                  <span>{activeStartPath.primaryCta}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(activeStartPath.secondaryView, activeStartPath.secondaryItemId)
+                  }
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white transition-colors cursor-pointer"
+                >
+                  <span>{activeStartPath.secondaryCta}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

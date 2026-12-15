@@ -98,6 +98,15 @@ export const TopNav: React.FC<TopNavProps> = ({
     };
   }, [moreOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
   const handleSelect = (view: ViewId) => {
     onNavigate(view);
     setMobileOpen(false);
@@ -359,7 +368,15 @@ export const TopNav: React.FC<TopNavProps> = ({
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Search</span>
-            <span className="hidden xl:inline">Catalog</span>
+            <kbd
+              className={`hidden xl:inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] leading-none opacity-80 ${
+                isLightTheme
+                  ? 'border-slate-300 bg-white text-slate-600'
+                  : 'border-white/15 bg-black/25 text-zinc-300'
+              }`}
+            >
+              ⌘K
+            </kbd>
           </button>
 
           <button

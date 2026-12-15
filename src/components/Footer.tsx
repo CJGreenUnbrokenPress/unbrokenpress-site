@@ -5,6 +5,7 @@ import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
 import { SanctumTripleKeyArchCrest } from './ForgeIcons';
+import { useAudioPreview } from '../context/AudioPreviewContext';
 
 interface FooterProps {
   onNavigate: (view: ViewId) => void;
@@ -157,6 +158,7 @@ export const Footer: React.FC<FooterProps> = ({
   isLightTheme,
   colorMode = 'unbroken',
 }) => {
+  const { isMiniPlayerVisible } = useAudioPreview();
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
     : colorMode === 'christmas'
@@ -208,7 +210,11 @@ export const Footer: React.FC<FooterProps> = ({
                   : '#E5A13B';
 
   return (
-    <footer className={`border-t transition-colors ${footerSurfaceClass}`}>
+    <footer
+      className={`border-t transition-colors ${footerSurfaceClass} ${
+        isMiniPlayerVisible ? 'pb-20' : ''
+      }`}
+    >
       <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Brand Column */}

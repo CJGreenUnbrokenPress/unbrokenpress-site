@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React from 'react';
 import {
   ExternalLink,
   Headphones,
@@ -11,21 +11,14 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import {
+  AudioSampleMeta,
+  formatAudioTime,
+  useAudioPreview,
+} from '../context/AudioPreviewContext';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
-export interface AudioSampleMeta {
-  url: string;
-  title: string;
-  chapterLabel?: string;
-  bookTitle?: string;
-  narrator?: string;
-  durationHint?: string;
-  note?: string;
-  isbn?: string;
-  coverUrl?: string;
-  externalUrl?: string;
-  externalLabel?: string;
-}
+export type { AudioSampleMeta };
 
 interface AudioSamplePlayerProps {
   sample: AudioSampleMeta;
@@ -35,17 +28,6 @@ interface AudioSamplePlayerProps {
   className?: string;
 }
 
-const PLAYBACK_RATES = [1, 1.25, 1.5, 2] as const;
-const AUDIO_PLAY_EVENT = 'unbroken:audio-sample-play';
-
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-  const total = Math.floor(seconds);
-  const mins = Math.floor(total / 60);
-  const secs = total % 60;
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
-
 export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
   sample,
   variant = 'embedded',
@@ -53,126 +35,37 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
   inspectLabel = 'Open Book Details',
   className = '',
 }) => {
-  const playerId = useId();
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const {
+    activeSample,
+    isPlaying: ctxIsPlaying,
+    isBuffering: ctxIsBuffering,
+    currentTime: ctxCurrentTime,
+    duration: ctxDuration,
+    playbackRate,
+    isMuted,
+    volume,
+    errorMessage: ctxError,
+    toggleSample,
+    seek,
+    skipBy,
+    cyclePlaybackRate,
+    toggleMute,
+    setVolume,
+  } = useAudioPreview();
+
   const resolvedSrc = resolveAssetUrl(sample.url) || sample.url;
+  const activeSrc = activeSample ? resolveAssetUrl(activeSample.url) || activeSample.url : '';
+  const isCurrentTrack = activeSrc === resolvedSrc;
+
+  const isPlaying = isCurrentTrack && ctxIsPlaying;
+  const isBuffering = isCurrentTrack && ctxIsBuffering;
+  const currentTime = isCurrentTrack ? ctxCurrentTime : 0;
+  const duration = isCurrentTrack ? ctxDuration : 0;
+  const errorMessage = isCurrentTrack ? ctxError : null;
+
   const resolvedCover = resolveAssetUrl(sample.coverUrl);
-
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isBuffering, setIsBuffering] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState<(typeof PLAYBACK_RATES)[number]>(1);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(1);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Reset state if audio source changes
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
-    setIsPlaying(false);
-    setIsBuffering(false);
-    setCurrentTime(0);
-    setDuration(0);
-    setErrorMessage(null);
-  }, [resolvedSrc]);
-
-  // Pause this player if another AudioSamplePlayer begins playback
-  useEffect(() => {
-    const handleOtherPlay = (event: Event) => {
-      const custom = event as CustomEvent<{ id: string }>;
-      if (custom.detail?.id !== playerId && audioRef.current && !audioRef.current.paused) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      }
-    };
-    window.addEventListener(AUDIO_PLAY_EVENT, handleOtherPlay);
-    return () => {
-      window.removeEventListener(AUDIO_PLAY_EVENT, handleOtherPlay);
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-    };
-  }, [playerId]);
-
-  // Sync playback rate & volume to audio element
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.playbackRate = playbackRate;
-  }, [playbackRate]);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.muted = isMuted;
-    audio.volume = volume;
-  }, [isMuted, volume]);
-
-  const togglePlay = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    setErrorMessage(null);
-
-    if (audio.paused) {
-      window.dispatchEvent(new CustomEvent(AUDIO_PLAY_EVENT, { detail: { id: playerId } }));
-      try {
-        setIsBuffering(true);
-        await audio.play();
-        setIsPlaying(true);
-        setIsBuffering(false);
-      } catch {
-        setIsPlaying(false);
-        setIsBuffering(false);
-        setErrorMessage('Audio playback was blocked or interrupted. Press Play to retry.');
-      }
-    } else {
-      audio.pause();
-      setIsPlaying(false);
-      setIsBuffering(false);
-    }
-  };
-
-  const skipBy = (deltaSeconds: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const maxTime = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : duration;
-    const next = Math.max(0, Math.min(maxTime || Infinity, audio.currentTime + deltaSeconds));
-    audio.currentTime = next;
-    setCurrentTime(next);
-  };
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const audio = audioRef.current;
-    const nextTime = Number(e.target.value);
-    if (!Number.isFinite(nextTime)) return;
-    setCurrentTime(nextTime);
-    if (audio) {
-      audio.currentTime = nextTime;
-    }
-  };
-
-  const cyclePlaybackRate = () => {
-    const currentIndex = PLAYBACK_RATES.indexOf(playbackRate);
-    const nextRate = PLAYBACK_RATES[(currentIndex + 1) % PLAYBACK_RATES.length];
-    setPlaybackRate(nextRate);
-  };
-
-  const toggleMute = () => {
-    if (isMuted) {
-      setIsMuted(false);
-      if (volume === 0) setVolume(0.8);
-    } else {
-      setIsMuted(true);
-    }
-  };
-
   const progressPct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
-  const totalDisplay = duration > 0 ? formatTime(duration) : sample.durationHint || '--:--';
+  const totalDisplay = duration > 0 ? formatAudioTime(duration) : sample.durationHint || '--:--';
   const isFeatured = variant === 'featured';
 
   return (
@@ -182,42 +75,6 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
       } ${className}`}
       aria-label={`Audiobook preview player: ${sample.title}`}
     >
-      <audio
-        ref={audioRef}
-        src={resolvedSrc}
-        preload="metadata"
-        onLoadedMetadata={(e) => {
-          const d = e.currentTarget.duration;
-          if (Number.isFinite(d) && d > 0) setDuration(d);
-        }}
-        onDurationChange={(e) => {
-          const d = e.currentTarget.duration;
-          if (Number.isFinite(d) && d > 0) setDuration(d);
-        }}
-        onTimeUpdate={(e) => {
-          setCurrentTime(e.currentTarget.currentTime);
-        }}
-        onWaiting={() => setIsBuffering(true)}
-        onCanPlay={() => setIsBuffering(false)}
-        onPlaying={() => {
-          setIsPlaying(true);
-          setIsBuffering(false);
-        }}
-        onPause={() => {
-          setIsPlaying(false);
-          setIsBuffering(false);
-        }}
-        onEnded={() => {
-          setIsPlaying(false);
-          setIsBuffering(false);
-        }}
-        onError={() => {
-          setIsPlaying(false);
-          setIsBuffering(false);
-          setErrorMessage('Unable to load the audio preview right now. Please try again.');
-        }}
-      />
-
       {/* Top Metadata Row */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3.5 min-w-0">
@@ -310,10 +167,11 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => skipBy(-15)}
+              onClick={() => isCurrentTrack && skipBy(-15)}
+              disabled={!isCurrentTrack}
               aria-label="Rewind 15 seconds"
               title="Rewind 15 seconds"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/12 bg-white/[0.03] text-zinc-200 hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-amber-400 transition-colors cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/12 bg-white/[0.03] text-zinc-200 hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-amber-400 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">-15s</span>
@@ -321,7 +179,7 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
 
             <button
               type="button"
-              onClick={togglePlay}
+              onClick={() => toggleSample(sample)}
               aria-label={isPlaying ? 'Pause audiobook preview' : 'Play audiobook preview'}
               className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 text-xs font-bold text-[#060709] hover:bg-[#F7CF6B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C451] transition-colors cursor-pointer"
             >
@@ -337,10 +195,11 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
 
             <button
               type="button"
-              onClick={() => skipBy(15)}
+              onClick={() => isCurrentTrack && skipBy(15)}
+              disabled={!isCurrentTrack}
               aria-label="Skip forward 15 seconds"
               title="Forward 15 seconds"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/12 bg-white/[0.03] text-zinc-200 hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-amber-400 transition-colors cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/12 bg-white/[0.03] text-zinc-200 hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-amber-400 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <RotateCw className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">+15s</span>
@@ -365,18 +224,18 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
                 max={duration > 0 ? duration : 100}
                 step={0.5}
                 value={duration > 0 ? currentTime : 0}
-                onChange={handleSeek}
-                disabled={duration <= 0}
+                onChange={(e) => seek(Number(e.target.value))}
+                disabled={!isCurrentTrack || duration <= 0}
                 aria-label="Seek audiobook preview"
-                aria-valuetext={`${formatTime(currentTime)} of ${totalDisplay}`}
+                aria-valuetext={`${formatAudioTime(currentTime)} of ${totalDisplay}`}
                 className="relative z-10 h-6 w-full cursor-pointer appearance-none bg-transparent accent-[#F5C451] disabled:cursor-not-allowed"
               />
             </div>
 
             <div className="mt-0.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-zinc-400">
-              <span className="text-zinc-200">{formatTime(currentTime)}</span>
+              <span className="text-zinc-200">{formatAudioTime(currentTime)}</span>
               <span className="hidden sm:inline text-[10px] text-zinc-500">
-                ±15s Skip · Interactive Scrub
+                Keep listening while browsing · ±15s Skip
               </span>
               <span>{totalDisplay}</span>
             </div>
@@ -413,11 +272,7 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
                 max={1}
                 step={0.05}
                 value={isMuted ? 0 : volume}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setVolume(v);
-                  if (v > 0 && isMuted) setIsMuted(false);
-                }}
+                onChange={(e) => setVolume(Number(e.target.value))}
                 aria-label="Audio volume"
                 className="w-16 sm:w-20 cursor-pointer accent-[#F5C451]"
               />
@@ -433,7 +288,7 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
 
         {sample.isbn && (
           <p className="mt-2.5 border-t border-white/8 pt-2 font-mono text-[10px] tabular-nums text-zinc-500">
-            Audiobook ISBN {sample.isbn} · Full chapter sample streams directly in your browser.
+            Audiobook ISBN {sample.isbn} · Plays smoothly while you explore the rest of the catalog.
           </p>
         )}
       </div>

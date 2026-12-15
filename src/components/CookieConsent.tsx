@@ -8,6 +8,7 @@ import {
   getCookieConsent,
   setCookieConsent,
 } from '../utils/cookies';
+import { useAudioPreview } from '../context/AudioPreviewContext';
 
 interface CookieConsentProps {
   isLightTheme: boolean;
@@ -41,13 +42,20 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({
     }
   }, [modalOpen]);
 
+  const { isMiniPlayerVisible } = useAudioPreview();
+
   useEffect(() => {
     if (!modalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCloseModal();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [modalOpen, onCloseModal]);
 
   const handleAccept = () => {
@@ -87,7 +95,9 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({
       {bannerVisible && (
         <aside
           aria-label="Cookie notice"
-          className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pointer-events-none lg:right-auto lg:max-w-[calc(100vw-320px)]"
+          className={`fixed inset-x-0 z-40 px-4 pb-4 pointer-events-none transition-[bottom] duration-200 lg:right-auto lg:max-w-[calc(100vw-320px)] ${
+            isMiniPlayerVisible ? 'bottom-[74px]' : 'bottom-0'
+          }`}
         >
           <div
             className={`pointer-events-auto flex max-w-3xl flex-col gap-3 rounded-lg border px-4 py-3.5 shadow-2xl backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-5 ${

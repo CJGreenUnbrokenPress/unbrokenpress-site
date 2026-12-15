@@ -26,7 +26,8 @@ function buildRouteHtml(
   description: string,
   canonicalUrl: string,
   ogSiteName?: string,
-  ogImageUrl?: string
+  ogImageUrl?: string,
+  indexable = true
 ): string {
   const safeTitle = escapeHtmlAttr(title);
   const safeDesc = escapeHtmlAttr(description);
@@ -98,6 +99,13 @@ function buildRouteHtml(
     }
   }
 
+  if (!indexable) {
+    html = html.replace(
+      /<\/head>/i,
+      `    <meta name="robots" content="noindex, nofollow" />\n  </head>`
+    );
+  }
+
   return html;
 }
 
@@ -150,7 +158,8 @@ export default defineConfig(() => {
                 entry.description,
                 `${SITE_ORIGIN}${entry.path}`,
                 entry.ogSiteName,
-                ogImageFullUrl
+                ogImageFullUrl,
+                entry.indexable !== false
               );
               if (slug === 'learning') {
                 routeHtml = routeHtml.replace(
@@ -177,12 +186,19 @@ export default defineConfig(() => {
               if (!slug) continue;
               const routeDir = path.join(distDir, slug);
               fs.mkdirSync(routeDir, {recursive: true});
+              const targetOgImage = target.ogImage
+                ? target.ogImage.startsWith('http')
+                  ? target.ogImage
+                  : `${SITE_ORIGIN}${target.ogImage}`
+                : undefined;
               const routeHtml = buildRouteHtml(
                 baseHtml,
                 target.title,
                 target.description,
                 `${SITE_ORIGIN}${target.path}`,
-                target.ogSiteName
+                target.ogSiteName,
+                targetOgImage,
+                target.indexable !== false
               );
               fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
             }

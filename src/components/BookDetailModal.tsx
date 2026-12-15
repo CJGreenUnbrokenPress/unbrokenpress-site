@@ -1,7 +1,8 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useEffect, useState } from 'react';
-import { BookOpen, CreditCard, ExternalLink, Headphones, Moon, Sun, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BookOpen, Check, CreditCard, ExternalLink, Headphones, Link2, Moon, Sun, X } from 'lucide-react';
 import { FictionTitle, NonFictionTitle } from '../data/catalogData';
+import { SITE_ORIGIN } from '../data/routeMeta';
 import { BookCoverArt, CoverVariant } from './BookCoverArt';
 import { AudioSamplePlayer } from './AudioSamplePlayer';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -11,6 +12,10 @@ export type InspectableBook =
   | { kind: 'nonfiction'; item: NonFictionTitle };
 
 type ReaderTheme = 'dark' | 'sepia' | 'light';
+type ReaderFontScale = 'sm' | 'md' | 'lg';
+
+const READER_THEME_STORAGE_KEY = 'unbroken_reader_theme';
+const READER_FONT_STORAGE_KEY = 'unbroken_reader_font_scale';
 
 interface BookDetailModalProps {
   book: InspectableBook | null;
@@ -23,11 +28,50 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   onClose,
   onPreOrderBook,
 }) => {
-  const [readerTheme, setReaderTheme] = useState<ReaderTheme>('dark');
+  const [readerTheme, setReaderTheme] = useState<ReaderTheme>(() => {
+    try {
+      const saved = window.localStorage.getItem(READER_THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'sepia' || saved === 'light') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'dark';
+  });
+  const [fontScale, setFontScale] = useState<ReaderFontScale>(() => {
+    try {
+      const saved = window.localStorage.getItem(READER_FONT_STORAGE_KEY);
+      if (saved === 'sm' || saved === 'md' || saved === 'lg') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'md';
+  });
   const [activeOmnibusTabId, setActiveOmnibusTabId] = useState<string>('');
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(READER_THEME_STORAGE_KEY, readerTheme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [readerTheme]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(READER_FONT_STORAGE_KEY, fontScale);
+    } catch {
+      // ignore storage errors
+    }
+  }, [fontScale]);
 
   useEffect(() => {
     if (!book) return;
+    setLinkCopied(false);
     if (book.kind === 'fiction' && book.item.omnibusTabs && book.item.omnibusTabs.length > 0) {
       setActiveOmnibusTabId(book.item.omnibusTabs[0].id);
     } else {
@@ -37,11 +81,45 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   useEffect(() => {
     if (!book) return;
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 20);
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea, input:not([disabled]), select, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+      window.requestAnimationFrame(() => {
+        lastFocusedRef.current?.focus();
+      });
+    };
   }, [book, onClose]);
 
   if (!book) return null;
@@ -124,6 +202,32 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
     if (currentTurn) socraticTurns.push(currentTurn);
   }
 
+  const shareUrl = `${SITE_ORIGIN}/${isFiction ? 'fiction' : 'nonfiction'}?book=${encodeURIComponent(
+    book.item.id
+  )}`;
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    } catch {
+      // Fallback: ignore if clipboard unavailable
+    }
+  };
+
+  const fictionFontClass: Record<ReaderFontScale, string> = {
+    sm: 'text-[14px] leading-[1.78]',
+    md: 'text-[15.5px] leading-[1.85]',
+    lg: 'text-[17.5px] leading-[1.9]',
+  };
+
+  const nonfictionFontClass: Record<ReaderFontScale, string> = {
+    sm: 'text-[13.5px] leading-[1.72]',
+    md: 'text-[15px] leading-[1.78]',
+    lg: 'text-[17px] leading-[1.85]',
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
@@ -133,6 +237,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={drawerRef}
         className="relative flex h-full w-full max-w-3xl flex-col overflow-hidden border-l border-white/10 bg-[#111318] text-zinc-100 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -148,14 +253,35 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               {title}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close look inside modal"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              aria-label={`Copy direct share link for ${title}`}
+              className="inline-flex h-10 items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.04] px-3 text-xs font-medium text-zinc-200 hover:border-amber-400/50 hover:text-amber-200 cursor-pointer transition-colors"
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  <span className="text-emerald-300">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Copy Link</span>
+                </>
+              )}
+            </button>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close look inside modal"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Content */}
@@ -437,6 +563,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 sample={{
                   ...book.item.audioSample,
                   bookTitle: title,
+                  bookId: book.item.id,
                   narrator: narrator || (isFiction ? 'EC Hart' : undefined),
                   coverUrl: book.item.imageUrl,
                   externalUrl:
@@ -455,52 +582,94 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           {/* Verbatim Look Inside / Excerpt Reader */}
           <section className="border-t border-white/10 pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-amber-400">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-amber-400">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>Verbatim Look Inside Sample</span>
+                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span className="font-mono text-[11px] font-medium text-zinc-400 tabular-nums">
+                  ~{Math.max(
+                    1,
+                    Math.round(
+                      activeExcerptParagraphs
+                        .join(' ')
+                        .trim()
+                        .split(/\s+/)
+                        .filter(Boolean).length / 220
+                    )
+                  )}{' '}
+                  min read
+                </span>
               </div>
 
-              {/* Dark / Sepia / Light Reading Theme Toggle */}
-              <div
-                className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#0B0C10] p-1 text-[11px]"
-                role="group"
-                aria-label="Reading theme"
-              >
-                <button
-                  type="button"
-                  onClick={() => setReaderTheme('dark')}
-                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                    readerTheme === 'dark'
-                      ? 'bg-zinc-700 text-white'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Text Size Controls */}
+                <div
+                  className="inline-flex items-center gap-0.5 rounded-md border border-white/10 bg-[#0B0C10] p-1 text-[11px]"
+                  role="group"
+                  aria-label="Reading text size"
                 >
-                  <Moon className="h-3 w-3" aria-hidden="true" />
-                  <span>Dark</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReaderTheme('sepia')}
-                  className={`rounded px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                    readerTheme === 'sepia'
-                      ? 'bg-[#E5D3B3] text-[#2D2418]'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
+                  <button
+                    type="button"
+                    onClick={() => setFontScale((prev) => (prev === 'lg' ? 'md' : 'sm'))}
+                    disabled={fontScale === 'sm'}
+                    aria-label="Decrease reading text size"
+                    className="rounded px-2 py-1 font-mono font-semibold text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    A−
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFontScale((prev) => (prev === 'sm' ? 'md' : 'lg'))}
+                    disabled={fontScale === 'lg'}
+                    aria-label="Increase reading text size"
+                    className="rounded px-2 py-1 font-mono font-semibold text-zinc-300 hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    A+
+                  </button>
+                </div>
+
+                {/* Dark / Sepia / Light Reading Theme Toggle */}
+                <div
+                  className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#0B0C10] p-1 text-[11px]"
+                  role="group"
+                  aria-label="Reading theme"
                 >
-                  Sepia
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReaderTheme('light')}
-                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                    readerTheme === 'light'
-                      ? 'bg-white text-slate-900'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  <Sun className="h-3 w-3" aria-hidden="true" />
-                  <span>Light</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setReaderTheme('dark')}
+                    className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                      readerTheme === 'dark'
+                        ? 'bg-zinc-700 text-white'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <Moon className="h-3 w-3" aria-hidden="true" />
+                    <span>Dark</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReaderTheme('sepia')}
+                    className={`rounded px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                      readerTheme === 'sepia'
+                        ? 'bg-[#E5D3B3] text-[#2D2418]'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    Sepia
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReaderTheme('light')}
+                    className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                      readerTheme === 'light'
+                        ? 'bg-white text-slate-900'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <Sun className="h-3 w-3" aria-hidden="true" />
+                    <span>Light</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -543,7 +712,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               </div>
 
               {isFiction ? (
-                <div className="mt-6 space-y-4 font-display text-[15.5px] leading-[1.85]">
+                <div className={`mt-6 space-y-4 font-display ${fictionFontClass[fontScale]}`}>
                   {activeExcerptParagraphs.map((paragraph, index) => {
                     const isPartOrCreed =
                       paragraph.startsWith('PART ') ||
@@ -622,7 +791,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                             {turn.speaker}:
                           </p>
                         )}
-                        <div className="space-y-3.5 text-[15px] leading-[1.78]">
+                        <div className={`space-y-3.5 ${nonfictionFontClass[fontScale]}`}>
                           {turn.paragraphs.map((p, pIdx) => (
                             <p key={pIdx}>{p}</p>
                           ))}

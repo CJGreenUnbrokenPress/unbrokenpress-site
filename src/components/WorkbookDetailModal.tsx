@@ -16,11 +16,16 @@ export const WorkbookDetailModal: React.FC<WorkbookDetailModalProps> = ({
 }) => {
   useEffect(() => {
     if (!workbook) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [workbook, onClose]);
 
   if (!workbook) return null;

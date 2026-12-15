@@ -58,11 +58,16 @@ export const GameLaunchModal: React.FC<GameLaunchModalProps> = ({
 
   useEffect(() => {
     if (!game) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [game, onClose]);
 
   if (!game) return null;

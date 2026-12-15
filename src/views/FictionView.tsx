@@ -476,6 +476,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     ...bookOneAudioTitle.audioSample,
                     title: `${bookOneAudioTitle.title} — ${bookOneAudioTitle.audioSample.title}`,
                     bookTitle: bookOneAudioTitle.title,
+                    bookId: bookOneAudioTitle.id,
                     narrator: bookOneAudioTitle.narrator,
                     coverUrl: bookOneAudioTitle.imageUrl,
                     externalUrl: bookOneAudioTitle.audibleUrl,

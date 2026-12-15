@@ -6,6 +6,7 @@ import {
   Check,
   Download,
   ExternalLink,
+  Link2,
   Mail,
   X,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import {
   PrequelEraGroup,
 } from '../data/prequelVaultData';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
+import { SITE_ORIGIN } from '../data/routeMeta';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface PrequelChroniclesVaultProps {
@@ -239,9 +241,23 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
     return PREQUEL_VAULT_DATA.filter((item) => item.group === activeFilter);
   }, [activeFilter]);
 
+  const [chronicleLinkCopied, setChronicleLinkCopied] = useState(false);
+
   const openChronicleModal = (chronicle: PrequelChronicle) => {
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    setChronicleLinkCopied(false);
     setSelectedChronicle(chronicle);
+  };
+
+  const handleCopyChronicleLink = async (chronicle: PrequelChronicle) => {
+    try {
+      const shareUrl = `${SITE_ORIGIN}/vault?chronicle=${encodeURIComponent(chronicle.id)}#vault`;
+      await navigator.clipboard.writeText(shareUrl);
+      setChronicleLinkCopied(true);
+      window.setTimeout(() => setChronicleLinkCopied(false), 2200);
+    } catch {
+      // ignore clipboard errors
+    }
   };
 
   const closeChronicleModal = () => {
@@ -781,14 +797,33 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
                     </button>
                   )}
 
-                  <a
-                    href="#books"
-                    onClick={handleStartBookOne}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#2C323D] bg-[#0E1013] px-5 py-3 text-xs font-semibold text-[#F4EFE6] transition-colors hover:border-[#F0A24B] hover:text-[#F0A24B] sm:text-sm"
-                  >
-                    <BookOpen className="h-4 w-4 text-[#F0A24B]" aria-hidden="true" />
-                    <span>New Here? Start Book 1: Unbroken, Uncrowned</span>
-                  </a>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <a
+                      href="#books"
+                      onClick={handleStartBookOne}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-md border border-[#2C323D] bg-[#0E1013] px-4 py-3 text-xs font-semibold text-[#F4EFE6] transition-colors hover:border-[#F0A24B] hover:text-[#F0A24B]"
+                    >
+                      <BookOpen className="h-4 w-4 text-[#F0A24B]" aria-hidden="true" />
+                      <span>Start Book 1: Unbroken, Uncrowned</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyChronicleLink(selectedChronicle)}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#2C323D] bg-[#0E1013] px-4 py-3 text-xs font-semibold text-[#C6CBD4] transition-colors hover:border-[#F0A24B] hover:text-[#F4EFE6] cursor-pointer whitespace-nowrap"
+                    >
+                      {chronicleLinkCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                          <span className="text-emerald-300">Link Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="h-3.5 w-3.5 text-[#F0A24B]" aria-hidden="true" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

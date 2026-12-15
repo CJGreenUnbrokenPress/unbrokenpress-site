@@ -14,6 +14,9 @@ import { TopNav } from './components/TopNav';
 import { Footer } from './components/Footer';
 import { CookieConsent } from './components/CookieConsent';
 import { ViewErrorBoundary } from './components/ViewErrorBoundary';
+import { AudioPreviewProvider } from './context/AudioPreviewContext';
+import { FloatingAudioMiniPlayer } from './components/FloatingAudioMiniPlayer';
+import { BackToTopButton } from './components/BackToTopButton';
 import type { InspectableBook } from './components/BookDetailModal';
 import {
   COOKIE_CHANGE_EVENT,
@@ -415,6 +418,16 @@ function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
     canonicalLink.setAttribute('href', canonicalUrl);
   }
 
+  // Enforce robots meta tag for non-indexable wings (e.g. /ducks, /partners, secret Hunt chambers)
+  const robotsContent = entry.indexable === false ? 'noindex, nofollow' : 'index, follow';
+  let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (!robotsMeta) {
+    robotsMeta = document.createElement('meta');
+    robotsMeta.name = 'robots';
+    document.head.appendChild(robotsMeta);
+  }
+  robotsMeta.setAttribute('content', robotsContent);
+
   // Dynamic 1-tap phone home-screen title & sunny duck icon on /ducks and /ducks/pond/
   const existingAppleTitle = document.querySelector<HTMLMetaElement>(
     'meta[name="apple-mobile-web-app-title"][data-duck-shortcut="true"]'
@@ -457,17 +470,31 @@ export default function App() {
   const [vaultScrollToPortal, setVaultScrollToPortal] = useState<boolean>(
     initialRoute.sectionId === 'unbroken-key-portal'
   );
-  const [vaultScrollToPrequels, setVaultScrollToPrequels] = useState<boolean>(
-    () =>
-      initialRoute.view === 'vault' &&
-      typeof window !== 'undefined' &&
-      window.location.hash.toLowerCase() === '#vault'
-  );
-  const [vaultInitialPrequelId, setVaultInitialPrequelId] = useState<string>('');
+  const [vaultScrollToPrequels, setVaultScrollToPrequels] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || initialRoute.view !== 'vault') return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      window.location.hash.toLowerCase() === '#vault' ||
+      Boolean(params.get('chronicle'))
+    );
+  });
+  const [vaultInitialPrequelId, setVaultInitialPrequelId] = useState<string>(() => {
+    if (typeof window === 'undefined' || initialRoute.view !== 'vault') return '';
+    return new URLSearchParams(window.location.search).get('chronicle') || '';
+  });
   const [portalFeedback, setPortalFeedback] = useState<string>('');
   const [partnerSlug, setPartnerSlug] = useState<string>(initialRoute.partnerSlug);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [inspectedBook, setInspectedBook] = useState<InspectableBook | null>(null);
+  const [inspectedBook, setInspectedBook] = useState<InspectableBook | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const bookParam = new URLSearchParams(window.location.search).get('book');
+    if (!bookParam) return null;
+    const fictionMatch = FICTION_CATALOG.find((b) => b.id === bookParam);
+    if (fictionMatch) return { kind: 'fiction', item: fictionMatch };
+    const nonfictionMatch = NONFICTION_CATALOG.find((b) => b.id === bookParam);
+    if (nonfictionMatch) return { kind: 'nonfiction', item: nonfictionMatch };
+    return null;
+  });
   const [preOrderBook, setPreOrderBook] = useState<FictionTitle | null>(null);
   const [activeComic, setActiveComic] = useState<ComicTitle | null>(null);
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
@@ -635,7 +662,33 @@ export default function App() {
       setVaultScrollToPortal(parsed.sectionId === 'unbroken-key-portal');
       setPartnerSlug(parsed.partnerSlug);
       if (parsed.code) setVaultCode(parsed.code);
-      if (!parsed.sectionId) {
+
+      // Sync ?book= and ?chronicle= deep links on browser Back/Forward
+      const params = new URLSearchParams(window.location.search);
+      const bookParam = params.get('book');
+      if (bookParam) {
+        const fictionMatch = FICTION_CATALOG.find((b) => b.id === bookParam);
+        const nonfictionMatch = !fictionMatch
+          ? NONFICTION_CATALOG.find((b) => b.id === bookParam)
+          : undefined;
+        if (fictionMatch) {
+          setInspectedBook({ kind: 'fiction', item: fictionMatch });
+        } else if (nonfictionMatch) {
+          setInspectedBook({ kind: 'nonfiction', item: nonfictionMatch });
+        }
+      } else {
+        setInspectedBook(null);
+      }
+
+      const chronicleParam = params.get('chronicle');
+      if (parsed.view === 'vault' && chronicleParam) {
+        setVaultScrollToPrequels(true);
+        setVaultInitialPrequelId(chronicleParam);
+      } else if (parsed.view !== 'vault') {
+        setVaultInitialPrequelId('');
+      }
+
+      if (!parsed.sectionId && !bookParam && !chronicleParam) {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
@@ -652,6 +705,7 @@ export default function App() {
   useEffect(() => {
     syncHeadSeoMeta(activeView, partnerSlug);
     if (isStandaloneDuckHouse) {
+      window.dispatchEvent(new CustomEvent('unbroken:pause-audio'));
       document.documentElement.dataset.colorMode = 'ducks';
       document.documentElement.classList.remove('dark');
       document.body.style.backgroundColor = '#FAF6EE';
@@ -952,7 +1006,20 @@ export default function App() {
     </div>
   );
 
+  const openBookById = useCallback((bookId: string) => {
+    const fictionMatch = FICTION_CATALOG.find((b) => b.id === bookId);
+    if (fictionMatch) {
+      setInspectedBook({ kind: 'fiction', item: fictionMatch });
+      return;
+    }
+    const nonfictionMatch = NONFICTION_CATALOG.find((b) => b.id === bookId);
+    if (nonfictionMatch) {
+      setInspectedBook({ kind: 'nonfiction', item: nonfictionMatch });
+    }
+  }, []);
+
   return (
+    <AudioPreviewProvider>
     <div
       ref={appShellRef}
       className={`min-h-screen flex flex-col transition-colors duration-200 ${rootShellClass}`}
@@ -1083,7 +1150,16 @@ export default function App() {
             {inspectedBook && (
               <BookDetailModal
                 book={inspectedBook}
-                onClose={() => setInspectedBook(null)}
+                onClose={() => {
+                  setInspectedBook(null);
+                  const params = new URLSearchParams(window.location.search);
+                  if (params.has('book')) {
+                    params.delete('book');
+                    const nextSearch = params.toString();
+                    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+                    window.history.replaceState(null, '', nextUrl);
+                  }
+                }}
                 onPreOrderBook={(item) => setPreOrderBook(item)}
               />
             )}
@@ -1143,6 +1219,9 @@ export default function App() {
             )}
           </Suspense>
 
+          <BackToTopButton isLightTheme={isLightTheme} />
+          <FloatingAudioMiniPlayer onOpenBook={openBookById} />
+
           <CookieConsent
             isLightTheme={isLightTheme}
             modalOpen={cookiePrefsOpen}
@@ -1151,5 +1230,6 @@ export default function App() {
         </>
       )}
     </div>
+    </AudioPreviewProvider>
   );
 }

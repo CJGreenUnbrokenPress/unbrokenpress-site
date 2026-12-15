@@ -35,16 +35,26 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const allItems = useMemo(() => getAllSearchableItems(), []);
 
   useEffect(() => {
-    if (isOpen) {
-      const saved = getJsonCookie<{ items?: string[] }>(COOKIE_NAMES.recentSearches, {});
-      setRecentQueries(Array.isArray(saved.items) ? saved.items.slice(0, 4) : []);
-      setActiveIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 40);
-    } else {
+    if (!isOpen) {
       setQuery('');
       setSelectedCategory('All Products');
       setActiveIndex(0);
+      return;
     }
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const saved = getJsonCookie<{ items?: string[] }>(COOKIE_NAMES.recentSearches, {});
+    setRecentQueries(Array.isArray(saved.items) ? saved.items.slice(0, 4) : []);
+    setActiveIndex(0);
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 40);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.requestAnimationFrame(() => previousFocus?.focus());
+    };
   }, [isOpen]);
 
   const results = useMemo(() => {
