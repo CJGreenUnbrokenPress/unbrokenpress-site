@@ -252,7 +252,7 @@ export const Footer: React.FC<FooterProps> = ({
                 isLightTheme ? 'text-slate-500' : 'text-zinc-500'
               }`}
             >
-              Official Bowker ISBNs ({STUDIO_INFO.bowkerPrefix}-xx-x) · Global bookstore and library ordering via Ingram Content Group / IngramSpark, Amazon, Audible, and Bookshop.org.
+              Official Bowker ISBNs ({STUDIO_INFO.bowkerPrefix} prefix) · Global bookstore and library ordering via Ingram Content Group / IngramSpark, Amazon, Audible, and Bookshop.org.
             </p>
           </div>
 

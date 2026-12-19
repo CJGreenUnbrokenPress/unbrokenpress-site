@@ -234,7 +234,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                 </div>
                 <div>
                   <dt className="text-zinc-500">Bowker ISBN Prefix</dt>
-                  <dd className="mt-0.5 font-mono text-amber-300">979-8-953160-xx-x</dd>
+                  <dd className="mt-0.5 font-mono text-amber-300">{STUDIO_INFO.bowkerPrefix}</dd>
                 </div>
                 <div>
                   <dt className="text-zinc-500">Wholesale Network</dt>

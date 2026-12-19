@@ -35,6 +35,7 @@ interface BookCoverArtProps {
   variant: CoverVariant;
   aspectClass?: string;
   compact?: boolean;
+  priority?: boolean;
 }
 
 const VARIANT_STYLES: Record<
@@ -200,6 +201,7 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   variant,
   aspectClass = 'aspect-[3/4]',
   compact = false,
+  priority = false,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const style = VARIANT_STYLES[variant];
@@ -222,6 +224,9 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
           ? 'object-contain'
           : 'object-cover'
     }`;
+    const imgLoading = priority ? 'eager' : 'lazy';
+    const imgDecoding = priority ? 'sync' : 'async';
+    const imgFetchPriority = priority ? 'high' : 'auto';
 
     return (
       <div
@@ -233,8 +238,9 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
             <img
               src={resolvedImageUrl}
               alt={altText || title}
-              loading="eager"
-              decoding="async"
+              loading={imgLoading}
+              decoding={imgDecoding}
+              fetchPriority={imgFetchPriority}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className={imgClassName}
@@ -244,8 +250,9 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
           <img
             src={resolvedImageUrl}
             alt={altText || title}
-            loading="eager"
-            decoding="async"
+            loading={imgLoading}
+            decoding={imgDecoding}
+            fetchPriority={imgFetchPriority}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className={imgClassName}

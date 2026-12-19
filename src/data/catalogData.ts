@@ -972,8 +972,8 @@ export const FICTION_CATALOG: FictionTitle[] = [
     series: 'sister-sagas',
     seriesLabel: 'The Gilded Ledger',
     bookNumber: 'Book 1',
-    status: 'Coming March 26, 2027 · Northern Capitalist Arc',
-    releaseDate: 'March 26, 2027',
+    status: 'Target Launch: December 20, 2026 · 128,620 Words',
+    releaseDate: 'December 20, 2026',
     formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
     isbn: '979-8-953160-14-8',
     isbns: [
@@ -982,7 +982,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-17-9' },
     ],
     ingramNote:
-      'Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG by CJ GREEN · Book 1 of The Gilded Ledger (Releasing March 26, 2027)',
+      'Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG by CJ GREEN · Book 1 of The Gilded Ledger · 128,620 Words (Target Launch: December 20, 2026)',
     imageUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
     coverWebpUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.webp',
     coverAlt:
@@ -991,16 +991,16 @@ export const FICTION_CATALOG: FictionTitle[] = [
     coverStyle: 'velvet',
     tagline: 'Lords wear the velvet. We hold the seams.',
     synopsis:
-      "Four winters after the Sump Sabotage claimed her surveyor father Julian, Lower Ditch seamstress Zevira Caelum faces summary erasure under a fraudulent foreclosure warrant of 52,418.82 Gold Sovereign Marks issued by House Vance. Binding herself to her father's iron-clasped volcanic-glass ledger with a glowing bone needle and star-iron wire, Zevira navigates a volatile triangle between undercity protector Landon Iron-Clad and aristocrat Lord Nolan Vance—rallying multi-race Minu-Grund allies Vhaera the Brass and Rian the Lark to reclaim the Sunken Aqueduct and foreclose on her own predators.",
+      "Four winters after the Sump Sabotage claimed her surveyor father Julian, Lower Ditch seamstress Zevira Caelum faces summary erasure under a fraudulent foreclosure warrant of 52,418.82 Gold Sovereign Marks issued by House Vance. Binding herself to her father's iron-clasped volcanic-glass ledger with a glowing bone needle and star-iron wire, Zevira navigates a volatile triangle between undercity protector Landon Iron-Clad and aristocrat Lord Nolan Vance—rallying multi-race Minu-Grund allies including Dragonborn foundry smith Grunna the Brass and aerial courier Rian the Lark to reclaim the Sunken Aqueduct and foreclose on her own predators.",
     worldEngineNote:
-      'Working-Class Ledger LitRPG (Levels 1 → 3: Debt-Bound Weaver → Cadastral Architect): Pre-Collapse volcanic-glass leaves audit every Silver Mark and Gold Sovereign Mark to the hundredth while pulsing to the planetary World Engine five miles beneath Minu-Grund.',
+      'Working-Class Ledger LitRPG (128,620 Words · Levels 1 → 3: Debt-Bound Weaver → Cadastral Architect): Pre-Collapse volcanic-glass leaves audit every Silver Mark and Gold Sovereign Mark to the hundredth beneath the basalt cliffs of Minu-Grund.',
     excerptTitle: 'CHAPTER ONE: The Cold Cellar',
     excerpt: [
       'The cellar beneath the grease-shop stayed dark, damp, and cold.',
       'Down here in the Lower Ditch of Minu-Grund, squeezed into the narrow fissure between two towering basalt cliffs, the air always tasted of three things: sharp sulfur from the smelting flues, wet river slate, and rancid tallow grease.',
       'Every two seconds, like clockwork, a dull vibration shook the timber floor joists overhead.',
       'Thump. Thump.',
-      'It was the slow, steady heartbeat of the planetary world engine buried five miles down in the roots of the mountain, pulsing through the living stone with the mechanical certainty of an iron piston.',
+      'It was the slow, steady heartbeat of the deep mountain engine buried five miles down in the roots of the mesa, pulsing through the living stone with the mechanical certainty of an iron piston.',
       "Zevira Caelum sat at her father's oak drafting desk. On the desk lay Julian's master field ledger, bound in thick black calfskin, scarred by old acid burns, and clamped shut with three heavy iron clasps. Beside it rested four wafer-thin leaves of dark Pre-Collapse volcanic glass.",
       'She spread the leather binding wide, placed her right thumb firmly into the small star-iron well on the face of the top glass leaf, and held very still.',
       'The glass woke up. A faint blue luminescence bled through the black volcanic stone, sharpening into crisp, geometric lines of phosphor text:',
@@ -1016,7 +1016,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     series: 'sister-sagas',
     seriesLabel: 'The Gilded Ledger',
     bookNumber: 'Book 2',
-    status: 'Coming June 21, 2027 · Northern Capitalist Arc',
+    status: 'Coming June 21, 2027 · Book Two',
     releaseDate: 'June 21, 2027',
     formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
     isbn: '979-8-953160-16-2',
@@ -1035,14 +1035,14 @@ export const FICTION_CATALOG: FictionTitle[] = [
     coverStyle: 'velvet',
     tagline: 'Seizing the vein was the audit. Holding the mountain is war.',
     synopsis:
-      'Holding the audited deeds to the Cinder Seam triggers a total industrial blockade by the Obsidian Bank and the Iron Founders. When aristocratic creditors choke Silver Mark payrolls and flood the vertical ventilation flues with lethal gas, Zevira weaves golden star-iron threads to ascend to Level 5 (Tectonic Vector Master)—caught between Landon Iron-Clad’s steel stand in the flooded canals and Lord Nolan Vance’s blueprints beside the bursting bronze siphons.',
+      'Holding the audited deeds to the Cinder Seam triggers a total industrial blockade by the First Keystone Consortium and the Iron Founders. When aristocratic creditors choke Silver Mark payrolls and flood the vertical ventilation flues with lethal gas, Zevira weaves golden star-iron threads to ascend to Level 5 (Tectonic Vector Master) while Dragonborn foundry smith Grunna the Brass fires the ancient bronze siphons—caught between Landon Iron-Clad’s steel stand in the flooded canals and Lord Nolan Vance’s blueprints beside the bursting mains.',
     worldEngineNote:
       'Progression Tier: Levels 3 → 5 (Cadastral Auditor → Tectonic Vector Master) · Awaken Pre-Collapse bronze water siphons and geothermal turbines under strict First-Law thermodynamic conservation.',
     excerptTitle: 'Book Two Teaser · The Bronze Siphon Viaduct',
     excerpt: [
       'Seizing the vein was the audit. Holding the mountain is war.',
       'As Lord Nolan Vance’s path of velvet diplomacy collides with Landon Iron-Clad’s path of uncompromising iron across the multi-race strata of Minu-Grund, Caelum Enterprises must hold the Cinder Seam against lethal gas assaults down the vertical ventilation flues.',
-      'With Vhaera the Brass firing Pre-Collapse bronze water siphons and geothermal foundry turbines 300 feet beneath the Lower Ditch, Zevira weaves golden star-iron threads across bursting mains—discovering that winning Mount Caldera means inheriting an ancient debt far heavier than Gold Sovereign Marks.',
+      'With Dragonborn foundry smith Grunna the Brass firing Pre-Collapse bronze water siphons and geothermal foundry turbines 300 feet beneath the Lower Ditch, Zevira weaves golden star-iron threads across bursting mains—discovering that holding the Cinder Seam means inheriting an ancient debt far heavier than Gold Sovereign Marks.',
     ],
   },
   {
@@ -1052,7 +1052,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     series: 'sister-sagas',
     seriesLabel: 'The Gilded Ledger',
     bookNumber: 'Book 3',
-    status: 'Coming September 3, 2027 · Grand Convergence',
+    status: 'Coming September 3, 2027 · Trilogy Finale',
     releaseDate: 'September 3, 2027',
     formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
     isbn: '979-8-953160-32-2',
@@ -1062,23 +1062,23 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-34-6' },
     ],
     ingramNote:
-      'Simultaneous Unbroken Universe Grand Convergence Release Sept 3, 2027 by CJ GREEN alongside The Unbroken Mark Book 10: The Living Hearth',
+      'Book 3 (Trilogy Finale) of The Gilded Ledger by CJ GREEN · Releasing September 3, 2027 across Kindle, Paperback, Hardcover, and Audiobook',
     imageUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.jpg',
     coverWebpUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.webp',
     coverAlt:
       'The Sovereign Ledger (The Gilded Ledger, Book 3) cover by CJ GREEN — Zevira commanding a floating golden ledger before Landon Iron-Clad and Lord Nolan Vance inside the High Assembly',
     isFinishedCover: true,
     coverStyle: 'velvet',
-    tagline: 'Someone always pays the bill—or the entire continent comes down.',
+    tagline: 'Every debt has a creditor. The city’s oldest bill isn’t owed in gold.',
     synopsis:
-      'The Core Debt beneath Mount Caldera is a catastrophic planetary energy deficit threatening to shear the northern mesa apart. Commanding a floating golden ledger inside the High Assembly before Landon Iron-Clad and Lord Nolan Vance, Zevira reaches the Level 7 mortal ceiling as Grand Cadastral Sovereign—just as Grimslam Goldvain, Grok, Milicent, and Elder Silver Dragon Silyra march north for an armed constitutional reckoning.',
+      'The Core Debt beneath Minu-Grund is a catastrophic thermodynamic deficit threatening to shear the vertical basalt mesa apart. Commanding a floating golden ledger inside the High Assembly before Landon Iron-Clad and Lord Nolan Vance, Zevira reaches the Level 7 mortal ceiling as Grand Cadastral Sovereign—forcing the High Council and the First Keystone Consortium to settle the city’s oldest bill before the deep conduits fail.',
     worldEngineNote:
-      'Progression Tier: Levels 5 → 7 (Sovereign Liquidator → Grand Cadastral Sovereign — The Mortal Zenith) · Simultaneous Labor Day Weekend Convergence with Book 10: The Living Hearth.',
+      'Progression Tier: Levels 5 → 7 (Sovereign Liquidator → Grand Cadastral Sovereign — The Mortal Zenith) · Complete Standalone Trilogy Finale.',
     excerptTitle: 'Book Three Teaser · Reckoning in the High Assembly',
     excerpt: [
-      'Someone always pays the bill—or the entire continent comes down.',
+      'Every debt has a creditor. The city’s oldest bill isn’t owed in gold.',
       'Standing inside the vaulted High Assembly with armored Landon Iron-Clad at her left and Lord Nolan Vance at her right, Zevira Caelum calls every rigged crest, Silver Mark, and Gold Sovereign Mark into a single unforgeable ledger.',
-      'Releasing simultaneously on September 3, 2027 alongside The Unbroken Mark Book 10: The Living Hearth, The Sovereign Ledger brings both hemispheres of Tormor face-to-face at Mount Caldera—Torag’s Keystone of Sovereign Contract against Kazgar’s Living Chain of Collective Load.',
+      'With the basalt mesa groaning under decades of hidden Core Debt, Zevira balances Minu-Grund’s accounts in open court—proving that an arch holds only when the people holding the seams finally own the weight they carry.',
     ],
   },
   {

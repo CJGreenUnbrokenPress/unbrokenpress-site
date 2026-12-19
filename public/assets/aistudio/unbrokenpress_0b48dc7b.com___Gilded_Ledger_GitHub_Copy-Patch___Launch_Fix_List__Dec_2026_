@@ -1,0 +1,101 @@
+﻿unbrokenpress.com — Gilded Ledger GitHub Copy-Patch & Launch Fix List (Dec 2026)
+Read-only live audit summary & copy-ready patch sheet for Cameron before pushing to GitHub · Audited December 19, 2026
+Section 1: Live Audit Snapshot
+* Audited live routes: unbrokenpress.com, unbrokenpress.com/gilded-ledger, and unbrokenpress.com/fiction
+* Covers live (3 / 3 loaded cleanly at 832x1248): /assets/covers/gilded-ledger-01-velvet-and-iron.jpg, gilded-ledger-02-the-siphon-war.jpg, and gilded-ledger-03-the-sovereign-ledger.jpg
+* Character portraits live: 0 / 17 (Section C currently renders 5 text-only cards: Zevira Caelum, Landon Iron-Clad, Lord Nolan Vance, Vhaera the Brass, and Rian the Lark)
+* Clean checks (no patch needed): No 6-book mentions, no "Strain Engine" mentions, currency is consistently Silver Marks / Gold Sovereign Marks (no "Honest Marks" in Gilded Ledger copy), and 0 broken Gilded Ledger image links.
+Section 2: P0 — Critical Site & Launch Fixes (Pre-Push Checklist)
+Priority
+	Issue
+	Action Required
+	Status
+	P0
+	Root homepage crash (https://unbrokenpress.com/)
+	Reproduce and fix the React/runtime error triggering the "UNBROKEN PRESS RECOVERY — This wing hit a snag while loading" error boundary (Retry Page fails to recover). Check browser console / production build logs for the failing component or null reference.
+	Open
+	P0
+	/#gilded-ledger hash route
+	Add a client/router redirect or anchor handler so https://unbrokenpress.com/#gilded-ledger cleanly routes to /gilded-ledger (the live showcase URL).
+	Open
+	P0
+	Footer ISBN placeholder
+	Replace "Official Bowker ISBNs (979–8–953160–xx–x)" with verified Bowker ISBN range or remove the placeholder pattern across the global footer (see Section 3 patch).
+	Open
+	P1
+	Retail purchase links
+	Wire live Amazon/Audible/KDP URLs to Book 1 CTAs once Velvet and Iron goes live on KDP (currently launch-alert/sample buttons only).
+	Open
+	P1
+	/fiction cover load timing
+	Verify /assets/cover_unbroken_uncrowned-DgbIZt9o.jpg preloading/size (reported complete: false on initial render before settling at 943x1500).
+	Open
+	Section 3: Copy-Ready String Patches (Old String -> New String)
+Patch 1 — Rename Vhaera the Brass -> Grunna the Brass
+* Scope: 5 live instances (4 on /gilded-ledger, 1 on /fiction)
+* Global Find: Vhaera the Brass
+* Global Replace: Grunna the Brass
+* Species Invariance: Preserve "Dragonborn metallurgist", "Dragonborn Metallurgist & Chief Turbine Engineer", and "A scarred brass-scaled Dragonborn smith". Do NOT change Dragonborn to dwarf.
+* Note for /fiction Book 1 synopsis:
+   * Old String: Zevira recruits Vhaera the
+   * New String: Zevira recruits Grunna the
+Patch 2 — Book 1 Word Count & Target Release Date (/gilded-ledger & /fiction)
+* Target Release Date (Button / Card / Meta):
+   * Old String: March 26, 2027
+   * New String: December 20, 2026
+* Specific CTA Button:
+   * Old String: Pre-Order / Get Launch Alert — March 26, 2027
+   * New String: Read Velvet and Iron — Launching December 20, 2026 (swap to Buy on Amazon once live)
+* Specific eBook Label:
+   * Old String: Pre-Order / Releasing March 26, 2027
+   * New String: Releasing December 20, 2026
+* Word Count (Book 1: Velvet and Iron only):
+   * Old String: 100,000 words
+   * New String: 128,620 words
+* Series Subtitle Note (Optional Review):
+   * Old String: A Three-Book, 300,000-Word Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG Trilogy
+   * New String: Three-Book Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG Trilogy (removes static 300k estimate until Books 2–3 finalize)
+Patch 3 — Global Footer ISBN Placeholder
+* Footer Reference String:
+   * Old String: Official Bowker ISBNs (979–8–953160–xx–x)
+   * New String: Official Bowker ISBNs (979-8-953160 prefix) (or replace with verified Book 1–3 ISBNs listed on each product card)
+* Reference Verified Book 1 ISBN-13s:
+   * Paperback: 979-8-953160-14-8
+   * Hardcover: 979-8-953160-15-5
+   * Audiobook: 979-8-953160-17-9
+Patch 4 — Strip / Spoiler-Gate Unbroken Mark Crossover Spoilers (/gilded-ledger & /fiction)
+Remove all cross-series spoiler content or isolate behind a collapsed "Series Universe Notes (Spoilers)" accordion component to ensure Velvet and Iron launches as a clean standalone.
+
+
+Flagged Live Elements to Strip / Gate:
+
+
+* Full Section: "One Planet. Two Ideologies. One Shared Second in the Stone." (including H3s: "The Shared Corrupt Reach", "The Resonance Shift", "The Clash of Civilizations")
+* Shared Antagonists: Remove or spoiler-gate references to Obsidian Bank, Orin Stonehand, and Bailiff Malakar Hurn.
+* Resonance Shift Sync: Remove or spoiler-gate "Day 0 • Oct 14, 542 P.C. at 22:15" linking Chainbreak (Ch. 18 — "Izzy strikes deep bedrock inside Shaft Seven") and Velvet and Iron (Ch. 8 — "Zevira stands outside Vance Manor").
+* Book 3 / Book 10 Convergence Names: Remove or spoiler-gate Grimslam Goldvain, Grok, Milicent, and Elder Silver Dragon Silyra colliding with Zevira's Northern Keystone order at Mount Caldera alongside The Living Hearth (Book 10).
+* /fiction Prequel Bridge: Audit Prequel Chronicle 0.09 ("The Keystone's Measure — 6 Winters Prior • Unbroken Mark / Gilded Ledger Bridge") to preserve teaser intrigue without narrative spoilers.
+
+
+Drop-in Standalone Replacement Copy (/gilded-ledger bottom teaser section):
+A Standalone Trilogy — Part of a Wider World
+The Gilded Ledger is a complete three-book story set high in the vertical city of Minu-Grund. New readers can start with Velvet and Iron with no prior reading required. Deeper connections across the Unbroken Press catalog await readers who explore the full universe—kept spoiler-free here until you turn the pages yourself.
+Section 4: AI Studio & 17/17 Portrait Wiring Canon Flags
+Character
+	Locked Canon Spec (DO NOT DRIFT)
+	Repo / Portrait Action
+	Grunna the Brass
+	Dragonborn blacksmith (scarred, brass-scaled). Retire "Vhaera the Brass".
+	Rename in all 5 text instances + verify portrait filename/alt text uses Grunna.
+	Pugs the Maul
+	Giant-blooded human (giant blood a couple generations back). NOT a tusked half-orc.
+	Add to cast cards/manifest; verify portrait has zero half-orc tusks.
+	Digby
+	Sleek, soot-black tomcat with a V-notched left ear. NOT a tabby and NEVER a dog.
+	Add to cast cards/manifest; verify portrait shows solid soot-black coat + notched left ear.
+	Wire 17/17 portraits
+	Current /gilded-ledger Section C only renders 5 text-only profiles (0 portrait <img> tags).
+	Upload the completed 17-character portrait pack (JPG + WebP, 864x1152) and wire all 17 cards cleanly in Section C.
+	Section 5: Pre-Wiring Canon Checks for Cameron (Resolve Before Pushing Portraits)
+* Julian Caelum vs. Tovin Caelum (Zevira's father-name clash): Confirm which canon name is locked across the manuscript, website copy, and portrait caption/manifest before wiring Zevira's father portrait and bio card—zero mixed references across /gilded-ledger, /fiction, or assets-manifest.
+* Rian the Lark check: Rian the Lark currently appears as card 05 / 05 in live Section C ("High-Wire Courier, Wire-Tapper & Intelligence Broker"). Confirm whether Rian is staying in the locked 17-character cast for Velvet and Iron or should be renamed/replaced to match the locked 17-name dictionary before publishing portrait cards.

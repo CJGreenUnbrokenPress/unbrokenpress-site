@@ -227,7 +227,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 <div className="lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-sm border border-[#C99E4C]/40 bg-[#C99E4C]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E8C97E]">
-                      Spring–Fall 2027 Trilogy · CJ GREEN
+                      2026–2027 Standalone Trilogy · CJ GREEN
                     </span>
                     <span className="rounded-sm border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
                       Working-Class Ledger LitRPG
@@ -240,7 +240,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     &ldquo;Lords wear the velvet. We hold the seams.&rdquo;
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#F4F1EA]/80">
-                    Three 100,000-word volumes set in multi-race Minu-Grund — <em>Velvet and Iron</em>, <em>The Siphon War</em>, and <em>The Sovereign Ledger</em> — converging directly with <em className="text-[#E8C97E]">The Unbroken Mark</em>.
+                    A complete standalone gaslamp industrial fantasy trilogy set in multi-race Minu-Grund — launching with <em>Velvet and Iron</em> (128,620 words), followed by <em>The Siphon War</em> and <em>The Sovereign Ledger</em>.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <button
@@ -252,7 +252,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <span className="font-mono text-[11px] text-[#38BDF8] tabular-nums">
-                      Mar 26 · Jun 21 · Sep 3, 2027
+                      Dec 20, 2026 · Jun 21, 2027 · Sep 3, 2027
                     </span>
                   </div>
                 </div>
@@ -294,7 +294,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
 
           {/* Clean Progressive-Disclosure Book Cards */}
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredBooks.map((book) => {
+            {filteredBooks.map((book, index) => {
               const isGildedLedgerBook = book.series === 'sister-sagas';
               return (
               <article
@@ -319,6 +319,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       isFinishedCover={book.isFinishedCover}
                       aspectClass={isGildedLedgerBook ? 'aspect-[2/3]' : undefined}
                       useCoverTopFit={isGildedLedgerBook}
+                      priority={index < 3}
                       variant={book.coverStyle}
                     />
                   </button>

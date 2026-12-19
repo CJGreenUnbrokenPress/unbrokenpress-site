@@ -11,6 +11,18 @@ interface ViewErrorBoundaryProps {
 
 interface ViewErrorBoundaryState {
   hasError: boolean;
+  isChunkError: boolean;
+}
+
+function isChunkLoadFailure(error: unknown): boolean {
+  const text =
+    error instanceof Error ? `${error.name} ${error.message}` : String(error ?? '');
+  return (
+    /ChunkLoadError/i.test(text) ||
+    /Failed to fetch dynamically imported module/i.test(text) ||
+    /Importing a module script failed/i.test(text) ||
+    /error loading dynamically imported module/i.test(text)
+  );
 }
 
 export class ViewErrorBoundary extends React.Component<
@@ -19,16 +31,20 @@ export class ViewErrorBoundary extends React.Component<
 > {
   constructor(props: ViewErrorBoundaryProps) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, isChunkError: false };
   }
 
-  static getDerivedStateFromError(): ViewErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): ViewErrorBoundaryState {
+    return { hasError: true, isChunkError: isChunkLoadFailure(error) };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    console.error('[ViewErrorBoundary] Caught view render error:', error, info);
   }
 
   componentDidUpdate(prevProps: ViewErrorBoundaryProps): void {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false });
+      this.setState({ hasError: false, isChunkError: false });
     }
   }
 
@@ -38,6 +54,7 @@ export class ViewErrorBoundary extends React.Component<
     }
 
     const { isLightTheme = false, onReturnHome } = this.props;
+    const { isChunkError } = this.state;
 
     return (
       <section
@@ -68,7 +85,13 @@ export class ViewErrorBoundary extends React.Component<
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => this.setState({ hasError: false })}
+            onClick={() => {
+              if (isChunkError && typeof window !== 'undefined') {
+                window.location.reload();
+                return;
+              }
+              this.setState({ hasError: false, isChunkError: false });
+            }}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               isLightTheme
                 ? 'bg-[#047857] text-white hover:bg-[#065F46]'
@@ -81,7 +104,7 @@ export class ViewErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={() => {
-              this.setState({ hasError: false });
+              this.setState({ hasError: false, isChunkError: false });
               onReturnHome();
             }}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-md border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${

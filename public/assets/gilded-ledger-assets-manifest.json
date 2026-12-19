@@ -2,7 +2,7 @@
   "project": "The Gilded Ledger",
   "imprint": "Unbroken Press",
   "author": "CJ GREEN",
-  "site_route": "https://unbrokenpress.com/#gilded-ledger",
+  "site_route": "https://unbrokenpress.com/gilded-ledger",
   "updated": "2026-12-19",
   "status": "17/17 complete named portraits (34 JPG+WebP files, 864x1152, q=85) + 3 approved trio covers (6 JPG+WebP files, 832x1248)",
   "drive_folders": {
@@ -12,10 +12,9 @@
   },
   "discrepancies": [
     {
-      "slug": "grunna-the-brass",
-      "asset_name": "Grunna the Brass",
-      "promo_kit_name": "Vhaera the Brass",
-      "note": "Uploaded portrait files use grunna-the-brass.jpg / .webp while the promo kit doc references Vhaera the Brass (vhaera-the-brass). Confirm canonical name before final deploy; do not rename files silently."
+      "slug": "digby-the-cat",
+      "asset_name": "Digby",
+      "note": "Uploaded portrait files (digby-the-cat.jpg / .webp) depict a brown-and-white tabby cat; locked canon specifies a sleek, soot-black tomcat with a V-notched left ear. Replace artwork when regenerated."
     }
   ],
   "covers": [
@@ -145,7 +144,7 @@
       "slug": "grunna-the-brass",
       "name": "Grunna the Brass",
       "faction": "Caelum Syndicate / Lower Foundry",
-      "role": "Foundry smith (promo kit lists Vhaera the Brass — confirm canon name)",
+      "role": "Dragonborn foundry smith & turbine engineer",
       "race": "Dragonborn",
       "dimensions": "864x1152",
       "jpg_bytes": 197273,
@@ -186,7 +185,7 @@
     {
       "slug": "lord-upton",
       "name": "Lord Upton",
-      "faction": "Obsidian Bank",
+      "faction": "First Keystone Cartel",
       "role": "Cartel financier & oligarch",
       "race": "Human",
       "dimensions": "864x1152",
@@ -244,7 +243,7 @@
       "name": "Pugs the Maul",
       "faction": "Iron Guild",
       "role": "Giant coal-dusted furnace-hand & pit champion",
-      "race": "Human",
+      "race": "Human (Giant-Blooded)",
       "dimensions": "864x1152",
       "jpg_bytes": 207357,
       "jpg_md5": "f08d63da8b7e3c958ab96d6ff4d86297",

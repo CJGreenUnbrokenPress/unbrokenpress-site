@@ -30,33 +30,80 @@ import {
   verifyUnbrokenPhrase,
 } from './data/unbrokenHuntConfig';
 
-// Lazy-loaded route views for fast initial paint and lean per-wing chunks
-const HomeView = lazy(() => import('./views/HomeView').then((m) => ({ default: m.HomeView })));
-const FictionView = lazy(() => import('./views/FictionView').then((m) => ({ default: m.FictionView })));
-const GildedLedgerView = lazy(() =>
+import { HomeView } from './views/HomeView';
+
+function isChunkLoadError(err: unknown): boolean {
+  const message =
+    err instanceof Error ? `${err.name} ${err.message}` : String(err ?? '');
+  return (
+    /ChunkLoadError/i.test(message) ||
+    /Failed to fetch dynamically imported module/i.test(message) ||
+    /Importing a module script failed/i.test(message) ||
+    /error loading dynamically imported module/i.test(message)
+  );
+}
+
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    try {
+      const mod = await factory();
+      try {
+        window.sessionStorage.removeItem('unbroken_chunk_reload');
+      } catch {
+        // Ignore storage restrictions
+      }
+      return mod;
+    } catch (err) {
+      if (typeof window !== 'undefined' && isChunkLoadError(err)) {
+        try {
+          const lastReload = Number(
+            window.sessionStorage.getItem('unbroken_chunk_reload') || '0'
+          );
+          if (Date.now() - lastReload > 15_000) {
+            window.sessionStorage.setItem(
+              'unbroken_chunk_reload',
+              String(Date.now())
+            );
+            window.location.reload();
+            return new Promise<{ default: T }>(() => {});
+          }
+        } catch {
+          // Ignore storage restrictions and fall through to boundary
+        }
+      }
+      throw err;
+    }
+  });
+}
+
+// Lazy-loaded secondary route views (HomeView is eagerly bundled for instant, resilient root render)
+const FictionView = lazyWithRetry(() => import('./views/FictionView').then((m) => ({ default: m.FictionView })));
+const GildedLedgerView = lazyWithRetry(() =>
   import('./views/GildedLedgerView').then((m) => ({ default: m.GildedLedgerView }))
 );
-const NonFictionView = lazy(() =>
+const NonFictionView = lazyWithRetry(() =>
   import('./views/NonFictionView').then((m) => ({ default: m.NonFictionView }))
 );
-const ClankerColoringView = lazy(() =>
+const ClankerColoringView = lazyWithRetry(() =>
   import('./views/ClankerColoringView').then((m) => ({ default: m.ClankerColoringView }))
 );
-const ComicsView = lazy(() => import('./views/ComicsView').then((m) => ({ default: m.ComicsView })));
-const GamesView = lazy(() => import('./views/GamesView').then((m) => ({ default: m.GamesView })));
-const LearningView = lazy(() => import('./views/LearningView').then((m) => ({ default: m.LearningView })));
-const VaultView = lazy(() => import('./views/VaultView').then((m) => ({ default: m.VaultView })));
-const ChamberView = lazy(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
-const AboutView = lazy(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
-const AuthorGuidanceView = lazy(() =>
+const ComicsView = lazyWithRetry(() => import('./views/ComicsView').then((m) => ({ default: m.ComicsView })));
+const GamesView = lazyWithRetry(() => import('./views/GamesView').then((m) => ({ default: m.GamesView })));
+const LearningView = lazyWithRetry(() => import('./views/LearningView').then((m) => ({ default: m.LearningView })));
+const VaultView = lazyWithRetry(() => import('./views/VaultView').then((m) => ({ default: m.VaultView })));
+const ChamberView = lazyWithRetry(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
+const AboutView = lazyWithRetry(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
+const AuthorGuidanceView = lazyWithRetry(() =>
   import('./views/AuthorGuidanceView').then((m) => ({ default: m.AuthorGuidanceView }))
 );
-const PartnerPressView = lazy(() =>
+const PartnerPressView = lazyWithRetry(() =>
   import('./views/PartnerPressView').then((m) => ({ default: m.PartnerPressView }))
 );
-const SpeakingView = lazy(() => import('./views/SpeakingView').then((m) => ({ default: m.SpeakingView })));
-const DuckHouseView = lazy(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
-const DuckPondView = lazy(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
+const SpeakingView = lazyWithRetry(() => import('./views/SpeakingView').then((m) => ({ default: m.SpeakingView })));
+const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
+const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
 
 // Lazy-loaded on-demand modals and theme overlays
 const GlobalSearchModal = lazy(() =>
@@ -319,6 +366,16 @@ function parseLocationState(): ParsedRouteState {
   if (window.location.search) {
     const searchParams = new URLSearchParams(window.location.search);
     code = searchParams.get('code') || '';
+  }
+
+  // Always honor explicit /#gilded-ledger (or #the-gilded-ledger) hash redirects even from sub-routes
+  const normalizedHashRoute = window.location.hash
+    .replace(/^#\/?/, '')
+    .split('?')[0]
+    .replace(/^\/+|\/+$/g, '')
+    .toLowerCase();
+  if (normalizedHashRoute === 'gilded-ledger' || normalizedHashRoute === 'the-gilded-ledger') {
+    return resolveRouteString(normalizedHashRoute, code, true);
   }
 
   const cleanPathname = window.location.pathname.replace(/^\/+|\/+$/g, '');

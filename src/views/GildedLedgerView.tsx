@@ -384,10 +384,10 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
                   <div className="space-y-3 border-t border-[#2B3440] pt-4 text-sm leading-relaxed text-[#F4F1EA]/85">
                     <p>
-                      Set in the vertical multi-race basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong> in the shared world of <strong className="text-white">Tormor</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> by <strong className="text-white">CJ GREEN</strong> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent foreclosure warrant of <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82 Gold Sovereign Marks</span> after her surveyor father vanishes in the deep flues.
+                      Set in the vertical multi-race basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> by <strong className="text-white">CJ GREEN</strong> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent foreclosure warrant of <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82 Gold Sovereign Marks</span> after her surveyor father vanishes in the deep flues.
                     </p>
                     <p>
-                      Awakening an ancient Pre-Collapse cadastral auditing System that tracks every Silver Mark and Gold Sovereign Mark, Zevira trades silk shears for a glowing bone needle and star-iron thread—pulled between <strong className="text-white">Landon Iron-Clad</strong> and <strong className="text-white">Lord Nolan Vance</strong> as she climbs from the soot-choked Lower Ditch toward the High Assembly and <strong className="text-white">Mount Caldera</strong>.
+                      Awakening an ancient Pre-Collapse cadastral auditing System that tracks every Silver Mark and Gold Sovereign Mark, Zevira trades silk shears for a glowing bone needle and star-iron thread—pulled between <strong className="text-white">Landon Iron-Clad</strong> and <strong className="text-white">Lord Nolan Vance</strong> as she climbs from the soot-choked Lower Ditch toward the High Assembly.
                     </p>
                   </div>
                 </div>
@@ -612,7 +612,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                         rel="noopener noreferrer"
                         className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968]"
                       >
-                        <span>Order Now — Available Live</span>
+                        <span>Buy on Amazon — Available Now</span>
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       </a>
                     ) : (
@@ -747,7 +747,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                       CADASTRAL PROGRESSION LADDER — LEVEL 7 MORTAL ZENITH
                     </span>
                     <span className="text-[#C99E4C] tabular-nums">
-                      300,000 WORDS · ZERO OVERPOWERED SHORTCUTS
+                      COMPLETE THREE-BOOK ARC · ZERO OVERPOWERED SHORTCUTS
                     </span>
                   </div>
                   <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -955,27 +955,31 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
       </section>
 
       {/* ===================================================================
-          SECTION 4: SHARED UNIVERSE CONNECTION BANNER (CROSS-SERIES TIMELINE)
+          SECTION 4: STANDALONE ENTRY POINT & TRILOGY PROMISE BANNER
       =================================================================== */}
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.09),transparent_65%)] py-16 lg:py-20">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="rounded-sm border border-[#C99E4C]/40 bg-[#161C24] p-6 sm:p-10">
             <div className="max-w-3xl">
               <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#38BDF8]">
-                SHARED UNIVERSE CONNECTION · CROSS-SERIES TIMELINE ANCHOR
+                STANDALONE TRILOGY · ZERO PRIOR READING REQUIRED
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                One Planet. Two Ideologies. One Shared Second in the Stone.
+                A Standalone Trilogy &mdash; Part of a Wider World
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#F4F1EA]/80 sm:text-base">
-                <em className="text-[#E8C97E]">The Gilded Ledger</em> and{' '}
-                <em className="text-[#E8C97E]">The Unbroken Mark</em> stand completely on
-                their own—yet share the exact same planetary physics, financial predators,
-                and calendar down to the single second the deep bedrock rings across Tormor.
+                <em className="text-[#E8C97E]">The Gilded Ledger</em> is a complete three-book
+                story set high in the vertical city of Minu-Grund. New readers can start with{' '}
+                <em className="text-[#E8C97E]">Velvet and Iron</em> (
+                <strong className="text-white">128,620 words</strong>, launching{' '}
+                <strong className="text-white">December 20, 2026</strong>) with no prior reading
+                required. Deeper connections across the Unbroken Press catalog await readers who
+                explore the full universe&mdash;kept spoiler-free here until you turn the pages
+                yourself.
               </p>
             </div>
 
-            {/* 3 Canon Cross-Series Timeline Milestones */}
+            {/* 3 Standalone Trilogy Highlights */}
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
               {SHARED_UNIVERSE_ANCHORS.map((anchor, idx) => (
                 <div
@@ -1013,7 +1017,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 onClick={() => onNavigate('fiction')}
                 className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-6 py-3.5 text-sm font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer"
               >
-                <span>Explore The Unbroken Mark 10-Book Saga</span>
+                <span>Browse All Unbroken Press Fiction Worlds</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
 
@@ -1022,7 +1026,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 onClick={() => onNavigate('vault')}
                 className="inline-flex items-center justify-center gap-2 rounded-sm border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-6 py-3.5 text-sm font-semibold text-[#F4F1EA] transition-colors hover:bg-[#38BDF8]/20 hover:text-white cursor-pointer"
               >
-                <span>Join the Unbroken Press Reader Circle for Free Prequel Chronicles</span>
+                <span>Join the Unbroken Press Reader Circle for Free Bonus Stories</span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-[#38BDF8]" aria-hidden="true" />
               </button>
             </div>
@@ -1154,7 +1158,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
             <div className="flex items-start justify-between gap-4 border-b border-[#2B3440] pb-4">
               <div>
                 <p className="font-mono text-[11px] font-semibold tracking-wider text-[#38BDF8]">
-                  UNBROKEN PRESS · 2027 LAUNCH DESK
+                  UNBROKEN PRESS · 2026–2027 LAUNCH DESK
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-bold text-white">
                   Pre-Order &amp; Launch Alert

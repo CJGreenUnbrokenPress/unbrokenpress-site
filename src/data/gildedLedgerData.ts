@@ -106,7 +106,7 @@ export const GILDED_LEDGER_HERO = {
       "Lords wear the velvet. We hold the seams. No living thread is waste for another's loom.",
   },
   overviewParagraphs: [
-    'Set in the vertical basalt mesa-metropolis of Minu-Grund—a multi-race gaslamp industrial city of humans, Dragonborn, Dwarves, Gnomes, Halflings, and Tieflings in the shared world of Tormor—The Gilded Ledger follows Zevira Caelum, a brilliant seamstress saddled with a fraudulent foreclosure warrant of 52,418.82 Gold Sovereign Marks after her surveyor father vanishes in the deep flues.',
+    'Set in the vertical basalt mesa-metropolis of Minu-Grund—a multi-race gaslamp industrial city of humans, Dragonborn, Dwarves, Gnomes, Halflings, and Tieflings—The Gilded Ledger follows Zevira Caelum, a brilliant seamstress saddled with a fraudulent foreclosure warrant of 52,418.82 Gold Sovereign Marks after her surveyor father vanishes in the deep flues.',
     "Awakening her father's iron-clasped volcanic-glass ledger and an ancient Pre-Collapse cadastral auditing System, Zevira trades silk shears for a glowing star-iron needle and thread—pulled between the steel-plated solidarity of Landon Iron-Clad and the velvet courtroom strategy of Lord Nolan Vance as she climbs from the soot-choked Lower Ditch to foreclose on the aristocratic creditors who tried to erase her name.",
   ],
 };
@@ -122,10 +122,10 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     authorLine: 'CJ GREEN • Unbroken Press',
     // Flip to 'available' and add liveUrl once KDP goes live
     releaseStatus: 'target_launch',
-    releaseDate: 'Dec 20, 2026',
-    releaseMeta: 'Book One • Target: Dec 20, 2026 (Pending KDP Live)',
+    releaseDate: 'December 20, 2026',
+    releaseMeta: 'Book One • Target: December 20, 2026 (Pending KDP Live)',
     releaseBadge: 'TARGET LAUNCH: DEC 20, 2026',
-    wordCount: '100,000 Words',
+    wordCount: '128,620 Words',
     progressionTier: 'Levels 1 → 3 (Debt-Bound Weaver → Cadastral Architect)',
     levelRange: 'LVL 1 → 3',
     coverWebpUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.webp',
@@ -143,18 +143,18 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     ],
     synopsis: [
       'Four winters after the Sump Sabotage claimed her surveyor father Julian, Lower Ditch seamstress Zevira Caelum faces summary erasure under a fraudulent foreclosure warrant of 52,418.82 Gold Sovereign Marks issued by House Vance. With bailiffs hammering down her cellar door, she binds herself to her father’s iron-clasped volcanic-glass ledger and steps beneath the rain-soaked brass aqueducts of Minu-Grund in a blue silk gown reinforced with star-iron wire—armed with a glowing needle and a Pre-Collapse auditing System that counts every Silver Mark and Gold Sovereign Mark to the hundredth.',
-      'Caught in a razor-edged tug-of-war between undercity protector Landon Iron-Clad’s steel-fisted loyalty and aristocrat Lord Nolan Vance’s velvet legal warfare, Zevira rallies Dragonborn metallurgist Vhaera the Brass and aerial courier Rian the Lark across Minu-Grund’s multi-race undercity to reclaim the Sunken Aqueduct—and launch Caelum Enterprises by foreclosing on her own predators.',
+      'Caught in a razor-edged tug-of-war between undercity protector Landon Iron-Clad’s steel-fisted loyalty and aristocrat Lord Nolan Vance’s velvet legal warfare, Zevira rallies Dragonborn foundry smith Grunna the Brass and aerial courier Rian the Lark across Minu-Grund’s multi-race undercity to reclaim the Sunken Aqueduct—and launch Caelum Enterprises by foreclosing on her own predators.',
     ],
     sampleTitle: 'Teaser Sample · Chapter One ("The Cold Cellar")',
     sampleExcerpt: [
-      'Down in the Lower Ditch of Minu-Grund, squeezed between two towering basalt cliffs, every two seconds a dull vibration shook the timber joists overhead—the slow piston-heartbeat of the planetary engine five miles beneath the mountain.',
+      'Down in the Lower Ditch of Minu-Grund, squeezed between two towering basalt cliffs, every two seconds a dull vibration shook the timber joists overhead—the slow piston-heartbeat of the deep mountain engine five miles beneath the stone.',
       'Zevira pressed her thumb into the star-iron well on her father’s volcanic-glass ledger. Blue phosphor text flared across the dark stone: CADASTRAL INDENTURE #4881 — TOTAL LIABILITY: 52,418.82 GOLD SOVEREIGN MARKS — IMMEDIATE SUMMARY SEIZURE.',
       'Not a debt. An execution order written in Silver Marks, compound penalties, and noble ink. She lifted her glowing star-iron needle just as the heavy oak cellar door exploded inward off its hinges.',
     ],
     formats: [
       {
         format: 'Kindle eBook',
-        detail: 'Target Launch: Dec 20, 2026 (Pending KDP Live)',
+        detail: 'Releasing December 20, 2026',
       },
       {
         format: 'Trade Paperback (6" × 9")',
@@ -172,7 +172,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
         isIsbn: true,
       },
     ],
-    ctaLabel: 'Get Launch Alert — Target Dec 20, 2026',
+    ctaLabel: 'Read Velvet and Iron — Launching December 20, 2026',
     hasExcerptPreview: true,
   },
   {
@@ -187,7 +187,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     releaseDate: 'June 21, 2027',
     releaseMeta: 'Book Two • June 21, 2027',
     releaseBadge: 'COMING JUNE 21, 2027',
-    wordCount: '100,000 Words',
+    wordCount: 'Full-Length Novel',
     progressionTier: 'Levels 3 → 5 (Cadastral Auditor → Tectonic Vector Master)',
     levelRange: 'LVL 3 → 5',
     coverWebpUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.webp',
@@ -204,8 +204,8 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
       'Amber Star-Iron Threadcraft & Bronze Siphons',
     ],
     synopsis: [
-      'Caelum Enterprises now holds the audited deeds to the Cinder Seam—the richest geothermal mineral vein beneath Minu-Grund—and the Obsidian Bank answers by locking the gates and starving the furnaces. When High-Terrace creditors choke Silver Mark payrolls and flood the vertical ventilation flues with lethal gas to break the multi-race workers of the Lower Ditch, Zevira weaves glowing amber star-iron threads at lethal voltage to ascend to Level 5 (Tectonic Vector Master) while Vhaera the Brass fires the ancient bronze water siphons and geothermal foundry turbines buried in the mountain’s roots.',
-      'With lightning cracking over bursting steam pipes, Landon Iron-Clad holds the flooded viaducts with steel and battered crews while Lord Nolan Vance risks his house name and rolled blueprints beside the furnaces—forcing Zevira to decide whose hand she trusts when holding Mount Caldera unlocks a debt far heavier than Gold Sovereign Marks.',
+      'Caelum Enterprises now holds the audited deeds to the Cinder Seam—the richest geothermal mineral vein beneath Minu-Grund—and the First Keystone Consortium answers by locking the gates and starving the furnaces. When High-Terrace creditors choke Silver Mark payrolls and flood the vertical ventilation flues with lethal gas to break the multi-race workers of the Lower Ditch, Zevira weaves glowing amber star-iron threads at lethal voltage to ascend to Level 5 (Tectonic Vector Master) while Dragonborn foundry smith Grunna the Brass fires the ancient bronze water siphons and geothermal foundry turbines buried in the mountain’s roots.',
+      'With lightning cracking over bursting steam pipes, Landon Iron-Clad holds the flooded viaducts with steel and battered crews while Lord Nolan Vance risks his house name and rolled blueprints beside the furnaces—forcing Zevira to decide whose hand she trusts when holding the Cinder Seam unlocks a structural debt far heavier than Gold Sovereign Marks.',
     ],
     sampleTitle: 'Teaser Sample · The Bronze Siphon Viaduct',
     sampleExcerpt: [
@@ -248,7 +248,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     releaseDate: 'September 3, 2027',
     releaseMeta: 'Book Three • September 3, 2027',
     releaseBadge: 'COMING SEPTEMBER 3, 2027',
-    wordCount: '100,000 Words',
+    wordCount: 'Full-Length Novel',
     progressionTier:
       'Levels 5 → 7 (Sovereign Liquidator → Grand Cadastral Sovereign — The Mortal Zenith)',
     levelRange: 'LVL 5 → 7',
@@ -262,12 +262,12 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     tropeTags: [
       'Working-Class Ledger LitRPG Finale',
       'Love Triangle Reckoning in the High Assembly',
-      'Multi-Race Minu-Grund & Continental Convergence',
+      'Multi-Race Minu-Grund Constitutional Showdown',
       'Level 7 Mortal Zenith',
     ],
     synopsis: [
-      'The Core Debt beneath Mount Caldera is not a banking metaphor—it is a catastrophic planetary energy deficit threatening to shear the northern mesa apart. Stepping onto the vaulted stone floor of the High Assembly with a hovering open ledger and spinning star-iron needle blazing before her, Zevira Caelum reaches the hard Level 7 mortal ceiling as Grand Cadastral Sovereign—auditing every rigged crest, every stolen Gold Sovereign Mark, and every unpaid debt of Minu-Grund’s ruling houses.',
-      'With armored Landon Iron-Clad at her left hand and Lord Nolan Vance at her right, Zevira prepares to settle the mountain’s oldest bill forever—only for the Southern Commonwealth expedition to arrive at her border under Grimslam Goldvain, Grok, Milicent, and the Elder Silver Dragon Silyra. In an unforgettable constitutional reckoning—Torag’s Keystone of Sovereign Contract against Kazgar’s Living Chain of Collective Load—the final ledger of Tormor is balanced in blood, iron, and fire.',
+      'The Core Debt buried beneath Minu-Grund is not a banking metaphor—it is a catastrophic thermodynamic deficit threatening to shear the vertical basalt mesa apart. Stepping onto the vaulted stone floor of the High Assembly with a hovering open ledger and spinning star-iron needle blazing before her, Zevira Caelum reaches the hard Level 7 mortal ceiling as Grand Cadastral Sovereign—auditing every rigged crest, every stolen Gold Sovereign Mark, and every unpaid debt of Minu-Grund’s ruling houses.',
+      'With armored Landon Iron-Clad at her left hand and Lord Nolan Vance at her right, Zevira forces the High Council and the First Keystone Consortium to open their sealed books in front of the entire vertical city. Before the deep conduits buckle for good, she must balance Minu-Grund’s oldest structural bill—forging a new sovereign compact where the people holding the seams finally own the weight they carry.',
     ],
     sampleTitle: 'Teaser Sample · Reckoning in the High Assembly',
     sampleExcerpt: [
@@ -277,9 +277,8 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     ],
     formats: [
       {
-        format: 'Grand Convergence Release',
-        detail:
-          'Sept 3, 2027 — Simultaneous alongside The Unbroken Mark Book 10: The Living Hearth',
+        format: 'Kindle eBook',
+        detail: 'Releasing September 3, 2027',
       },
       {
         format: 'Trade Paperback (6" × 9")',
@@ -325,7 +324,7 @@ export const LITRPG_MECHANICS: LitRpgMechanic[] = [
     subtitle: 'Earned Progression With Hard Structural Limits',
     systemTag: 'LAW III · MORTAL ZENITH CAP',
     description:
-      'There are no god-tier level-999 shortcuts. Across 300,000 words, Zevira climbs from Level 1 (Debt-Bound Weaver) through Level 3 (Cadastral Architect) and Level 5 (Tectonic Vector Master) to the hard Level 7 mortal ceiling: Grand Cadastral Sovereign—where every rank is bought with industrial risk and audited survival.',
+      'There are no god-tier level-999 shortcuts. Across three volumes (opening with Velvet and Iron at 128,620 words), Zevira climbs from Level 1 (Debt-Bound Weaver) through Level 3 (Cadastral Architect) and Level 5 (Tectonic Vector Master) to the hard Level 7 mortal ceiling: Grand Cadastral Sovereign—where every rank is bought with industrial risk and audited survival.',
   },
 ];
 
@@ -334,10 +333,10 @@ export const MINU_GRUND_STRATA: GeographyStratum[] = [
     id: 'high-terraces',
     elevation: '+1,200 FT · CREST',
     name: 'The High Terraces & High Assembly',
-    classLabel: 'Keystone Aristocracy & Obsidian Bank Towers',
+    classLabel: 'Keystone Aristocracy & High-Terrace Counting Houses',
     summary:
       'Sun-washed basalt spires perched above the coal-smoke inversion line. Vaulted High Assembly halls, velvet couture salons, and the fortified counting houses of House Vance and the First Keystone Consortium govern Minu-Grund’s Gold Sovereign Marks from clean air.',
-    keyLandmarks: 'The High Assembly · Vance Manor · Obsidian Bank Spire',
+    keyLandmarks: 'The High Assembly · Vance Manor · First Keystone Counting House',
   },
   {
     id: 'middle-terraces',
@@ -383,10 +382,10 @@ export const CAST_FACTION_TABS: {
   },
   {
     id: 'vance-bank-watch',
-    label: 'House Vance, Obsidian Bank & City Watch',
-    shortLabel: 'House Vance, Bank & Watch',
+    label: 'House Vance, Keystone Cartel & City Watch',
+    shortLabel: 'House Vance, Cartel & Watch',
     description:
-      'High-Terrace lords, Obsidian Bank financiers, High Council brokers, Iron Guild champions, and City Debt Watch bailiffs enforcing foreclosure writs.',
+      'High-Terrace lords, Keystone cartel financiers, High Council brokers, Iron Guild champions, and City Debt Watch bailiffs enforcing foreclosure writs.',
   },
 ];
 
@@ -492,7 +491,7 @@ export const CINDER_SYNDICATE_FIGURES: SyndicateFigure[] = [
     portraitJpgUrl: '/assets/characters/digby-the-cat.jpg',
     portraitAlt:
       'Candid character portrait of Digby, a brown-and-white tabby cat perched on a brass-bound wooden chest inside a brick foundry workshop beside a rain-streaked window and iron steam pipes',
-    bio: 'Unbothered by foreclosure writs and fiercely territorial over the warm grease-shop grates. Digby patrols the cellar rafters and foundry vents, catching prowlers and rats long before City Debt Watch boots reach the landing.',
+    bio: 'A sleek, soot-black tomcat with a V-notched left ear, unbothered by foreclosure writs and fiercely territorial over the warm grease-shop grates. Digby patrols the cellar rafters and foundry vents, catching prowlers and rats long before City Debt Watch boots reach the landing.',
   },
   {
     id: 'fennel',
@@ -546,7 +545,7 @@ export const CINDER_SYNDICATE_FIGURES: SyndicateFigure[] = [
     bio: 'Veteran of a hundred scalding boiler shifts who commands the fierce loyalty of the steam-ring crews. When the High Terraces choke off fuel and pressure, Foreman Eagan keeps Minu-Grund’s working turbines breathing one bolted flange at a time.',
   },
 
-  // === GROUP B: HOUSE VANCE, OBSIDIAN BANK & CITY WATCH (8 PROFILES) ===
+  // === GROUP B: HOUSE VANCE, KEYSTONE CARTEL & CITY WATCH (8 PROFILES) ===
   {
     id: 'godfrey-vance',
     slug: 'lord-godfrey-vance',
@@ -568,35 +567,35 @@ export const CINDER_SYNDICATE_FIGURES: SyndicateFigure[] = [
     id: 'lord-upton',
     slug: 'lord-upton',
     factionGroup: 'vance-bank-watch',
-    factionLabel: 'Obsidian Bank',
+    factionLabel: 'First Keystone Cartel',
     race: 'Human',
     name: 'Lord Upton',
     monogram: 'LU',
     epithet: 'The Vault Oligarch',
-    factionRole: 'Cartel Financier & Obsidian Bank Oligarch',
+    factionRole: 'Cartel Financier & High-Terrace Banking Oligarch',
     signatureAsset: 'Brass-Clasped Bank Ledger & Sovereign Credit Monopolies',
     portraitWebpUrl: '/assets/characters/lord-upton.webp',
     portraitJpgUrl: '/assets/characters/lord-upton.jpg',
     portraitAlt:
-      'Candid character portrait of Lord Upton descending the marble steps of the Obsidian Bank in black wool coat with a brass-clasped ledger',
-    bio: 'Cold, impeccably tailored, and fluent in compound interest as an instrument of conquest. Descending the granite steps of the Obsidian Bank with leather-gloved precision, Lord Upton turns Silver Mark wages and whole industrial wards into leveraged Gold Sovereign Mark debt.',
+      'Candid character portrait of Lord Upton descending the marble steps of a High-Terrace banking house in a black wool coat with a brass-clasped ledger',
+    bio: 'Cold, impeccably tailored, and fluent in compound interest as an instrument of conquest. Descending the granite steps of the First Keystone counting house with leather-gloved precision, Lord Upton turns Silver Mark wages and whole industrial wards into leveraged Gold Sovereign Mark debt.',
   },
   {
     id: 'pugs-the-maul',
     slug: 'pugs-the-maul',
     factionGroup: 'vance-bank-watch',
     factionLabel: 'Iron Guild',
-    race: 'Human',
+    race: 'Human (Giant-Blooded)',
     name: 'Pugs the Maul',
     monogram: 'PM',
     epithet: 'The Pit Champion',
-    factionRole: 'Giant Coal-Dusted Furnace-Hand & Pit Champion',
+    factionRole: 'Giant-Blooded Human Furnace-Hand & Pit Champion',
     signatureAsset: 'Wrapped Fists, Heavy Iron Knuckle-Rings & Raw Force',
     portraitWebpUrl: '/assets/characters/pugs-the-maul.webp',
     portraitJpgUrl: '/assets/characters/pugs-the-maul.jpg',
     portraitAlt:
-      'Candid character portrait of Pugs the Maul leaning against a soot-stained brick alley wall with taped forearms and heavy iron rings',
-    bio: 'A towering, cauliflower-eared pit bruiser hired by the Iron Guild whenever legal paperwork fails to move stubborn tenants. With wrapped forearms and heavy iron rings over coal-scarred knuckles, Pugs enforces industrial monopolies one shattered doorframe at a time.',
+      'Candid character portrait of Pugs the Maul, a towering giant-blooded human pit bruiser leaning against a soot-stained brick alley wall with taped forearms and heavy iron rings',
+    bio: 'A towering, cauliflower-eared giant-blooded human pit bruiser (not half-orc) hired by the Iron Guild whenever legal paperwork fails to move stubborn tenants. With wrapped forearms and heavy iron rings over coal-scarred knuckles, Pugs enforces industrial monopolies one shattered doorframe at a time.',
   },
   {
     id: 'arch-chancellor-pettigrew',
@@ -687,30 +686,30 @@ export const CINDER_SYNDICATE_FIGURES: SyndicateFigure[] = [
 
 export const SHARED_UNIVERSE_ANCHORS: SharedTimelineAnchor[] = [
   {
-    id: 'corrupt-reach',
-    marker: 'SHARED ANTAGONIST NETWORK',
-    title: 'The Shared Corrupt Reach',
-    booksReferenced: 'Active across both Northern & Southern Tormor',
+    id: 'clean-entry',
+    marker: 'BOOK ONE · 128,620 WORDS · DECEMBER 20, 2026',
+    title: 'Zero Prior Reading Required',
+    booksReferenced: 'Start cleanly with Velvet and Iron (Book One)',
     description:
-      'The same predatory financial machinery strangles both ends of the continent: the Obsidian Bank, consortium broker Orin Stonehand, and ruthless enforcer Bailiff Malakar Hurn enforce rigged scales in the south and forged Gold Sovereign Mark liens in Minu-Grund alike.',
+      'The Gilded Ledger is engineered from page one as a complete, self-contained trilogy. Every law of Minu-Grund’s cadastral auditing System, its vertical strata, and its multi-race working undercity unfolds organically inside Zevira Caelum’s story.',
   },
   {
-    id: 'day-zero',
-    marker: 'DAY 0 • OCTOBER 14, 542 P.C. AT 22:15 HOURS',
-    title: 'The Resonance Shift',
-    booksReferenced: 'Chainbreak (Ch. 18) ⇄ Velvet and Iron (Ch. 8)',
+    id: 'ledger-diagnostic',
+    marker: 'HARD-COST THERMODYNAMIC LITRPG',
+    title: 'Double-Entry Contract Warfare',
+    booksReferenced: 'Silver Marks & Gold Sovereign Marks · Levels 1 → 7',
     description:
-      'At the exact same second across Tormor, Izzy strikes deep bedrock inside Shaft Seven (Chainbreak, Ch. 18) while Zevira stands outside Vance Manor (Velvet and Iron, Ch. 8). Both hemispheres feel the planetary World Engine jolt—triggering an unmistakable cross-continental diagnostic across Zevira’s volcanic-glass ledger.',
+      'Every thread woven and every fraudulent lien overturned carries an audited thermodynamic and financial cost. Zevira’s volcanic-glass leaves track compound interest, structural load, and asset ownership down to 0.01 Silver Marks.',
     systemReadout:
-      '[SYSTEM ALERT // 542.10.14 22:15:00] [Sub-Surface Resonance Anomaly] — Southern Anchor Harmonic Detected · Vector Bearing: South-Southwest · Planetary Core Load Shifted',
+      '[CADASTRAL AUDIT // INDENTURE #4881] — Fraudulent Foreclosure Contested · Star-Iron Conduit Active · Balance Sheet Verified',
   },
   {
-    id: 'convergence-2027',
-    marker: 'SEPTEMBER 3, 2027 • LABOR DAY WEEKEND',
-    title: 'The Clash of Civilizations',
+    id: 'complete-arc',
+    marker: 'COMPLETE THREE-BOOK ARC · 2026–2027',
+    title: 'A Planned Three-Volume Reckoning',
     booksReferenced:
-      'The Sovereign Ledger (Book 3) ⇄ The Living Hearth (Book 10)',
+      'Velvet and Iron · The Siphon War · The Sovereign Ledger',
     description:
-      'Both flagship sagas release simultaneously on September 3, 2027 in a historic side-by-side convergence: Zevira Caelum’s Northern Keystone industrial order collides directly with Grimslam Goldvain, Grok, Milicent, and Elder Silver Dragon Silyra’s Southern Living Chain at Mount Caldera.',
+      'All three volumes follow one tightly plotted climb from the soot-choked Lower Ditch to the vaulted marble floor of the High Assembly—culminating in The Sovereign Ledger on September 3, 2027 with every debt called and every seam accounted for.',
   },
 ];

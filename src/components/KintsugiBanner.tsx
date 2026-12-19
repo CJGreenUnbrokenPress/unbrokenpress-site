@@ -220,8 +220,15 @@ export const KintsugiBanner: React.FC = () => {
     };
     apply(mq.matches);
     const listener = (e: MediaQueryListEvent) => apply(e.matches);
-    mq.addEventListener('change', listener);
-    return () => mq.removeEventListener('change', listener);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', listener);
+      return () => mq.removeEventListener('change', listener);
+    }
+    if (typeof mq.addListener === 'function') {
+      mq.addListener(listener);
+      return () => mq.removeListener(listener);
+    }
+    return undefined;
   }, []);
 
   // Control optional Adobe MP4 video playback when present
