@@ -6,6 +6,7 @@ import {
   BookOpen,
   Check,
   Copy,
+  ExternalLink,
   Layers,
   Mail,
   Maximize2,
@@ -14,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CAST_FACTION_TABS,
+  CastFactionGroup,
   CINDER_SYNDICATE_FIGURES,
   GILDED_LEDGER_BOOKS,
   GILDED_LEDGER_HERO,
@@ -21,10 +24,141 @@ import {
   LITRPG_MECHANICS,
   MINU_GRUND_STRATA,
   SHARED_UNIVERSE_ANCHORS,
+  SyndicateFigure,
 } from '../data/gildedLedgerData';
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+
+const CharacterPortraitFrame: React.FC<{
+  figure: SyndicateFigure;
+  onInspectPortrait?: (figure: SyndicateFigure) => void;
+}> = ({ figure, onInspectPortrait }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const webpSrc = resolveAssetUrl(figure.portraitWebpUrl);
+  const jpgSrc = resolveAssetUrl(figure.portraitJpgUrl);
+  const isVanceFaction = figure.factionGroup === 'vance-bank-watch';
+
+  return (
+    <div className="group/portrait relative aspect-[3/4] w-full overflow-hidden border-b border-[#2B3440] bg-[#0D1117]">
+      {/* Graceful Obsidian & Brass Silhouette Fallback (Zero Broken-Image Icons) */}
+      <div
+        aria-hidden={imgLoaded}
+        className={`absolute inset-0 flex flex-col items-center justify-between p-5 transition-opacity duration-300 ${
+          imgLoaded ? 'opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          backgroundImage: isVanceFaction
+            ? 'radial-gradient(ellipse at 50% 28%, rgba(56, 189, 248, 0.14), rgba(13, 17, 23, 0.96) 70%)'
+            : 'radial-gradient(ellipse at 50% 28%, rgba(201, 158, 76, 0.18), rgba(13, 17, 23, 0.96) 70%)',
+        }}
+      >
+        <div className="flex w-full items-center justify-between text-[10px] font-mono tracking-[0.14em] text-[#C99E4C]/75">
+          <span>MINU-GRUND DOSSIER</span>
+          <span className="text-[#38BDF8]/80">{figure.monogram}</span>
+        </div>
+
+        <svg
+          viewBox="0 0 200 220"
+          fill="none"
+          aria-hidden="true"
+          className="h-48 w-48 max-w-[74%]"
+        >
+          {/* Architectural Vault Arch */}
+          <path
+            d="M28 210V92C28 48 60 18 100 18C140 18 172 48 172 92V210"
+            stroke="#C99E4C"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M44 210V96C44 60 69 34 100 34C131 34 156 60 156 96V210"
+            stroke={isVanceFaction ? '#38BDF8' : '#C99E4C'}
+            strokeOpacity="0.28"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+          />
+          {/* Subtle Brass Keystone */}
+          <path d="M92 18L100 32L108 18H92Z" fill="#C99E4C" fillOpacity="0.55" />
+          {/* Candid Bust Silhouette */}
+          <circle
+            cx="100"
+            cy="88"
+            r="26"
+            fill="#161C24"
+            stroke="#C99E4C"
+            strokeOpacity="0.55"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M46 208C48 156 68 130 100 130C132 130 152 156 154 208H46Z"
+            fill="#161C24"
+            stroke="#C99E4C"
+            strokeOpacity="0.55"
+            strokeWidth="1.5"
+          />
+          {/* Collar / Lapel Seam Detail */}
+          <path
+            d="M84 132L100 158L116 132"
+            stroke={isVanceFaction ? '#38BDF8' : '#C99E4C'}
+            strokeOpacity="0.5"
+            strokeWidth="1.4"
+          />
+        </svg>
+
+        <div className="w-full border-t border-[#2B3440]/80 pt-2.5 text-center">
+          <p className="font-mono text-[10px] tracking-[0.16em] text-[#F4F1EA]/55 uppercase">
+            Portrait Slot Reserved
+          </p>
+        </div>
+      </div>
+
+      {/* Candid 3:4 (864×1152) Portrait Image — Reveals Smoothly Only When Asset Exists */}
+      {!imgFailed && (
+        <picture className="relative z-10 block h-full w-full">
+          <source srcSet={webpSrc} type="image/webp" />
+          <img
+            src={jpgSrc}
+            alt={figure.portraitAlt}
+            width={864}
+            height={1152}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={(e) => {
+              if (e.currentTarget.naturalWidth > 0) {
+                setImgLoaded(true);
+              } else {
+                setImgFailed(true);
+              }
+            }}
+            onError={() => setImgFailed(true)}
+            className={`h-full w-full object-cover object-top transition-all duration-300 group-hover/portrait:scale-[1.02] ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </picture>
+      )}
+
+      {/* Subtle Race + Faction Plate & Full-Res Portrait Zoom when Loaded */}
+      {imgLoaded && onInspectPortrait && (
+        <button
+          type="button"
+          onClick={() => onInspectPortrait(figure)}
+          aria-label={`Inspect full portrait of ${figure.name}`}
+          className="absolute inset-0 z-20 flex items-start justify-end p-2.5 focus-visible:outline-2 focus-visible:outline-[#C99E4C] cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-1 rounded-sm border border-[#2B3440] bg-[#0D1117]/85 px-2 py-1 text-[10px] font-medium text-[#F4F1EA]/90 opacity-0 transition-opacity duration-200 group-hover/portrait:opacity-100">
+            <Maximize2 className="h-3 w-3 text-[#C99E4C]" aria-hidden="true" />
+            <span>Full Portrait</span>
+          </span>
+        </button>
+      )}
+    </div>
+  );
+};
 
 interface GildedLedgerViewProps {
   initialSectionId?: string;
@@ -39,7 +173,7 @@ const FORMAT_OPTIONS = [
   'Trade Paperback (6" × 9")',
   'Deluxe Hardcover (6" × 9")',
   'Unabridged Audiobook',
-  'Complete 2027 Trilogy Set',
+  'Complete 2026–2027 Trilogy Set',
 ] as const;
 
 export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
@@ -48,8 +182,10 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
   onInspectBook,
 }) => {
   const [pillarFilter, setPillarFilter] = useState<PillarFilter>('all');
+  const [castTab, setCastTab] = useState<CastFactionGroup>('caelum-allies');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [lightboxBook, setLightboxBook] = useState<GildedLedgerBook | null>(null);
+  const [lightboxPortrait, setLightboxPortrait] = useState<SyndicateFigure | null>(null);
 
   // Interactive Launch Alert / Pre-Order Modal state
   const [alertBook, setAlertBook] = useState<GildedLedgerBook | 'trilogy' | null>(null);
@@ -76,6 +212,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxBook(null);
+        setLightboxPortrait(null);
         setAlertBook(null);
       }
     };
@@ -101,7 +238,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
     setAlertError('');
     setAlertSubmitted(false);
     setAlertFormat(
-      target === 'trilogy' ? 'Complete 2027 Trilogy Set' : FORMAT_OPTIONS[0]
+      target === 'trilogy' ? 'Complete 2026–2027 Trilogy Set' : FORMAT_OPTIONS[0]
     );
   };
 
@@ -132,7 +269,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
   const activeAlertLabel =
     alertBook === 'trilogy'
-      ? 'The Gilded Ledger — Complete 2027 Trilogy (Books 1–3)'
+      ? 'The Gilded Ledger — Complete 2026–2027 Trilogy (Books 1–3)'
       : alertBook
         ? `${alertBook.title} (${alertBook.subtitle} · ${alertBook.releaseDate})`
         : '';
@@ -186,15 +323,13 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
               {GILDED_LEDGER_HERO.title}
             </h1>
 
-            <p className="mx-auto mt-3 font-display text-lg italic text-[#E8C97E] sm:text-xl">
-              &ldquo;{GILDED_LEDGER_HERO.seriesTagline}&rdquo;
+            <p className="mx-auto mt-3 font-display text-lg italic text-[#38BDF8] sm:text-xl">
+              {GILDED_LEDGER_HERO.seriesTagline}
             </p>
 
-            <p className="mx-auto mt-3 max-w-2xl text-balance text-sm font-medium leading-relaxed text-[#F4F1EA]/90 sm:text-base">
-              {GILDED_LEDGER_HERO.subtitle}{' '}
-              <span className="font-mono text-xs font-semibold tracking-wider text-[#C99E4C]">
-                · BY {GILDED_LEDGER_HERO.authorDisplay}
-              </span>
+            <p className="mx-auto mt-3.5 max-w-3xl text-balance text-sm leading-relaxed text-[#F4F1EA]/90 sm:text-base">
+              By <strong className="font-semibold text-[#C99E4C]">{GILDED_LEDGER_HERO.authorDisplay}</strong> &mdash;{' '}
+              {GILDED_LEDGER_HERO.elevatorPitchLead}
             </p>
 
             {/* Quick Book Jump & Launch Alert Bar */}
@@ -270,7 +405,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#C99E4C]">
-                THE 2027 TRILOGY SHOWCASE
+                COMPLETE TRILOGY SHOWCASE · 2026–2027
               </p>
               <h2 className="mt-1.5 font-display text-3xl font-bold text-[#F4F1EA] sm:text-4xl">
                 Three Volumes of Velvet, Iron &amp; Sovereign Debt
@@ -297,12 +432,22 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                   }`}
                 >
                   <div>
-                    {/* Release Date Strip */}
+                    {/* Release Status Strip */}
                     <div className="flex items-center justify-between gap-2 border-b border-[#2B3440] bg-[#0D1117]/80 px-5 py-3">
-                      <span className="font-mono text-[11px] font-semibold tracking-wider text-[#C99E4C] tabular-nums">
-                        {book.releaseBadge}
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider tabular-nums ${
+                          book.releaseStatus === 'available'
+                            ? 'text-emerald-300'
+                            : book.releaseStatus === 'target_launch'
+                              ? 'text-[#38BDF8]'
+                              : 'text-[#C99E4C]'
+                        }`}
+                      >
+                        {book.releaseStatus === 'available'
+                          ? 'AVAILABLE NOW'
+                          : book.releaseBadge}
                       </span>
-                      <span className="font-mono text-[11px] font-semibold text-[#38BDF8] tabular-nums whitespace-nowrap">
+                      <span className="font-mono text-[11px] font-semibold text-[#C99E4C] tabular-nums whitespace-nowrap">
                         {book.levelRange}
                       </span>
                     </div>
@@ -326,7 +471,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                               alt={book.coverAlt}
                               width={832}
                               height={1248}
-                              loading="eager"
+                              loading={book.coverLoading}
                               decoding="async"
                               referrerPolicy="no-referrer"
                               className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.015]"
@@ -342,15 +487,16 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
                     {/* Book Copy & Specs */}
                     <div className="px-5 pb-5 sm:px-6">
-                      <p className="text-xs text-[#F4F1EA]/65">
-                        <span>{book.subtitle}</span>
-                        <span aria-hidden="true" className="mx-1.5 text-[#C99E4C]/60">·</span>
-                        <span>{book.authorLine}</span>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#C99E4C]">
+                        {book.releaseStatus === 'available'
+                          ? `${book.bookNumberLabel} • Available Now`
+                          : book.releaseMeta}
                       </p>
 
-                      <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white">
+                      <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white">
                         {book.title}
                       </h3>
+                      <p className="mt-0.5 text-xs text-[#F4F1EA]/65">{book.authorLine}</p>
 
                       {/* Progression Tier & Word Count Readout */}
                       <div className="mt-3 rounded-sm border border-[#38BDF8]/25 bg-[#0D1117] px-3.5 py-2.5 font-mono text-[11px] leading-relaxed">
@@ -363,8 +509,8 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                       </div>
 
                       {/* Hook / Tagline */}
-                      <p className="mt-3 font-display text-sm italic leading-relaxed text-[#E8C97E]">
-                        &ldquo;{book.tagline}&rdquo;
+                      <p className="mt-3 font-display text-sm italic leading-relaxed text-[#38BDF8]">
+                        {book.tagline}
                       </p>
 
                       {/* Trope Tags */}
@@ -435,37 +581,50 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                         </div>
                       </DisclosurePanel>
 
-                      {/* Expandable "Read a Sample" Teaser Excerpt */}
-                      <DisclosurePanel
-                        label="Read a Sample"
-                        variant="ledger"
-                        className="mt-2.5"
-                        triggerClassName="w-full"
-                      >
-                        <div className="space-y-2.5 rounded-sm border border-[#C99E4C]/30 bg-[#0D1117] p-4">
-                          <p className="font-mono text-[10px] font-semibold tracking-wider text-[#C99E4C]">
-                            {book.sampleTitle.toUpperCase()}
-                          </p>
-                          <div className="space-y-2.5 text-xs leading-relaxed text-[#F4F1EA]/90 sm:text-sm">
-                            {book.sampleExcerpt.map((para, idx) => (
-                              <p key={idx}>{para}</p>
-                            ))}
+                      {/* Expandable "Read Teaser Excerpt" Drawer */}
+                      <div id={book.excerptAnchor} className="scroll-mt-24 mt-2.5">
+                        <DisclosurePanel
+                          label="Read Teaser Excerpt"
+                          variant="ledger"
+                          triggerClassName="w-full"
+                        >
+                          <div className="space-y-2.5 rounded-sm border border-[#C99E4C]/30 bg-[#0D1117] p-4">
+                            <p className="font-mono text-[10px] font-semibold tracking-wider text-[#C99E4C]">
+                              {book.sampleTitle.toUpperCase()}
+                            </p>
+                            <div className="space-y-2.5 text-xs leading-relaxed text-[#F4F1EA]/90 sm:text-sm">
+                              {book.sampleExcerpt.map((para, idx) => (
+                                <p key={idx}>{para}</p>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      </DisclosurePanel>
+                        </DisclosurePanel>
+                      </div>
                     </div>
                   </div>
 
                   {/* Card Footer Actions */}
                   <div className="border-t border-[#2B3440] bg-[#0D1117]/60 p-5 sm:px-6 space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={() => openAlertModal(book)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer"
-                    >
-                      <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>{book.ctaLabel}</span>
-                    </button>
+                    {book.releaseStatus === 'available' && book.liveUrl ? (
+                      <a
+                        href={book.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968]"
+                      >
+                        <span>Order Now — Available Live</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openAlertModal(book)}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer"
+                      >
+                        <Bell className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{book.ctaLabel}</span>
+                      </button>
+                    )}
 
                     {book.hasExcerptPreview && (
                       <button
@@ -474,7 +633,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                         className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2.5 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/20 cursor-pointer"
                       >
                         <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Read Chapter One Preview (&ldquo;The Cold Cellar&rdquo;)</span>
+                        <span>Read Full Chapter One (&ldquo;The Cold Cellar&rdquo;)</span>
                       </button>
                     )}
                   </div>
@@ -511,7 +670,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                   { id: 'all', label: 'All Three Pillars' },
                   { id: 'mechanics', label: 'A. LitRPG Physics' },
                   { id: 'geography', label: 'B. Minu-Grund Strata' },
-                  { id: 'syndicate', label: 'C. Cinder Syndicate' },
+                  { id: 'syndicate', label: 'C. Cast & Syndicate Profiles' },
                 ] as const
               ).map((tab) => {
                 const active = pillarFilter === tab.id;
@@ -685,51 +844,106 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
               </div>
             )}
 
-            {/* PILLAR C: Key Figures of the Cinder Syndicate */}
+            {/* PILLAR C: Cast & Syndicate Profiles (Two-Tab 4:5 Candid Portrait Grid) */}
             {(pillarFilter === 'all' || pillarFilter === 'syndicate') && (
-              <div>
-                <div className="flex flex-wrap items-center gap-3 border-b border-[#2B3440] pb-3.5">
-                  <Users className="h-5 w-5 text-[#C99E4C]" aria-hidden="true" />
-                  <h3 className="font-display text-2xl font-semibold text-white">
-                    C. Key Figures of the Cinder Syndicate
-                  </h3>
+              <div id="cast-profiles" className="scroll-mt-24">
+                <div className="flex flex-col gap-4 border-b border-[#2B3440] pb-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Users className="h-5 w-5 text-[#C99E4C]" aria-hidden="true" />
+                      <h3 className="font-display text-2xl font-semibold text-white">
+                        C. Cast &amp; Syndicate Profiles
+                      </h3>
+                    </div>
+                    <p className="mt-2 max-w-2xl text-sm text-[#F4F1EA]/75">
+                      {CAST_FACTION_TABS.find((t) => t.id === castTab)?.description}
+                    </p>
+                  </div>
+
+                  {/* Two Clean Faction Tabs */}
+                  <div
+                    role="tablist"
+                    aria-label="Filter Cast and Syndicate Profiles by Faction"
+                    className="flex flex-wrap items-center gap-1.5 rounded-sm border border-[#2B3440] bg-[#161C24] p-1"
+                  >
+                    {CAST_FACTION_TABS.map((tab) => {
+                      const active = castTab === tab.id;
+                      const count = CINDER_SYNDICATE_FIGURES.filter(
+                        (f) => f.factionGroup === tab.id
+                      ).length;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setCastTab(tab.id)}
+                          className={`rounded-sm px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#C99E4C] text-[#0D1117]'
+                              : 'text-[#F4F1EA]/80 hover:bg-white/5 hover:text-white'
+                          }`}
+                        >
+                          <span>{tab.label}</span>
+                          <span
+                            className={`ml-1.5 font-mono text-[10px] tabular-nums ${
+                              active ? 'text-[#0D1117]/80' : 'text-[#38BDF8]'
+                            }`}
+                          >
+                            ({count})
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {CINDER_SYNDICATE_FIGURES.map((figure, idx) => (
+                {/* Responsive 3:4 (864×1152) Portrait Card Grid */}
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {CINDER_SYNDICATE_FIGURES.filter(
+                    (figure) => figure.factionGroup === castTab
+                  ).map((figure, idx, filteredList) => (
                     <article
                       key={figure.id}
-                      className={`flex flex-col justify-between rounded-sm border border-[#2B3440] bg-[#161C24] p-6 ${
-                        idx === 0 ? 'md:col-span-2 lg:col-span-1 border-[#C99E4C]/50' : ''
-                      }`}
+                      className="flex flex-col overflow-hidden rounded-sm border border-[#2B3440] bg-[#161C24] transition-colors hover:border-[#C99E4C]/55"
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-mono font-semibold text-[#C99E4C]">
-                            {figure.epithet}
-                          </span>
-                          <span className="font-mono text-[11px] text-[#F4F1EA]/45 tabular-nums">
-                            0{idx + 1} / 05
-                          </span>
-                        </div>
-                        <h4 className="mt-2 font-display text-2xl font-bold text-white">
-                          {figure.name}
-                        </h4>
-                        <p className="mt-1 text-xs font-medium text-[#38BDF8]">
-                          {figure.factionRole}
-                        </p>
-                        <p className="mt-3.5 text-sm leading-relaxed text-[#F4F1EA]/85">
-                          {figure.bio}
-                        </p>
-                      </div>
+                      <CharacterPortraitFrame
+                        figure={figure}
+                        onInspectPortrait={setLightboxPortrait}
+                      />
 
-                      <div className="mt-5 border-t border-[#2B3440] pt-3.5">
-                        <p className="font-mono text-[10px] tracking-wider text-[#F4F1EA]/55">
-                          SIGNATURE ASSET &amp; LEVERAGE
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-[#E8C97E]">
-                          {figure.signatureAsset}
-                        </p>
+                      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-mono font-semibold text-[#C99E4C]">
+                              {figure.epithet}
+                            </span>
+                            <span className="font-mono text-[11px] text-[#F4F1EA]/45 tabular-nums">
+                              {String(idx + 1).padStart(2, '0')} / {String(filteredList.length).padStart(2, '0')}
+                            </span>
+                          </div>
+                          <h4 className="mt-2 font-display text-2xl font-bold text-white">
+                            {figure.name}
+                          </h4>
+                          <p className="mt-1 font-mono text-[11px] text-[#38BDF8]">
+                            {figure.race} · {figure.factionLabel}
+                          </p>
+                          <p className="mt-1 text-xs font-medium text-[#E8C97E]/90">
+                            {figure.factionRole}
+                          </p>
+                          <p className="mt-3 text-sm leading-relaxed text-[#F4F1EA]/85">
+                            {figure.bio}
+                          </p>
+                        </div>
+
+                        <div className="mt-5 border-t border-[#2B3440] pt-3.5">
+                          <p className="font-mono text-[10px] tracking-wider text-[#F4F1EA]/55">
+                            SIGNATURE ASSET &amp; LEVERAGE
+                          </p>
+                          <p className="mt-1 text-xs font-medium text-[#E8C97E]">
+                            {figure.signatureAsset}
+                          </p>
+                        </div>
                       </div>
                     </article>
                   ))}
@@ -860,6 +1074,59 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                   alt={lightboxBook.coverAlt}
                   width={832}
                   height={1248}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[74vh] w-auto object-contain"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================
+          CHARACTER PORTRAIT LIGHTBOX MODAL (FULL-RES INSPECTION)
+      =================================================================== */}
+      {lightboxPortrait && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Full portrait view: ${lightboxPortrait.name}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxPortrait(null)}
+        >
+          <div
+            className="relative max-h-[92vh] w-full max-w-xl rounded-sm border border-[#C99E4C]/50 bg-[#0D1117] p-4 sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 pb-3">
+              <div>
+                <p className="font-mono text-[11px] font-semibold text-[#C99E4C]">
+                  {lightboxPortrait.race} · {lightboxPortrait.factionLabel}
+                </p>
+                <h3 className="font-display text-lg font-bold text-white">
+                  {lightboxPortrait.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxPortrait(null)}
+                aria-label="Close character portrait preview"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[#2B3440] text-[#F4F1EA] hover:border-[#C99E4C] hover:text-[#C99E4C] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex max-h-[75vh] items-center justify-center overflow-hidden bg-[#0D1117]">
+              <picture className="flex items-center justify-center">
+                <source
+                  srcSet={resolveAssetUrl(lightboxPortrait.portraitWebpUrl)}
+                  type="image/webp"
+                />
+                <img
+                  src={resolveAssetUrl(lightboxPortrait.portraitJpgUrl)}
+                  alt={lightboxPortrait.portraitAlt}
+                  width={864}
+                  height={1152}
                   referrerPolicy="no-referrer"
                   className="max-h-[74vh] w-auto object-contain"
                 />
