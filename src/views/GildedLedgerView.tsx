@@ -24,6 +24,7 @@ import {
 } from '../data/gildedLedgerData';
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface GildedLedgerViewProps {
   initialSectionId?: string;
@@ -148,7 +149,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
   const mailtoDispatchUrl = `mailto:${STUDIO_INFO.email}?subject=${dispatchSubject}&body=${dispatchBody}`;
 
   return (
-    <div className="bg-[#0D1117] text-[#F4F1EA]">
+    <div id="gilded-ledger" className="scroll-mt-20 bg-[#0D1117] text-[#F4F1EA]">
       {/* ===================================================================
           SECTION 1: SERIES HERO & HIGH-CONCEPT OVERVIEW
       =================================================================== */}
@@ -185,8 +186,15 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
               {GILDED_LEDGER_HERO.title}
             </h1>
 
-            <p className="mx-auto mt-4 max-w-2xl text-balance text-sm font-medium leading-relaxed text-[#F4F1EA]/90 sm:text-base">
-              {GILDED_LEDGER_HERO.subtitle}
+            <p className="mx-auto mt-3 font-display text-lg italic text-[#E8C97E] sm:text-xl">
+              &ldquo;{GILDED_LEDGER_HERO.seriesTagline}&rdquo;
+            </p>
+
+            <p className="mx-auto mt-3 max-w-2xl text-balance text-sm font-medium leading-relaxed text-[#F4F1EA]/90 sm:text-base">
+              {GILDED_LEDGER_HERO.subtitle}{' '}
+              <span className="font-mono text-xs font-semibold tracking-wider text-[#C99E4C]">
+                · BY {GILDED_LEDGER_HERO.authorDisplay}
+              </span>
             </p>
 
             {/* Quick Book Jump & Launch Alert Bar */}
@@ -241,10 +249,10 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
                   <div className="space-y-3 border-t border-[#2B3440] pt-4 text-sm leading-relaxed text-[#F4F1EA]/85">
                     <p>
-                      Set in the vertical basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong> in the shared world of <strong className="text-white">Tormor</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82-gold</span> foreclosure order after her surveyor father vanishes in the deep flues.
+                      Set in the vertical multi-race basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong> in the shared world of <strong className="text-white">Tormor</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> by <strong className="text-white">CJ GREEN</strong> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent foreclosure warrant of <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82 Gold Sovereign Marks</span> after her surveyor father vanishes in the deep flues.
                     </p>
                     <p>
-                      Awakening an ancient Pre-Collapse cadastral auditing System, Zevira trades silk shears for star-iron bodkins—climbing from the soot-choked Lower Ditch to legally foreclose on aristocratic creditors before colliding with the Southern Commonwealth at <strong className="text-white">Mount Caldera</strong>.
+                      Awakening an ancient Pre-Collapse cadastral auditing System that tracks every Silver Mark and Gold Sovereign Mark, Zevira trades silk shears for a glowing bone needle and star-iron thread—pulled between <strong className="text-white">Landon Iron-Clad</strong> and <strong className="text-white">Lord Nolan Vance</strong> as she climbs from the soot-choked Lower Ditch toward the High Assembly and <strong className="text-white">Mount Caldera</strong>.
                     </p>
                   </div>
                 </div>
@@ -299,7 +307,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                       </span>
                     </div>
 
-                    {/* Full-Bleed Uncropped 3:4 Portrait Cover Frame (Zero Title/Emblem Cropping) */}
+                    {/* Full-Bleed Uncropped 2:3 Portrait Cover Frame (Zero Top Title or Bottom Arch Cropping) */}
                     <div className="relative bg-[#0D1117] p-4 sm:p-5">
                       <button
                         type="button"
@@ -307,13 +315,23 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                         className="group relative block w-full overflow-hidden rounded-[2px] border border-[#C99E4C]/30 bg-[#0D1117] focus-visible:outline-2 focus-visible:outline-[#C99E4C] cursor-pointer"
                         aria-label={`Inspect full cover artwork for ${book.title}`}
                       >
-                        <div className="aspect-[3/4] w-full bg-[#0D1117]">
-                          <img
-                            src={book.coverUrl}
-                            alt={book.coverAlt}
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
-                          />
+                        <div className="aspect-[2/3] w-full overflow-hidden bg-[#0D1117]">
+                          <picture className="block h-full w-full">
+                            <source
+                              srcSet={resolveAssetUrl(book.coverWebpUrl)}
+                              type="image/webp"
+                            />
+                            <img
+                              src={resolveAssetUrl(book.coverUrl)}
+                              alt={book.coverAlt}
+                              width={832}
+                              height={1248}
+                              loading="eager"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.015]"
+                            />
+                          </picture>
                         </div>
                         <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-sm border border-[#2B3440] bg-[#0D1117]/90 px-2 py-1 text-[10px] font-medium text-[#F4F1EA]/85 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                           <Maximize2 className="h-3 w-3 text-[#C99E4C]" aria-hidden="true" />
@@ -344,14 +362,29 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                         <p className="mt-0.5 text-[#F4F1EA]/90">{book.progressionTier}</p>
                       </div>
 
-                      {/* Tagline */}
+                      {/* Hook / Tagline */}
                       <p className="mt-3 font-display text-sm italic leading-relaxed text-[#E8C97E]">
                         &ldquo;{book.tagline}&rdquo;
                       </p>
 
-                      {/* Progressive Disclosure: Full Synopsis & Bowker ISBN-13s */}
+                      {/* Trope Tags */}
+                      <div
+                        className="mt-3 flex flex-wrap gap-1.5"
+                        aria-label={`${book.title} story tropes`}
+                      >
+                        {book.tropeTags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-sm border border-[#2B3440] bg-[#0D1117] px-2 py-0.5 font-mono text-[10px] font-medium text-[#F4F1EA]/80"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Progressive Disclosure: Retail Synopsis & Bowker ISBN-13s */}
                       <DisclosurePanel
-                        label="Full Synopsis & Bowker ISBNs"
+                        label="Retail Synopsis & Bowker ISBNs"
                         variant="ledger"
                         className="mt-4"
                         triggerClassName="w-full"
@@ -398,6 +431,25 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                                 );
                               })}
                             </dl>
+                          </div>
+                        </div>
+                      </DisclosurePanel>
+
+                      {/* Expandable "Read a Sample" Teaser Excerpt */}
+                      <DisclosurePanel
+                        label="Read a Sample"
+                        variant="ledger"
+                        className="mt-2.5"
+                        triggerClassName="w-full"
+                      >
+                        <div className="space-y-2.5 rounded-sm border border-[#C99E4C]/30 bg-[#0D1117] p-4">
+                          <p className="font-mono text-[10px] font-semibold tracking-wider text-[#C99E4C]">
+                            {book.sampleTitle.toUpperCase()}
+                          </p>
+                          <div className="space-y-2.5 text-xs leading-relaxed text-[#F4F1EA]/90 sm:text-sm">
+                            {book.sampleExcerpt.map((para, idx) => (
+                              <p key={idx}>{para}</p>
+                            ))}
                           </div>
                         </div>
                       </DisclosurePanel>
@@ -798,12 +850,20 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
               </button>
             </div>
             <div className="flex max-h-[75vh] items-center justify-center overflow-hidden bg-[#0D1117]">
-              <img
-                src={lightboxBook.coverUrl}
-                alt={lightboxBook.coverAlt}
-                referrerPolicy="no-referrer"
-                className="max-h-[74vh] w-auto object-contain"
-              />
+              <picture className="flex items-center justify-center">
+                <source
+                  srcSet={resolveAssetUrl(lightboxBook.coverWebpUrl)}
+                  type="image/webp"
+                />
+                <img
+                  src={resolveAssetUrl(lightboxBook.coverUrl)}
+                  alt={lightboxBook.coverAlt}
+                  width={832}
+                  height={1248}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[74vh] w-auto object-contain"
+                />
+              </picture>
             </div>
           </div>
         </div>
@@ -854,7 +914,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                   <p className="mt-2 text-sm leading-relaxed text-[#F4F1EA]/85">
                     We&rsquo;ve logged your interest in{' '}
                     <strong className="text-white">{activeAlertLabel}</strong> ({alertFormat}).
-                    Want a direct confirmation from CJ Green&rsquo;s Phoenix desk or signed
+                    Want a direct confirmation from CJ GREEN&rsquo;s Phoenix desk or signed
                     first-edition hardcover reservation? Send your entry straight to{' '}
                     <span className="font-mono text-[#E8C97E]">{STUDIO_INFO.email}</span> below:
                   </p>

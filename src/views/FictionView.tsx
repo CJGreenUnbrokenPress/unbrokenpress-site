@@ -219,22 +219,28 @@ export const FictionView: React.FC<FictionViewProps> = ({
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           {/* Compact 2027 Trilogy Feature Strip for The Gilded Ledger */}
           {(seriesFilter === 'all' || seriesFilter === 'sister-sagas') && (
-            <div className="mb-8 overflow-hidden rounded-lg border border-[#C99E4C]/45 bg-gradient-to-br from-[#161C24] via-[#0D1117] to-[#161C24] p-5 sm:p-6">
+            <div
+              id="gilded-ledger"
+              className="scroll-mt-24 mb-8 overflow-hidden rounded-lg border border-[#C99E4C]/45 bg-gradient-to-br from-[#161C24] via-[#0D1117] to-[#161C24] p-5 sm:p-6"
+            >
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-[#C99E4C]/40 bg-[#C99E4C]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E8C97E]">
-                      Spring–Fall 2027 Trilogy
+                    <span className="rounded-sm border border-[#C99E4C]/40 bg-[#C99E4C]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E8C97E]">
+                      Spring–Fall 2027 Trilogy · CJ GREEN
                     </span>
-                    <span className="rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
-                      Hard-Physics LitRPG
+                    <span className="rounded-sm border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
+                      Working-Class Ledger LitRPG
                     </span>
                   </div>
                   <h2 className="mt-2 font-display text-2xl font-bold tracking-wide text-[#F4F1EA]">
                     THE GILDED LEDGER — Complete Series Showcase
                   </h2>
+                  <p className="mt-1 font-display text-sm italic text-[#E8C97E]">
+                    &ldquo;Lords wear the velvet. We hold the seams.&rdquo;
+                  </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#F4F1EA]/80">
-                    Three 100,000-word volumes set in Minu-Grund, converging directly with <em className="text-[#E8C97E]">The Unbroken Mark</em>.
+                    Three 100,000-word volumes set in multi-race Minu-Grund — <em>Velvet and Iron</em>, <em>The Siphon War</em>, and <em>The Sovereign Ledger</em> — converging directly with <em className="text-[#E8C97E]">The Unbroken Mark</em>.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <button
@@ -251,7 +257,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </div>
                 </div>
 
-                {/* Uncropped 3-Cover Preview Strip */}
+                {/* Uncropped 2:3 3-Cover Preview Strip */}
                 <div className="grid grid-cols-3 gap-3 lg:col-span-5">
                   {GILDED_LEDGER_BOOKS.map((book) => (
                     <button
@@ -259,17 +265,25 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       type="button"
                       onClick={() => onNavigate('gilded-ledger', book.id)}
                       aria-label={`Open ${book.title} in The Gilded Ledger showcase`}
-                      className="group overflow-hidden rounded-[2px] border border-[#C99E4C]/35 bg-[#0D1117] p-1 transition-transform duration-200 hover:-translate-y-1 hover:border-[#C99E4C] cursor-pointer"
+                      className="group overflow-hidden rounded-[2px] border border-[#C99E4C]/35 bg-[#0D1117] transition-transform duration-200 hover:-translate-y-1 hover:border-[#C99E4C] cursor-pointer"
                     >
-                      <div className="aspect-[3/4] w-full bg-[#0D1117]">
-                        <img
-                          src={resolveAssetUrl(book.coverUrl)}
-                          alt={book.coverAlt}
-                          loading="eager"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-contain"
-                        />
+                      <div className="aspect-[2/3] w-full overflow-hidden bg-[#0D1117]">
+                        <picture className="block h-full w-full">
+                          <source
+                            srcSet={resolveAssetUrl(book.coverWebpUrl)}
+                            type="image/webp"
+                          />
+                          <img
+                            src={resolveAssetUrl(book.coverUrl)}
+                            alt={book.coverAlt}
+                            width={832}
+                            height={1248}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </picture>
                       </div>
                     </button>
                   ))}
@@ -280,7 +294,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
 
           {/* Clean Progressive-Disclosure Book Cards */}
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredBooks.map((book) => (
+            {filteredBooks.map((book) => {
+              const isGildedLedgerBook = book.series === 'sister-sagas';
+              return (
               <article
                 key={book.id}
                 className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/40"
@@ -296,9 +312,13 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       title={book.title}
                       subtitle={book.subtitle}
                       kicker={`${book.seriesLabel} · ${book.bookNumber}`}
-                      author="C.J. Green"
+                      author={isGildedLedgerBook ? 'CJ GREEN' : 'C.J. Green'}
                       imageUrl={book.imageUrl}
+                      webpUrl={isGildedLedgerBook ? book.coverWebpUrl : undefined}
+                      altText={isGildedLedgerBook ? book.coverAlt : undefined}
                       isFinishedCover={book.isFinishedCover}
+                      aspectClass={isGildedLedgerBook ? 'aspect-[2/3]' : undefined}
+                      useCoverTopFit={isGildedLedgerBook}
                       variant={book.coverStyle}
                     />
                   </button>
@@ -448,7 +468,8 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   )}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           {/* Accessible Formats, Omnibus & Companion Print Editions Strip */}

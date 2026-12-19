@@ -289,17 +289,26 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           {/* Top Cover + Meta Split */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-12">
             <div className="sm:col-span-5">
-              <BookCoverArt
-                key={book.item.id}
-                title={title}
-                subtitle={subtitle}
-                kicker={kicker}
-                author={isFiction ? 'CJ Green' : book.item.author}
-                imageUrl={imageUrl}
-                isFinishedCover={book.item.isFinishedCover}
-                variant={variant}
-                compact
-              />
+              {(() => {
+                const isGildedLedgerBook = isFiction && book.item.series === 'sister-sagas';
+                return (
+                  <BookCoverArt
+                    key={book.item.id}
+                    title={title}
+                    subtitle={subtitle}
+                    kicker={kicker}
+                    author={isGildedLedgerBook ? 'CJ GREEN' : isFiction ? 'CJ Green' : book.item.author}
+                    imageUrl={imageUrl}
+                    webpUrl={isGildedLedgerBook ? book.item.coverWebpUrl : undefined}
+                    altText={isGildedLedgerBook ? book.item.coverAlt : undefined}
+                    isFinishedCover={book.item.isFinishedCover}
+                    aspectClass={isGildedLedgerBook ? 'aspect-[2/3]' : undefined}
+                    useCoverTopFit={isGildedLedgerBook}
+                    variant={variant}
+                    compact
+                  />
+                );
+              })()}
             </div>
 
             <div className="flex flex-col justify-between gap-4 sm:col-span-7">

@@ -28,7 +28,10 @@ interface BookCoverArtProps {
   kicker?: string;
   author?: string;
   imageUrl?: string;
+  webpUrl?: string;
+  altText?: string;
   isFinishedCover?: boolean;
+  useCoverTopFit?: boolean;
   variant: CoverVariant;
   aspectClass?: string;
   compact?: boolean;
@@ -190,7 +193,10 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   kicker,
   author = 'C.J. Green',
   imageUrl,
+  webpUrl,
+  altText,
   isFinishedCover,
+  useCoverTopFit = false,
   variant,
   aspectClass = 'aspect-[3/4]',
   compact = false,
@@ -198,6 +204,7 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const style = VARIANT_STYLES[variant];
   const resolvedImageUrl = resolveAssetUrl(imageUrl);
+  const resolvedWebpUrl = resolveAssetUrl(webpUrl);
   const showImage = Boolean(resolvedImageUrl) && !imgFailed;
   const hideOverlayText =
     isFinishedCover ||
@@ -208,21 +215,42 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   }, [resolvedImageUrl]);
 
   if (showImage) {
+    const imgClassName = `relative z-10 h-full w-full transition-transform duration-300 group-hover:scale-[1.02] ${
+      useCoverTopFit
+        ? 'object-cover object-top'
+        : hideOverlayText
+          ? 'object-contain'
+          : 'object-cover'
+    }`;
+
     return (
       <div
         className={`relative w-full ${aspectClass} overflow-hidden rounded-sm border ${style.border} bg-gradient-to-br ${style.bg} select-none`}
       >
-        <img
-          src={resolvedImageUrl}
-          alt={title}
-          loading="eager"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className={`relative z-10 h-full w-full transition-transform duration-300 group-hover:scale-[1.02] ${
-            hideOverlayText ? 'object-contain' : 'object-cover'
-          }`}
-        />
+        {resolvedWebpUrl ? (
+          <picture className="block h-full w-full">
+            <source srcSet={resolvedWebpUrl} type="image/webp" />
+            <img
+              src={resolvedImageUrl}
+              alt={altText || title}
+              loading="eager"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className={imgClassName}
+            />
+          </picture>
+        ) : (
+          <img
+            src={resolvedImageUrl}
+            alt={altText || title}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className={imgClassName}
+          />
+        )}
         {/* Subtle book spine groove */}
         <div
           className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/45 via-white/10 to-transparent"

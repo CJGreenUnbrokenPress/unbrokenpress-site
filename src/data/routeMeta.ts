@@ -29,11 +29,11 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   'gilded-ledger': {
     path: '/gilded-ledger',
-    title: 'The Gilded Ledger Trilogy · Gaslamp Industrial LitRPG | Unbroken Press',
+    title: 'The Gilded Ledger Trilogy by CJ GREEN · Working-Class Ledger LitRPG | Unbroken Press',
     description:
-      'Discover The Gilded Ledger trilogy — Velvet & Iron, The Siphon War, and The Sovereign Ledger — gaslamp industrial fantasy and LitRPG published by Unbroken Press.',
+      'Lords wear the velvet. We hold the seams. Discover The Gilded Ledger trilogy by CJ GREEN — Velvet and Iron, The Siphon War, and The Sovereign Ledger — set in Minu-Grund.',
     indexable: true,
-    ogImage: '/assets/aistudio/Velvet_and_Iron_Cover_57f762de.jpg',
+    ogImage: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
   },
   nonfiction: {
     path: '/nonfiction',
