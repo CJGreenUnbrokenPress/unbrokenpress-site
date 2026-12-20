@@ -9,6 +9,7 @@ import {
   WHITEBOARD_EPISODES,
 } from '../data/catalogData';
 import {
+  CLANKER_COLORING_BUY_URL,
   CLANKER_COLORING_COVER_URL,
   CLANKER_COLORING_META,
   CLANKER_COLORING_SAMPLE_PDF_URL,
@@ -258,7 +259,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                     126 Pages · 60 Spreads
                   </span>
                   <span className="rounded-full border border-[#FCC224]/35 bg-[#0B1A3A]/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FCC224]">
-                    $14.99 USD
+                    $15.99 USD
                   </span>
                 </div>
 
@@ -291,20 +292,30 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                       </div>
                     </div>
                     <p className="border-t border-[#C8A987]/20 pt-2.5 font-mono text-[11px] text-[#C8A987]">
-                      Ages 8–12 · Grades 3–8 · Print ISBN-13: {CLANKER_COLORING_META.isbn13}
+                      Ages 4–17 · Print ISBN-13: {CLANKER_COLORING_META.isbn13} · ASIN: {CLANKER_COLORING_META.asin}
                     </p>
                   </div>
                 </DisclosurePanel>
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#C8A987]/25 pt-4">
+                <a
+                  href={CLANKER_COLORING_BUY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0E224A] whitespace-nowrap hover:bg-[#FDE047] transition-colors"
+                >
+                  <span>Order on Amazon ($15.99)</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+
                 <button
                   type="button"
                   onClick={() => onNavigate('clanker-coloring')}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0E224A] whitespace-nowrap hover:bg-[#FDE047] transition-colors cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-[#FCC224]/60 bg-[#1E427E] px-4 py-2 text-xs font-bold text-white whitespace-nowrap hover:bg-[#26529A] transition-colors cursor-pointer"
                 >
-                  <span>Explore Showcase &amp; Spreads</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Watch 15s Reel &amp; Explore Spreads</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#FCC224]" aria-hidden="true" />
                 </button>
 
                 {CLANKER_COLORING_SAMPLE_PDF_URL && (

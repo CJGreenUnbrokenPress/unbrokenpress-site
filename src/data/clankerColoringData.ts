@@ -1,7 +1,7 @@
 // ============================================================================
 // CONFIGURABLE STORE & SAMPLE LINKS (1-LINE EDITING)
 // ============================================================================
-export const CLANKER_COLORING_BUY_URL = '#';
+export const CLANKER_COLORING_BUY_URL: string = 'https://www.amazon.com/dp/B0HV2SK5J1';
 export const CLANKER_COLORING_SAMPLE_PDF_URL =
   '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf';
 
@@ -10,6 +10,9 @@ export const CLANKER_COLORING_COVER_URL =
 
 export const CLANKER_COLORING_BLUEPRINT_IMG_URL =
   '/images/clanker-coloring/bonus-blueprint.jpg';
+
+export const CLANKER_COLORING_PROMO_VIDEO_URL =
+  '/assets/aistudio/Hey_Clanker_Coloring_Book_FB_Ad_15s_9x16_59d31806.mp4';
 
 export interface WorkshopCrayonColor {
   id: string;
@@ -41,13 +44,14 @@ export interface SampleSpreadTab {
 
 export const CLANKER_COLORING_META = {
   eyebrow: 'UNBROKEN PRESS • THE CLANKER SERIES OFFICIAL COMPANION',
-  statusLine: '8.5" x 11" TRADE PAPERBACK • 126 PAGES • $14.99 USD',
+  statusLine: '8.5" x 11" TRADE PAPERBACK • 126 PAGES • AGES 4–17 • $15.99 USD',
   title: 'HEY CLANKER! THE OFFICIAL WORKSHOP & SCIENCE COLORING COMPANION',
   subtitle:
     '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
   authorImprint: 'C. J. Green • Unbroken Press (Phoenix, Arizona)',
-  isbn13: '979-8-953160-53-7',
-  priceDisplay: '$14.99 USD',
+  isbn13: '979-8-953160-68-2',
+  asin: 'B0HV2SK5J1',
+  priceDisplay: '$15.99 USD',
   shortHook:
     'Step inside Room C105 with Clanker, Mr. Green, Mrs. Green, Maya, Leo, and twenty costumed rubber ducks across 60 hands-on science and workshop coloring adventures built for a classic 16-color box of crayons!',
   leadCallout:
@@ -83,12 +87,13 @@ export const CLANKER_COLORING_META = {
     { label: 'Series', value: 'The Clanker Series (Official Coloring & Activity Companion)' },
     { label: 'Author & Creator', value: 'C. J. Green' },
     { label: 'Publisher', value: 'Unbroken Press (Phoenix, Arizona)' },
-    { label: 'Print ISBN-13', value: '979-8-953160-53-7', isIsbn: true },
+    { label: 'Print ISBN-13', value: '979-8-953160-68-2', isIsbn: true },
+    { label: 'Amazon ASIN', value: 'B0HV2SK5J1', isIsbn: true },
     { label: 'Trim Size', value: '8.5" x 11" (Portrait)' },
     { label: 'Page Count', value: '126 Pages (60 Illustrated Spreads + Front & Back Matter)' },
     { label: 'Paper & Finish', value: '70lb Bright White Uncoated Interior / Matte Paperback Cover' },
-    { label: 'Recommended Audience', value: 'Ages 8 to 12, Families, Homeschoolers & Grades 3 to 8 Classrooms' },
-    { label: 'Retail Price', value: '$14.99 USD' },
+    { label: 'Recommended Audience', value: 'Ages 4 to 17, Kids, Parents, Homeschoolers & Classrooms' },
+    { label: 'Retail Price', value: '$15.99 USD' },
   ],
 };
 

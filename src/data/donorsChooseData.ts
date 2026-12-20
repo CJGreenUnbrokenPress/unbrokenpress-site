@@ -160,12 +160,13 @@ export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
     id: 'dc-clanker-coloring',
     title: 'Hey Clanker! The Official Workshop & Science Coloring Companion',
     category: 'stem-shelf',
-    gradeBand: 'Grades 3–8 · 8.5" × 11" Paperback (126 Pages)',
-    isbn: '979-8-953160-53-7',
+    gradeBand: 'Ages 4–17 · 8.5" × 11" Paperback (126 Pages)',
+    asin: 'B0HV2SK5J1',
+    isbn: '979-8-953160-68-2',
     copyTitleEnabled: true,
-    amazonUrl: 'https://www.amazon.com/s?k=9798953160537',
-    amazonLinkLabel: 'Find on Amazon',
-    statusNote: 'ISBN-13 live · Search ISBN or title in Amazon Business',
+    amazonUrl: 'https://www.amazon.com/dp/B0HV2SK5J1',
+    amazonLinkLabel: 'View on Amazon',
+    statusNote: 'Paste Paperback ISBN (979-8-953160-68-2) or ASIN B0HV2SK5J1 in Amazon Business',
   },
 
   // Bilingual Upper-Grade Classroom Library Pair (English & Spanish)

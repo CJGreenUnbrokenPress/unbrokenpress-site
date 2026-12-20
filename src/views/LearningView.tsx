@@ -878,7 +878,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </h2>
               </div>
               <p className="font-mono text-xs font-semibold text-[#0F1E3A] tabular-nums">
-                Print ISBN-13: {CLANKER_COLORING_META.isbn13} • $14.99 USD
+                Print ISBN-13: {CLANKER_COLORING_META.isbn13} • {CLANKER_COLORING_META.priceDisplay}
               </p>
             </div>
 

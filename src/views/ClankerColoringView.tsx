@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -12,6 +12,8 @@ import {
   Mail,
   Maximize2,
   Palette,
+  Pause,
+  Play,
   Printer,
   ShoppingBag,
   X,
@@ -21,6 +23,7 @@ import {
   CLANKER_COLORING_BUY_URL,
   CLANKER_COLORING_COVER_URL,
   CLANKER_COLORING_META,
+  CLANKER_COLORING_PROMO_VIDEO_URL,
   CLANKER_COLORING_SAMPLE_PDF_URL,
   CLANKER_SAMPLE_PDF_PAGES,
   CLASSIC_16_CRAYON_COLORS,
@@ -72,7 +75,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
       ? initialSavedColoring.checkedChips
       : {}
   );
-  const [copiedIsbn, setCopiedIsbn] = useState(false);
+  const [copiedSpecKey, setCopiedSpecKey] = useState<string | null>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -139,14 +142,14 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [zoomImage]);
 
-  const handleCopyIsbn = async () => {
+  const handleCopySpec = async (label: string, value: string) => {
     try {
-      await navigator.clipboard.writeText(CLANKER_COLORING_META.isbn13);
-      setCopiedIsbn(true);
-      window.setTimeout(() => setCopiedIsbn(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopiedSpecKey(label);
+      window.setTimeout(() => setCopiedSpecKey(null), 2000);
     } catch {
-      setCopiedIsbn(true);
-      window.setTimeout(() => setCopiedIsbn(false), 2000);
+      setCopiedSpecKey(label);
+      window.setTimeout(() => setCopiedSpecKey(null), 2000);
     }
   };
 
@@ -171,11 +174,45 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
     });
   };
 
+  const promoVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPromoPlaying, setIsPromoPlaying] = useState(false);
+
   const scrollToPeek = () => {
     document.getElementById('workshop-peek')?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });
+  };
+
+  const handleWatchPromoReel = () => {
+    document.getElementById('clanker-promo-reel')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+    const videoEl = promoVideoRef.current;
+    if (videoEl) {
+      window.dispatchEvent(new CustomEvent('unbroken:pause-audio'));
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // User can tap native play control if autoplay with sound is blocked
+        });
+      }
+    }
+  };
+
+  const handleTogglePromoPlayback = () => {
+    const videoEl = promoVideoRef.current;
+    if (!videoEl) return;
+    if (videoEl.paused || videoEl.ended) {
+      window.dispatchEvent(new CustomEvent('unbroken:pause-audio'));
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    } else {
+      videoEl.pause();
+    }
   };
 
   const handleOrderSubmit = (e: React.FormEvent) => {
@@ -193,7 +230,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
     'UNBROKEN PRESS PRINT ORDER / LAUNCH LINK REQUEST',
     `Title: ${CLANKER_COLORING_META.title}`,
     `ISBN-13: ${CLANKER_COLORING_META.isbn13}`,
-    `Edition: 8.5" x 11" Trade Paperback (126 Pages, $14.99 USD list)`,
+    `Edition: 8.5" x 11" Trade Paperback (126 Pages, $15.99 USD list)`,
     `Quantity Requested: ${orderQty} ${orderQty === 1 ? 'copy' : 'copies'}`,
     `Name / School: ${orderBuyer.trim() || 'Reader / Educator'}`,
     `Email: ${orderEmail.trim()}`,
@@ -306,11 +343,11 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                           {spec.isIsbn && (
                             <button
                               type="button"
-                              onClick={handleCopyIsbn}
-                              aria-label={`Copy ISBN ${spec.value}`}
+                              onClick={() => handleCopySpec(spec.label, spec.value)}
+                              aria-label={`Copy ${spec.label} ${spec.value}`}
                               className="inline-flex items-center gap-1 rounded-sm border border-[#C8A987]/40 bg-[#0E224A] px-2 py-1 text-[10px] font-semibold text-[#FEF5DA] hover:border-[#FCC224] hover:text-[#FCC224] transition-colors cursor-pointer"
                             >
-                              {copiedIsbn ? (
+                              {copiedSpecKey === spec.label ? (
                                 <>
                                   <Check className="h-3 w-3 text-[#FCC224]" aria-hidden="true" />
                                   <span>Copied</span>
@@ -354,6 +391,10 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                   <span className="font-mono tabular-nums text-[#FCC224]">
                     Print ISBN-13: {CLANKER_COLORING_META.isbn13}
                   </span>
+                  <span aria-hidden="true" className="text-[#C8A987]/50">•</span>
+                  <span className="font-mono tabular-nums text-[#FEF5DA]">
+                    ASIN: {CLANKER_COLORING_META.asin}
+                  </span>
                 </div>
               </div>
 
@@ -367,7 +408,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                     className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#FCC224] px-5 py-3 text-sm font-bold text-[#0E224A] shadow-sm hover:bg-[#FDE047] transition-colors whitespace-nowrap"
                   >
                     <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Order Print Edition - $14.99</span>
+                    <span>Order on Amazon - $15.99</span>
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </a>
                 ) : (
@@ -381,14 +422,23 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                     className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#FCC224] px-5 py-3 text-sm font-bold text-[#0E224A] shadow-sm hover:bg-[#FDE047] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Order Print Edition - $14.99</span>
+                    <span>Order Print Edition - $15.99</span>
                   </button>
                 )}
 
                 <button
                   type="button"
-                  onClick={scrollToPeek}
+                  onClick={handleWatchPromoReel}
                   className="inline-flex items-center justify-center gap-2 rounded-sm border border-[#FCC224]/60 bg-[#1E427E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#26529A] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Play className="h-4 w-4 shrink-0 fill-current text-[#FCC224]" aria-hidden="true" />
+                  <span>Watch 15s Promo Reel</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={scrollToPeek}
+                  className="inline-flex items-center justify-center gap-2 rounded-sm border border-[#C8A987]/60 bg-[#122A5A] px-5 py-3 text-sm font-semibold text-white hover:border-[#FCC224] hover:bg-[#1E427E] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <BookOpen className="h-4 w-4 shrink-0 text-[#FCC224]" aria-hidden="true" />
                   <span>Peek Inside: Read Sample Spreads</span>
@@ -461,6 +511,108 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                     </ol>
                   </DisclosurePanel>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          SECTION 1.5: 15-SECOND WORKSHOP VIDEO PREVIEW REEL (9:16)
+      =================================================================== */}
+      <section
+        id="clanker-promo-reel"
+        className="scroll-mt-24 border-b border-[#C8A987]/35 bg-[#0B1A3A] py-14 lg:py-16"
+        style={blueprintGridStyle}
+      >
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-8 rounded-md border border-[#FCC224]/40 bg-[#0E224A]/95 p-6 shadow-[0_18px_42px_rgba(0,0,0,0.4)] sm:p-8 lg:grid-cols-12">
+            {/* Vertical 9:16 Video Frame */}
+            <div className="mx-auto w-full max-w-[290px] sm:max-w-[310px] lg:col-span-4">
+              <div className="overflow-hidden rounded-md border-2 border-[#FCC224]/60 bg-[#07132B] p-2 shadow-[0_16px_36px_rgba(0,0,0,0.5)]">
+                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-sm bg-[#07132B]">
+                  <video
+                    ref={promoVideoRef}
+                    src={CLANKER_COLORING_PROMO_VIDEO_URL}
+                    poster={CLANKER_COLORING_COVER_URL}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label="Hey Clanker! Workshop and Science Coloring Companion 15-second video preview"
+                    onPlay={() => {
+                      setIsPromoPlaying(true);
+                      window.dispatchEvent(new CustomEvent('unbroken:pause-audio'));
+                    }}
+                    onPause={() => setIsPromoPlaying(false)}
+                    onEnded={() => setIsPromoPlaying(false)}
+                    className="h-full w-full object-contain bg-[#07132B]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Editorial Breakdown & Controls */}
+            <div className="lg:col-span-8">
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#FCC224]">
+                ROOM C105 · 15-SECOND OFFICIAL VIDEO REEL
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                Not Your Average Coloring Book — See Inside in 15 Seconds
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#FEF5DA]/90 sm:text-base">
+                Take a quick look through the mirrored Room C105 spreads: story and real-world
+                science guides on the left, bold zero-shading coloring plates on the right, and a
+                classic 16-color crayon box built for kids, parents, and classrooms.
+              </p>
+
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { label: 'Hands-On Scenes', value: '60 Spreads' },
+                  { label: 'Big 8.5" × 11"', value: '126 Pages' },
+                  { label: 'Crayon System', value: '16-Color Box' },
+                  { label: 'Zero-Shading Art', value: 'Clean Linework' },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-sm border border-[#C8A987]/30 bg-[#122A5A]/85 px-3.5 py-3"
+                  >
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8A987]">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1 font-display text-sm font-bold text-[#FCC224] sm:text-base">
+                      {stat.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleTogglePromoPlayback}
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#FCC224] px-5 py-3 text-xs font-bold text-[#0E224A] hover:bg-[#FDE047] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {isPromoPlaying ? (
+                    <>
+                      <Pause className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Pause 15s Reel</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
+                      <span>Play 15s Workshop Reel</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={scrollToPeek}
+                  className="inline-flex items-center justify-center gap-2 rounded-sm border border-[#C8A987]/55 bg-[#1E427E] px-5 py-3 text-xs font-semibold text-white hover:bg-[#26529A] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Test Interactive Spreads Below</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#FCC224]" aria-hidden="true" />
+                </button>
               </div>
             </div>
           </div>
@@ -1029,7 +1181,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                   UNBROKEN PRESS • DIRECT &amp; CLASSROOM PRINT DESK
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                  Order Print Edition ($14.99 USD)
+                  Order Print Edition ($15.99 USD)
                 </h3>
                 <p className="mt-1 font-mono text-xs text-[#FEF5DA]/80 tabular-nums">
                   ISBN-13: {CLANKER_COLORING_META.isbn13} • 8.5&quot; x 11&quot; • 126 Pages
@@ -1111,7 +1263,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
             ) : (
               <form onSubmit={handleOrderSubmit} noValidate className="mt-5 space-y-4">
                 <p className="text-xs leading-relaxed text-[#FEF5DA]/90">
-                  Retail listing links are finalizing for the 8.5&quot; x 11&quot; trade paperback ($14.99 USD). Enter your email below for an instant direct-order link or classroom set quote!
+                  Retail listing links are finalizing for the 8.5&quot; x 11&quot; trade paperback ($15.99 USD). Enter your email below for an instant direct-order link or classroom set quote!
                 </p>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

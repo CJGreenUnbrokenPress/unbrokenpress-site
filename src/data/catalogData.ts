@@ -1378,12 +1378,14 @@ export const COMICS_CATALOG: ComicTitle[] = [
     title: 'Hey Clanker! The Official Workshop & Science Coloring Companion',
     subtitle: '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
     creators: 'Author & Creator: C. J. Green · Unbroken Press (Phoenix, Arizona)',
-    status: '8.5" × 11" Trade Paperback · 126 Pages',
-    isbn: '979-8-953160-53-7',
-    price: 14.99,
-    formatSpec: '8.5" x 11" Paperback · 126 Pages · $14.99 USD · Family, Homeschool & Classroom Permission',
+    status: '8.5" × 11" Trade Paperback · 126 Pages · Ages 4–17',
+    isbn: '979-8-953160-68-2',
+    price: 15.99,
+    formatSpec: '8.5" x 11" Paperback · 126 Pages · Ages 4–17 · $15.99 USD · Family, Homeschool & Classroom Permission',
     imageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
     isFinishedCover: true,
+    directPrintUrl: 'https://www.amazon.com/dp/B0HV2SK5J1',
+    directPrintLabel: 'Order on Amazon ($15.99)',
     samplePdfUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf',
     showcaseView: 'clanker-coloring',
     accent: 'cyan',
@@ -2106,9 +2108,9 @@ export function getAllSearchableItems(): SearchableItem[] {
     imprint: 'The Clanker Series · Unbroken Learning',
     category: 'Coloring & Companions',
     view: 'clanker-coloring',
-    meta: '8.5" x 11" · 126 Pages · $14.99 · ISBN 979-8-953160-53-7',
+    meta: '8.5" x 11" · 126 Pages · Ages 4–17 · $15.99 · ISBN 979-8-953160-68-2',
     keywords:
-      'hey clanker official workshop science coloring companion room c105 rubber ducks 16-color crayon box 979-8-953160-53-7 doubling staircase prize cart road trip stem ai literacy grades 3-8 homeschool classroom printable sample pdf'.toLowerCase(),
+      'hey clanker official workshop science coloring companion room c105 rubber ducks 16-color crayon box 979-8-953160-68-2 b0hv2sk5j1 doubling staircase prize cart road trip stem ai literacy ages 4-17 homeschool classroom printable sample pdf'.toLowerCase(),
   };
 
   const prequels: SearchableItem[] = PREQUEL_VAULT_DATA.map((p) => ({
