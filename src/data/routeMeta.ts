@@ -85,9 +85,9 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   vault: {
     path: '/vault',
-    title: 'Free Vault & Friends · Reader Magnets & Indie Guild | Unbroken Press',
+    title: 'Free BookFunnel Vault · Multi-Book Free Collections & Downloads | Unbroken Press',
     description:
-      'Unlock free bonus chapters, 16 standalone Prequel Chronicles, reader magnets, printable guides, and indie author spotlights in the Unbroken Press Free Vault.',
+      'Browse 100% free multi-author BookFunnel collections, fantasy and non-fiction novellas, free samples, and direct BookFunnel code downloads from Unbroken Press.',
     indexable: true,
     ogImage: '/assets/aistudio/The_Spill_at_the_high_seam_010f2eb1.jpeg',
   },
@@ -155,7 +155,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
 
 export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] = [
   { path: '/spill', targetKey: 'vault' },
-  { path: '/three-doors', targetKey: 'vault' },
+  { path: '/three-doors', targetKey: 'games' },
   { path: '/books', targetKey: 'fiction' },
   { path: '/keynotes', targetKey: 'speaking' },
   { path: '/the-unbroken-mark', targetKey: 'fiction' },

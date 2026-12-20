@@ -2117,11 +2117,11 @@ export function getAllSearchableItems(): SearchableItem[] {
     id: `prequel-${p.id}`,
     title: p.title,
     subtitle: p.pairing,
-    imprint: 'Prequel Chronicles · Reader Vault',
+    imprint: 'Prequel Chronicles · The Unbroken Mark',
     category: 'Prequel Chronicles',
-    view: 'vault',
+    view: 'fiction',
     meta: `Book ${p.id} · ${p.group}`,
-    keywords: `prequel chronicle ${p.id} book ${p.id} ${p.title} ${p.pairing} ${p.group} ${p.blurb} reader vault free novelette unbroken mark`.toLowerCase(),
+    keywords: `prequel chronicle ${p.id} book ${p.id} ${p.title} ${p.pairing} ${p.group} ${p.blurb} reader vault free novelette unbroken mark fiction`.toLowerCase(),
   }));
 
   return [...fiction, ...prequels, ...nonfiction, clankerColoringSearchItem, ...comics, ...games, ...learning];

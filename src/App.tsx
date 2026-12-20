@@ -204,7 +204,7 @@ function resolveRouteString(
     };
   }
 
-  // Alias /spill, /vault, /#spill, or /#vault -> Free Vault & Friends
+  // Alias /spill, /vault, /#spill, or /#vault -> Free BookFunnel Vault
   if (normalizedRoute === 'spill' || normalizedRoute === 'vault') {
     return {
       view: 'vault',
@@ -217,7 +217,7 @@ function resolveRouteString(
   }
   if (normalizedRoute === 'three-doors' || normalizedRoute === 'unbroken-key-portal') {
     return {
-      view: 'vault',
+      view: 'games',
       code,
       sectionId: 'unbroken-key-portal',
       partnerSlug: '',
@@ -380,7 +380,20 @@ function parseLocationState(): ParsedRouteState {
 
   const cleanPathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
   if (cleanPathname && cleanPathname.toLowerCase() !== 'index.html') {
-    return resolveRouteString(cleanPathname, code, false);
+    const resolved = resolveRouteString(cleanPathname, code, false);
+    // Preserve legacy /vault?chronicle=... share links by routing directly to Fiction's Prequel Chronicles
+    if (resolved.view === 'vault' && window.location.search) {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('chronicle')) {
+        return {
+          ...resolved,
+          view: 'fiction',
+          sectionId: 'vault',
+          canonicalPath: '/fiction',
+        };
+      }
+    }
+    return resolved;
   }
 
   // Zero-collision guardrail: #sanctum and #three-engines open only the Sanctum modal overlay
@@ -524,19 +537,20 @@ export default function App() {
   const [activeView, setActiveView] = useState<ViewId>(initialRoute.view);
   const [vaultCode, setVaultCode] = useState<string>(initialRoute.code);
   const [gildedSection, setGildedSection] = useState<string>(initialRoute.sectionId);
-  const [vaultScrollToPortal, setVaultScrollToPortal] = useState<boolean>(
+  const [gamesScrollToPortal, setGamesScrollToPortal] = useState<boolean>(
     initialRoute.sectionId === 'unbroken-key-portal'
   );
-  const [vaultScrollToPrequels, setVaultScrollToPrequels] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || initialRoute.view !== 'vault') return false;
+  const [fictionScrollToPrequels, setFictionScrollToPrequels] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || initialRoute.view !== 'fiction') return false;
     const params = new URLSearchParams(window.location.search);
     return (
+      initialRoute.sectionId === 'vault' ||
       window.location.hash.toLowerCase() === '#vault' ||
       Boolean(params.get('chronicle'))
     );
   });
-  const [vaultInitialPrequelId, setVaultInitialPrequelId] = useState<string>(() => {
-    if (typeof window === 'undefined' || initialRoute.view !== 'vault') return '';
+  const [fictionInitialPrequelId, setFictionInitialPrequelId] = useState<string>(() => {
+    if (typeof window === 'undefined' || initialRoute.view !== 'fiction') return '';
     return new URLSearchParams(window.location.search).get('chronicle') || '';
   });
   const [portalFeedback, setPortalFeedback] = useState<string>('');
@@ -670,7 +684,7 @@ export default function App() {
       const internalChamber = resolveInternalChamberView(autoResult.url);
       if (internalChamber) {
         setActiveView(internalChamber);
-        setVaultScrollToPortal(false);
+        setGamesScrollToPortal(false);
         setPortalFeedback('');
         window.history.replaceState(null, '', `/${internalChamber}`);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -680,9 +694,9 @@ export default function App() {
       return true;
     }
 
-    // Invalid direct key: land reader at the Three Doors portal with mismatch feedback
-    setActiveView('vault');
-    setVaultScrollToPortal(true);
+    // Invalid direct key: land reader at the Three Doors portal in Games with mismatch feedback
+    setActiveView('games');
+    setGamesScrollToPortal(true);
     setPortalFeedback('That phrase did not match. Check spacing and spelling and try again.');
     window.history.replaceState(null, '', '/three-doors');
     return true;
@@ -716,7 +730,7 @@ export default function App() {
       }
       setActiveView(parsed.view);
       setGildedSection(parsed.sectionId);
-      setVaultScrollToPortal(parsed.sectionId === 'unbroken-key-portal');
+      setGamesScrollToPortal(parsed.sectionId === 'unbroken-key-portal');
       setPartnerSlug(parsed.partnerSlug);
       if (parsed.code) setVaultCode(parsed.code);
 
@@ -738,11 +752,12 @@ export default function App() {
       }
 
       const chronicleParam = params.get('chronicle');
-      if (parsed.view === 'vault' && chronicleParam) {
-        setVaultScrollToPrequels(true);
-        setVaultInitialPrequelId(chronicleParam);
-      } else if (parsed.view !== 'vault') {
-        setVaultInitialPrequelId('');
+      if ((parsed.view === 'fiction' || parsed.view === 'vault') && chronicleParam) {
+        setActiveView('fiction');
+        setFictionScrollToPrequels(true);
+        setFictionInitialPrequelId(chronicleParam);
+      } else if (parsed.view !== 'fiction') {
+        setFictionInitialPrequelId('');
       }
 
       if (!parsed.sectionId && !bookParam && !chronicleParam) {
@@ -852,9 +867,9 @@ export default function App() {
     if (
       hasExplicitAnchor ||
       gildedSection ||
-      vaultScrollToPortal ||
-      vaultScrollToPrequels ||
-      Boolean(vaultInitialPrequelId)
+      gamesScrollToPortal ||
+      fictionScrollToPrequels ||
+      Boolean(fictionInitialPrequelId)
     ) {
       if (hashTargetId) {
         let attempts = 0;
@@ -878,9 +893,9 @@ export default function App() {
     activeView,
     partnerSlug,
     gildedSection,
-    vaultScrollToPortal,
-    vaultScrollToPrequels,
-    vaultInitialPrequelId,
+    gamesScrollToPortal,
+    fictionScrollToPrequels,
+    fictionInitialPrequelId,
     resetScrollInstant,
   ]);
 
@@ -969,7 +984,7 @@ export default function App() {
 
     if (view === 'ducks') {
       setGildedSection('');
-      setVaultScrollToPortal(false);
+      setGamesScrollToPortal(false);
       setPortalFeedback('');
       setPartnerSlug('');
       const targetUrl = itemId === 'board' ? '/ducks?tab=board' : '/ducks';
@@ -980,15 +995,19 @@ export default function App() {
       return;
     }
 
-    if (view === 'vault' && (itemId === 'vault' || itemId?.startsWith('prequel-'))) {
+    if (
+      (view === 'fiction' || view === 'vault') &&
+      (itemId === 'vault' || itemId?.startsWith('prequel-'))
+    ) {
       const chronicleId = itemId.startsWith('prequel-') ? itemId.slice('prequel-'.length) : '';
+      setActiveView('fiction');
       setGildedSection('');
-      setVaultScrollToPortal(false);
+      setGamesScrollToPortal(false);
       setPortalFeedback('');
       setPartnerSlug('');
-      setVaultScrollToPrequels(true);
-      setVaultInitialPrequelId(chronicleId);
-      const targetUrl = '/vault#vault';
+      setFictionScrollToPrequels(true);
+      setFictionInitialPrequelId(chronicleId);
+      const targetUrl = '/fiction#vault';
       if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
         window.history.pushState(null, '', targetUrl);
       }
@@ -996,9 +1015,9 @@ export default function App() {
     }
 
     setGildedSection('');
-    setVaultScrollToPortal(false);
-    setVaultScrollToPrequels(false);
-    setVaultInitialPrequelId('');
+    setGamesScrollToPortal(false);
+    setFictionScrollToPrequels(false);
+    setFictionInitialPrequelId('');
     setPortalFeedback('');
     setPartnerSlug('');
     const targetPath = buildCanonicalPath(view);
@@ -1043,7 +1062,7 @@ export default function App() {
                   : 'bg-[#0C0D10] text-zinc-100';
 
   const clearInitialPrequel = useCallback(() => {
-    setVaultInitialPrequelId('');
+    setFictionInitialPrequelId('');
   }, []);
 
   const routeFallback = (
@@ -1122,6 +1141,9 @@ export default function App() {
                 onNavigate={navigateTo}
                 onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
                 onPreOrderBook={(item) => setPreOrderBook(item)}
+                scrollToPrequelVault={fictionScrollToPrequels}
+                initialPrequelId={fictionInitialPrequelId}
+                onClearInitialPrequel={clearInitialPrequel}
               />
             )}
             {activeView === 'gilded-ledger' && (
@@ -1150,6 +1172,8 @@ export default function App() {
               <GamesView
                 onLaunchModal={(game) => setActiveGameModal(game)}
                 onNavigate={navigateTo}
+                scrollToKeyPortal={gamesScrollToPortal}
+                initialPortalFeedback={portalFeedback}
               />
             )}
             {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
@@ -1158,11 +1182,6 @@ export default function App() {
               <VaultView
                 initialCode={vaultCode}
                 onNavigate={navigateTo}
-                scrollToKeyPortal={vaultScrollToPortal}
-                scrollToPrequelVault={vaultScrollToPrequels}
-                initialPrequelId={vaultInitialPrequelId}
-                onClearInitialPrequel={clearInitialPrequel}
-                initialPortalFeedback={portalFeedback}
               />
             )}
             {activeView === 'chamber-heart' && (
@@ -1237,8 +1256,8 @@ export default function App() {
                 game={activeGameModal}
                 onClose={() => setActiveGameModal(null)}
                 onOpenThreeDoors={() => {
-                  setActiveView('vault');
-                  setVaultScrollToPortal(true);
+                  setActiveView('games');
+                  setGamesScrollToPortal(true);
                   window.history.pushState(null, '', '/three-doors');
                 }}
               />

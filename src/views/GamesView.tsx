@@ -48,6 +48,8 @@ import {
 interface GamesViewProps {
   onLaunchModal: (game: UnbrokenGame) => void;
   onNavigate?: (view: ViewId) => void;
+  scrollToKeyPortal?: boolean;
+  initialPortalFeedback?: string;
 }
 
 type FilterOption = 'all' | GameCategory | 'favorites';
@@ -82,7 +84,12 @@ function loadSavedFilter(): FilterOption {
   return 'all';
 }
 
-export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate }) => {
+export const GamesView: React.FC<GamesViewProps> = ({
+  onLaunchModal,
+  onNavigate,
+  scrollToKeyPortal,
+  initialPortalFeedback,
+}) => {
   const [activeFilter, setActiveFilter] = useState<FilterOption>(() => loadSavedFilter());
   const [failedBanners, setFailedBanners] = useState<Record<string, boolean>>({});
   const [profile, setProfile] = useState<GamePlayerProfile>(() => loadGameProfile());
@@ -109,6 +116,17 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate 
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [doorsModalOpen]);
+
+  useEffect(() => {
+    if (!scrollToKeyPortal) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById('unbroken-key-portal');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [scrollToKeyPortal]);
 
   useEffect(() => {
     const syncCookies = () => {
@@ -707,6 +725,16 @@ export const GamesView: React.FC<GamesViewProps> = ({ onLaunchModal, onNavigate 
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* Three Doors World Engine Key Phrase Portal (Relocated from Free Vault) */}
+      <section className="border-t border-white/10 py-10 sm:py-12">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <ThreeDoorsHuntSection
+            onNavigate={onNavigate}
+            initialFeedback={initialPortalFeedback}
+          />
         </div>
       </section>
 

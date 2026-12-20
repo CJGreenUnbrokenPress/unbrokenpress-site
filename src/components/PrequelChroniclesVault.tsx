@@ -251,7 +251,7 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
 
   const handleCopyChronicleLink = async (chronicle: PrequelChronicle) => {
     try {
-      const shareUrl = `${SITE_ORIGIN}/vault?chronicle=${encodeURIComponent(chronicle.id)}#vault`;
+      const shareUrl = `${SITE_ORIGIN}/fiction?chronicle=${encodeURIComponent(chronicle.id)}#vault`;
       await navigator.clipboard.writeText(shareUrl);
       setChronicleLinkCopied(true);
       window.setTimeout(() => setChronicleLinkCopied(false), 2200);

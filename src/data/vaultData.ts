@@ -176,17 +176,6 @@ export const directFreeDownloads: DirectFreeDownload[] = [
     url: 'https://books.bookfunnel.com/bfhostrdrmagnetnlnf/8p2iuo1amu',
     accent: 'yellow',
   },
-  {
-    id: 'dl-clanker-hub',
-    title: "Don't Blame the Clanker — Universal Multi-Format Hub",
-    subtitle: 'All Retail Links + Dynamic 2-Voice Audiobook',
-    category: 'Universal Book Link',
-    description:
-      'One-click access to Kindle, Paperback, Hardcover, and the 2-Voice Audiobook edition.',
-    ctaLabel: 'Open Universal Book Hub',
-    url: 'https://buy.bookfunnel.com/34qtpx4ktz',
-    accent: 'emerald',
-  },
 ];
 
 // ============================================================================

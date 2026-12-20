@@ -4,11 +4,9 @@ import { ArrowRight, BookOpen, CreditCard, ExternalLink, Headphones } from 'luci
 import {
   FICTION_CATALOG,
   FictionTitle,
-  STUDIO_INFO,
   UNBROKEN_ROADMAP,
   ViewId,
 } from '../data/catalogData';
-import { PREQUEL_VAULT_DATA } from '../data/prequelVaultData';
 import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
 import {
   getColdIronRoadBadge,
@@ -19,6 +17,7 @@ import {
 import { BookCoverArt } from '../components/BookCoverArt';
 import { AudioSamplePlayer } from '../components/AudioSamplePlayer';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
@@ -31,6 +30,9 @@ interface FictionViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
   onInspectBook: (book: FictionTitle) => void;
   onPreOrderBook: (book: FictionTitle) => void;
+  scrollToPrequelVault?: boolean;
+  initialPrequelId?: string;
+  onClearInitialPrequel?: () => void;
 }
 
 type SeriesFilter = 'all' | 'unbroken-mark' | 'sister-sagas' | 'translations';
@@ -57,6 +59,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
   onNavigate,
   onInspectBook,
   onPreOrderBook,
+  scrollToPrequelVault,
+  initialPrequelId,
+  onClearInitialPrequel,
 }) => {
   const savedFiction = getJsonCookie<SavedFictionPrefs>(COOKIE_NAMES.fictionPrefs, {});
   const [seriesFilter, setSeriesFilter] = useState<SeriesFilter>(
@@ -94,6 +99,17 @@ export const FictionView: React.FC<FictionViewProps> = ({
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!scrollToPrequelVault && !initialPrequelId) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById('vault');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [scrollToPrequelVault, initialPrequelId]);
 
   const honestMarkFreeActive = isHonestMarkFreeKindleWindow(now);
   const coldIronReleased = isColdIronRoadReleased(now);
@@ -699,70 +715,15 @@ export const FictionView: React.FC<FictionViewProps> = ({
               </span>
             )}
           </div>
-
-          {/* 16 Standalone Prequel Chronicles Cross-Link to #vault */}
-          <div className="mt-8 rounded-lg border border-amber-500/25 bg-[#14161B] p-5 sm:p-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold text-amber-400">
-                  Free Reader Circle Archive · {STUDIO_INFO.readerMagnetDisplay}
-                </p>
-                <h2 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
-                  16 Standalone Prequel Chronicles — Coming Soon to the Reader Vault
-                </h2>
-                <p className="mt-1 text-sm text-zinc-300">
-                  Explore all 16 ~10,000-word spoiler-free origin novelettes across the Founding Crew, First-Age &amp; Dragon Lore, and Northern &amp; Western Fronts.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('vault', 'vault')}
-                  className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors cursor-pointer"
-                >
-                  <span>Explore All 16 in Reader Vault</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <a
-                  href={STUDIO_INFO.readerMagnetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20 transition-colors"
-                >
-                  <span>BookFunnel Starter</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            <DisclosurePanel
-              label="Preview All 16 Prequel Chronicles"
-              badge={`${PREQUEL_VAULT_DATA.length}`}
-              variant="dark"
-              className="mt-4"
-            >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {PREQUEL_VAULT_DATA.map((story) => (
-                  <button
-                    key={story.id}
-                    type="button"
-                    onClick={() => onNavigate('vault', `prequel-${story.id}`)}
-                    className="rounded border border-white/10 bg-[#0E1015] p-3.5 text-left transition-colors hover:border-amber-400/50 cursor-pointer"
-                  >
-                    <p className="font-mono text-[10px] text-amber-400 tabular-nums">
-                      CHRONICLE {story.id}
-                    </p>
-                    <p className="mt-1 font-display text-sm font-semibold text-white">
-                      {story.title}
-                    </p>
-                    <p className="mt-1 text-xs text-zinc-400">{story.pairing}</p>
-                  </button>
-                ))}
-              </div>
-            </DisclosurePanel>
-          </div>
         </div>
       </section>
+
+      {/* 16 Standalone Prequel Chronicles (Relocated from Free Vault) */}
+      <PrequelChroniclesVault
+        onNavigate={onNavigate}
+        initialChronicleId={initialPrequelId}
+        onClearInitialChronicle={onClearInitialPrequel}
+      />
     </div>
   );
 };

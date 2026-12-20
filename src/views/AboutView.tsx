@@ -1,15 +1,42 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React from 'react';
-import { ExternalLink, Mail } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, ExternalLink, Handshake, Headphones, Mail } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
+import { PartnerBadgeType, partnerSpotlights } from '../data/vaultData';
 import { BrandMark } from '../components/BrandMark';
+import { GuildLanternIcon } from '../components/ForgeIcons';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { PartnerInquiryModal, PartnerInquiryType } from '../components/PartnerInquiryModal';
 
 interface AboutViewProps {
   onNavigate: (view: ViewId) => void;
 }
 
+function getPartnerBadgeClass(badgeType: PartnerBadgeType): string {
+  if (badgeType === 'Collaborator') {
+    return 'border-amber-400/45 bg-amber-500/15 text-amber-200';
+  }
+  if (badgeType === 'Friend Pick') {
+    return 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200';
+  }
+  if (badgeType === 'Partner Spotlight') {
+    return 'border-sky-400/40 bg-sky-500/15 text-sky-200';
+  }
+  return 'border-purple-400/40 bg-purple-500/15 text-purple-200';
+}
+
 export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
+  const [partnerModalOpen, setPartnerModalOpen] = useState(false);
+  const [partnerModalType, setPartnerModalType] = useState<PartnerInquiryType>(
+    'Newsletter / Website Swap'
+  );
+
+  const activePartnerSpotlights = partnerSpotlights.filter((item) => item.active);
+
+  const openPartnerModal = (type: PartnerInquiryType) => {
+    setPartnerModalType(type);
+    setPartnerModalOpen(true);
+  };
   return (
     <div className="bg-[#0C0D10] text-zinc-100">
       {/* Studio Overview Header */}
@@ -269,6 +296,157 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
+      {/* Friends of the Forge, Collaborators & Indie Book Spotlights (Relocated from Free Vault) */}
+      <section
+        id="friends-of-the-forge"
+        className="border-b border-white/10 py-12"
+      >
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
+                <GuildLanternIcon className="h-4 w-4 text-amber-400" />
+                <span>Collaborators, Author Swaps &amp; Indie Spotlights</span>
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
+                Friends of the Forge &amp; Indie Book Spotlights
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-zinc-300">
+                Trusted narrators, indie author collaborators, friend picks, and clearly labeled sponsored spotlights—kept separate from our 100% free BookFunnel Vault.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openPartnerModal('Newsletter / Website Swap')}
+              className="inline-flex items-center gap-2 self-start rounded-md border border-amber-400/45 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-500 hover:text-zinc-950 cursor-pointer sm:self-auto"
+            >
+              <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Book an Author Swap or Spotlight</span>
+            </button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {activePartnerSpotlights.map((partner) => (
+              <article
+                key={partner.id}
+                className="flex flex-col justify-between rounded-xl border border-amber-500/25 bg-[#14161B] p-5 sm:p-6"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${getPartnerBadgeClass(partner.badgeType)}`}
+                    >
+                      {partner.badgeType}
+                    </span>
+                    <span className="text-xs font-medium text-zinc-400">{partner.genre}</span>
+                  </div>
+
+                  <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
+                    {partner.imageUrl && (
+                      <div className="w-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0B0D12] sm:w-28">
+                        <img
+                          src={partner.imageUrl}
+                          alt={`${partner.title} by ${partner.authorOrCreator}`}
+                          loading="lazy"
+                          className="aspect-[2/3] h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-display text-xl font-bold text-white">
+                        {partner.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-semibold text-amber-300">
+                        {partner.authorOrCreator}
+                      </p>
+                      <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                        {partner.description}
+                      </p>
+
+                      {partner.promoHighlights && partner.promoHighlights.length > 0 && (
+                        <ul className="mt-3 space-y-1.5 text-xs text-zinc-300">
+                          {partner.promoHighlights.map((highlight) => (
+                            <li key={highlight} className="flex items-start gap-2">
+                              <span
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"
+                                aria-hidden="true"
+                              />
+                              <span>{highlight}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
+                  <a
+                    href={partner.targetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-400"
+                  >
+                    {partner.id === 'ec-hart-collaborator' ? (
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{partner.ctaLabel}</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+
+                  {partner.secondaryLinks?.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200"
+                    >
+                      <span>{link.label}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </article>
+            ))}
+
+            {/* Author Swap & Sponsored Spotlight Inquiry Card */}
+            <article className="flex flex-col justify-between rounded-xl border border-dashed border-amber-400/35 bg-[#12141A] p-5 sm:p-6">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                  Indie Author Guild &amp; Sponsored Panels
+                </p>
+                <h3 className="mt-1.5 font-display text-xl font-bold text-white">
+                  Swap Newsletters or Feature Your Indie Release
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+                  Are you a fantasy, sci-fi, LitRPG, or pop-science indie author? Request a mutual newsletter/site swap, suggest a Friend Pick, or inquire about a clearly labeled Sponsored Indie Spotlight panel here on the Unbroken Press Partner Desk.
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2.5 border-t border-white/10 pt-4">
+                <button
+                  type="button"
+                  onClick={() => openPartnerModal('Newsletter / Website Swap')}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-400 cursor-pointer"
+                >
+                  <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Request Author Swap</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPartnerModal('Sponsored Indie Spotlight Panel')}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+                >
+                  <span>Sponsored Spotlight Info</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {/* Direct Contact & Social Hub */}
       <section className="py-12 sm:py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
@@ -343,6 +521,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      <PartnerInquiryModal
+        isOpen={partnerModalOpen}
+        defaultType={partnerModalType}
+        onClose={() => setPartnerModalOpen(false)}
+      />
     </div>
   );
 };
