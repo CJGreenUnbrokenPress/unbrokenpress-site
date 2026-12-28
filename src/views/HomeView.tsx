@@ -29,6 +29,10 @@ import {
   STUDIO_INFO,
   ViewId,
 } from '../data/catalogData';
+import {
+  PORT_EYLISIA_BOOK1_TODO_LINKS,
+  PORT_EYLISIA_BOOKS,
+} from '../data/portEylisiaData';
 import { useAudioPreview } from '../context/AudioPreviewContext';
 import {
   formatVaultCloseDate,
@@ -64,10 +68,10 @@ interface ForgedStoneMeta {
 
 const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
   'gw-fiction': {
-    visitorTitle: 'Epic Fiction & Worlds',
+    visitorTitle: 'Epic Fiction & Thrillers',
     imprintBadge: 'Unbroken Press Flagship',
-    hook: 'Working-class dark fantasy where magic obeys thermodynamics across Tormor’s shared sagas.',
-    pills: ['Unbroken Mark', 'Gilded Ledger', 'Español'],
+    hook: 'Contemporary maritime techno-thrillers (The Port Eylisia Trilogy) alongside working-class dark fantasy sagas.',
+    pills: ['Port Eylisia', 'Unbroken Mark', 'Gilded Ledger'],
     accentText: 'text-amber-300',
     pillClass: 'border-amber-400/30 bg-amber-500/12 text-amber-200',
     iconBg: 'border-amber-400/30 bg-amber-500/12 text-amber-300',
@@ -196,7 +200,7 @@ const SECONDARY_SPOTLIGHT_META: Record<
   },
 };
 
-type StartPathId = 'fantasy' | 'ai' | 'educator' | 'free';
+type StartPathId = 'thriller' | 'fantasy' | 'ai' | 'educator' | 'free';
 
 interface StartPathOption {
   id: StartPathId;
@@ -215,6 +219,21 @@ interface StartPathOption {
 }
 
 const START_HERE_PATHS: StartPathOption[] = [
+  {
+    id: 'thriller',
+    label: 'Techno-Thriller Reader',
+    shortDesc: 'New KDP Release · The Port Eylisia Trilogy',
+    recommendationTitle: 'Start Today with Book 1: First Class Treatment (Out Now on KDP)',
+    recommendationBody:
+      'When a luxury mega-cruise docks at the world’s most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit.',
+    primaryCta: 'Explore Port Eylisia Trilogy',
+    primaryView: 'port-eylisia',
+    primaryItemId: 'first-class-treatment',
+    secondaryCta: 'Browse Fiction Catalog',
+    secondaryView: 'fiction',
+    accentBorder: 'border-[#E59A38]/55',
+    accentText: 'text-[#E59A38]',
+  },
   {
     id: 'fantasy',
     label: 'Epic Fantasy Reader',
@@ -280,11 +299,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es'>('all');
-  const [startPathId, setStartPathId] = useState<StartPathId>('fantasy');
+  const [startPathId, setStartPathId] = useState<StartPathId>('thriller');
   const [formError, setFormError] = useState('');
   const [errorShakeKey, setErrorShakeKey] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [expandedStones, setExpandedStones] = useState<Record<string, boolean>>({});
+  const [kdpLinkNotice, setKdpLinkNotice] = useState<string | null>(null);
+  const portEylisiaBook1 = PORT_EYLISIA_BOOKS[0];
 
   const { activeSample, isPlaying, toggleSample } = useAudioPreview();
   const bookOne = useMemo(
@@ -653,44 +674,228 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           {/* Compact Bilingual Spotlight Bar — La Marca Firme */}
           {catalogLang !== 'en' && (
             <div className="mt-5 rounded-lg border border-amber-400/35 bg-gradient-to-r from-[#1A120A] via-[#131218] to-[#0E1118] px-4 py-3.5 sm:px-5">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-300">
-                      La Marca Firme · Español
-                    </span>
-                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                      Live Now · Dec 2026
-                    </span>
-                    <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                      Kindle · Paperback · Hardcover
-                    </span>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <a
+                    href="https://a.co/d/0bhOJQDV"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Rompocadenas (La Marca Firme, Libro Dos) en Amazon"
+                    className="h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-amber-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5"
+                  >
+                    <img
+                      src={resolveAssetUrl('/assets/aistudio/cover_high_def_rompocadenas__567d87b6.png')}
+                      alt="Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ Green"
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-contain"
+                    />
+                  </a>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-300">
+                        La Marca Firme · Español
+                      </span>
+                      <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                        Libros 1 &amp; 2 Live Now
+                      </span>
+                      <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                        Kindle · Paperback · Hardcover
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-zinc-200">
+                      Read the official Spanish editions <strong className="text-amber-200">Inquebrantable, Sin Corona</strong> (Libro 1) and <strong className="text-amber-200">Rompocadenas</strong> (Libro 2) — both live now on Amazon.
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-sm text-zinc-200">
-                    Read the official Spanish edition <strong className="text-amber-200">Inquebrantable, Sin Corona</strong> — live now across Kindle, Paperback, and Hardcover (followed by <strong className="text-amber-200">Rompocadenas</strong>).
-                  </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('fiction', 'trans-es-1')}
-                    className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300 cursor-pointer"
+                  <a
+                    href="https://a.co/d/0bhOJQDV"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300"
                   >
-                    <span>Explore Spanish Editions</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                    <span>Rompocadenas (Libro 2)</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                   <a
                     href="https://www.amazon.com/dp/B0HKHR8ZQW"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20"
                   >
-                    <span>Amazon ES</span>
+                    <span>Libro 1 (Amazon)</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('fiction', 'trans-es-2')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white cursor-pointer"
+                  >
+                    <span>Details</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             </div>
+          )}
+
+          {/* #1 Prominent Launch Ad: First Class Treatment (The Port Eylisia Trilogy, Book 1 — Out Now on Amazon KDP) */}
+          {catalogLang !== 'es' && portEylisiaBook1 && (
+            <article
+              aria-label="New Release Spotlight: First Class Treatment by CJ Green"
+              className="mt-6 overflow-hidden rounded-xl border-2 border-[#E59A38]/65 bg-gradient-to-br from-[#0E1D2C] via-[#071019] to-[#0D1A27] shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
+            >
+              <div className="grid grid-cols-1 items-center gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:p-8">
+                {/* Official Book 1 Uncropped 2:3 Cover */}
+                <div className="relative flex justify-center lg:col-span-4">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -m-4 rounded-full bg-[radial-gradient(circle_at_center,rgba(229,154,56,0.20),transparent_68%)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('port-eylisia', 'first-class-treatment')}
+                    className="group relative block w-full max-w-[260px] overflow-hidden rounded-sm border border-[#2B435B] bg-[#071019] p-2 shadow-[0_18px_40px_rgba(0,0,0,0.75)] transition-transform duration-200 hover:-translate-y-1 hover:border-[#E59A38] cursor-pointer"
+                    aria-label="Explore First Class Treatment — Book 1 of The Port Eylisia Trilogy"
+                  >
+                    <div className="aspect-[2/3] w-full overflow-hidden bg-[#071019]">
+                      <img
+                        src={resolveAssetUrl(portEylisiaBook1.coverUrl)}
+                        alt={portEylisiaBook1.coverAlt}
+                        loading="eager"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  </button>
+                </div>
+
+                {/* Prominent Launch Copy & Direct Amazon KDP Format CTAs */}
+                <div className="flex flex-col justify-between lg:col-span-8">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs font-semibold">
+                      <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#E59A38] px-2.5 py-1 text-[11px] font-bold tracking-wider uppercase text-[#071019]">
+                        Out Now on Amazon KDP
+                      </span>
+                      <span className="font-mono text-[11px] text-[#9DB7CE]">
+                        The Port Eylisia Trilogy · Book 1 of 3
+                      </span>
+                      <span aria-hidden="true" className="text-[#3B556E]">·</span>
+                      <span className="text-emerald-300">Kindle · Paperback · Hardback</span>
+                    </div>
+
+                    <h3 className="mt-3 font-display text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold leading-[1.06] tracking-[-0.02em] text-[#F1F6FA]">
+                      {portEylisiaBook1.title}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-[#9DB7CE]">
+                      {portEylisiaBook1.subtitle} · by <strong className="text-[#F1F6FA]">CJ Green</strong>
+                    </p>
+
+                    <p className="mt-3 text-sm leading-relaxed text-[#D2DFE9] sm:text-base">
+                      {portEylisiaBook1.blurb}
+                    </p>
+                  </div>
+
+                  {/* Direct Amazon KDP Order Buttons + Full Trilogy Link */}
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                    {PORT_EYLISIA_BOOK1_TODO_LINKS.map((link, idx) => {
+                      const isPrimary = idx === 0;
+                      const btnClass = isPrimary
+                        ? 'forge-cta inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#E59A38] px-4 py-2 text-xs font-bold text-[#071019] whitespace-nowrap hover:bg-[#F5B759] transition-colors'
+                        : 'inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E59A38]/55 bg-[#E59A38]/12 px-4 py-2 text-xs font-semibold text-[#F5C97B] whitespace-nowrap hover:bg-[#E59A38]/22 transition-colors';
+
+                      if (link.isTodoPlaceholder) {
+                        return (
+                          <a
+                            key={link.formatLabel}
+                            href={link.href}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setKdpLinkNotice(
+                                `${link.formatLabel} — direct Amazon KDP link is being attached now. View full Book 1 details & ISBNs on the Port Eylisia Trilogy page.`
+                              );
+                            }}
+                            className={btnClass}
+                          >
+                            <span>Order {link.formatLabel}</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <a
+                          key={link.formatLabel}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={btnClass}
+                        >
+                          <span>Order {link.formatLabel}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('port-eylisia')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#3B556E] bg-[#0B1622] px-4 py-2 text-xs font-semibold text-[#E6EEF5] whitespace-nowrap hover:border-[#E59A38] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <span>See All 3 Trilogy Books</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {kdpLinkNotice && (
+                    <p
+                      role="status"
+                      className="mt-3 rounded-sm border border-[#E59A38]/40 bg-[#E59A38]/10 px-3 py-2 text-xs text-[#F5C97B]"
+                    >
+                      {kdpLinkNotice}
+                    </p>
+                  )}
+
+                  {/* Trilogy Strip + Official ISBNs */}
+                  <div className="mt-5 flex flex-col gap-3 border-t border-[#22364A] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="font-mono text-[11px] text-[#9DB7CE] tabular-nums space-y-0.5">
+                      <p>
+                        Paperback ISBN-13: <span className="text-[#F1F6FA]">{portEylisiaBook1.paperbackIsbn}</span>
+                        {' · '}
+                        Hardback ISBN-13: <span className="text-[#F1F6FA]">{portEylisiaBook1.hardbackIsbn}</span>
+                      </p>
+                      <p className="text-[#7E9AB3]">
+                        Followed by Book 2: <em>Complimentary Upgrade</em> &amp; Book 3: <em>Sovereign Class</em>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {PORT_EYLISIA_BOOKS.map((book) => (
+                        <button
+                          key={book.id}
+                          type="button"
+                          onClick={() => onNavigate('port-eylisia', book.id)}
+                          aria-label={`Open ${book.title} (${book.bookNumberLabel})`}
+                          className="h-14 w-10 overflow-hidden rounded-[2px] border border-[#2B435B] bg-[#071019] p-0.5 transition-transform hover:-translate-y-0.5 hover:border-[#E59A38] cursor-pointer"
+                        >
+                          <img
+                            src={resolveAssetUrl(book.coverUrl)}
+                            alt={book.coverAlt}
+                            loading="eager"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-contain"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
           )}
 
           {/* Featured Marquee Release: Clanker Book 3 (Streamlined with Collapsible Specs & Why Readers Love It) */}

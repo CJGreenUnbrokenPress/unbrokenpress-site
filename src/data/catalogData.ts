@@ -278,10 +278,10 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
     view: 'fiction',
     index: '01',
     imprintName: 'Unbroken Press Flagship',
-    title: 'Epic Fiction & LitRPG',
+    title: 'Epic Fiction & Thrillers',
     description:
-      'Working-class dark fantasy where magic obeys thermodynamics—led by the 10-book Unbroken Mark saga, The Gilded Ledger, and Edición en Español (La Marca Firme).',
-    metaLine: 'The Unbroken Mark · The Gilded Ledger · La Marca Firme',
+      'Contemporary maritime techno-thrillers (The Port Eylisia Trilogy) and working-class dark fantasy where magic obeys thermodynamics—led by The Unbroken Mark, The Gilded Ledger, and La Marca Firme.',
+    metaLine: 'The Port Eylisia Trilogy · The Unbroken Mark · The Gilded Ledger',
     accentClass: 'text-amber-400',
   },
   {
@@ -493,6 +493,108 @@ const EXCERPT_BOOK_3: string[] = [
 ];
 
 export const FICTION_CATALOG: FictionTitle[] = [
+  {
+    id: 'pe-book-1',
+    title: 'First Class Treatment',
+    subtitle: 'A Port Eylisia Techno-Thriller · Book 1 of The Port Eylisia Trilogy',
+    series: 'port-eylisia',
+    seriesLabel: 'The Port Eylisia Trilogy',
+    bookNumber: 'Book 1',
+    status: 'Out Now (Kindle, Paperback, Hardback)',
+    releaseDate: 'Out Now',
+    formats: ['Kindle', 'Paperback', 'Hardback'],
+    isbn: '979-8-953160-66-7',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-66-7' },
+      { label: 'Hardback ISBN-13', value: '979-8-953160-67-4' },
+    ],
+    ingramNote:
+      'Contemporary Techno-Thriller by CJ Green · Book 1 of The Port Eylisia Trilogy · Unbroken Press LLC · Out Now across Kindle, Paperback, and Hardback',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
+    coverAlt:
+      'First Class Treatment (The Port Eylisia Trilogy, Book 1) cover by CJ Green — octagonal steel floating mega-port ring surrounded by stormy ocean waves beneath a dark radar-grid sky',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline:
+      '45,000 passengers and crew sealed inside a floating sovereign steel ring with no safe exit.',
+    synopsis:
+      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
+    worldEngineNote:
+      'The Port Eylisia Trilogy (Book 1 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+    excerptTitle: 'About Book 1 · First Class Treatment',
+    excerpt: [
+      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit.",
+      'Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.',
+    ],
+  },
+  {
+    id: 'pe-book-2',
+    title: 'Complimentary Upgrade',
+    subtitle: 'A Port Eylisia Techno-Thriller · Book 2 of The Port Eylisia Trilogy',
+    series: 'port-eylisia',
+    seriesLabel: 'The Port Eylisia Trilogy',
+    bookNumber: 'Book 2',
+    status: 'Coming Soon',
+    releaseDate: 'Coming Soon',
+    formats: ['Paperback', 'Hardback'],
+    isbn: '979-8-953160-68-1',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-68-1' },
+      { label: 'Hardback ISBN-13', value: '979-8-953160-69-8' },
+    ],
+    ingramNote:
+      'Contemporary Techno-Thriller by CJ Green · Book 2 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a_df9d059f.jpeg',
+    coverAlt:
+      'Complimentary Upgrade (The Port Eylisia Trilogy, Book 2) cover by CJ Green — illuminated floating ring city with approaching cruise liners and a glowing volcanic fissure rupturing the seabed',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline:
+      'A seamount fractures beneath the rebuilt floating city, forcing rival cruise lines into an all-out evacuation.',
+    synopsis:
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+    worldEngineNote:
+      'The Port Eylisia Trilogy (Book 2 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+    excerptTitle: 'About Book 2 · Complimentary Upgrade',
+    excerpt: [
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes.',
+      'Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+    ],
+  },
+  {
+    id: 'pe-book-3',
+    title: 'Sovereign Class',
+    subtitle: 'A Port Eylisia Techno-Thriller · Book 3 of The Port Eylisia Trilogy',
+    series: 'port-eylisia',
+    seriesLabel: 'The Port Eylisia Trilogy',
+    bookNumber: 'Book 3',
+    status: 'Coming Soon',
+    releaseDate: 'Coming Soon',
+    formats: ['Paperback', 'Hardback'],
+    isbn: '979-8-953160-70-4',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-70-4' },
+      { label: 'Hardback ISBN-13', value: '979-8-953160-71-1' },
+    ],
+    ingramNote:
+      'Contemporary Techno-Thriller by CJ Green · Book 3 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a__1__33321237.jpeg',
+    coverAlt:
+      'Sovereign Class (The Port Eylisia Trilogy, Book 3) cover by CJ Green — floating mega-port platform beside a newly surfaced volcanic rock island under breaking storm clouds and golden sunbeams',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline:
+      'Cooled volcanic rock breaches the ocean surface—and the world’s powers collide over a brand-new sovereign nation.',
+    synopsis:
+      "After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
+    worldEngineNote:
+      'The Port Eylisia Trilogy (Book 3 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+    excerptTitle: 'About Book 3 · Sovereign Class',
+    excerpt: [
+      'After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing.',
+      "When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
+    ],
+  },
   {
     id: 'um-book-1',
     title: 'Unbroken, Uncrowned',
@@ -973,17 +1075,20 @@ export const FICTION_CATALOG: FictionTitle[] = [
     series: 'sister-sagas',
     seriesLabel: 'The Gilded Ledger',
     bookNumber: 'Book 1',
-    status: 'Target Launch: December 20, 2026 · 128,620 Words',
-    releaseDate: 'December 20, 2026',
+    status: 'Available Now on Amazon · 128,620 Words',
+    releaseDate: 'Live Now',
     formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
     isbn: '979-8-953160-14-8',
+    asin: 'B0HX19J3DY',
     isbns: [
+      { label: 'Amazon Kindle ASIN', value: 'B0HX19J3DY' },
       { label: 'Trade Paperback ISBN-13', value: '979-8-953160-14-8' },
       { label: 'Deluxe Hardcover ISBN-13', value: '979-8-953160-15-5' },
       { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-17-9' },
     ],
+    amazonUrl: 'https://a.co/d/0h4Dxe4w',
     ingramNote:
-      'Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG by CJ GREEN · Book 1 of The Gilded Ledger · 128,620 Words (Target Launch: December 20, 2026)',
+      'Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG by CJ GREEN · Book 1 of The Gilded Ledger · 128,620 Words (Live Now on Amazon)',
     imageUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
     coverWebpUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.webp',
     coverAlt:
@@ -1083,108 +1188,6 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ],
   },
   {
-    id: 'pe-book-1',
-    title: 'First Class Treatment',
-    subtitle: 'A Port Eylisia Techno-Thriller · Book 1 of The Port Eylisia Trilogy',
-    series: 'port-eylisia',
-    seriesLabel: 'The Port Eylisia Trilogy',
-    bookNumber: 'Book 1',
-    status: 'Out Now (Kindle, Paperback, Hardback)',
-    releaseDate: 'Out Now',
-    formats: ['Kindle', 'Paperback', 'Hardback'],
-    isbn: '979-8-953160-66-7',
-    isbns: [
-      { label: 'Paperback ISBN-13', value: '979-8-953160-66-7' },
-      { label: 'Hardback ISBN-13', value: '979-8-953160-67-4' },
-    ],
-    ingramNote:
-      'Contemporary Techno-Thriller by CJ Green · Book 1 of The Port Eylisia Trilogy · Unbroken Press LLC · Out Now across Kindle, Paperback, and Hardback',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
-    coverAlt:
-      'First Class Treatment (The Port Eylisia Trilogy, Book 1) cover by CJ Green — octagonal steel floating mega-port ring surrounded by stormy ocean waves beneath a dark radar-grid sky',
-    isFinishedCover: true,
-    coverStyle: 'maritime',
-    tagline:
-      '45,000 passengers and crew sealed inside a floating sovereign steel ring with no safe exit.',
-    synopsis:
-      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
-    worldEngineNote:
-      'The Port Eylisia Trilogy (Book 1 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
-    excerptTitle: 'About Book 1 · First Class Treatment',
-    excerpt: [
-      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit.",
-      'Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.',
-    ],
-  },
-  {
-    id: 'pe-book-2',
-    title: 'Complimentary Upgrade',
-    subtitle: 'A Port Eylisia Techno-Thriller · Book 2 of The Port Eylisia Trilogy',
-    series: 'port-eylisia',
-    seriesLabel: 'The Port Eylisia Trilogy',
-    bookNumber: 'Book 2',
-    status: 'Coming Soon',
-    releaseDate: 'Coming Soon',
-    formats: ['Paperback', 'Hardback'],
-    isbn: '979-8-953160-68-1',
-    isbns: [
-      { label: 'Paperback ISBN-13', value: '979-8-953160-68-1' },
-      { label: 'Hardback ISBN-13', value: '979-8-953160-69-8' },
-    ],
-    ingramNote:
-      'Contemporary Techno-Thriller by CJ Green · Book 2 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a_df9d059f.jpeg',
-    coverAlt:
-      'Complimentary Upgrade (The Port Eylisia Trilogy, Book 2) cover by CJ Green — illuminated floating ring city with approaching cruise liners and a glowing volcanic fissure rupturing the seabed',
-    isFinishedCover: true,
-    coverStyle: 'maritime',
-    tagline:
-      'A seamount fractures beneath the rebuilt floating city, forcing rival cruise lines into an all-out evacuation.',
-    synopsis:
-      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
-    worldEngineNote:
-      'The Port Eylisia Trilogy (Book 2 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
-    excerptTitle: 'About Book 2 · Complimentary Upgrade',
-    excerpt: [
-      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes.',
-      'Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
-    ],
-  },
-  {
-    id: 'pe-book-3',
-    title: 'Sovereign Class',
-    subtitle: 'A Port Eylisia Techno-Thriller · Book 3 of The Port Eylisia Trilogy',
-    series: 'port-eylisia',
-    seriesLabel: 'The Port Eylisia Trilogy',
-    bookNumber: 'Book 3',
-    status: 'Coming Soon',
-    releaseDate: 'Coming Soon',
-    formats: ['Paperback', 'Hardback'],
-    isbn: '979-8-953160-70-4',
-    isbns: [
-      { label: 'Paperback ISBN-13', value: '979-8-953160-70-4' },
-      { label: 'Hardback ISBN-13', value: '979-8-953160-71-1' },
-    ],
-    ingramNote:
-      'Contemporary Techno-Thriller by CJ Green · Book 3 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a__1__33321237.jpeg',
-    coverAlt:
-      'Sovereign Class (The Port Eylisia Trilogy, Book 3) cover by CJ Green — floating mega-port platform beside a newly surfaced volcanic rock island under breaking storm clouds and golden sunbeams',
-    isFinishedCover: true,
-    coverStyle: 'maritime',
-    tagline:
-      'Cooled volcanic rock breaches the ocean surface—and the world’s powers collide over a brand-new sovereign nation.',
-    synopsis:
-      "After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
-    worldEngineNote:
-      'The Port Eylisia Trilogy (Book 3 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
-    excerptTitle: 'About Book 3 · Sovereign Class',
-    excerpt: [
-      'After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing.',
-      "When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
-    ],
-  },
-  {
     id: 'trans-es-1',
     title: 'Inquebrantable, Sin Corona',
     subtitle: 'Libro Uno de La Marca Firme (Edición en Español)',
@@ -1202,20 +1205,53 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Amazon ASIN', value: 'B0HKHR8ZQW' },
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HKHR8ZQW',
-    ingramNote: 'Edición oficial en español · Próximamente: Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia',
+    ingramNote: 'Edición oficial en español · Libro Dos: Rompocadenas ya disponible · Próximamente: Libro Tres: La Marca Limpia',
     imageUrl: '/src/assets/images/cover_inquebrantable_sin_corona.jpg',
     isFinishedCover: true,
     coverStyle: 'spanish',
     tagline: '«Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
     synopsis:
-      'La edición oficial en español de Unbroken, Uncrowned (Libro Uno de La Marca Firme). En los caminos embarrados de la Cresta de Hierro, los consejeros y sindicatos gobiernan con balanzas trucadas y plata rellena de plomo—hasta que cuatro marginados se niegan a mirar hacia otro lado. Seguido por Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia.',
+      'La edición oficial en español de Unbroken, Uncrowned (Libro Uno de La Marca Firme). En los caminos embarrados de la Cresta de Hierro, los consejeros y sindicatos gobiernan con balanzas trucadas y plata rellena de plomo—hasta que cuatro marginados se niegan a mirar hacia otro lado. Continúa en Libro Dos: Rompocadenas (ya disponible) y Libro Tres: La Marca Limpia.',
     worldEngineNote:
       'Traducción literaria fiel al credo y la física aplicada de La Marca Firme: «Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
     excerptTitle: 'La Marca Firme · Edición Oficial en Español',
     excerpt: [
       '«Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
       'Edición oficial en español de Unbroken, Uncrowned (Libro Uno de La Marca Firme), disponible ahora en Paperback (ISBN 979-8-953160-04-9), Hardcover (ISBN 979-8-953160-07-0) y Kindle.',
-      'Cuando el joven carretero Elisander Wainwright cabalga entre la niebla con una lanza de bandido atravesándole el hombro pidiendo ayuda para rescatar a su hermana Milicent de la cantera de Crown Cut, solo cuatro marginados responden: Grimslam Goldvain, Grok, Brom Ironhand e Isadora ("Izzy"). Próximamente en español: Libro Dos: Rompocadenas y Libro Tres: La Marca Limpia.',
+      'Cuando el joven carretero Elisander Wainwright cabalga entre la niebla con una lanza de bandido atravesándole el hombro pidiendo ayuda para rescatar a su hermana Milicent de la cantera de Crown Cut, solo cuatro marginados responden: Grimslam Goldvain, Grok, Brom Ironhand e Isadora ("Izzy"). Libro Dos: Rompocadenas ya está disponible en español.',
+    ],
+  },
+  {
+    id: 'trans-es-2',
+    title: 'Rompocadenas',
+    subtitle: 'Libro Dos de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 2',
+    status: 'Available Now · Kindle+, Paperback & Hardcover',
+    releaseDate: 'Published 2026',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    asin: 'B0HXX9986S',
+    isbns: [
+      { label: 'Amazon ASIN', value: 'B0HXX9986S' },
+    ],
+    amazonUrl: 'https://a.co/d/0bhOJQDV',
+    ingramNote: 'Edición oficial en español de Chainbreak · Libro Dos de La Marca Firme · Próximamente: Libro Tres: La Marca Limpia',
+    imageUrl: '/assets/aistudio/cover_high_def_rompocadenas__567d87b6.png',
+    coverAlt:
+      'Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ Green — Izzy, Grok, Grimslam, Brom y Milicent bajo un arco de piedra con cadenas rotas',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: '«El viejo túnel prometió una salida. Treinta pasos adentro, rompió su promesa.»',
+    synopsis:
+      'La edición oficial en español de Chainbreak (Libro Dos de La Marca Firme). Atrapados bajo la montaña devastada tras el derrumbe, Milicent, Grimslam, Grok, Brom e Izzy deben cruzar túneles envenenados, enfrentar a los carceleros del Pozo Siete y quebrar la Cuarta Cadena antes de que la montaña se derrumbe sobre los últimos supervivientes.',
+    worldEngineNote:
+      'Traducción literaria fiel a la física aplicada y el credo de La Marca Firme: «Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
+    excerptTitle: 'La Marca Firme · Libro Dos (Edición en Español)',
+    excerpt: [
+      '«El viejo túnel detrás del hogar les había prometido una salida. Treinta pasos adentro, rompió su promesa.»',
+      'Edición oficial en español de Chainbreak (Libro Dos de La Marca Firme), ya disponible en Amazon.',
+      'Con el aire envenenado cerrando los pasajes y la caverna hecha escombros, la cuadrilla fundadora desciende hacia el Pozo Siete para liberar a los encadenados y transformar un calabozo de piedra en el bastión que sostendrá el techo de toda la Cresta de Hierro.',
     ],
   },
 ];
@@ -1487,7 +1523,7 @@ export const COMICS_CATALOG: ComicTitle[] = [
     formatSpec: '8.5" x 11" Paperback · 126 Pages · Ages 4–17 · $15.99 USD · Family, Homeschool & Classroom Permission',
     imageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
     isFinishedCover: true,
-    directPrintUrl: 'https://www.amazon.com/dp/B0HV2SK5J1',
+    directPrintUrl: 'https://a.co/d/05mTeEYC',
     directPrintLabel: 'Order on Amazon ($15.99)',
     samplePdfUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf',
     showcaseView: 'clanker-coloring',

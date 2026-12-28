@@ -94,7 +94,7 @@ export const GILDED_LEDGER_HERO = {
   elevatorPitchLead:
     "A working-class YA dark industrial fantasy and hard-cost LitRPG trilogy set in the vertical basalt city of Minu-Grund, where every spark costs heat, every coin carries real weight, and survival means turning the rich man's contract against him.",
   launchWindow:
-    'BOOK ONE TARGET LAUNCH: DECEMBER 20, 2026 • COMPLETE TRILOGY 2026–2027',
+    'BOOK ONE LIVE NOW ON AMAZON • COMPLETE TRILOGY 2026–2027',
   primaryEpigraph: {
     label: 'The Sovereign Objective Law',
     quote:
@@ -120,11 +120,11 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     title: 'Velvet and Iron',
     subtitle: 'Book One of The Gilded Ledger',
     authorLine: 'CJ GREEN • Unbroken Press',
-    // Flip to 'available' and add liveUrl once KDP goes live
-    releaseStatus: 'target_launch',
-    releaseDate: 'December 20, 2026',
-    releaseMeta: 'Book One • Target: December 20, 2026 (Pending KDP Live)',
-    releaseBadge: 'TARGET LAUNCH: DEC 20, 2026',
+    releaseStatus: 'available',
+    releaseDate: 'Live Now',
+    releaseMeta: 'Book One • Live Now on Amazon KDP (ASIN: B0HX19J3DY)',
+    releaseBadge: 'LIVE NOW ON AMAZON',
+    liveUrl: 'https://a.co/d/0h4Dxe4w',
     wordCount: '128,620 Words',
     progressionTier: 'Levels 1 → 3 (Debt-Bound Weaver → Cadastral Architect)',
     levelRange: 'LVL 1 → 3',
@@ -153,8 +153,9 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     ],
     formats: [
       {
-        format: 'Kindle eBook',
-        detail: 'Releasing December 20, 2026',
+        format: 'Kindle eBook (ASIN)',
+        detail: 'B0HX19J3DY',
+        isIsbn: true,
       },
       {
         format: 'Trade Paperback (6" × 9")',
@@ -172,7 +173,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
         isIsbn: true,
       },
     ],
-    ctaLabel: 'Read Velvet and Iron — Launching December 20, 2026',
+    ctaLabel: 'Order Velvet and Iron on Amazon',
     hasExcerptPreview: true,
   },
   {

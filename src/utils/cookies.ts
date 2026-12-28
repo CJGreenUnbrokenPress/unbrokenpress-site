@@ -366,16 +366,15 @@ export function saveGamePersonalBest(
   return next;
 }
 
-// Christmas Mode is the default sitewide theme until January 1, 2027 (local time),
-// after which the site automatically returns to Unbroken Mode as the default.
+// Obsidian Dark Mode ('dark') is the default sitewide theme.
 export const CHRISTMAS_DEFAULT_END_LOCAL = new Date(2027, 0, 1, 0, 0, 0, 0);
 
-export function isChristmasDefaultWindow(now: Date = new Date()): boolean {
-  return now.getTime() < CHRISTMAS_DEFAULT_END_LOCAL.getTime();
+export function isChristmasDefaultWindow(): boolean {
+  return false;
 }
 
-export function getDefaultColorMode(now: Date = new Date()): ColorMode {
-  return isChristmasDefaultWindow(now) ? 'christmas' : 'unbroken';
+export function getDefaultColorMode(): ColorMode {
+  return 'dark';
 }
 
 export function loadColorMode(defaultMode: ColorMode = getDefaultColorMode()): ColorMode {

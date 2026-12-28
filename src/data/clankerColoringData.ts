@@ -1,7 +1,7 @@
 // ============================================================================
 // CONFIGURABLE STORE & SAMPLE LINKS (1-LINE EDITING)
 // ============================================================================
-export const CLANKER_COLORING_BUY_URL: string = 'https://www.amazon.com/dp/B0HV2SK5J1';
+export const CLANKER_COLORING_BUY_URL: string = 'https://a.co/d/05mTeEYC';
 export const CLANKER_COLORING_SAMPLE_PDF_URL =
   '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf';
 
@@ -50,7 +50,7 @@ export const CLANKER_COLORING_META = {
     '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
   authorImprint: 'C. J. Green • Unbroken Press (Phoenix, Arizona)',
   isbn13: '979-8-953160-68-2',
-  asin: 'B0HV2SK5J1',
+  asin: 'B0HVZGKSJ1',
   priceDisplay: '$15.99 USD',
   shortHook:
     'Step inside Room C105 with Clanker, Mr. Green, Mrs. Green, Maya, Leo, and twenty costumed rubber ducks across 60 hands-on science and workshop coloring adventures built for a classic 16-color box of crayons!',
@@ -88,7 +88,7 @@ export const CLANKER_COLORING_META = {
     { label: 'Author & Creator', value: 'C. J. Green' },
     { label: 'Publisher', value: 'Unbroken Press (Phoenix, Arizona)' },
     { label: 'Print ISBN-13', value: '979-8-953160-68-2', isIsbn: true },
-    { label: 'Amazon ASIN', value: 'B0HV2SK5J1', isIsbn: true },
+    { label: 'Amazon ASIN', value: 'B0HVZGKSJ1', isIsbn: true },
     { label: 'Trim Size', value: '8.5" x 11" (Portrait)' },
     { label: 'Page Count', value: '126 Pages (60 Illustrated Spreads + Front & Back Matter)' },
     { label: 'Paper & Finish', value: '70lb Bright White Uncoated Interior / Matte Paperback Cover' },

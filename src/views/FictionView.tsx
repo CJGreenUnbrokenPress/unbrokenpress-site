@@ -320,13 +320,14 @@ export const FictionView: React.FC<FictionViewProps> = ({
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-sm bg-[#E59A38] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#071019]">
+                      Out Now on Amazon KDP
+                    </span>
                     <span className="font-mono font-semibold text-[#E59A38]">
                       Techno-Thriller
                     </span>
                     <span aria-hidden="true" className="text-[#3B556E]">·</span>
                     <span className="text-[#9DB7CE]">New Contemporary Trilogy · CJ Green</span>
-                    <span aria-hidden="true" className="text-[#3B556E]">·</span>
-                    <span className="text-emerald-300 font-medium">Book 1 Out Now</span>
                   </div>
                   <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F1F6FA]">
                     {PORT_EYLISIA_HERO.title} — Complete Series Showcase
@@ -337,15 +338,19 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => onNavigate('port-eylisia')}
+                      onClick={() => onNavigate('port-eylisia', 'first-class-treatment')}
                       className="inline-flex min-h-[40px] items-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] cursor-pointer whitespace-nowrap"
                     >
-                      <span>Explore The Port Eylisia Trilogy</span>
+                      <span>Book 1: First Class Treatment (Out Now)</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
-                    <span className="font-mono text-[11px] text-[#9DB7CE] tabular-nums">
-                      Book 1 Out Now · Books 2 &amp; 3 Coming Soon
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('port-eylisia')}
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-[#3B556E] bg-[#0B1622] px-4 py-2.5 text-xs font-semibold text-[#E6EEF5] transition-colors hover:border-[#E59A38] hover:text-white cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Explore All 3 Books</span>
+                    </button>
                   </div>
                 </div>
 
@@ -405,16 +410,25 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     A complete standalone gaslamp industrial fantasy trilogy set in multi-race Minu-Grund — launching with <em>Velvet and Iron</em> (128,620 words), followed by <em>The Siphon War</em> and <em>The Sovereign Ledger</em>.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <a
+                      href="https://a.co/d/0h4Dxe4w"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
+                    >
+                      <span>Book 1: Velvet and Iron on Amazon</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => onNavigate('gilded-ledger')}
-                      className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-2 rounded-sm border border-[#C99E4C]/55 bg-[#0D1117] px-4 py-2.5 text-xs font-semibold text-[#E8C97E] transition-colors hover:border-[#C99E4C] hover:text-white cursor-pointer whitespace-nowrap"
                     >
                       <span>Enter The Gilded Ledger Showcase</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <span className="font-mono text-[11px] text-[#38BDF8] tabular-nums">
-                      Dec 20, 2026 · Jun 21, 2027 · Sep 3, 2027
+                      Book 1 Live Now · Jun 21, 2027 · Sep 3, 2027
                     </span>
                   </div>
                 </div>
@@ -494,12 +508,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       }
                       imageUrl={book.imageUrl}
                       webpUrl={isGildedLedgerBook ? book.coverWebpUrl : undefined}
-                      altText={
-                        isGildedLedgerBook || isPortEylisiaBook ? book.coverAlt : undefined
-                      }
+                      altText={book.coverAlt}
                       isFinishedCover={book.isFinishedCover}
                       aspectClass={
-                        isGildedLedgerBook || isPortEylisiaBook ? 'aspect-[2/3]' : undefined
+                        isGildedLedgerBook || isPortEylisiaBook || book.id === 'trans-es-2'
+                          ? 'aspect-[2/3]'
+                          : undefined
                       }
                       useCoverTopFit={isGildedLedgerBook}
                       priority={index < 3}
@@ -804,13 +818,22 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       126-page hands-on science coloring companion with 60 invention plates, 16-color guides, and Room C105 rubber duck builds.
                     </p>
                   </div>
-                  <div className="mt-4 border-t border-white/8 pt-3.5">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-3.5">
+                    <a
+                      href="https://a.co/d/05mTeEYC"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
+                    >
+                      <span>Amazon ($15.99)</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => onNavigate('clanker-coloring')}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 rounded-md border border-cyan-400/35 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <span>Explore Coloring Companion</span>
+                      <span>Explore</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>

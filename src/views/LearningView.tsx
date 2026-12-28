@@ -950,13 +950,23 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </DisclosurePanel>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <a
+                    href="https://a.co/d/05mTeEYC"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-sm bg-[#FCC224] px-5 py-2.5 text-xs font-bold text-[#0E224A] hover:bg-[#FDE047] transition-colors whitespace-nowrap"
+                  >
+                    <span>Order on Amazon ($15.99)</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+
                   <button
                     type="button"
                     onClick={() => onNavigate?.('clanker-coloring')}
-                    className="inline-flex items-center gap-2 rounded-sm bg-[#FCC224] px-5 py-2.5 text-xs font-bold text-[#0E224A] hover:bg-[#FDE047] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-sm border border-[#FCC224]/60 bg-[#1E427E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#26529A] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>Peek Inside &amp; View 16-Color Spreads</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#FCC224]" aria-hidden="true" />
                   </button>
 
                   {CLANKER_COLORING_SAMPLE_PDF_URL && (
@@ -964,7 +974,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       href={CLANKER_COLORING_SAMPLE_PDF_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-sm border border-[#C8A987]/55 bg-[#1E427E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#26529A] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-2 rounded-sm border border-[#C8A987]/55 bg-[#0B1A3A] px-4 py-2.5 text-xs font-semibold text-[#FEF5DA] hover:border-[#FCC224] hover:text-white transition-colors whitespace-nowrap"
                     >
                       <Download className="h-3.5 w-3.5 text-[#FCC224]" aria-hidden="true" />
                       <span>Download Free 10-Page Sample PDF</span>
