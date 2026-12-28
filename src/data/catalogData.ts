@@ -5,6 +5,7 @@ export type ViewId =
   | 'home'
   | 'fiction'
   | 'gilded-ledger'
+  | 'port-eylisia'
   | 'nonfiction'
   | 'clanker-coloring'
   | 'comics'
@@ -66,7 +67,7 @@ export interface FictionTitle {
   id: string;
   title: string;
   subtitle?: string;
-  series: 'unbroken-mark' | 'translations' | 'sister-sagas';
+  series: 'unbroken-mark' | 'translations' | 'sister-sagas' | 'port-eylisia';
   seriesLabel: string;
   bookNumber: string;
   status: string;
@@ -92,7 +93,7 @@ export interface FictionTitle {
     hardbackCheckoutUrl?: string;
     includedVolumes: string[];
   };
-  coverStyle: 'forge' | 'iron' | 'ember' | 'frost' | 'omnibus' | 'spanish' | 'hindi' | 'velvet' | 'strain';
+  coverStyle: 'forge' | 'iron' | 'ember' | 'frost' | 'omnibus' | 'spanish' | 'hindi' | 'velvet' | 'maritime' | 'strain';
   tagline: string;
   synopsis: string;
   worldEngineNote: string;
@@ -1082,6 +1083,108 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ],
   },
   {
+    id: 'pe-book-1',
+    title: 'First Class Treatment',
+    subtitle: 'A Port Eylisia Techno-Thriller · Book 1 of The Port Eylisia Trilogy',
+    series: 'port-eylisia',
+    seriesLabel: 'The Port Eylisia Trilogy',
+    bookNumber: 'Book 1',
+    status: 'Out Now (Kindle, Paperback, Hardback)',
+    releaseDate: 'Out Now',
+    formats: ['Kindle', 'Paperback', 'Hardback'],
+    isbn: '979-8-953160-66-7',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-66-7' },
+      { label: 'Hardback ISBN-13', value: '979-8-953160-67-4' },
+    ],
+    ingramNote:
+      'Contemporary Techno-Thriller by CJ Green · Book 1 of The Port Eylisia Trilogy · Unbroken Press LLC · Out Now across Kindle, Paperback, and Hardback',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
+    coverAlt:
+      'First Class Treatment (The Port Eylisia Trilogy, Book 1) cover by CJ Green — octagonal steel floating mega-port ring surrounded by stormy ocean waves beneath a dark radar-grid sky',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline:
+      '45,000 passengers and crew sealed inside a floating sovereign steel ring with no safe exit.',
+    synopsis:
+      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
+    worldEngineNote:
+      'The Port Eylisia Trilogy (Book 1 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+    excerptTitle: 'About Book 1 · First Class Treatment',
+    excerpt: [
+      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit.",
+      'Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.',
+    ],
+  },
+  {
+    id: 'pe-book-2',
+    title: 'Complimentary Upgrade',
+    subtitle: 'A Port Eylisia Techno-Thriller · Book 2 of The Port Eylisia Trilogy',
+    series: 'port-eylisia',
+    seriesLabel: 'The Port Eylisia Trilogy',
+    bookNumber: 'Book 2',
+    status: 'Coming Soon',
+    releaseDate: 'Coming Soon',
+    formats: ['Paperback', 'Hardback'],
+    isbn: '979-8-953160-68-1',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-68-1' },
+      { label: 'Hardback ISBN-13', value: '979-8-953160-69-8' },
+    ],
+    ingramNote:
+      'Contemporary Techno-Thriller by CJ Green · Book 2 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a_df9d059f.jpeg',
+    coverAlt:
+      'Complimentary Upgrade (The Port Eylisia Trilogy, Book 2) cover by CJ Green — illuminated floating ring city with approaching cruise liners and a glowing volcanic fissure rupturing the seabed',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline:
+      'A seamount fractures beneath the rebuilt floating city, forcing rival cruise lines into an all-out evacuation.',
+    synopsis:
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+    worldEngineNote:
+      'The Port Eylisia Trilogy (Book 2 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+    excerptTitle: 'About Book 2 · Complimentary Upgrade',
+    excerpt: [
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes.',
+      'Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+    ],
+  },
+  {
+    id: 'pe-book-3',
+    title: 'Sovereign Class',
+    subtitle: 'A Port Eylisia Techno-Thriller · Book 3 of The Port Eylisia Trilogy',
+    series: 'port-eylisia',
+    seriesLabel: 'The Port Eylisia Trilogy',
+    bookNumber: 'Book 3',
+    status: 'Coming Soon',
+    releaseDate: 'Coming Soon',
+    formats: ['Paperback', 'Hardback'],
+    isbn: '979-8-953160-70-4',
+    isbns: [
+      { label: 'Paperback ISBN-13', value: '979-8-953160-70-4' },
+      { label: 'Hardback ISBN-13', value: '979-8-953160-71-1' },
+    ],
+    ingramNote:
+      'Contemporary Techno-Thriller by CJ Green · Book 3 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
+    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a__1__33321237.jpeg',
+    coverAlt:
+      'Sovereign Class (The Port Eylisia Trilogy, Book 3) cover by CJ Green — floating mega-port platform beside a newly surfaced volcanic rock island under breaking storm clouds and golden sunbeams',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline:
+      'Cooled volcanic rock breaches the ocean surface—and the world’s powers collide over a brand-new sovereign nation.',
+    synopsis:
+      "After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
+    worldEngineNote:
+      'The Port Eylisia Trilogy (Book 3 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+    excerptTitle: 'About Book 3 · Sovereign Class',
+    excerpt: [
+      'After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing.',
+      "When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
+    ],
+  },
+  {
     id: 'trans-es-1',
     title: 'Inquebrantable, Sin Corona',
     subtitle: 'Libro Uno de La Marca Firme (Edición en Español)',
@@ -2023,6 +2126,7 @@ export interface SearchableItem {
   subtitle: string;
   imprint: string;
   category:
+    | 'Techno-Thriller'
     | 'Epic Fantasy'
     | 'Prequel Chronicles'
     | 'Nonfiction (Clanker)'
@@ -2036,18 +2140,29 @@ export interface SearchableItem {
 }
 
 export function getAllSearchableItems(): SearchableItem[] {
+  const portEylisiaAnchorById: Record<string, string> = {
+    'pe-book-1': 'first-class-treatment',
+    'pe-book-2': 'complimentary-upgrade',
+    'pe-book-3': 'sovereign-class',
+  };
+
   const fiction: SearchableItem[] = FICTION_CATALOG.map((b) => {
     const allIsbnText = b.isbns ? b.isbns.map((i) => i.value).join(' ') : '';
     const isSpanish = b.series === 'translations';
+    const isPortEylisia = b.series === 'port-eylisia';
     return {
-      id: b.id,
+      id: isPortEylisia ? portEylisiaAnchorById[b.id] || b.id : b.id,
       title: b.title,
       subtitle: b.subtitle || b.seriesLabel,
       imprint: isSpanish ? 'Edición en Español' : b.seriesLabel,
-      category: isSpanish ? 'Edición en Español' : 'Epic Fantasy',
-      view: 'fiction',
+      category: isPortEylisia
+        ? 'Techno-Thriller'
+        : isSpanish
+          ? 'Edición en Español'
+          : 'Epic Fantasy',
+      view: isPortEylisia ? 'port-eylisia' : 'fiction',
       meta: `${b.bookNumber} · ${b.status}${b.isbn ? ` · ISBN ${b.isbn}` : ''}`,
-      keywords: `${b.title} ${b.subtitle || ''} ${b.seriesLabel} ${b.synopsis} ${b.isbn || ''} ${allIsbnText} ${b.asin || ''}`.toLowerCase(),
+      keywords: `${b.title} ${b.subtitle || ''} ${b.seriesLabel} ${b.synopsis} ${b.isbn || ''} ${allIsbnText} ${b.asin || ''} ${isPortEylisia ? 'port eylisia techno-thriller cj green maritime floating port cole mercer callum reid law of salvage' : ''}`.toLowerCase(),
     };
   });
 

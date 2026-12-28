@@ -4,10 +4,13 @@ import { ArrowRight, BookOpen, CreditCard, ExternalLink, Headphones } from 'luci
 import {
   FICTION_CATALOG,
   FictionTitle,
+  NONFICTION_CATALOG,
+  NonFictionTitle,
   UNBROKEN_ROADMAP,
   ViewId,
 } from '../data/catalogData';
 import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
+import { PORT_EYLISIA_BOOKS, PORT_EYLISIA_HERO } from '../data/portEylisiaData';
 import {
   getColdIronRoadBadge,
   getColdIronRoadCtaLabel,
@@ -21,50 +24,76 @@ import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
+type GenreFilter = 'all' | 'techno-thriller' | 'dark-fantasy' | 'nonfiction';
+type FantasySubFilter = 'all' | 'unbroken-mark' | 'sister-sagas' | 'translations';
+type AvailabilityFilter = 'all' | 'available' | 'upcoming';
+
 interface SavedFictionPrefs {
-  seriesFilter?: SeriesFilter;
+  genreFilter?: GenreFilter;
+  seriesFilter?: FantasySubFilter;
   selectedRoadmapNum?: number;
 }
 
 interface FictionViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
   onInspectBook: (book: FictionTitle) => void;
+  onInspectNonFiction?: (book: NonFictionTitle) => void;
   onPreOrderBook: (book: FictionTitle) => void;
   scrollToPrequelVault?: boolean;
   initialPrequelId?: string;
   onClearInitialPrequel?: () => void;
 }
 
-type SeriesFilter = 'all' | 'unbroken-mark' | 'sister-sagas' | 'translations';
-type AvailabilityFilter = 'all' | 'available' | 'upcoming';
-
 const isBookAvailableNow = (book: FictionTitle, now: Date): boolean => {
   if (book.id === 'um-book-4' && isColdIronRoadReleased(now)) {
     return true;
   }
+  const lower = book.status.toLowerCase();
   return (
-    book.status.toLowerCase().includes('available now') ||
-    book.status.toLowerCase().includes('live now')
+    lower.includes('available now') ||
+    lower.includes('live now') ||
+    lower.includes('out now')
   );
 };
 
-const SERIES_TABS: { id: SeriesFilter; label: string }[] = [
-  { id: 'all', label: 'All Fiction Worlds' },
+const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
+  { id: 'all', label: 'All', subLabel: 'Complete Catalog' },
+  { id: 'techno-thriller', label: 'Techno-Thriller', subLabel: 'The Port Eylisia Trilogy' },
+  { id: 'dark-fantasy', label: 'Dark Fantasy & LitRPG', subLabel: 'Unbroken Mark + Gilded Ledger' },
+  { id: 'nonfiction', label: 'Nonfiction', subLabel: 'Hey Clanker + Companions' },
+];
+
+const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
+  { id: 'all', label: 'All Fantasy & Español' },
   { id: 'unbroken-mark', label: 'The Unbroken Mark' },
   { id: 'sister-sagas', label: 'The Gilded Ledger' },
   { id: 'translations', label: 'Edición en Español' },
 ];
 
+const PORT_EYLISIA_ANCHOR_BY_ID: Record<string, string> = {
+  'pe-book-1': 'first-class-treatment',
+  'pe-book-2': 'complimentary-upgrade',
+  'pe-book-3': 'sovereign-class',
+};
+
 export const FictionView: React.FC<FictionViewProps> = ({
   onNavigate,
   onInspectBook,
+  onInspectNonFiction,
   onPreOrderBook,
   scrollToPrequelVault,
   initialPrequelId,
   onClearInitialPrequel,
 }) => {
   const savedFiction = getJsonCookie<SavedFictionPrefs>(COOKIE_NAMES.fictionPrefs, {});
-  const [seriesFilter, setSeriesFilter] = useState<SeriesFilter>(
+  const [genreFilter, setGenreFilter] = useState<GenreFilter>(
+    savedFiction.genreFilter === 'techno-thriller' ||
+      savedFiction.genreFilter === 'dark-fantasy' ||
+      savedFiction.genreFilter === 'nonfiction'
+      ? savedFiction.genreFilter
+      : 'all'
+  );
+  const [seriesFilter, setSeriesFilter] = useState<FantasySubFilter>(
     savedFiction.seriesFilter === 'unbroken-mark' ||
       savedFiction.seriesFilter === 'sister-sagas' ||
       savedFiction.seriesFilter === 'translations'
@@ -87,10 +116,10 @@ export const FictionView: React.FC<FictionViewProps> = ({
     }
     setJsonCookie(
       COOKIE_NAMES.fictionPrefs,
-      { seriesFilter, selectedRoadmapNum },
+      { genreFilter, seriesFilter, selectedRoadmapNum },
       90
     );
-  }, [seriesFilter, selectedRoadmapNum]);
+  }, [genreFilter, seriesFilter, selectedRoadmapNum]);
 
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>('all');
   const [now, setNow] = useState<Date>(() => new Date());
@@ -102,6 +131,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
 
   useEffect(() => {
     if (!scrollToPrequelVault && !initialPrequelId) return;
+    setGenreFilter('dark-fantasy');
     const timer = window.setTimeout(() => {
       const target = document.getElementById('vault');
       if (target) {
@@ -115,9 +145,17 @@ export const FictionView: React.FC<FictionViewProps> = ({
   const coldIronReleased = isColdIronRoadReleased(now);
 
   const seriesScopedBooks = useMemo(() => {
-    if (seriesFilter === 'all') return FICTION_CATALOG;
-    return FICTION_CATALOG.filter((b) => b.series === seriesFilter);
-  }, [seriesFilter]);
+    if (genreFilter === 'nonfiction') return [];
+    if (genreFilter === 'techno-thriller') {
+      return FICTION_CATALOG.filter((b) => b.series === 'port-eylisia');
+    }
+    if (genreFilter === 'dark-fantasy') {
+      const fantasyBooks = FICTION_CATALOG.filter((b) => b.series !== 'port-eylisia');
+      if (seriesFilter === 'all') return fantasyBooks;
+      return fantasyBooks.filter((b) => b.series === seriesFilter);
+    }
+    return FICTION_CATALOG;
+  }, [genreFilter, seriesFilter]);
 
   const availabilityCounts = useMemo(() => {
     const available = seriesScopedBooks.filter((b) => isBookAvailableNow(b, now)).length;
@@ -163,31 +201,39 @@ export const FictionView: React.FC<FictionViewProps> = ({
       <section className="border-b border-white/10 py-10 sm:py-12">
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-wider uppercase text-amber-400">
-            Unbroken Press Flagship Imprint
+            Unbroken Press Books Catalog
           </p>
           <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
-            <span className="block">Fiction &amp; Worlds Where</span>
-            <span className="block text-amber-400">Magic Obeys Thermodynamics.</span>
+            <span className="block">Stories Under Pressure.</span>
+            <span className="block text-amber-400">Built Across Every Genre.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Working-class dark fantasy, gaslamp industrial LitRPG, and official Spanish editions built on conserved energy and solidarity under load.
+            Explore contemporary maritime techno-thrillers, working-class dark fantasy &amp; LitRPG, pop-science nonfiction, and K–12 classroom companions from CJ Green &amp; Unbroken Press LLC.
           </p>
 
-          {/* Interactive Series Filter Tabs */}
-          <div className="mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-1.5 rounded-md border border-white/10 bg-[#13151B] p-1.5">
-            {SERIES_TABS.map((tab) => {
-              const active = seriesFilter === tab.id;
+          {/* Primary Genre Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter books catalog by genre"
+            className="mx-auto mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-md border border-white/10 bg-[#13151B] p-1.5"
+          >
+            {GENRE_TABS.map((tab) => {
+              const active = genreFilter === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => {
-                    setSeriesFilter(tab.id);
+                    setGenreFilter(tab.id);
                     setAvailabilityFilter('all');
                   }}
-                  className={`rounded px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[40px] rounded px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:text-sm ${
                     active
-                      ? 'bg-amber-500 text-zinc-950'
+                      ? tab.id === 'techno-thriller'
+                        ? 'bg-[#E59A38] text-[#071019]'
+                        : 'bg-amber-500 text-zinc-950'
                       : 'text-zinc-300 hover:bg-white/5 hover:text-white'
                   }`}
                 >
@@ -197,57 +243,157 @@ export const FictionView: React.FC<FictionViewProps> = ({
             })}
           </div>
 
-          {/* Secondary Availability Pill Toggle */}
-          <div
-            role="group"
-            aria-label="Filter by availability"
-            className="mx-auto mt-3 flex flex-wrap items-center justify-center gap-2"
-          >
-            {(
-              [
-                { id: 'all', label: `All (${availabilityCounts.all})` },
-                { id: 'available', label: `Available Now (${availabilityCounts.available})` },
-                { id: 'upcoming', label: `Pre-Orders & Upcoming (${availabilityCounts.upcoming})` },
-              ] as const
-            ).map((pill) => {
-              const active = availabilityFilter === pill.id;
-              return (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => setAvailabilityFilter(pill.id)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
-                    active
-                      ? 'border-amber-400/75 bg-amber-500/20 text-amber-200'
-                      : 'border-white/12 bg-[#13151B]/80 text-zinc-300 hover:border-white/25 hover:text-white'
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              );
-            })}
-          </div>
+          {/* Sub-Series Filter (Shown when browsing Dark Fantasy & LitRPG) */}
+          {genreFilter === 'dark-fantasy' && (
+            <div
+              role="group"
+              aria-label="Filter dark fantasy series"
+              className="mx-auto mt-3 flex flex-wrap items-center justify-center gap-2"
+            >
+              {FANTASY_SUB_TABS.map((tab) => {
+                const active = seriesFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setSeriesFilter(tab.id);
+                      setAvailabilityFilter('all');
+                    }}
+                    className={`rounded-md border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      active
+                        ? 'border-amber-400/75 bg-amber-500/20 text-amber-200'
+                        : 'border-white/12 bg-[#13151B]/80 text-zinc-300 hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Secondary Availability Toggle (Shown for Fiction & Thriller tabs) */}
+          {genreFilter !== 'nonfiction' && (
+            <div
+              role="group"
+              aria-label="Filter by availability"
+              className="mx-auto mt-3 flex flex-wrap items-center justify-center gap-2"
+            >
+              {(
+                [
+                  { id: 'all', label: `All Titles (${availabilityCounts.all})` },
+                  { id: 'available', label: `Available Now (${availabilityCounts.available})` },
+                  { id: 'upcoming', label: `Pre-Orders & Coming Soon (${availabilityCounts.upcoming})` },
+                ] as const
+              ).map((pill) => {
+                const active = availabilityFilter === pill.id;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setAvailabilityFilter(pill.id)}
+                    className={`rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
+                      active
+                        ? 'border-amber-400/75 bg-amber-500/15 text-amber-200'
+                        : 'border-white/10 bg-transparent text-zinc-400 hover:border-white/25 hover:text-zinc-200'
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Catalog Grid */}
       <section id="books" className="scroll-mt-24 border-b border-white/10 py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          {/* Featured Techno-Thriller Series Strip: The Port Eylisia Trilogy */}
+          {(genreFilter === 'all' || genreFilter === 'techno-thriller') && (
+            <div
+              id="port-eylisia-spotlight"
+              className="scroll-mt-24 mb-8 overflow-hidden rounded-lg border border-[#2B435B] bg-gradient-to-br from-[#0E1A26] via-[#071019] to-[#0E1A26] p-5 sm:p-6"
+            >
+              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-mono font-semibold text-[#E59A38]">
+                      Techno-Thriller
+                    </span>
+                    <span aria-hidden="true" className="text-[#3B556E]">·</span>
+                    <span className="text-[#9DB7CE]">New Contemporary Trilogy · CJ Green</span>
+                    <span aria-hidden="true" className="text-[#3B556E]">·</span>
+                    <span className="text-emerald-300 font-medium">Book 1 Out Now</span>
+                  </div>
+                  <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F1F6FA]">
+                    {PORT_EYLISIA_HERO.title} — Complete Series Showcase
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#D2DFE9]">
+                    {PORT_EYLISIA_HERO.hook}
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('port-eylisia')}
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Explore The Port Eylisia Trilogy</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <span className="font-mono text-[11px] text-[#9DB7CE] tabular-nums">
+                      Book 1 Out Now · Books 2 &amp; 3 Coming Soon
+                    </span>
+                  </div>
+                </div>
+
+                {/* Uncropped 2:3 3-Cover Preview Strip */}
+                <div className="grid grid-cols-3 gap-3 lg:col-span-5">
+                  {PORT_EYLISIA_BOOKS.map((book) => (
+                    <button
+                      key={book.id}
+                      type="button"
+                      onClick={() => onNavigate('port-eylisia', book.id)}
+                      aria-label={`Open ${book.title} in The Port Eylisia Trilogy showcase`}
+                      className="group overflow-hidden rounded-[2px] border border-[#2B435B] bg-[#071019] p-1 transition-transform duration-200 hover:-translate-y-1 hover:border-[#E59A38] cursor-pointer"
+                    >
+                      <div className="aspect-[2/3] w-full overflow-hidden bg-[#071019]">
+                        <img
+                          src={resolveAssetUrl(book.coverUrl)}
+                          alt={book.coverAlt}
+                          loading="eager"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Compact 2027 Trilogy Feature Strip for The Gilded Ledger */}
-          {(seriesFilter === 'all' || seriesFilter === 'sister-sagas') && (
+          {(genreFilter === 'all' ||
+            (genreFilter === 'dark-fantasy' &&
+              (seriesFilter === 'all' || seriesFilter === 'sister-sagas'))) && (
             <div
               id="gilded-ledger"
               className="scroll-mt-24 mb-8 overflow-hidden rounded-lg border border-[#C99E4C]/45 bg-gradient-to-br from-[#161C24] via-[#0D1117] to-[#161C24] p-5 sm:p-6"
             >
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-7">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-sm border border-[#C99E4C]/40 bg-[#C99E4C]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E8C97E]">
-                      2026–2027 Standalone Trilogy · CJ GREEN
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-mono font-semibold text-[#C99E4C]">
+                      Dark Fantasy &amp; LitRPG
                     </span>
-                    <span className="rounded-sm border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
-                      Working-Class Ledger LitRPG
-                    </span>
+                    <span aria-hidden="true" className="text-[#2B3440]">·</span>
+                    <span className="text-[#E8C97E]">2026–2027 Standalone Trilogy · CJ GREEN</span>
+                    <span aria-hidden="true" className="text-[#2B3440]">·</span>
+                    <span className="text-[#38BDF8]">Working-Class Ledger LitRPG</span>
                   </div>
                   <h2 className="mt-2 font-display text-2xl font-bold tracking-wide text-[#F4F1EA]">
                     THE GILDED LEDGER — Complete Series Showcase
@@ -308,14 +454,25 @@ export const FictionView: React.FC<FictionViewProps> = ({
             </div>
           )}
 
-          {/* Clean Progressive-Disclosure Book Cards */}
+          {/* Fiction & Techno-Thriller Book Grid */}
+          {genreFilter !== 'nonfiction' && (
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredBooks.map((book, index) => {
               const isGildedLedgerBook = book.series === 'sister-sagas';
+              const isPortEylisiaBook = book.series === 'port-eylisia';
+              const genreLabel = isPortEylisiaBook
+                ? 'Techno-Thriller'
+                : book.series === 'translations'
+                  ? 'Dark Fantasy · Español'
+                  : 'Dark Fantasy & LitRPG';
               return (
               <article
                 key={book.id}
-                className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/40"
+                className={`group flex flex-col justify-between rounded-lg border p-5 transition-all duration-200 hover:-translate-y-0.5 ${
+                  isPortEylisiaBook
+                    ? 'border-[#2B435B] bg-[#0D1824] hover:border-[#E59A38]/70'
+                    : 'border-white/10 bg-[#14161B] hover:border-amber-400/40'
+                }`}
               >
                 <div>
                   <button
@@ -328,57 +485,74 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       title={book.title}
                       subtitle={book.subtitle}
                       kicker={`${book.seriesLabel} · ${book.bookNumber}`}
-                      author={isGildedLedgerBook ? 'CJ GREEN' : 'C.J. Green'}
+                      author={
+                        isGildedLedgerBook
+                          ? 'CJ GREEN'
+                          : isPortEylisiaBook
+                            ? 'CJ Green'
+                            : 'CJ Green'
+                      }
                       imageUrl={book.imageUrl}
                       webpUrl={isGildedLedgerBook ? book.coverWebpUrl : undefined}
-                      altText={isGildedLedgerBook ? book.coverAlt : undefined}
+                      altText={
+                        isGildedLedgerBook || isPortEylisiaBook ? book.coverAlt : undefined
+                      }
                       isFinishedCover={book.isFinishedCover}
-                      aspectClass={isGildedLedgerBook ? 'aspect-[2/3]' : undefined}
+                      aspectClass={
+                        isGildedLedgerBook || isPortEylisiaBook ? 'aspect-[2/3]' : undefined
+                      }
                       useCoverTopFit={isGildedLedgerBook}
                       priority={index < 3}
                       variant={book.coverStyle}
                     />
                   </button>
 
-                  {/* Compact Format/Status Chips */}
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                  {/* Clean Metadata Row with Subtle Genre Label */}
+                  <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    <span
+                      className={`font-semibold ${
+                        isPortEylisiaBook ? 'text-[#E59A38]' : 'text-amber-400'
+                      }`}
+                    >
+                      {genreLabel}
+                    </span>
+                    <span aria-hidden="true" className="text-zinc-600">·</span>
+                    <span className="font-mono text-[11px] text-zinc-300 tabular-nums">
                       {book.bookNumber}
                     </span>
+                    <span aria-hidden="true" className="text-zinc-600">·</span>
                     {book.id === 'um-book-4' ? (
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wide ${
-                          coldIronReleased
-                            ? 'border-[#F5C451] bg-[#F5C451] text-[#060709]'
-                            : 'border-sky-400/45 bg-sky-500/15 text-sky-200'
+                        className={`font-mono text-[11px] font-semibold ${
+                          coldIronReleased ? 'text-[#F5C451]' : 'text-sky-300'
                         }`}
                       >
                         {getColdIronRoadBadge(now)}
                       </span>
                     ) : (
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${
+                        className={`text-[11px] font-medium ${
                           isBookAvailableNow(book, now)
-                            ? 'border-emerald-400/35 bg-emerald-500/12 text-emerald-200'
-                            : 'border-white/12 bg-white/5 text-zinc-200'
+                            ? 'text-emerald-300'
+                            : 'text-zinc-300'
                         }`}
                       >
                         {book.status}
                       </span>
                     )}
                     {book.id === 'um-book-3' && honestMarkFreeActive && (
-                      <span className="rounded-full border border-[#F5C451] bg-[#F5C451] px-2.5 py-0.5 font-mono text-[10px] font-extrabold tracking-wide text-[#060709]">
-                        $0.00 FREE ON KINDLE · DEC 17–19
+                      <span className="font-mono text-[11px] font-bold text-[#F5C451]">
+                        · $0.00 Free on Kindle (Dec 17–19)
                       </span>
                     )}
                     {book.directPreOrder && (
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                        ${book.directPreOrder.paperbackPrice.toFixed(2)}+
+                      <span className="font-mono text-[11px] font-semibold text-emerald-300 tabular-nums">
+                        · ${book.directPreOrder.paperbackPrice.toFixed(2)}+
                       </span>
                     )}
                   </div>
 
-                  <h2 className="mt-2.5 font-display text-xl font-semibold text-white">
+                  <h2 className="mt-2 font-display text-xl font-semibold text-white">
                     {book.title}
                   </h2>
 
@@ -421,6 +595,22 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Look Inside</span>
                   </button>
+
+                  {isPortEylisiaBook && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate(
+                          'port-eylisia',
+                          PORT_EYLISIA_ANCHOR_BY_ID[book.id] || undefined
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#E59A38] px-3.5 py-2 text-xs font-bold text-[#071019] whitespace-nowrap hover:bg-[#F5B759] transition-colors cursor-pointer"
+                    >
+                      <span>Series Page</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
 
                   {book.amazonUrl ? (
                     <a
@@ -488,8 +678,191 @@ export const FictionView: React.FC<FictionViewProps> = ({
               );
             })}
           </div>
+          )}
+
+          {/* Nonfiction & Companions Catalog Block (Shown under All and Nonfiction tabs) */}
+          {(genreFilter === 'all' || genreFilter === 'nonfiction') && (
+            <div className={genreFilter === 'all' ? 'mt-12 border-t border-white/10 pt-10' : ''}>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-semibold tracking-wider text-yellow-400">
+                    Nonfiction · Hey Clanker Series &amp; Companions
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-semibold text-white">
+                    Pop-Science Nonfiction, Coloring &amp; Classroom Companions
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('nonfiction')}
+                  className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-amber-300 hover:text-amber-200 transition-colors cursor-pointer sm:self-auto"
+                >
+                  <span>Open Full Nonfiction Wing</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                {NONFICTION_CATALOG.map((nf) => (
+                  <article
+                    key={nf.id}
+                    className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-yellow-400/45"
+                  >
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onInspectNonFiction ? onInspectNonFiction(nf) : onNavigate('nonfiction')
+                        }
+                        className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500"
+                        aria-label={`Look inside ${nf.title}`}
+                      >
+                        <BookCoverArt
+                          title={nf.title}
+                          subtitle={nf.subtitle}
+                          kicker={nf.bookNumber}
+                          author="CJ Green"
+                          imageUrl={nf.imageUrl}
+                          isFinishedCover={nf.isFinishedCover}
+                          variant={
+                            nf.accent === 'yellow'
+                              ? 'clanker-yellow'
+                              : nf.accent === 'cyan'
+                                ? 'clanker-cyan'
+                                : 'clanker-amber'
+                          }
+                          compact
+                        />
+                      </button>
+
+                      <div className="mt-3.5 flex flex-wrap items-center gap-x-2 text-xs">
+                        <span className="font-semibold text-yellow-300">Nonfiction</span>
+                        <span aria-hidden="true" className="text-zinc-600">·</span>
+                        <span className="text-zinc-400">{nf.bookNumber}</span>
+                      </div>
+
+                      <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
+                        {nf.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-3">
+                        {nf.synopsis}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-3.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onInspectNonFiction ? onInspectNonFiction(nf) : onNavigate('nonfiction')
+                        }
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-yellow-400/35 bg-yellow-500/10 px-3 py-2 text-xs font-semibold text-yellow-200 hover:bg-yellow-500/20 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Look Inside</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('nonfiction')}
+                        className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <span>Details</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+
+                {/* Coloring Companion Card */}
+                <article className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-cyan-400/45">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('clanker-coloring')}
+                      className="block w-full text-left cursor-pointer"
+                      aria-label="Open Hey Clanker Official Workshop and Science Coloring Companion"
+                    >
+                      <BookCoverArt
+                        title="Hey Clanker! Coloring Companion"
+                        subtitle="60 Hands-On Scenes & 16-Color Guides"
+                        kicker="Coloring Companion"
+                        author="CJ Green"
+                        imageUrl="/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg"
+                        isFinishedCover
+                        variant="companion-cyan"
+                        compact
+                      />
+                    </button>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-x-2 text-xs">
+                      <span className="font-semibold text-cyan-300">Nonfiction · Coloring</span>
+                      <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <span className="text-emerald-300">Ages 4–17</span>
+                    </div>
+                    <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
+                      Hey Clanker! Official Workshop &amp; Science Coloring Companion
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-3">
+                      126-page hands-on science coloring companion with 60 invention plates, 16-color guides, and Room C105 rubber duck builds.
+                    </p>
+                  </div>
+                  <div className="mt-4 border-t border-white/8 pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('clanker-coloring')}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors cursor-pointer"
+                    >
+                      <span>Explore Coloring Companion</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+
+                {/* Education Companions Card */}
+                <article className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-emerald-400/45">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('learning')}
+                      className="block w-full text-left cursor-pointer"
+                      aria-label="Open Unbroken Learning Education Companions"
+                    >
+                      <BookCoverArt
+                        title="Unbroken Learning Flip-Books"
+                        subtitle="K–12 Arizona Science & Math Companions"
+                        kicker="Education Companions"
+                        author="CJ Green & Sandra Green"
+                        variant="workbook-student"
+                        compact
+                      />
+                    </button>
+                    <div className="mt-3.5 flex flex-wrap items-center gap-x-2 text-xs">
+                      <span className="font-semibold text-emerald-300">Nonfiction · Education</span>
+                      <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <span className="text-zinc-400">Grades 6–8</span>
+                    </div>
+                    <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
+                      Arizona Science &amp; Math 2-in-1 Flip-Books &amp; Teacher Guides
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-3">
+                      AzSCI-aligned student desk references, 192-page Master Teacher&rsquo;s Guides, Arizona ESA / ClassWallet items, and school PO quotes.
+                    </p>
+                  </div>
+                  <div className="mt-4 border-t border-white/8 pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('learning')}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors cursor-pointer"
+                    >
+                      <span>Open Unbroken Learning</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          )}
 
           {/* Accessible Formats, Omnibus & Companion Print Editions Strip */}
+          {(genreFilter === 'all' || genreFilter === 'dark-fantasy') && (
           <div className="mt-10 rounded-xl border border-amber-500/25 bg-[#12151C] p-5 sm:p-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -621,10 +994,13 @@ export const FictionView: React.FC<FictionViewProps> = ({
               </div>
             </div>
           </div>
+          )}
         </div>
       </section>
 
-      {/* Interactive 10-Book Rapid-Release Timeline Roadmap */}
+      {/* Interactive 10-Book Rapid-Release Timeline Roadmap & Prequels (Dark Fantasy) */}
+      {(genreFilter === 'all' || genreFilter === 'dark-fantasy') && (
+      <>
       <section className="py-12 sm:py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -724,6 +1100,8 @@ export const FictionView: React.FC<FictionViewProps> = ({
         initialChronicleId={initialPrequelId}
         onClearInitialChronicle={onClearInitialPrequel}
       />
+      </>
+      )}
     </div>
   );
 };

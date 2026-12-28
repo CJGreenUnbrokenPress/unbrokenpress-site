@@ -55,7 +55,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
 function isViewMatch(itemId: ViewId, activeView: ViewId): boolean {
   return (
     activeView === itemId ||
-    (itemId === 'fiction' && activeView === 'gilded-ledger') ||
+    (itemId === 'fiction' && (activeView === 'gilded-ledger' || activeView === 'port-eylisia')) ||
     (itemId === 'comics' && activeView === 'clanker-coloring') ||
     (itemId === 'author-guidance' && activeView === 'partners') ||
     (itemId === 'vault' &&

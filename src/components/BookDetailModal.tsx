@@ -291,18 +291,31 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             <div className="sm:col-span-5">
               {(() => {
                 const isGildedLedgerBook = isFiction && book.item.series === 'sister-sagas';
+                const isPortEylisiaBook = isFiction && book.item.series === 'port-eylisia';
                 return (
                   <BookCoverArt
                     key={book.item.id}
                     title={title}
                     subtitle={subtitle}
                     kicker={kicker}
-                    author={isGildedLedgerBook ? 'CJ GREEN' : isFiction ? 'CJ Green' : book.item.author}
+                    author={
+                      isGildedLedgerBook
+                        ? 'CJ GREEN'
+                        : isPortEylisiaBook
+                          ? 'CJ Green'
+                          : isFiction
+                            ? 'CJ Green'
+                            : book.item.author
+                    }
                     imageUrl={imageUrl}
                     webpUrl={isGildedLedgerBook ? book.item.coverWebpUrl : undefined}
-                    altText={isGildedLedgerBook ? book.item.coverAlt : undefined}
+                    altText={
+                      isGildedLedgerBook || isPortEylisiaBook ? book.item.coverAlt : undefined
+                    }
                     isFinishedCover={book.item.isFinishedCover}
-                    aspectClass={isGildedLedgerBook ? 'aspect-[2/3]' : undefined}
+                    aspectClass={
+                      isGildedLedgerBook || isPortEylisiaBook ? 'aspect-[2/3]' : undefined
+                    }
                     useCoverTopFit={isGildedLedgerBook}
                     variant={variant}
                     compact

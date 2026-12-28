@@ -11,6 +11,7 @@ interface GlobalSearchModalProps {
 
 const CATEGORY_FILTERS = [
   'All Products',
+  'Techno-Thriller',
   'Epic Fantasy',
   'Prequel Chronicles',
   'Nonfiction (Clanker)',

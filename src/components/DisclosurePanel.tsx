@@ -2,7 +2,7 @@
 import React, { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-export type DisclosureVariant = 'dark' | 'light' | 'blueprint' | 'ledger' | 'pill';
+export type DisclosureVariant = 'dark' | 'light' | 'blueprint' | 'ledger' | 'maritime' | 'pill';
 
 interface DisclosurePanelProps {
   label: string;
@@ -41,6 +41,8 @@ export const DisclosurePanel: React.FC<DisclosurePanelProps> = ({
       'inline-flex min-h-[38px] items-center justify-between gap-2 rounded-sm border border-[#C8A987]/40 bg-[#0B1A3A]/90 px-3.5 py-2 text-xs font-semibold text-[#FEF5DA] transition-colors hover:border-[#FCC224] hover:text-[#FCC224] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCC224] cursor-pointer',
     ledger:
       'inline-flex min-h-[38px] items-center justify-between gap-2 rounded-sm border border-[#2B3440] bg-[#0D1117]/90 px-3.5 py-2 text-xs font-semibold text-[#E8C97E] transition-colors hover:border-[#C99E4C] hover:bg-[#161C24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C99E4C] cursor-pointer',
+    maritime:
+      'inline-flex min-h-[38px] items-center justify-between gap-2 rounded-sm border border-[#22364A] bg-[#0E1A26]/95 px-3.5 py-2 text-xs font-semibold text-[#CBD8E6] transition-colors hover:border-[#E59A38] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E59A38] cursor-pointer',
     pill:
       'inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-400/60 hover:bg-amber-500/18 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 cursor-pointer',
   };

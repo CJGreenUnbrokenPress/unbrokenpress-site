@@ -83,6 +83,9 @@ const FictionView = lazyWithRetry(() => import('./views/FictionView').then((m) =
 const GildedLedgerView = lazyWithRetry(() =>
   import('./views/GildedLedgerView').then((m) => ({ default: m.GildedLedgerView }))
 );
+const PortEylisiaView = lazyWithRetry(() =>
+  import('./views/PortEylisiaView').then((m) => ({ default: m.PortEylisiaView }))
+);
 const NonFictionView = lazyWithRetry(() =>
   import('./views/NonFictionView').then((m) => ({ default: m.NonFictionView }))
 );
@@ -141,6 +144,7 @@ const VALID_VIEWS: ViewId[] = [
   'home',
   'fiction',
   'gilded-ledger',
+  'port-eylisia',
   'nonfiction',
   'clanker-coloring',
   'comics',
@@ -164,6 +168,12 @@ const GILDED_BOOK_ANCHORS = new Set([
   'the-sovereign-ledger',
 ]);
 
+const PORT_EYLISIA_BOOK_ANCHORS = new Set([
+  'first-class-treatment',
+  'complimentary-upgrade',
+  'sovereign-class',
+]);
+
 interface ParsedRouteState {
   view: ViewId;
   code: string;
@@ -177,6 +187,9 @@ function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): str
   if (view === 'home') return '/';
   if (view === 'duck-pond') return '/ducks/pond/';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
+    return `/${sectionId}`;
+  }
+  if (view === 'port-eylisia' && sectionId && PORT_EYLISIA_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
   if (view === 'partners' && partnerSlug) {
@@ -240,6 +253,27 @@ function resolveRouteString(
   if (GILDED_BOOK_ANCHORS.has(normalizedRoute)) {
     return {
       view: 'gilded-ledger',
+      code,
+      sectionId: normalizedRoute,
+      partnerSlug: '',
+      canonicalPath: `/${normalizedRoute}`,
+      fromLegacyHash,
+    };
+  }
+  // Dedicated Series Showcase routes for The Port Eylisia Trilogy & individual book anchors
+  if (normalizedRoute === 'port-eylisia' || normalizedRoute === 'the-port-eylisia-trilogy') {
+    return {
+      view: 'port-eylisia',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/port-eylisia',
+      fromLegacyHash,
+    };
+  }
+  if (PORT_EYLISIA_BOOK_ANCHORS.has(normalizedRoute)) {
+    return {
+      view: 'port-eylisia',
       code,
       sectionId: normalizedRoute,
       partnerSlug: '',
@@ -368,13 +402,18 @@ function parseLocationState(): ParsedRouteState {
     code = searchParams.get('code') || '';
   }
 
-  // Always honor explicit /#gilded-ledger (or #the-gilded-ledger) hash redirects even from sub-routes
+  // Always honor explicit /#gilded-ledger and /#port-eylisia hash redirects even from sub-routes
   const normalizedHashRoute = window.location.hash
     .replace(/^#\/?/, '')
     .split('?')[0]
     .replace(/^\/+|\/+$/g, '')
     .toLowerCase();
-  if (normalizedHashRoute === 'gilded-ledger' || normalizedHashRoute === 'the-gilded-ledger') {
+  if (
+    normalizedHashRoute === 'gilded-ledger' ||
+    normalizedHashRoute === 'the-gilded-ledger' ||
+    normalizedHashRoute === 'port-eylisia' ||
+    normalizedHashRoute === 'the-port-eylisia-trilogy'
+  ) {
     return resolveRouteString(normalizedHashRoute, code, true);
   }
 
@@ -970,6 +1009,20 @@ export default function App() {
       return;
     }
 
+    if (view === 'port-eylisia') {
+      const anchor = itemId && PORT_EYLISIA_BOOK_ANCHORS.has(itemId) ? itemId : '';
+      setGildedSection(anchor);
+      setPartnerSlug('');
+      const targetPath = buildCanonicalPath('port-eylisia', anchor);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, '', targetPath);
+      }
+      if (!anchor) {
+        resetScrollInstant();
+      }
+      return;
+    }
+
     if (view === 'partners') {
       const slug = (itemId || '').replace(/^\/+|\/+$/g, '');
       setGildedSection('');
@@ -1140,6 +1193,7 @@ export default function App() {
               <FictionView
                 onNavigate={navigateTo}
                 onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
+                onInspectNonFiction={(item) => setInspectedBook({ kind: 'nonfiction', item })}
                 onPreOrderBook={(item) => setPreOrderBook(item)}
                 scrollToPrequelVault={fictionScrollToPrequels}
                 initialPrequelId={fictionInitialPrequelId}
@@ -1148,6 +1202,13 @@ export default function App() {
             )}
             {activeView === 'gilded-ledger' && (
               <GildedLedgerView
+                initialSectionId={gildedSection}
+                onNavigate={navigateTo}
+                onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
+              />
+            )}
+            {activeView === 'port-eylisia' && (
+              <PortEylisiaView
                 initialSectionId={gildedSection}
                 onNavigate={navigateTo}
                 onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}

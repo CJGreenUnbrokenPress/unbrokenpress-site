@@ -35,6 +35,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
   },
+  'port-eylisia': {
+    path: '/port-eylisia',
+    title: 'The Port Eylisia Trilogy by CJ Green — Unbroken Press LLC',
+    description:
+      'A floating mega-port engineered to outsmart international borders, a crisis that traps 45,000 people at sea, and the fight over who owns the ocean when the land finally rises. Contemporary techno-thriller trilogy by CJ Green, published by Unbroken Press LLC.',
+    indexable: true,
+    ogImage: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
+  },
   nonfiction: {
     path: '/nonfiction',
     title: 'The Clanker Series · Pop-Science Non-Fiction | Unbroken Press',
@@ -164,4 +172,8 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/velvet-and-iron', targetKey: 'gilded-ledger' },
   { path: '/the-siphon-war', targetKey: 'gilded-ledger' },
   { path: '/the-sovereign-ledger', targetKey: 'gilded-ledger' },
+  { path: '/the-port-eylisia-trilogy', targetKey: 'port-eylisia' },
+  { path: '/first-class-treatment', targetKey: 'port-eylisia' },
+  { path: '/complimentary-upgrade', targetKey: 'port-eylisia' },
+  { path: '/sovereign-class', targetKey: 'port-eylisia' },
 ];

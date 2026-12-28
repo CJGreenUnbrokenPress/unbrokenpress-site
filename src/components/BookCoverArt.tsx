@@ -11,6 +11,7 @@ export type CoverVariant =
   | 'spanish'
   | 'hindi'
   | 'velvet'
+  | 'maritime'
   | 'strain'
   | 'clanker-yellow'
   | 'clanker-cyan'
@@ -105,6 +106,14 @@ const VARIANT_STYLES: Record<
     text: 'text-zinc-50',
     muted: 'text-zinc-400',
     svgStroke: '#EAB308',
+  },
+  maritime: {
+    bg: 'from-[#0E1E2E] via-[#0A1522] to-[#071019]',
+    border: 'border-[#2B435B]',
+    accent: 'text-[#E59A38]',
+    text: 'text-[#F1F6FA]',
+    muted: 'text-[#9DB7CE]',
+    svgStroke: '#7FB0D6',
   },
   strain: {
     bg: 'from-[#161B1F] via-[#121518] to-[#0B0D0F]',
