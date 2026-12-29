@@ -43,6 +43,7 @@ interface LearningViewProps {
 
 interface QuoteGradeSelection {
   sci6: number;
+  sci7azsci: number;
   sci7: number;
   sci8: number;
   sci8cer: number;
@@ -52,9 +53,10 @@ interface QuoteGradeSelection {
 const QUOTE_ITEMS = [
   { key: 'sci8', label: '8th Grade Science Flip-Book (8.5" × 11")', code: 'ISBN 979-8-953160-86-5', price: 16.88 },
   { key: 'sci8cer', label: '8th Grade Science Flip-Book: CER (6" × 9")', code: 'ASIN B0HPZTD325', price: 7.0 },
+  { key: 'sci7azsci', label: '7th Grade Science Flip-Book (8.5" × 11")', code: 'ASIN B0HT9CY41H', price: 16.87 },
   { key: 'sci7', label: '7th Grade Science Flip-Book: CER (6" × 9")', code: 'ISBN 979-8-953160-47-6', price: 7.0 },
-  { key: 'sci6', label: '6th Grade Science Flip-Book', code: 'ISBN 979-8-953160-48-3', price: 16.88 },
-  { key: 'math68', label: 'Middle School Math (Gr. 6–8)', code: 'ISBN 979-8-953160-54-4', price: 16.88 },
+  { key: 'sci6', label: '6th Grade Science Flip-Book (8.5" × 11")', code: 'ASIN B0HVWZFSNB · ISBN 979-8-953160-48-3', price: 16.86 },
+  { key: 'math68', label: 'Middle School Math (Gr. 6–8)', code: 'ISBN 979-8-953160-39-1', price: 16.88 },
 ] as const;
 
 export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
@@ -69,6 +71,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   // Instant Classroom Quote & PO Request Generator State
   const [counts, setCounts] = useState<QuoteGradeSelection>({
     sci6: typeof savedQuote.counts?.sci6 === 'number' ? savedQuote.counts.sci6 : 0,
+    sci7azsci: typeof savedQuote.counts?.sci7azsci === 'number' ? savedQuote.counts.sci7azsci : 0,
     sci7: typeof savedQuote.counts?.sci7 === 'number' ? savedQuote.counts.sci7 : 0,
     sci8: typeof savedQuote.counts?.sci8 === 'number' ? savedQuote.counts.sci8 : 60,
     sci8cer: typeof savedQuote.counts?.sci8cer === 'number' ? savedQuote.counts.sci8cer : 0,
@@ -139,7 +142,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
   const quoteMath = useMemo(() => {
     const totalCopies =
-      counts.sci6 + counts.sci7 + counts.sci8 + counts.sci8cer + counts.math68;
+      counts.sci6 + counts.sci7azsci + counts.sci7 + counts.sci8 + counts.sci8cer + counts.math68;
     let discountRate = 0;
     let tierLabel = 'Standard Retail (1–24 copies)';
     if (totalCopies >= 150) {
@@ -175,7 +178,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   }, [counts]);
 
   const handleQuickPreset = (copies: number) => {
-    setCounts({ sci6: 0, sci7: 0, sci8: copies, sci8cer: 0, math68: 0 });
+    setCounts({ sci6: 0, sci7azsci: 0, sci7: 0, sci8: copies, sci8cer: 0, math68: 0 });
   };
 
   const handleAddFromCatalog = (wb: WorkbookTitle) => {
@@ -183,7 +186,10 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     if (wb.id === 'ul-sci-6' || wb.id === 'ul-tg-6') {
       setCounts((c) => ({ ...c, sci6: Math.max(c.sci6, 30) }));
     }
-    if (wb.id === 'ul-sci-7' || wb.id === 'ul-tg-7') {
+    if (wb.id === 'ul-sci-7-azsci' || wb.id === 'ul-tg-7') {
+      setCounts((c) => ({ ...c, sci7azsci: Math.max(c.sci7azsci, 30) }));
+    }
+    if (wb.id === 'ul-sci-7') {
       setCounts((c) => ({ ...c, sci7: Math.max(c.sci7, 30) }));
     }
     if (wb.id === 'ul-sci-8' || wb.id === 'ul-tg-8') {
