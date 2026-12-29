@@ -18,7 +18,6 @@ import {
   PORT_EYLISIA_HERO,
   PORT_EYLISIA_PILLARS,
   PortEylisiaBook,
-  PortEylisiaBuyLink,
 } from '../data/portEylisiaData';
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
@@ -44,7 +43,6 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [lightboxBook, setLightboxBook] = useState<PortEylisiaBook | null>(null);
-  const [todoNotice, setTodoNotice] = useState<string | null>(null);
 
   // Release Alert Modal state
   const [alertTarget, setAlertTarget] = useState<PortEylisiaBook | 'trilogy' | null>(null);
@@ -109,19 +107,6 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
     const found = FICTION_CATALOG.find((b) => b.id === catalogId);
     if (found) {
       onInspectBook(found);
-    }
-  };
-
-  const handleBuyLinkClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    link: PortEylisiaBuyLink,
-    bookTitle: string
-  ) => {
-    if (link.isTodoPlaceholder || link.href.startsWith('#TODO')) {
-      e.preventDefault();
-      setTodoNotice(
-        `${bookTitle} (${link.formatLabel}) direct Amazon link is being finalized for launch—use the Bowker ISBN below or request an instant link notification.`
-      );
     }
   };
 
@@ -250,24 +235,6 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
             </p>
           </div>
 
-          {/* Inline Notification Banner when a Book 1 TODO placeholder Amazon link is clicked */}
-          {todoNotice && (
-            <div
-              role="status"
-              className="mt-6 flex items-start justify-between gap-4 rounded-sm border border-[#E59A38]/55 bg-[#12202E] px-4 py-3 text-xs text-[#F4E6CE]"
-            >
-              <p className="leading-relaxed">{todoNotice}</p>
-              <button
-                type="button"
-                onClick={() => setTodoNotice(null)}
-                aria-label="Dismiss notice"
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-[#9DB7CE] hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
           {/* 3-Column Uniform Trilogy Grid */}
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
             {PORT_EYLISIA_BOOKS.map((book) => {
@@ -387,25 +354,16 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
 
                   {/* Card Footer Actions */}
                   <div className="space-y-2.5 border-t border-[#22364A] bg-[#09131D]/70 p-5 sm:px-6">
-                    {book.releaseStatus === 'available' && book.amazonLinks ? (
-                      <div className="space-y-2">
-                        <p className="text-[11px] font-medium text-[#9DB7CE]">
-                          Order on Amazon (Kindle, Paperback &amp; Hardback)
-                        </p>
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                          {book.amazonLinks.map((link) => (
-                            <a
-                              key={link.formatLabel}
-                              href={link.href}
-                              onClick={(e) => handleBuyLinkClick(e, link, book.title)}
-                              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-sm bg-[#E59A38] px-3 py-2 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
-                            >
-                              <span>{link.formatLabel.replace('Amazon ', '')}</span>
-                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            </a>
-                          ))}
-                        </div>
-                      </div>
+                    {book.releaseStatus === 'available' && book.amazonUrl ? (
+                      <a
+                        href={book.amazonUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
+                      >
+                        <span>{book.amazonCtaLabel || 'Read on Amazon'}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </a>
                     ) : (
                       <button
                         type="button"

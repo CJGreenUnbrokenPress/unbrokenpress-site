@@ -10,7 +10,11 @@ import {
   ViewId,
 } from '../data/catalogData';
 import { GILDED_LEDGER_BOOKS } from '../data/gildedLedgerData';
-import { PORT_EYLISIA_BOOKS, PORT_EYLISIA_HERO } from '../data/portEylisiaData';
+import {
+  PORT_EYLISIA_BOOK1_AMAZON_URL,
+  PORT_EYLISIA_BOOKS,
+  PORT_EYLISIA_HERO,
+} from '../data/portEylisiaData';
 import {
   getColdIronRoadBadge,
   getColdIronRoadCtaLabel,
@@ -336,20 +340,22 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     {PORT_EYLISIA_HERO.hook}
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('port-eylisia', 'first-class-treatment')}
-                      className="inline-flex min-h-[40px] items-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] cursor-pointer whitespace-nowrap"
+                    <a
+                      href={PORT_EYLISIA_BOOK1_AMAZON_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
                     >
-                      <span>Book 1: First Class Treatment (Out Now)</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                      <span>Read on Amazon</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => onNavigate('port-eylisia')}
                       className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-[#3B556E] bg-[#0B1622] px-4 py-2.5 text-xs font-semibold text-[#E6EEF5] transition-colors hover:border-[#E59A38] hover:text-white cursor-pointer whitespace-nowrap"
                     >
                       <span>Explore All 3 Books</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -396,7 +402,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       Dark Fantasy &amp; LitRPG
                     </span>
                     <span aria-hidden="true" className="text-[#2B3440]">·</span>
-                    <span className="text-[#E8C97E]">2026–2027 Standalone Trilogy · CJ GREEN</span>
+                    <span className="text-[#E8C97E]">Standalone Trilogy · CJ Green</span>
                     <span aria-hidden="true" className="text-[#2B3440]">·</span>
                     <span className="text-[#38BDF8]">Working-Class Ledger LitRPG</span>
                   </div>
@@ -427,8 +433,8 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <span>Enter The Gilded Ledger Showcase</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
-                    <span className="font-mono text-[11px] text-[#38BDF8] tabular-nums">
-                      Book 1 Live Now · Jun 21, 2027 · Sep 3, 2027
+                    <span className="font-mono text-[11px] text-[#38BDF8]">
+                      Book 1 Live Now · Books 2 &amp; 3 Coming Soon
                     </span>
                   </div>
                 </div>
@@ -499,13 +505,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       title={book.title}
                       subtitle={book.subtitle}
                       kicker={`${book.seriesLabel} · ${book.bookNumber}`}
-                      author={
-                        isGildedLedgerBook
-                          ? 'CJ GREEN'
-                          : isPortEylisiaBook
-                            ? 'CJ Green'
-                            : 'CJ Green'
-                      }
+                      author="CJ Green"
                       imageUrl={book.imageUrl}
                       webpUrl={isGildedLedgerBook ? book.coverWebpUrl : undefined}
                       altText={book.coverAlt}
@@ -634,11 +634,13 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
                     >
                       <span>
-                        {book.id === 'um-book-4'
-                          ? getColdIronRoadCtaLabel(now)
-                          : book.id === 'um-book-3' && honestMarkFreeActive
-                            ? '$0.00 Kindle Freebie'
-                            : 'Amazon / Kindle+'}
+                        {book.id === 'pe-book-1'
+                          ? 'Read on Amazon'
+                          : book.id === 'um-book-4'
+                            ? getColdIronRoadCtaLabel(now)
+                            : book.id === 'um-book-3' && honestMarkFreeActive
+                              ? '$0.00 Kindle Freebie'
+                              : 'Amazon / Kindle+'}
                       </span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
@@ -1032,7 +1034,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 10-Book Release Architecture
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                The Unbroken Mark Roadmap (Through Sep 2027)
+                The Unbroken Mark 10-Book Roadmap
               </h2>
             </div>
             <p className="text-xs text-zinc-400 sm:text-sm">

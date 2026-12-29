@@ -43,12 +43,12 @@ export interface SampleSpreadTab {
 }
 
 export const CLANKER_COLORING_META = {
-  eyebrow: 'UNBROKEN PRESS • THE CLANKER SERIES OFFICIAL COMPANION',
+  eyebrow: 'UNBROKEN PRESS LLC • THE CLANKER SERIES OFFICIAL COMPANION',
   statusLine: '8.5" x 11" TRADE PAPERBACK • 126 PAGES • AGES 4–17 • $15.99 USD',
   title: 'HEY CLANKER! THE OFFICIAL WORKSHOP & SCIENCE COLORING COMPANION',
   subtitle:
     '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
-  authorImprint: 'C. J. Green • Unbroken Press (Phoenix, Arizona)',
+  authorImprint: 'CJ Green • Unbroken Press LLC (Phoenix, Arizona)',
   isbn13: '979-8-953160-68-2',
   asin: 'B0HVZGKSJ1',
   priceDisplay: '$15.99 USD',
@@ -85,8 +85,8 @@ export const CLANKER_COLORING_META = {
   ],
   specs: [
     { label: 'Series', value: 'The Clanker Series (Official Coloring & Activity Companion)' },
-    { label: 'Author & Creator', value: 'C. J. Green' },
-    { label: 'Publisher', value: 'Unbroken Press (Phoenix, Arizona)' },
+    { label: 'Author & Creator', value: 'CJ Green' },
+    { label: 'Publisher', value: 'Unbroken Press LLC (Phoenix, Arizona)' },
     { label: 'Print ISBN-13', value: '979-8-953160-68-2', isIsbn: true },
     { label: 'Amazon ASIN', value: 'B0HVZGKSJ1', isIsbn: true },
     { label: 'Trim Size', value: '8.5" x 11" (Portrait)' },

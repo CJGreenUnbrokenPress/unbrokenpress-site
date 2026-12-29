@@ -87,14 +87,14 @@ export interface SharedTimelineAnchor {
 }
 
 export const GILDED_LEDGER_HERO = {
-  eyebrow: 'UNBROKEN PRESS • COMPLETE TRILOGY SHOWCASE',
+  eyebrow: 'UNBROKEN PRESS LLC • COMPLETE TRILOGY SHOWCASE',
   title: 'THE GILDED LEDGER',
-  authorDisplay: 'CJ GREEN',
+  authorDisplay: 'CJ Green',
   seriesTagline: 'Lords wear the velvet. We hold the seams.',
   elevatorPitchLead:
     "A working-class YA dark industrial fantasy and hard-cost LitRPG trilogy set in the vertical basalt city of Minu-Grund, where every spark costs heat, every coin carries real weight, and survival means turning the rich man's contract against him.",
   launchWindow:
-    'BOOK ONE LIVE NOW ON AMAZON • COMPLETE TRILOGY 2026–2027',
+    'BOOK ONE LIVE NOW ON AMAZON • BOOKS 2 & 3 COMING SOON',
   primaryEpigraph: {
     label: 'The Sovereign Objective Law',
     quote:
@@ -119,7 +119,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     bookNumberLabel: 'Book One',
     title: 'Velvet and Iron',
     subtitle: 'Book One of The Gilded Ledger',
-    authorLine: 'CJ GREEN • Unbroken Press',
+    authorLine: 'CJ Green • Unbroken Press LLC',
     releaseStatus: 'available',
     releaseDate: 'Live Now',
     releaseMeta: 'Book One • Live Now on Amazon KDP (ASIN: B0HX19J3DY)',
@@ -131,7 +131,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     coverWebpUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.webp',
     coverUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
     coverAlt:
-      'Book cover for Velvet and Iron (The Gilded Ledger, Book 1) by CJ GREEN: Zevira Caelum holding a glowing star-iron needle between Landon Iron-Clad and Nolan Vance beneath rain-soaked brass pipes of Minu-Grund.',
+      'Book cover for Velvet and Iron (The Gilded Ledger, Book 1) by CJ Green: Zevira Caelum holding a glowing star-iron needle between Landon Iron-Clad and Nolan Vance beneath rain-soaked brass pipes of Minu-Grund.',
     coverLoading: 'eager',
     tagline:
       'She was handed a forged debt meant to break her. She turned it into a crowbar.',
@@ -183,18 +183,18 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     bookNumberLabel: 'Book Two',
     title: 'The Siphon War',
     subtitle: 'Book Two of The Gilded Ledger',
-    authorLine: 'CJ GREEN • Unbroken Press',
+    authorLine: 'CJ Green • Unbroken Press LLC',
     releaseStatus: 'upcoming',
-    releaseDate: 'June 21, 2027',
-    releaseMeta: 'Book Two • June 21, 2027',
-    releaseBadge: 'COMING JUNE 21, 2027',
+    releaseDate: 'Coming Soon',
+    releaseMeta: 'Book Two • Coming Soon',
+    releaseBadge: 'COMING SOON',
     wordCount: 'Full-Length Novel',
     progressionTier: 'Levels 3 → 5 (Cadastral Auditor → Tectonic Vector Master)',
     levelRange: 'LVL 3 → 5',
     coverWebpUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.webp',
     coverUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.jpg',
     coverAlt:
-      'Book cover for The Siphon War (The Gilded Ledger, Book 2) by CJ GREEN: Zevira Caelum weaving glowing amber threads under lightning and burning steam pipes, flanked by Landon Iron-Clad and Nolan Vance.',
+      'Book cover for The Siphon War (The Gilded Ledger, Book 2) by CJ Green: Zevira Caelum weaving glowing amber threads under lightning and burning steam pipes, flanked by Landon Iron-Clad and Nolan Vance.',
     coverLoading: 'lazy',
     tagline:
       "They locked the gates and starved the furnaces. She turned the mountain's own pressure against them.",
@@ -217,7 +217,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     formats: [
       {
         format: 'Kindle eBook',
-        detail: 'Releasing June 21, 2027',
+        detail: 'Coming Soon',
       },
       {
         format: 'Trade Paperback (6" × 9")',
@@ -235,7 +235,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
         isIsbn: true,
       },
     ],
-    ctaLabel: 'Pre-Order / Get Launch Alert — June 21, 2027',
+    ctaLabel: 'Get Launch Alert — Coming Soon',
   },
   {
     id: 'the-sovereign-ledger',
@@ -244,11 +244,11 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     bookNumberLabel: 'Book Three',
     title: 'The Sovereign Ledger',
     subtitle: 'Book Three of The Gilded Ledger',
-    authorLine: 'CJ GREEN • Unbroken Press',
+    authorLine: 'CJ Green • Unbroken Press LLC',
     releaseStatus: 'upcoming',
-    releaseDate: 'September 3, 2027',
-    releaseMeta: 'Book Three • September 3, 2027',
-    releaseBadge: 'COMING SEPTEMBER 3, 2027',
+    releaseDate: 'Coming Soon',
+    releaseMeta: 'Book Three • Coming Soon',
+    releaseBadge: 'COMING SOON',
     wordCount: 'Full-Length Novel',
     progressionTier:
       'Levels 5 → 7 (Sovereign Liquidator → Grand Cadastral Sovereign — The Mortal Zenith)',
@@ -256,7 +256,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     coverWebpUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.webp',
     coverUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.jpg',
     coverAlt:
-      'Book cover for The Sovereign Ledger (The Gilded Ledger, Book 3) by CJ GREEN: Zevira Caelum beside a hovering open ledger and spinning star-iron needle inside a vaulted hall, flanked by Landon Iron-Clad and Nolan Vance.',
+      'Book cover for The Sovereign Ledger (The Gilded Ledger, Book 3) by CJ Green: Zevira Caelum beside a hovering open ledger and spinning star-iron needle inside a vaulted hall, flanked by Landon Iron-Clad and Nolan Vance.',
     coverLoading: 'lazy',
     tagline:
       "Every debt has a creditor. The city's oldest bill isn't owed in gold.",
@@ -279,7 +279,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     formats: [
       {
         format: 'Kindle eBook',
-        detail: 'Releasing September 3, 2027',
+        detail: 'Coming Soon',
       },
       {
         format: 'Trade Paperback (6" × 9")',
@@ -297,7 +297,7 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
         isIsbn: true,
       },
     ],
-    ctaLabel: 'Pre-Order / Get Launch Alert — September 3, 2027',
+    ctaLabel: 'Get Launch Alert — Coming Soon',
   },
 ];
 
@@ -688,7 +688,7 @@ export const CINDER_SYNDICATE_FIGURES: SyndicateFigure[] = [
 export const SHARED_UNIVERSE_ANCHORS: SharedTimelineAnchor[] = [
   {
     id: 'clean-entry',
-    marker: 'BOOK ONE · 128,620 WORDS · DECEMBER 20, 2026',
+    marker: 'BOOK ONE · 128,620 WORDS · LIVE NOW',
     title: 'Zero Prior Reading Required',
     booksReferenced: 'Start cleanly with Velvet and Iron (Book One)',
     description:
@@ -706,11 +706,11 @@ export const SHARED_UNIVERSE_ANCHORS: SharedTimelineAnchor[] = [
   },
   {
     id: 'complete-arc',
-    marker: 'COMPLETE THREE-BOOK ARC · 2026–2027',
+    marker: 'COMPLETE THREE-BOOK ARC',
     title: 'A Planned Three-Volume Reckoning',
     booksReferenced:
       'Velvet and Iron · The Siphon War · The Sovereign Ledger',
     description:
-      'All three volumes follow one tightly plotted climb from the soot-choked Lower Ditch to the vaulted marble floor of the High Assembly—culminating in The Sovereign Ledger on September 3, 2027 with every debt called and every seam accounted for.',
+      'All three volumes follow one tightly plotted climb from the soot-choked Lower Ditch to the vaulted marble floor of the High Assembly—culminating in The Sovereign Ledger with every debt called and every seam accounted for.',
   },
 ];

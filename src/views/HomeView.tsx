@@ -30,7 +30,8 @@ import {
   ViewId,
 } from '../data/catalogData';
 import {
-  PORT_EYLISIA_BOOK1_TODO_LINKS,
+  PORT_EYLISIA_BOOK1_AMAZON_URL,
+  PORT_EYLISIA_BOOK1_ASIN,
   PORT_EYLISIA_BOOKS,
 } from '../data/portEylisiaData';
 import { useAudioPreview } from '../context/AudioPreviewContext';
@@ -304,7 +305,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
   const [errorShakeKey, setErrorShakeKey] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [expandedStones, setExpandedStones] = useState<Record<string, boolean>>({});
-  const [kdpLinkNotice, setKdpLinkNotice] = useState<string | null>(null);
   const portEylisiaBook1 = PORT_EYLISIA_BOOKS[0];
 
   const { activeSample, isPlaying, toggleSample } = useAudioPreview();
@@ -799,46 +799,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </p>
                   </div>
 
-                  {/* Direct Amazon KDP Order Buttons + Full Trilogy Link */}
+                  {/* Direct Amazon Order Button + Full Trilogy Link */}
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                    {PORT_EYLISIA_BOOK1_TODO_LINKS.map((link, idx) => {
-                      const isPrimary = idx === 0;
-                      const btnClass = isPrimary
-                        ? 'forge-cta inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#E59A38] px-4 py-2 text-xs font-bold text-[#071019] whitespace-nowrap hover:bg-[#F5B759] transition-colors'
-                        : 'inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E59A38]/55 bg-[#E59A38]/12 px-4 py-2 text-xs font-semibold text-[#F5C97B] whitespace-nowrap hover:bg-[#E59A38]/22 transition-colors';
-
-                      if (link.isTodoPlaceholder) {
-                        return (
-                          <a
-                            key={link.formatLabel}
-                            href={link.href}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setKdpLinkNotice(
-                                `${link.formatLabel} — direct Amazon KDP link is being attached now. View full Book 1 details & ISBNs on the Port Eylisia Trilogy page.`
-                              );
-                            }}
-                            className={btnClass}
-                          >
-                            <span>Order {link.formatLabel}</span>
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        );
-                      }
-
-                      return (
-                        <a
-                          key={link.formatLabel}
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={btnClass}
-                        >
-                          <span>Order {link.formatLabel}</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      );
-                    })}
+                    <a
+                      href={PORT_EYLISIA_BOOK1_AMAZON_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="forge-cta inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#E59A38] px-5 py-2 text-xs font-bold text-[#071019] whitespace-nowrap hover:bg-[#F5B759] transition-colors"
+                    >
+                      <span>Read on Amazon</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
 
                     <button
                       type="button"
@@ -850,25 +821,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </button>
                   </div>
 
-                  {kdpLinkNotice && (
-                    <p
-                      role="status"
-                      className="mt-3 rounded-sm border border-[#E59A38]/40 bg-[#E59A38]/10 px-3 py-2 text-xs text-[#F5C97B]"
-                    >
-                      {kdpLinkNotice}
-                    </p>
-                  )}
-
-                  {/* Trilogy Strip + Official ISBNs */}
+                  {/* Trilogy Strip + Official ASIN & ISBNs */}
                   <div className="mt-5 flex flex-col gap-3 border-t border-[#22364A] pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="font-mono text-[11px] text-[#9DB7CE] tabular-nums space-y-0.5">
                       <p>
-                        Paperback ISBN-13: <span className="text-[#F1F6FA]">{portEylisiaBook1.paperbackIsbn}</span>
+                        ASIN: <span className="text-[#F1F6FA]">{PORT_EYLISIA_BOOK1_ASIN}</span>
                         {' · '}
-                        Hardback ISBN-13: <span className="text-[#F1F6FA]">{portEylisiaBook1.hardbackIsbn}</span>
+                        PB ISBN-13: <span className="text-[#F1F6FA]">{portEylisiaBook1.paperbackIsbn}</span>
+                        {' · '}
+                        HB ISBN-13: <span className="text-[#F1F6FA]">{portEylisiaBook1.hardbackIsbn}</span>
                       </p>
                       <p className="text-[#7E9AB3]">
-                        Followed by Book 2: <em>Complimentary Upgrade</em> &amp; Book 3: <em>Sovereign Class</em>
+                        Unbroken Press LLC · Followed by Book 2: <em>Complimentary Upgrade</em> &amp; Book 3: <em>Sovereign Class</em> (Coming Soon)
                       </p>
                     </div>
 

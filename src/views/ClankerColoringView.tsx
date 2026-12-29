@@ -310,7 +310,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                   <div className="aspect-[17/22] w-full bg-[#0E224A]">
                     <img
                       src={CLANKER_COLORING_COVER_URL}
-                      alt="Hey Clanker! The Official Workshop & Science Coloring Companion by C. J. Green Front Cover"
+                      alt="Hey Clanker! The Official Workshop & Science Coloring Companion by CJ Green Front Cover"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
                     />
@@ -1205,7 +1205,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                     <span>Print Order Request Ready</span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[#FEF5DA]">
-                    Send your request for <strong className="text-white">{orderQty} {orderQty === 1 ? 'copy' : 'copies'}</strong> directly to C. J. Green at <span className="font-mono text-[#FCC224]">{STUDIO_INFO.email}</span> for an immediate retail checkout link, signed copy invoice, or School PO / Arizona ESA quote.
+                    Send your request for <strong className="text-white">{orderQty} {orderQty === 1 ? 'copy' : 'copies'}</strong> directly to CJ Green at <span className="font-mono text-[#FCC224]">{STUDIO_INFO.email}</span> for an immediate retail checkout link, signed copy invoice, or School PO / Arizona ESA quote.
                   </p>
                 </div>
 

@@ -253,7 +253,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               <span className="block text-[#047857]">Built by Arizona Educators.</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-slate-600 sm:text-base">
-              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">C.J. Green</strong> and <strong className="font-semibold text-slate-900">Sandra Green</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
+              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">CJ Green</strong> and <strong className="font-semibold text-slate-900">Sandra Green</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
             </p>
           </div>
 

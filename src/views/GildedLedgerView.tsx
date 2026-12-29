@@ -173,7 +173,7 @@ const FORMAT_OPTIONS = [
   'Trade Paperback (6" × 9")',
   'Deluxe Hardcover (6" × 9")',
   'Unabridged Audiobook',
-  'Complete 2026–2027 Trilogy Set',
+  'Complete Trilogy Set',
 ] as const;
 
 export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
@@ -238,7 +238,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
     setAlertError('');
     setAlertSubmitted(false);
     setAlertFormat(
-      target === 'trilogy' ? 'Complete 2026–2027 Trilogy Set' : FORMAT_OPTIONS[0]
+      target === 'trilogy' ? 'Complete Trilogy Set' : FORMAT_OPTIONS[0]
     );
   };
 
@@ -269,7 +269,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
   const activeAlertLabel =
     alertBook === 'trilogy'
-      ? 'The Gilded Ledger — Complete 2026–2027 Trilogy (Books 1–3)'
+      ? 'The Gilded Ledger — Complete Trilogy (Books 1–3)'
       : alertBook
         ? `${alertBook.title} (${alertBook.subtitle} · ${alertBook.releaseDate})`
         : '';
@@ -278,7 +278,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
     `Launch Alert & Pre-Order Request: ${activeAlertLabel}`
   );
   const dispatchBody = encodeURIComponent(
-    `Hello Unbroken Press,\n\nPlease add me to the official launch alert & pre-order list for:\n- Release: ${activeAlertLabel}\n- Preferred Format: ${alertFormat}\n- Reader Name: ${alertName.trim() || 'Reader'}\n- Email: ${alertEmail.trim()}\n\nThank you!`
+    `Hello Unbroken Press LLC,\n\nPlease add me to the official launch alert & pre-order list for:\n- Release: ${activeAlertLabel}\n- Preferred Format: ${alertFormat}\n- Reader Name: ${alertName.trim() || 'Reader'}\n- Email: ${alertEmail.trim()}\n\nThank you!`
   );
   const gmailDispatchUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     STUDIO_INFO.email
@@ -384,7 +384,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
                   <div className="space-y-3 border-t border-[#2B3440] pt-4 text-sm leading-relaxed text-[#F4F1EA]/85">
                     <p>
-                      Set in the vertical multi-race basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> by <strong className="text-white">CJ GREEN</strong> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent foreclosure warrant of <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82 Gold Sovereign Marks</span> after her surveyor father vanishes in the deep flues.
+                      Set in the vertical multi-race basalt mesa-metropolis of <strong className="text-white">Minu-Grund</strong>, <em className="text-[#E8C97E]">The Gilded Ledger</em> by <strong className="text-white">CJ Green</strong> follows <strong className="text-white">Zevira Caelum</strong>—saddled with a fraudulent foreclosure warrant of <span className="font-mono font-semibold text-[#38BDF8] tabular-nums">52,418.82 Gold Sovereign Marks</span> after her surveyor father vanishes in the deep flues.
                     </p>
                     <p>
                       Awakening an ancient Pre-Collapse cadastral auditing System that tracks every Silver Mark and Gold Sovereign Mark, Zevira trades silk shears for a glowing bone needle and star-iron thread—pulled between <strong className="text-white">Landon Iron-Clad</strong> and <strong className="text-white">Lord Nolan Vance</strong> as she climbs from the soot-choked Lower Ditch toward the High Assembly.
@@ -398,14 +398,14 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
       </section>
 
       {/* ===================================================================
-          SECTION 2: THE 2027 TRILOGY SHOWCASE (3-CARD BOOK GRID)
+          SECTION 2: THE TRILOGY SHOWCASE (3-CARD BOOK GRID)
       =================================================================== */}
       <section className="border-b border-[#2B3440] py-16 lg:py-20">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#C99E4C]">
-                COMPLETE TRILOGY SHOWCASE · 2026–2027
+                COMPLETE TRILOGY SHOWCASE
               </p>
               <h2 className="mt-1.5 font-display text-3xl font-bold text-[#F4F1EA] sm:text-4xl">
                 Three Volumes of Velvet, Iron &amp; Sovereign Debt
@@ -971,11 +971,11 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 <em className="text-[#E8C97E]">The Gilded Ledger</em> is a complete three-book
                 story set high in the vertical city of Minu-Grund. New readers can start with{' '}
                 <em className="text-[#E8C97E]">Velvet and Iron</em> (
-                <strong className="text-white">128,620 words</strong>, launching{' '}
-                <strong className="text-white">December 20, 2026</strong>) with no prior reading
-                required. Deeper connections across the Unbroken Press catalog await readers who
-                explore the full universe&mdash;kept spoiler-free here until you turn the pages
-                yourself.
+                <strong className="text-white">128,620 words</strong>,{' '}
+                <strong className="text-white">available now on Amazon</strong>) with no prior
+                reading required. Deeper connections across the Unbroken Press LLC catalog await
+                readers who explore the full universe&mdash;kept spoiler-free here until you turn
+                the pages yourself.
               </p>
             </div>
 
@@ -1158,7 +1158,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
             <div className="flex items-start justify-between gap-4 border-b border-[#2B3440] pb-4">
               <div>
                 <p className="font-mono text-[11px] font-semibold tracking-wider text-[#38BDF8]">
-                  UNBROKEN PRESS · 2026–2027 LAUNCH DESK
+                  UNBROKEN PRESS LLC · LAUNCH DESK
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-bold text-white">
                   Pre-Order &amp; Launch Alert
@@ -1185,7 +1185,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                   <p className="mt-2 text-sm leading-relaxed text-[#F4F1EA]/85">
                     We&rsquo;ve logged your interest in{' '}
                     <strong className="text-white">{activeAlertLabel}</strong> ({alertFormat}).
-                    Want a direct confirmation from CJ GREEN&rsquo;s Phoenix desk or signed
+                    Want a direct confirmation from CJ Green&rsquo;s Phoenix desk or signed
                     first-edition hardcover reservation? Send your entry straight to{' '}
                     <span className="font-mono text-[#E8C97E]">{STUDIO_INFO.email}</span> below:
                   </p>

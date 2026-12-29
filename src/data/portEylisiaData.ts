@@ -6,13 +6,6 @@ export interface PortEylisiaFormat {
   isIsbn?: boolean;
 }
 
-export interface PortEylisiaBuyLink {
-  formatLabel: string;
-  // TODO: Replace placeholder '#TODO-...' hrefs with final Amazon KDP ASIN URLs after launch
-  href: string;
-  isTodoPlaceholder?: boolean;
-}
-
 export interface PortEylisiaBook {
   id: 'first-class-treatment' | 'complimentary-upgrade' | 'sovereign-class';
   catalogId: string;
@@ -29,10 +22,12 @@ export interface PortEylisiaBook {
   coverLoading: 'eager' | 'lazy';
   settingFocus: string;
   blurb: string;
+  asin?: string;
+  amazonUrl?: string;
+  amazonCtaLabel?: string;
   paperbackIsbn: string;
   hardbackIsbn: string;
   formats: PortEylisiaFormat[];
-  amazonLinks?: PortEylisiaBuyLink[];
 }
 
 export interface PortEylisiaPillar {
@@ -50,24 +45,8 @@ export const PORT_EYLISIA_HERO = {
   hook: 'A floating mega-port engineered to outsmart international borders, a crisis that traps 45,000 people at sea, and the fight over who owns the ocean when the land finally rises.',
 };
 
-// TODO: Paste final live Amazon KDP ASIN/URLs below right after launch
-export const PORT_EYLISIA_BOOK1_TODO_LINKS: PortEylisiaBuyLink[] = [
-  {
-    formatLabel: 'Amazon Kindle',
-    href: '#TODO-AMAZON-KINDLE-FIRST-CLASS-TREATMENT',
-    isTodoPlaceholder: true,
-  },
-  {
-    formatLabel: 'Amazon Paperback',
-    href: '#TODO-AMAZON-PAPERBACK-FIRST-CLASS-TREATMENT',
-    isTodoPlaceholder: true,
-  },
-  {
-    formatLabel: 'Amazon Hardback',
-    href: '#TODO-AMAZON-HARDBACK-FIRST-CLASS-TREATMENT',
-    isTodoPlaceholder: true,
-  },
-];
+export const PORT_EYLISIA_BOOK1_ASIN = 'B0HY55K8SL';
+export const PORT_EYLISIA_BOOK1_AMAZON_URL = 'https://www.amazon.com/dp/B0HY55K8SL';
 
 export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
   {
@@ -88,14 +67,16 @@ export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
     settingFocus: '45,000 Souls Sealed Inside the Steel Ring',
     blurb:
       "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
+    asin: PORT_EYLISIA_BOOK1_ASIN,
+    amazonUrl: PORT_EYLISIA_BOOK1_AMAZON_URL,
+    amazonCtaLabel: 'Read on Amazon',
     paperbackIsbn: '979-8-953160-66-7',
     hardbackIsbn: '979-8-953160-67-4',
     formats: [
-      { format: 'Kindle eBook', detail: 'Out Now' },
+      { format: 'Amazon ASIN', detail: PORT_EYLISIA_BOOK1_ASIN, isIsbn: true },
       { format: 'Paperback ISBN-13', detail: '979-8-953160-66-7', isIsbn: true },
       { format: 'Hardback ISBN-13', detail: '979-8-953160-67-4', isIsbn: true },
     ],
-    amazonLinks: PORT_EYLISIA_BOOK1_TODO_LINKS,
   },
   {
     id: 'complimentary-upgrade',

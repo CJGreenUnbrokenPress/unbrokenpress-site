@@ -299,13 +299,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     subtitle={subtitle}
                     kicker={kicker}
                     author={
-                      isGildedLedgerBook
-                        ? 'CJ GREEN'
-                        : isPortEylisiaBook
-                          ? 'CJ Green'
-                          : isFiction
-                            ? 'CJ Green'
-                            : book.item.author
+                      isFiction ? 'CJ Green' : book.item.author
                     }
                     imageUrl={imageUrl}
                     webpUrl={isGildedLedgerBook ? book.item.coverWebpUrl : undefined}
@@ -419,7 +413,11 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
                     >
-                      <span>Order on Amazon</span>
+                      <span>
+                        {isFiction && book.item.series === 'port-eylisia'
+                          ? 'Read on Amazon'
+                          : 'Order on Amazon'}
+                      </span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   ) : isFiction && book.item.directPreOrder && onPreOrderBook ? (
@@ -837,7 +835,11 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
               >
-                <span>Order Full Edition on Amazon</span>
+                <span>
+                  {isFiction && book.item.series === 'port-eylisia'
+                    ? 'Read on Amazon'
+                    : 'Order Full Edition on Amazon'}
+                </span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : isFiction && book.item.directPreOrder && onPreOrderBook ? (
