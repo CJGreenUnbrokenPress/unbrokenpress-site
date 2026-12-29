@@ -201,7 +201,9 @@ export const KintsugiBanner: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const burstRef = useRef<BurstEmber[]>([]);
 
-  const [useProceduralFallback, setUseProceduralFallback] = useState(false);
+  // Default directly to the built-in 4-act fine-art photographic Kintsugi sequence
+  // until an exported /videos/kintsugi-loop.mp4 asset is committed (prevents 404 console errors).
+  const [useProceduralFallback, setUseProceduralFallback] = useState(true);
   const [videoReady, setVideoReady] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isPaused, setIsPaused] = useState(false);

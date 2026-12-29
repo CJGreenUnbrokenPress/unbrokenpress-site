@@ -124,7 +124,7 @@ export const UNBROKEN_GAMES: UnbrokenGame[] = [
     companionBook: {
       label: 'Explore the Brain Science & Classroom Tools',
       title: 'Hey Clanker? & Unbroken Learning Flip-Books',
-      url: 'https://www.amazon.com/dp/B0HPY59FY8',
+      url: 'https://www.amazon.com/dp/B0HPYS9FY8',
     },
   },
 ];
