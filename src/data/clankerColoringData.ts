@@ -49,7 +49,7 @@ export const CLANKER_COLORING_META = {
   subtitle:
     '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
   authorImprint: 'CJ Green • Unbroken Press LLC (Phoenix, Arizona)',
-  isbn13: '979-8-953160-68-2',
+  isbn13: '979-8-953160-58-2',
   asin: 'B0HVZGKSJ1',
   priceDisplay: '$15.99 USD',
   shortHook:
@@ -87,7 +87,7 @@ export const CLANKER_COLORING_META = {
     { label: 'Series', value: 'The Clanker Series (Official Coloring & Activity Companion)' },
     { label: 'Author & Creator', value: 'CJ Green' },
     { label: 'Publisher', value: 'Unbroken Press LLC (Phoenix, Arizona)' },
-    { label: 'Print ISBN-13', value: '979-8-953160-68-2', isIsbn: true },
+    { label: 'Print ISBN-13', value: '979-8-953160-58-2', isIsbn: true },
     { label: 'Amazon ASIN', value: 'B0HVZGKSJ1', isIsbn: true },
     { label: 'Trim Size', value: '8.5" x 11" (Portrait)' },
     { label: 'Page Count', value: '126 Pages (60 Illustrated Spreads + Front & Back Matter)' },

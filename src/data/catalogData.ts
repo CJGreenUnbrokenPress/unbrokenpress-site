@@ -1521,7 +1521,7 @@ export const COMICS_CATALOG: ComicTitle[] = [
     subtitle: '60 Hands-On Scenes, Inventions, Rubber Ducks & 16-Color Guides from the Clanker Series',
     creators: 'Author & Creator: CJ Green · Unbroken Press LLC (Phoenix, Arizona)',
     status: '8.5" × 11" Trade Paperback · 126 Pages · Ages 4–17',
-    isbn: '979-8-953160-68-2',
+    isbn: '979-8-953160-58-2',
     price: 15.99,
     formatSpec: '8.5" x 11" Paperback · 126 Pages · Ages 4–17 · $15.99 USD · Family, Homeschool & Classroom Permission',
     imageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
@@ -2300,9 +2300,9 @@ export function getAllSearchableItems(): SearchableItem[] {
     imprint: 'The Clanker Series · Unbroken Learning',
     category: 'Coloring & Companions',
     view: 'clanker-coloring',
-    meta: '8.5" x 11" · 126 Pages · Ages 4–17 · $15.99 · ISBN 979-8-953160-68-2',
+    meta: '8.5" x 11" · 126 Pages · Ages 4–17 · $15.99 · ISBN 979-8-953160-58-2',
     keywords:
-      'hey clanker official workshop science coloring companion room c105 rubber ducks 16-color crayon box 979-8-953160-68-2 b0hvzgksj1 doubling staircase prize cart road trip stem ai literacy ages 4-17 homeschool classroom printable sample pdf'.toLowerCase(),
+      'hey clanker official workshop science coloring companion room c105 rubber ducks 16-color crayon box 979-8-953160-58-2 b0hvzgksj1 doubling staircase prize cart road trip stem ai literacy ages 4-17 homeschool classroom printable sample pdf'.toLowerCase(),
   };
 
   const prequels: SearchableItem[] = PREQUEL_VAULT_DATA.map((p) => ({

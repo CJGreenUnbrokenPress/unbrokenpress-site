@@ -171,11 +171,11 @@ export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
     category: 'stem-shelf',
     gradeBand: 'Ages 4–17 · 8.5" × 11" Paperback (126 Pages)',
     asin: 'B0HVZGKSJ1',
-    isbn: '979-8-953160-68-2',
+    isbn: '979-8-953160-58-2',
     copyTitleEnabled: true,
     amazonUrl: 'https://a.co/d/05mTeEYC',
     amazonLinkLabel: 'View on Amazon',
-    statusNote: 'Paste Paperback ISBN (979-8-953160-68-2) or ASIN B0HVZGKSJ1 in Amazon Business',
+    statusNote: 'Paste Paperback ISBN (979-8-953160-58-2) or ASIN B0HVZGKSJ1 in Amazon Business',
   },
 
   // Bilingual Upper-Grade Classroom Library Pair (English & Spanish)
