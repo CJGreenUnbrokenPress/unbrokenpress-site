@@ -66,7 +66,8 @@
           {
             "@type": "Organization",
             "@id": "https://unbrokenpress.com/#organization",
-            "name": "Unbroken Press",
+            "name": "Unbroken Press LLC",
+            "alternateName": "Unbroken Press",
             "legalName": "Unbroken Press LLC",
             "url": "https://unbrokenpress.com",
             "duns": "152545514",
@@ -81,10 +82,7 @@
             },
             "founder": [
               {
-                "@type": "Person",
-                "name": "Cameron Joseph Green",
-                "alternateName": "CJ Green",
-                "sameAs": ["https://orcid.org/0009-0002-6445-6309"]
+                "@id": "https://unbrokenpress.com/#author"
               },
               {
                 "@type": "Person",
@@ -92,7 +90,30 @@
               }
             ],
             "sameAs": [
+              "https://github.com/CJGreenUnbrokenPress",
+              "https://www.facebook.com/theunbrokenmark",
+              "https://www.facebook.com/p/CJ-Green-The-Unbroken-Mark-61594567000446/",
+              "https://www.youtube.com/channel/UCKldfz27jgN6thu-e3UNjlw"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://unbrokenpress.com/#author",
+            "name": "CJ Green",
+            "givenName": "Cameron",
+            "additionalName": "Joseph",
+            "familyName": "Green",
+            "alternateName": ["Cameron Green", "Cameron J. Green", "Cameron Joseph Green"],
+            "jobTitle": "Author, Educator & Independent Publisher",
+            "url": "https://unbrokenpress.com/about",
+            "worksFor": {
+              "@id": "https://unbrokenpress.com/#organization"
+            },
+            "sameAs": [
+              "https://orcid.org/0009-0002-6445-6309",
+              "https://github.com/CJGreenUnbrokenPress",
               "https://www.youtube.com/channel/UCKldfz27jgN6thu-e3UNjlw",
+              "https://www.facebook.com/theunbrokenmark",
               "https://www.facebook.com/p/CJ-Green-The-Unbroken-Mark-61594567000446/"
             ]
           },
@@ -102,10 +123,7 @@
             "name": "The Unbroken Mark / La Marca Firme",
             "url": "https://unbrokenpress.com/fiction",
             "author": {
-              "@type": "Person",
-              "name": "Cameron Joseph Green",
-              "alternateName": "CJ Green",
-              "sameAs": ["https://orcid.org/0009-0002-6445-6309"]
+              "@id": "https://unbrokenpress.com/#author"
             },
             "publisher": {
               "@id": "https://unbrokenpress.com/#organization"
@@ -118,6 +136,8 @@
                 "position": "1",
                 "inLanguage": "en",
                 "isbn": "979-8-953160-02-5",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/fiction?book=um-book-1"
               },
               {
@@ -125,6 +145,8 @@
                 "name": "Unbroken, Uncrowned (Unabridged Audiobook)",
                 "isbn": "979-8-953160-20-9",
                 "inLanguage": "en",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "readBy": {
                   "@type": "Person",
                   "name": "EC Hart"
@@ -144,6 +166,8 @@
                 "position": "2",
                 "inLanguage": "en",
                 "isbn": "979-8-953160-08-7",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/fiction?book=um-book-2"
               },
               {
@@ -152,6 +176,8 @@
                 "position": "3",
                 "inLanguage": "en",
                 "isbn": "979-8-953160-05-6",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/fiction?book=um-book-3"
               },
               {
@@ -159,7 +185,18 @@
                 "name": "The Living Arch (Books 1–3 Omnibus)",
                 "inLanguage": "en",
                 "isbn": "979-8-953160-41-4",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/fiction?book=um-omnibus-1"
+              },
+              {
+                "@type": "Book",
+                "name": "Heroes of the Living Arch",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-52-0",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
+                "url": "https://unbrokenpress.com/comics"
               },
               {
                 "@type": "Book",
@@ -167,6 +204,8 @@
                 "position": "1",
                 "inLanguage": "es",
                 "isbn": "979-8-953160-04-9",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/fiction?book=um-es-1"
               },
               {
@@ -174,7 +213,9 @@
                 "name": "Cold Iron Road",
                 "position": "4",
                 "inLanguage": "en",
-                "isbn": "979-8-953160-00-1",
+                "isbn": "979-8-953160-57-5",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/fiction?book=um-book-4"
               },
               {
@@ -313,10 +354,7 @@
             "name": "The Clanker Series",
             "url": "https://unbrokenpress.com/nonfiction",
             "author": {
-              "@type": "Person",
-              "name": "Cameron Joseph Green",
-              "alternateName": "CJ Green",
-              "sameAs": ["https://orcid.org/0009-0002-6445-6309"]
+              "@id": "https://unbrokenpress.com/#author"
             },
             "publisher": {
               "@id": "https://unbrokenpress.com/#organization"
@@ -325,16 +363,22 @@
             "hasPart": [
               {
                 "@type": "Book",
-                "name": "Hey Clanker! A Human's Guide to Talking With AI",
+                "name": "Don't Blame the Clanker",
                 "position": "1",
                 "inLanguage": "en",
+                "isbn": "979-8-953160-24-7",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/nonfiction?book=clanker-1"
               },
               {
                 "@type": "Book",
-                "name": "Don't Blame the Clanker",
+                "name": "Hey Clanker?",
                 "position": "2",
                 "inLanguage": "en",
+                "isbn": "979-8-953160-28-5",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/nonfiction?book=clanker-2"
               },
               {
@@ -343,7 +387,18 @@
                 "position": "3",
                 "inLanguage": "en",
                 "isbn": "979-8-953160-44-5",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "url": "https://unbrokenpress.com/nonfiction?book=clanker-3"
+              },
+              {
+                "@type": "Book",
+                "name": "Hey Clanker! The Official Workshop & Science Coloring Companion",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-58-2",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
+                "url": "https://unbrokenpress.com/clanker-coloring"
               }
             ]
           },
@@ -353,10 +408,7 @@
             "name": "The Gilded Ledger",
             "url": "https://unbrokenpress.com/gilded-ledger",
             "author": {
-              "@type": "Person",
-              "name": "Cameron Joseph Green",
-              "alternateName": "CJ GREEN",
-              "sameAs": ["https://orcid.org/0009-0002-6445-6309"]
+              "@id": "https://unbrokenpress.com/#author"
             },
             "publisher": {
               "@id": "https://unbrokenpress.com/#organization"
@@ -370,6 +422,8 @@
                 "inLanguage": "en",
                 "isbn": "979-8-953160-14-8",
                 "datePublished": "2026-12-20",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "image": "https://unbrokenpress.com/assets/covers/gilded-ledger-01-velvet-and-iron.jpg",
                 "url": "https://unbrokenpress.com/velvet-and-iron"
               },
@@ -380,6 +434,8 @@
                 "inLanguage": "en",
                 "isbn": "979-8-953160-16-2",
                 "datePublished": "2027-06-21",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "image": "https://unbrokenpress.com/assets/covers/gilded-ledger-02-the-siphon-war.jpg",
                 "url": "https://unbrokenpress.com/the-siphon-war"
               },
@@ -390,8 +446,58 @@
                 "inLanguage": "en",
                 "isbn": "979-8-953160-32-2",
                 "datePublished": "2027-09-03",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
                 "image": "https://unbrokenpress.com/assets/covers/gilded-ledger-03-the-sovereign-ledger.jpg",
                 "url": "https://unbrokenpress.com/the-sovereign-ledger"
+              }
+            ]
+          },
+          {
+            "@type": "BookSeries",
+            "@id": "https://unbrokenpress.com/#port-eylisia-series",
+            "name": "The Port Eylisia Trilogy",
+            "url": "https://unbrokenpress.com/port-eylisia",
+            "author": {
+              "@id": "https://unbrokenpress.com/#author"
+            },
+            "publisher": {
+              "@id": "https://unbrokenpress.com/#organization"
+            },
+            "inLanguage": "en",
+            "hasPart": [
+              {
+                "@type": "Book",
+                "name": "First Class Treatment",
+                "position": "1",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-66-7",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
+                "image": "https://unbrokenpress.com/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg",
+                "url": "https://unbrokenpress.com/first-class-treatment"
+              },
+              {
+                "@type": "Book",
+                "name": "Complimentary Upgrade",
+                "position": "2",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-68-1",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
+                "image": "https://unbrokenpress.com/assets/aistudio/Gemini_Generated_Image_5a687d678134626a_df9d059f.jpeg",
+                "url": "https://unbrokenpress.com/complimentary-upgrade"
+              },
+              {
+                "@type": "Book",
+                "name": "Sovereign Class",
+                "position": "3",
+                "inLanguage": "en",
+                "isbn": "979-8-953160-70-4",
+                "author": { "@id": "https://unbrokenpress.com/#author" },
+                "publisher": { "@id": "https://unbrokenpress.com/#organization" },
+                "image": "https://unbrokenpress.com/assets/aistudio/Gemini_Generated_Image_5a687d678134626a__1__33321237.jpeg",
+                "url": "https://unbrokenpress.com/sovereign-class"
               }
             ]
           }
