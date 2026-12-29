@@ -151,7 +151,7 @@ export const directFreeDownloads: DirectFreeDownload[] = [
     description:
       "Before Grimslam bore the five-link slave brand across his cheek, he was fourth son of King Thrain Goldvain. Discover the scalding palace spill that broke a royal covenant and forged the priest of the Beggar's God.",
     ctaLabel: 'Download Free via BookFunnel',
-    url: 'https://dl.bookfunnel.com/5aynh3jste',
+    url: 'https://dl.bookfunnel.com/dpjga6zfqo',
     accent: 'amber',
   },
   {
@@ -161,8 +161,8 @@ export const directFreeDownloads: DirectFreeDownload[] = [
     category: 'Fantasy Prequel',
     description:
       'Ride the high Starview timber grades with Danek, Milicent, and gap-toothed young Eli Wainwright—and see how a crookedly drilled river-slate became the Champion Stone.',
-    ctaLabel: 'Claim Free in the Fantasy Vault',
-    url: 'https://books.bookfunnel.com/bestfreefantasyreads/1bp2xm1sk1',
+    ctaLabel: 'Download Free via BookFunnel',
+    url: 'https://dl.bookfunnel.com/5aynh3jste',
     accent: 'amber',
   },
   {
@@ -180,37 +180,10 @@ export const directFreeDownloads: DirectFreeDownload[] = [
 
 // ============================================================================
 // 2. TIME-SENSITIVE $0.00 AMAZON KINDLE FREE RUNS (AUTO-FILTERED BY DATE)
-// (Expired Nov 28–29 Honest Mark weekend run retired.)
+// (Expired Nov–Dec 2026 Kindle free runs retired.)
 // ============================================================================
 
-export const limitedFreeKindleRuns: LimitedFreeKindleRun[] = [
-  {
-    id: 'kindle-clanker-cm',
-    title: "Don't Blame the Clanker (Clanker Series Book 1)",
-    startDate: '2026-11-30',
-    endDate: '2026-12-01',
-    badge: 'CYBER MONDAY $0.00 KINDLE FREEBIE!',
-    url: 'https://www.amazon.com/dp/B0HP795DLG',
-  },
-  {
-    id: 'kindle-chainbreak-dec',
-    title: 'Chainbreak (Book Two of The Unbroken Mark)',
-    startDate: '2026-12-11',
-    endDate: '2026-12-15',
-    badge: 'LIMITED $0.00 KINDLE FREE RUN!',
-    url: 'https://www.amazon.com/dp/B0HK31VLHQ',
-  },
-  {
-    id: 'kindle-honest-mark-holiday',
-    title: 'The Honest Mark (Book Three of The Unbroken Mark)',
-    startDate: '2026-12-17',
-    endDate: '2026-12-19',
-    startUtc: '2026-12-17T08:00:00Z',
-    endUtc: '2026-12-20T07:59:59Z',
-    badge: '$0.00 FREE ON KINDLE · DEC 17–19',
-    url: 'https://www.amazon.com/dp/B0HL3XT8D2',
-  },
-];
+export const limitedFreeKindleRuns: LimitedFreeKindleRun[] = [];
 
 // ============================================================================
 // 3. AUTO-DATE-GATED BOOKFUNNEL GROUP PROMOS (DERIVED FROM freeBookVaults.ts)

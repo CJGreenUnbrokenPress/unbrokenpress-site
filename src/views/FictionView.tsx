@@ -895,7 +895,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   Accessible Formats &amp; Collector Editions
                 </p>
                 <h2 className="mt-1 font-display text-xl font-semibold text-white">
-                  Read, Listen, or Color Tormor Your Way
+                  Read, Listen, or Color The Unbroken Mark Your Way
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">

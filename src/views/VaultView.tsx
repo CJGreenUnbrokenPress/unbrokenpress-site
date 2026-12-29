@@ -47,7 +47,7 @@ const VALID_VAULT_TABS: PromoFilterTab[] = [
 function extractCleanBookFunnelCode(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  // Handle full BookFunnel URLs like https://dl.bookfunnel.com/5aynh3jste?foo=bar
+  // Handle full BookFunnel URLs like https://dl.bookfunnel.com/dpjga6zfqo?foo=bar
   const urlMatch = trimmed.match(/dl\.bookfunnel\.com\/([a-zA-Z0-9_-]+)/i);
   if (urlMatch && urlMatch[1]) {
     return urlMatch[1];
@@ -172,12 +172,12 @@ export const VaultView: React.FC<VaultViewProps> = ({
   const handleRedeemSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!cleanCode) {
-      setCodeError('Please paste a BookFunnel code or link (for example: 5aynh3jste).');
+      setCodeError('Please paste a BookFunnel code or link (for example: dpjga6zfqo).');
       setCodeShakeKey((k) => k + 1);
       return;
     }
     if (!isCodeValid) {
-      setCodeError('Codes should be 4–32 letters or numbers (example: 5aynh3jste).');
+      setCodeError('Codes should be 4–32 letters or numbers (example: dpjga6zfqo).');
       setCodeShakeKey((k) => k + 1);
       return;
     }
@@ -534,7 +534,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       setRawCode(e.target.value);
                       if (codeError) setCodeError('');
                     }}
-                    placeholder="Enter your BookFunnel code (e.g., 5aynh3jste)"
+                    placeholder="Enter your BookFunnel code (e.g., dpjga6zfqo)"
                     className={`min-h-[44px] w-full rounded-md border bg-[#0B0D12] px-4 py-3 font-mono text-sm text-white placeholder:font-sans placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none ${
                       codeError ? 'border-rose-400/75' : 'border-white/20'
                     }`}
@@ -584,7 +584,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        setRawCode('5aynh3jste');
+                        setRawCode('dpjga6zfqo');
                         setCodeError('');
                       }}
                       className="forge-cta-ghost min-h-[44px] rounded-md border border-white/15 bg-white/5 px-3.5 py-3 text-xs font-medium text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white cursor-pointer"

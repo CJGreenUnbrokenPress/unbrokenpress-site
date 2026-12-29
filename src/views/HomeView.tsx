@@ -285,7 +285,7 @@ const START_HERE_PATHS: StartPathOption[] = [
     shortDesc: '$0.00 prequels & live BookFunnel vaults',
     recommendationTitle: 'Enter the Free Reader Vault & 16 Prequel Chronicles',
     recommendationBody:
-      'Browse live date-gated $0.00 BookFunnel indie fantasy & nonfiction showcases, redeem bonus reader codes, and preview all 16 standalone spoiler-free Prequel Chronicles of Tormor.',
+      'Browse live date-gated $0.00 BookFunnel indie fantasy & nonfiction showcases, redeem bonus reader codes, and preview all 16 standalone spoiler-free Prequel Chronicles of The Unbroken Mark.',
     primaryCta: 'Open the Free Vault',
     primaryView: 'vault',
     secondaryCta: 'Browse 16 Prequel Chronicles',
@@ -1206,7 +1206,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
 
                 <div className="mt-4 pt-3 border-t border-white/10">
                   <a
-                    href="https://dl.bookfunnel.com/5aynh3jste"
+                    href="https://dl.bookfunnel.com/dpjga6zfqo"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 whitespace-nowrap"
