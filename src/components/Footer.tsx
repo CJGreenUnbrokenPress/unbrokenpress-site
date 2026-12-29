@@ -372,6 +372,19 @@ export const Footer: React.FC<FooterProps> = ({
                   A Friendly Hand for New Authors
                 </a>
               </li>
+              <li>
+                <a
+                  href="/wiki"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('wiki');
+                  }}
+                  className={`${linkClass} inline-block text-left cursor-pointer`}
+                >
+                  Universe Lore Wiki · Codex
+                </a>
+              </li>
               <li className="pt-2">
                 <p
                   className={`text-[11px] font-semibold uppercase tracking-wider ${

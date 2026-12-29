@@ -96,6 +96,7 @@ const ComicsView = lazyWithRetry(() => import('./views/ComicsView').then((m) => 
 const GamesView = lazyWithRetry(() => import('./views/GamesView').then((m) => ({ default: m.GamesView })));
 const LearningView = lazyWithRetry(() => import('./views/LearningView').then((m) => ({ default: m.LearningView })));
 const VaultView = lazyWithRetry(() => import('./views/VaultView').then((m) => ({ default: m.VaultView })));
+const WikiView = lazyWithRetry(() => import('./views/WikiView').then((m) => ({ default: m.WikiView })));
 const ChamberView = lazyWithRetry(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
 const AboutView = lazyWithRetry(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
 const AuthorGuidanceView = lazyWithRetry(() =>
@@ -152,6 +153,7 @@ const VALID_VIEWS: ViewId[] = [
   'speaking',
   'learning',
   'vault',
+  'wiki',
   'chamber-heart',
   'chamber-hand',
   'chamber-brain',
@@ -225,6 +227,17 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: normalizedRoute === 'spill' ? '/spill' : '/vault',
+      fromLegacyHash,
+    };
+  }
+  // Official Universe Lore Wiki (/wiki) with /lore and /codex aliases
+  if (normalizedRoute === 'wiki' || normalizedRoute === 'lore' || normalizedRoute === 'codex') {
+    return {
+      view: 'wiki',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/wiki',
       fromLegacyHash,
     };
   }
@@ -1245,6 +1258,7 @@ export default function App() {
                 onNavigate={navigateTo}
               />
             )}
+            {activeView === 'wiki' && <WikiView onNavigate={navigateTo} />}
             {activeView === 'chamber-heart' && (
               <ChamberView engineId="heart" onNavigate={navigateTo} />
             )}

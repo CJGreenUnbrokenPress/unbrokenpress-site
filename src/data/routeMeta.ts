@@ -99,6 +99,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: '/assets/aistudio/The_Spill_at_the_high_seam_010f2eb1.jpeg',
   },
+  wiki: {
+    path: '/wiki',
+    title: 'Universe Lore Wiki & Canon Codex · The Unbroken Mark | Unbroken Press',
+    description:
+      'Official spoiler-free Universe Lore Wiki and Canon Codex for The Unbroken Mark by CJ Green — 59 verified characters, locations, factions, trade terms, and Author’s Commentary from Book One: Unbroken, Uncrowned.',
+    indexable: true,
+    ogImage: DEFAULT_OG_IMAGE,
+  },
   'chamber-heart': {
     path: '/chamber-heart',
     title: 'Engine I • Heart Chamber | Unbroken Press',
@@ -163,6 +171,8 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
 
 export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] = [
   { path: '/spill', targetKey: 'vault' },
+  { path: '/lore', targetKey: 'wiki' },
+  { path: '/codex', targetKey: 'wiki' },
   { path: '/three-doors', targetKey: 'games' },
   { path: '/books', targetKey: 'fiction' },
   { path: '/keynotes', targetKey: 'speaking' },

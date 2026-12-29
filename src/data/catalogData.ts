@@ -13,6 +13,7 @@ export type ViewId =
   | 'speaking'
   | 'learning'
   | 'vault'
+  | 'wiki'
   | 'chamber-heart'
   | 'chamber-hand'
   | 'chamber-brain'
