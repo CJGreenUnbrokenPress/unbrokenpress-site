@@ -97,8 +97,22 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   );
   const [copiedQuote, setCopiedQuote] = useState(false);
   const [copiedAzTemplate, setCopiedAzTemplate] = useState(false);
+  const [copiedTptEssay, setCopiedTptEssay] = useState(false);
   const [activeQuoteTarget, setActiveQuoteTarget] = useState<QuoteFieldKey>('sci6');
   const hasMountedQuoteRef = useRef(false);
+
+  const tptDonorsChooseEssay =
+    'My students need standards-aligned, zero-prep science instruction that works for every learner—including English Language Learners and students who rely on structured Claim-Evidence-Reasoning (CER) scaffolds. With this TPT Gift Card, I will equip our classroom with Unbroken Learning by CJ GREEN dual-tone digital downloads (Full-Color projection plus Ink-Saving B&W copier editions), including Bilingual EN/ES Science Packs, CER Data Investigations, State Science Reference Packets, and Emergency Sub Plans. Every resource arrives with verified teacher answer keys and grading rubrics so students keep learning at full rigor all year long.';
+
+  const handleCopyTptEssay = async () => {
+    try {
+      await navigator.clipboard.writeText(tptDonorsChooseEssay);
+      setCopiedTptEssay(true);
+      setTimeout(() => setCopiedTptEssay(false), 2400);
+    } catch {
+      setCopiedTptEssay(false);
+    }
+  };
 
   const azDonorsChooseTemplate = [
     'PROJECT TITLE: Hands-On Reversible Science Flip-Books for Arizona AzSCI Mastery',
@@ -1109,7 +1123,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     : 'text-slate-700 hover:text-[#0F1E3A]'
                 }`}
               >
-                Science · Unbroken Learning (69+ Live &amp; Flagship)
+                Science · Unbroken Learning (79+ Active Digital Downloads)
               </button>
               <button
                 type="button"
@@ -1139,7 +1153,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   Unbroken Learning by CJ GREEN — Live TpT Storefront
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-                  57+ live Dual-Tone K–12 Emergency Sub Plans plus 12 brand-new Middle School Science Flagship Packs (Bilingual EN/ES ELL, CER Data Labs &amp; 30-Day Bell Ringers)—every resource includes both Full-Color digital/projection and Ink-Saving B&amp;W copier mirror pages.
+                  <strong>79+ Active Digital Downloads</strong>—Dual-Tone K–12 Emergency Sub Plans, Middle School Science Flagship Packs (Bilingual EN/ES ELL, CER Data Labs &amp; 30-Day Bell Ringers), and State Science Reference Packets. Every resource includes both Full-Color digital/projection and Ink-Saving B&amp;W copier mirror pages.
                 </p>
               </div>
               <a
@@ -1153,23 +1167,23 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               </a>
             </div>
 
-            {/* 57+ Live Dual-Tone K–12 Emergency Sub Plans Highlight Strip */}
+            {/* 79+ Active Digital Downloads Highlight Strip */}
             <div className="mt-6 rounded-lg border border-[#0F1E3A]/15 bg-[#0F1E3A] p-5 text-white">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-[#FCC224] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F1E3A]">
-                      57+ Live K–12 Sub Plans on TpT
+                      79+ Active Digital Downloads on TpT
                     </span>
                     <span className="font-mono text-[11px] text-emerald-300">
                       Dual-Tone (Full-Color + B&amp;W Copier) · Zero-Prep
                     </span>
                   </div>
                   <h3 className="mt-2 font-display text-xl font-bold text-white">
-                    Emergency Sub Plans &amp; Core Science Toolkits (Grades K–12)
+                    Emergency Sub Plans, Bilingual ELL Science &amp; Reference Toolkits (K–12)
                   </h3>
                   <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-200">
-                    Start with our FREE 5 AM Emergency Science Sub Plan, grab the $4.99 CER Classroom Toolkit, or browse 57+ ready-to-print K–12 emergency sub plans with verified answer keys.
+                    Start with our FREE 5 AM Emergency Science Sub Plan, grab the $4.99 CER Classroom Toolkit, or browse 79+ active digital downloads ready for instant print and projection with verified answer keys.
                   </p>
                 </div>
                 <a
@@ -1178,7 +1192,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-md bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0F1E3A] hover:bg-[#FDE047] transition-colors whitespace-nowrap"
                 >
-                  <span>Browse All 57+ Sub Plans</span>
+                  <span>Browse All 79+ Downloads</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -1374,6 +1388,148 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
           {/* Sandra Green — Cre-8-ed 2 Teach Complete 95-Resource Math Catalog */}
           {tptStoreTab === 'math' && <SandraTptShowcase />}
+
+          {/* Boxed Callout Card: Fund Your Classroom at $0 Out-of-Pocket — DonorsChoose® & School Funding Guide */}
+          <div
+            id="tpt-donorschoose-funding-guide"
+            className="scroll-mt-28 rounded-xl border-2 border-[#0F1E3A]/20 bg-gradient-to-br from-[#F8FAFC] via-white to-[#F0FDF4] p-6 shadow-sm sm:p-8"
+          >
+            <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#047857]">
+                  Print + Digital Funding Pathways · $0 Out-of-Pocket for Teachers
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-bold text-[#0F1E3A] sm:text-3xl">
+                  Fund Your Classroom at $0 Out-of-Pocket — DonorsChoose® &amp; School Funding Guide
+                </h2>
+              </div>
+              <a
+                href="https://www.teacherspayteachers.com/store/unbroken-learning-by-cj-green"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-md bg-[#047857] px-4 py-2 text-xs font-bold text-white hover:bg-[#065F46] transition-colors whitespace-nowrap"
+              >
+                <span>Open Unbroken Learning on TpT</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Path 1 — Physical 2-in-1 Flip-Books & Teacher's Editions */}
+              <div className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5">
+                <div>
+                  <span className="inline-flex rounded-full bg-[#0F1E3A] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F5C451]">
+                    Path 1 · Physical Books
+                  </span>
+                  <h3 className="mt-2.5 font-display text-lg font-bold text-[#0F1E3A]">
+                    Physical 2-in-1 Science Flip-Books &amp; Teacher&rsquo;s Editions
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    Order physical classroom sets ($16.99 Student / $39.99 Teacher&rsquo;s Edition, 15%–25% bulk discounts + 1 free Teacher&rsquo;s Edition per 25 copies) via <strong className="text-[#0F1E3A]">District PO / ClassWallet ESA</strong> using our instant quote tool, or request physical copies through <strong className="text-[#0F1E3A]">DonorsChoose approved book vendors</strong>.
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0F1E3A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#192F59] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Open Instant PO / ESA Quote</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={jumpToDonorsChoose}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-[#047857] hover:text-[#047857] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>AZ Book ASINs ↓</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Path 2 — Digital Downloads (79+ Active Downloads via TPT Gift Card Exception) */}
+              <div className="flex flex-col justify-between rounded-lg border-2 border-[#047857]/35 bg-emerald-50/45 p-5 lg:col-span-7">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex rounded-full bg-[#047857] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                      Path 2 · Digital Downloads (79+ Active)
+                    </span>
+                    <span className="font-mono text-[11px] font-bold text-[#047857]">
+                      TPT Gift Card Exception · Up to $500/Project
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 font-display text-lg font-bold text-[#0F1E3A]">
+                    79+ Sub Plans, Bilingual Science &amp; State Reference Packets via TPT Gift Card Exception
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
+                      <span>
+                        Even after DonorsChoose&rsquo;s general gift-card ban, <strong className="text-[#0F1E3A]">TPT Gift Cards remain an official DonorsChoose exception</strong> (<strong className="text-[#0F1E3A]">$100 increments</strong>, up to <strong className="text-[#0F1E3A]">5 cards / $500 per project</strong>).
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
+                      <span>
+                        In your DonorsChoose project &ldquo;Why&rdquo; essay, describe the specific <strong className="text-[#0F1E3A]">Unbroken Learning by CJ GREEN</strong> standards-aligned digital downloads (Emergency Sub Plans, Bilingual EN/ES Science Packs, CER &amp; State Science Reference Packets) you plan to use for your students.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
+                      <span>
+                        Once funded, electronic TPT gift codes arrive within <strong className="text-[#0F1E3A]">~3 business days</strong> and can be redeemed directly on our official{' '}
+                        <a
+                          href="https://www.teacherspayteachers.com/store/unbroken-learning-by-cj-green"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[#047857] underline underline-offset-2 hover:text-[#065F46]"
+                        >
+                          Unbroken Learning by CJ GREEN TpT storefront
+                        </a>
+                        .
+                      </span>
+                    </li>
+                  </ul>
+
+                  {/* 1-Click Sample DonorsChoose Essay Snippet Box */}
+                  <div className="mt-4 rounded-md border border-emerald-200 bg-white p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F1E3A]">
+                        Ready-to-Paste DonorsChoose &ldquo;Why&rdquo; Essay Snippet (3 Sentences)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyTptEssay}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#047857] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#065F46] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {copiedTptEssay ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy Sample DonorsChoose Essay Snippet</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-600 italic">
+                      &ldquo;{tptDonorsChooseEssay}&rdquo;
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Required Trademark & Eligibility Compliance Footer */}
+            <p className="mt-5 border-t border-slate-200 pt-3.5 text-[11px] leading-relaxed text-slate-500">
+              Independent educator funding guide by Unbroken Press LLC. DonorsChoose® and TPT® are trademarks of their respective owners; subject to current DonorsChoose teacher eligibility and redemption guidelines.
+            </p>
+          </div>
 
           {/* Get a Free Class Set via DonorsChoose (Arizona Teachers) */}
           <div
