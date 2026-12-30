@@ -98,12 +98,25 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             </DisclosurePanel>
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-            Founding Members
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-            Meet the Founders
-          </h2>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                Founding Members · Husband-and-Wife Arizona Educator Partnership
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
+                Meet the Founders
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-300">
+                <strong className="text-white">Unbroken Press LLC</strong> and{' '}
+                <strong className="text-white">Unbroken Learning</strong> are built by a dedicated{' '}
+                <strong className="text-amber-300">husband-and-wife Arizona educator partnership</strong>—bringing together{' '}
+                <strong className="text-white">50+ combined years</strong> of classroom teaching, curriculum craft, and real-world leadership.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 self-start rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200 sm:self-auto">
+              UNBROKEN LEARNING ▪ CJ GREEN &amp; SANDRA GREEN
+            </span>
+          </div>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* CJ GREEN */}
@@ -127,7 +140,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   CJ GREEN (Cameron Green)
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                  Arizona State-Certified K–12 Educator, <strong className="text-white">2025 Teacher of the Year</strong> &amp; Teacher of the Month award recipient, Founder &amp; Managing Publisher of <strong className="text-white">Unbroken Press LLC</strong> &amp; <strong className="text-white">Unbroken Learning</strong>, and author of <em>The Unbroken Mark</em>, <em>The Port Eylisia Trilogy</em>, <em>The Gilded Ledger</em>, and <em>The Clanker Series</em>.
+                  Arizona State-Certified K–12 Educator, <strong className="text-white">2025 Teacher of the Year</strong> &amp; Teacher of the Month award recipient, and Founder &amp; Managing Publisher of <strong className="text-white">Unbroken Press LLC</strong> &amp; <strong className="text-white">Unbroken Learning</strong>. Partnering with his wife and co-founder <strong className="text-white">Sandra Green</strong>—combining 50+ years of classroom teaching and real-world leadership—he also writes <em>The Unbroken Mark</em>, <em>The Port Eylisia Trilogy</em>, <em>The Gilded Ledger</em>, and <em>The Clanker Series</em>.
                 </p>
 
                 <ul className="mt-3.5 grid grid-cols-1 gap-1.5 text-xs text-zinc-300 sm:grid-cols-2">
@@ -160,7 +173,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                     CJ GREEN (Cameron Green) is an Arizona State-Certified K–12 Educator, <strong className="text-zinc-100">2025 Teacher of the Year</strong> and Teacher of the Month honoree, and the Founder &amp; Managing Publisher of Unbroken Press LLC and Unbroken Learning (an Independent Book Publishers Association — IBPA — Proud Member).
                   </p>
                   <p className="text-zinc-400">
-                    Drawing on 25+ years of real-world operational leadership and classroom science instruction—and academic training at Southern New Hampshire University (graduating with a <strong className="text-zinc-200">4.0 Perfect A GPA</strong>), the University of Arizona, and Pacific Christian College (now Hope International University)—he builds working-class epic fantasy, maritime techno-thrillers, Socratic AI nonfiction, browser learning games, and 50-state science Flip-Books alongside co-founder Sandra Green.
+                    Drawing on 25+ years of real-world operational leadership and classroom science instruction—and academic training at Southern New Hampshire University (graduating with a <strong className="text-zinc-200">4.0 Perfect A GPA</strong>), the University of Arizona, and Pacific Christian College (now Hope International University)—he partners side-by-side with his wife and co-founder Sandra Green to build 56-jurisdiction science Flip-Books, Bilingual ELL curriculum, K–12 sub plans, browser learning games, and independent fiction &amp; nonfiction.
                   </p>
                 </div>
               </DisclosurePanel>
@@ -171,36 +184,64 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
               <div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                    Co-Member
+                    Co-Founder &amp; Curriculum Partner
                   </span>
-                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
-                    30+ Yr Math Educator
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+                    34 Years Teaching Experience
                   </span>
-                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
-                    Curriculum Co-Author
+                  <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                    5-Star TpT · Cre-8-ed 2 Teach
                   </span>
                 </div>
                 <h3 className="mt-3 font-display text-2xl font-semibold text-white">
                   Sandra Green
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                  Veteran sixth-grade mathematics teacher dedicated to building practical, frustration-free study systems for middle-school learners and working teachers.
+                  Veteran Arizona educator with <strong className="text-white">34 years of classroom teaching experience</strong>, founder of the established, <strong className="text-white">5-star top-rated Teachers Pay Teachers sister storefront <em>Cre-8-ed 2 Teach</em></strong>, and Co-Author &amp; Curriculum Partner across the entire <strong className="text-white">Unbroken Learning</strong> catalog alongside her husband, <strong className="text-white">CJ GREEN</strong>.
                 </p>
+
+                <ul className="mt-3.5 grid grid-cols-1 gap-1.5 text-xs text-zinc-300 sm:grid-cols-2">
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">34 Years in the Classroom</span>
+                    <span className="block text-[11px] text-zinc-400">Veteran Arizona Educator</span>
+                  </li>
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-emerald-300">Cre-8-ed 2 Teach (5.0 ★)</span>
+                    <span className="block text-[11px] text-zinc-400">Top-Rated TpT Sister Storefront</span>
+                  </li>
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">56-Jurisdiction Co-Author</span>
+                    <span className="block text-[11px] text-zinc-400">Science Flip-Books &amp; Teacher&rsquo;s Editions</span>
+                  </li>
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">Bilingual ELL &amp; Sub Plans</span>
+                    <span className="block text-[11px] text-zinc-400">K–12 Dual-Tone Classroom Curriculum</span>
+                  </li>
+                </ul>
               </div>
 
               <DisclosurePanel
-                label="Full Bio & Curriculum Credits"
+                label="Full Bio, TpT Legacy & Curriculum Credits"
                 variant="dark"
                 className="mt-4"
               >
                 <div className="space-y-2.5 rounded-md border border-white/10 bg-[#0D0F15] p-3.5 text-xs leading-relaxed text-zinc-300">
                   <p>
-                    A 30+ year veteran sixth-grade mathematics teacher and co-member of Unbroken Press LLC dedicated to building practical, frustration-free problem-solving tools for middle-school learners and working teachers.
+                    With <strong className="text-zinc-100">34 years of classroom teaching experience</strong>, Sandra Green is the founder of the established, <strong className="text-zinc-100">5-star top-rated Teachers Pay Teachers sister storefront <em>Cre-8-ed 2 Teach</em></strong> (5.0 ★ across 540+ verified teacher reviews and 95 classroom-tested math resources) and Co-Founder &amp; Curriculum Partner of Unbroken Press LLC and Unbroken Learning.
                   </p>
                   <p className="text-zinc-400">
-                    Co-author of the <em className="text-zinc-200">Unbroken Press™ Arizona Science 2-in-1 Reversible Flip-Books</em>, the expanded 192-page <em className="text-zinc-200">Master Teacher&rsquo;s Guides</em>, and the <em className="text-zinc-200">Middle School Mathematics Problem-Solving &amp; Formula Vault</em> editions for Grades 6–8—engineered for classroom pacing, Title I accessibility, and Arizona ESA families.
+                    Under <strong className="text-zinc-200">UNBROKEN LEARNING ▪ CJ GREEN &amp; SANDRA GREEN</strong>, she co-authors the nationwide 56-jurisdiction <em className="text-zinc-200">2-in-1 Reversible Science Flip-Books</em>, 192-page <em className="text-zinc-200">Teacher&rsquo;s Editions</em>, <em className="text-zinc-200">Bilingual EN/ES ELL Science Packs</em>, <em className="text-zinc-200">CER Data &amp; Bell-Ringer Collections</em>, and <em className="text-zinc-200">K–12 Dual-Tone Emergency Sub Plans</em>—engineered for real classroom pacing, Title I accessibility, and ESA homeschool families.
                   </p>
-                  <div className="pt-2 border-t border-white/10">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+                    <a
+                      href="https://www.teacherspayteachers.com/store/cre-8-ed-2-teach"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-200 transition-colors hover:border-emerald-300 hover:bg-emerald-500/25 hover:text-white"
+                    >
+                      <span>Visit Cre-8-ed 2 Teach on TpT (5.0 ★)</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
                     <a
                       href="/ducks"
                       onClick={(e) => {
