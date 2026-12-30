@@ -344,7 +344,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       Techno-Thriller
                     </span>
                     <span aria-hidden="true" className="text-[#3B556E]">·</span>
-                    <span className="text-[#9DB7CE]">New Contemporary Trilogy · CJ Green</span>
+                    <span className="text-[#9DB7CE]">New Contemporary Trilogy · CJ GREEN</span>
                   </div>
                   <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F1F6FA]">
                     {PORT_EYLISIA_HERO.title} — Complete Series Showcase

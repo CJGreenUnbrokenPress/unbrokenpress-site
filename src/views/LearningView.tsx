@@ -663,10 +663,10 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               </h2>
               <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#047857]">
-                  NEW MULTILINGUAL SUPPORT
+                  28+ US STATES &amp; TERRITORIES EXPANDING NATIONWIDE
                 </span>
                 <span>
-                  Includes our 4-Language Science Quick-Reference Guide (English · Español · Français · Deutsch) for ELL &amp; Title I classrooms.
+                  Includes 12 Graphic Reference Guides + our 4-Language Science Glossary (English · Español · Français · Deutsch) for ELL &amp; Title I classrooms.
                 </span>
               </p>
             </div>

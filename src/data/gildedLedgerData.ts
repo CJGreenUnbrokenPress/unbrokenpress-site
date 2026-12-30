@@ -256,10 +256,9 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     progressionTier:
       'Levels 5 → 7 (Sovereign Liquidator → Grand Cadastral Sovereign — The Mortal Zenith)',
     levelRange: 'LVL 5 → 7',
-    coverWebpUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.webp',
     coverUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.jpg',
     coverAlt:
-      'Book cover for The Sovereign Ledger (The Gilded Ledger, Book 3) by CJ Green: Zevira Caelum beside a hovering open ledger and spinning star-iron needle inside a vaulted hall, flanked by Landon Iron-Clad and Nolan Vance.',
+      'Book cover for The Sovereign Ledger (The Gilded Ledger, Book 3) by CJ GREEN: Zevira Caelum beside a hovering open ledger and spinning star-iron needle inside a vaulted hall, flanked by Landon Iron-Clad and Nolan Vance.',
     coverLoading: 'lazy',
     tagline:
       "Every debt has a creditor. The city's oldest bill isn't owed in gold.",

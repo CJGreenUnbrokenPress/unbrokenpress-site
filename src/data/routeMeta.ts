@@ -37,11 +37,11 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   'port-eylisia': {
     path: '/port-eylisia',
-    title: 'The Port Eylisia Trilogy by CJ Green — Unbroken Press LLC',
+    title: 'The Port Eylisia Trilogy by CJ GREEN — Unbroken Press LLC',
     description:
-      'A floating mega-port engineered to outsmart international borders, a crisis that traps 45,000 people at sea, and the fight over who owns the ocean when the land finally rises. Contemporary techno-thriller trilogy by CJ Green, published by Unbroken Press LLC.',
+      'An 8-wing floating luxury casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean sand lagoon—where a silent crisis traps 45,000 souls at sea and rising volcanic land sparks a global battle for sovereignty. Contemporary techno-thriller trilogy by CJ GREEN.',
     indexable: true,
-    ogImage: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
+    ogImage: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
   },
   nonfiction: {
     path: '/nonfiction',

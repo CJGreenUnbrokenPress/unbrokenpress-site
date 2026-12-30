@@ -513,21 +513,21 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HY55K8SL',
     ingramNote:
-      'Contemporary Techno-Thriller by CJ Green · Book 1 of The Port Eylisia Trilogy · Unbroken Press LLC · Out Now across Kindle, Paperback, and Hardback',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
+      'Contemporary Techno-Thriller by CJ GREEN · Book 1 of The Port Eylisia Trilogy · Unbroken Press LLC · Out Now across Kindle, Paperback, and Hardback',
+    imageUrl: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
     coverAlt:
-      'First Class Treatment (The Port Eylisia Trilogy, Book 1) cover by CJ Green — octagonal steel floating mega-port ring surrounded by stormy ocean waves beneath a dark radar-grid sky',
+      'First Class Treatment (A Port Eylisia Techno-Thriller, Book 1) cover by CJ GREEN — 8-wing floating luxury casino, medical and wellness mega-resort with exterior cruise piers, central Caribbean sand lagoon, and approaching storm clouds',
     isFinishedCover: true,
     coverStyle: 'maritime',
     tagline:
-      '45,000 passengers and crew sealed inside a floating sovereign steel ring with no safe exit.',
+      '45,000 passengers and crew sealed inside an 8-wing floating luxury mega-resort with no safe exit.',
     synopsis:
-      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
+      "When a luxury mega-cruise docks at Port Eylisia—an 8-wing floating luxury casino, medical, and wellness mega-resort with exterior cruise piers and a central Caribbean sand lagoon—a silent crisis seals 45,000 passengers and crew aboard with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
     worldEngineNote:
-      'The Port Eylisia Trilogy (Book 1 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+      'The Port Eylisia Trilogy (Book 1 of 3) by CJ GREEN — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
     excerptTitle: 'About Book 1 · First Class Treatment',
     excerpt: [
-      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit.",
+      "When a luxury mega-cruise docks at Port Eylisia—an 8-wing floating luxury casino, medical, and wellness mega-resort with exterior cruise piers and a central Caribbean sand lagoon—a silent crisis seals 45,000 passengers and crew aboard with no safe exit.",
       'Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.',
     ],
   },
@@ -547,22 +547,22 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Hardback ISBN-13', value: '979-8-953160-69-8' },
     ],
     ingramNote:
-      'Contemporary Techno-Thriller by CJ Green · Book 2 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a_df9d059f.jpeg',
+      'Contemporary Techno-Thriller by CJ GREEN · Book 2 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
+    imageUrl: '/assets/covers/port-eylisia-02-complimentary-upgrade.jpg',
     coverAlt:
-      'Complimentary Upgrade (The Port Eylisia Trilogy, Book 2) cover by CJ Green — illuminated floating ring city with approaching cruise liners and a glowing volcanic fissure rupturing the seabed',
+      'Complimentary Upgrade (A Port Eylisia Techno-Thriller, Book 2) cover by CJ GREEN — sunset aerial view of the 8-wing floating luxury mega-resort, exterior cruise piers, and central Caribbean lagoon',
     isFinishedCover: true,
     coverStyle: 'maritime',
     tagline:
-      'A seamount fractures beneath the rebuilt floating city, forcing rival cruise lines into an all-out evacuation.',
+      'A seamount fractures beneath the rebuilt 8-wing floating mega-resort, forcing rival cruise lines into an all-out evacuation.',
     synopsis:
-      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia—an 8-wing floating luxury casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean sand lagoon. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the resort breaks free.',
     worldEngineNote:
-      'The Port Eylisia Trilogy (Book 2 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+      'The Port Eylisia Trilogy (Book 2 of 3) by CJ GREEN — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
     excerptTitle: 'About Book 2 · Complimentary Upgrade',
     excerpt: [
-      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes.',
-      'Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating mega-resort of exterior cruise piers and live-aboard residences.',
+      'Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the resort breaks free.',
     ],
   },
   {
@@ -581,18 +581,18 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Hardback ISBN-13', value: '979-8-953160-71-1' },
     ],
     ingramNote:
-      'Contemporary Techno-Thriller by CJ Green · Book 3 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a__1__33321237.jpeg',
+      'Contemporary Techno-Thriller by CJ GREEN · Book 3 of The Port Eylisia Trilogy · Unbroken Press LLC · Coming Soon',
+    imageUrl: '/assets/covers/port-eylisia-03-sovereign-class.jpg',
     coverAlt:
-      'Sovereign Class (The Port Eylisia Trilogy, Book 3) cover by CJ Green — floating mega-port platform beside a newly surfaced volcanic rock island under breaking storm clouds and golden sunbeams',
+      'Sovereign Class (A Port Eylisia Techno-Thriller, Book 3) cover by CJ GREEN — starlit 8-wing floating luxury mega-resort illuminated beside a newly risen volcanic mountain island',
     isFinishedCover: true,
     coverStyle: 'maritime',
     tagline:
       'Cooled volcanic rock breaches the ocean surface—and the world’s powers collide over a brand-new sovereign nation.',
     synopsis:
-      "After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
+      "After the floating mega-resort drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming its 8 luxury casino and resort wings into clinics, research labs, and egalitarian housing around its central Caribbean lagoon. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
     worldEngineNote:
-      'The Port Eylisia Trilogy (Book 3 of 3) by CJ Green — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
+      'The Port Eylisia Trilogy (Book 3 of 3) by CJ GREEN — Contemporary Maritime Techno-Thriller published by Unbroken Press LLC.',
     excerptTitle: 'About Book 3 · Sovereign Class',
     excerpt: [
       'After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing.',
@@ -1227,9 +1227,8 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ingramNote:
       'Book 3 (Trilogy Finale) of The Gilded Ledger by CJ Green · Unbroken Press LLC · Coming Soon across Kindle, Paperback, Hardcover, and Audiobook',
     imageUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.jpg',
-    coverWebpUrl: '/assets/covers/gilded-ledger-03-the-sovereign-ledger.webp',
     coverAlt:
-      'The Sovereign Ledger (The Gilded Ledger, Book 3) cover by CJ Green — Zevira commanding a floating golden ledger before Landon Iron-Clad and Lord Nolan Vance inside the High Assembly',
+      'The Sovereign Ledger (The Gilded Ledger, Book 3) cover by CJ GREEN — Zevira commanding a floating golden ledger before Landon Iron-Clad and Lord Nolan Vance inside the High Assembly',
     isFinishedCover: true,
     coverStyle: 'velvet',
     tagline: 'Every debt has a creditor. The city’s oldest bill isn’t owed in gold.',
@@ -2426,9 +2425,9 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subject: 'Science',
     title: '8th Grade Science 2-in-1 Flip-Book: AzSCI Test Edition',
     subtitle: '144 Pages · 50 CER Labs, 24 Flashcards, All 38 AzSCI Standards & Echo the Lab-Coat Bat Flip-Toons',
-    authors: 'CJ Green & Sandra Green',
+    authors: 'CJ GREEN & SANDRA GREEN',
     trimSize: '8.5" × 11" Full Classroom Reversible',
-    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Reference Guides',
+    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Reference Guides · 4-Language Glossary',
     isbn: '979-8-953160-86-5',
     asin: 'B0HSL3JLVB',
     isbns: [
@@ -2463,7 +2462,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subject: 'Science',
     title: '8th Grade Science 2-in-1 Flip-Book: Claim, Evidence & Reasoning',
     subtitle: '6" × 9" Portable Reversible Edition — 112 Daily CER Sheets & Success Criteria',
-    authors: 'CJ Green & Sandra Green',
+    authors: 'CJ GREEN & SANDRA GREEN',
     trimSize: '6" × 9" Portable Backpack Trim',
     pageCount: '112 Daily CER Sheets · Center Standards & Reference Guide Vault · Success Criteria',
     asin: 'B0HPZTD325',
@@ -2471,7 +2470,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     price: 7.0,
     status: 'Available Now · $7.00 on Amazon',
     amazonUrl: 'https://www.amazon.com/dp/B0HPZTD325',
-    imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook_compact.jpg',
+    imageUrl: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
     isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 8',
     description:
@@ -2495,9 +2494,9 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subject: 'Science',
     title: '7th Grade Science 2-in-1 Reversible Flip-Book · AzSCI Prep Edition',
     subtitle: '8.5" × 11" Full Classroom Edition — CER Labs, Root-Word Flashcards, Newton Frog Flip-Toons & 38-Standard AzSCI Roadmap',
-    authors: 'CJ Green & Sandra Green',
+    authors: 'CJ GREEN & SANDRA GREEN',
     trimSize: '8.5" × 11" Full Classroom Reversible',
-    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Reference Guides',
+    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Reference Guides · 4-Language Glossary',
     asin: 'B0HT9CY41H',
     isbns: [
       { label: 'Amazon ASIN', value: 'B0HT9CY41H' },
@@ -2530,7 +2529,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subject: 'Science',
     title: '7th Grade Science 2-in-1 Flip-Book: Claim, Evidence & Reasoning',
     subtitle: '6" × 9" Portable Reversible Edition — CER Labs, Root-Word Flashcards, Newton Frog Flip-Toons & Success Criteria',
-    authors: 'CJ Green & Sandra Green',
+    authors: 'CJ GREEN & SANDRA GREEN',
     trimSize: '6" × 9" Portable Backpack Trim',
     pageCount: '144 Pages · 50–112 CER Sheets · 24 Flashcards · 130 Daily Logs · 12 Reference Guides',
     isbn: '979-8-953160-47-6',
@@ -2567,9 +2566,9 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subject: 'Science',
     title: '6th Grade Science 2-in-1 Reversible Flip-Book · AzSCI Prep Edition',
     subtitle: '152 Pages · 50 CER Labs, 28 Flashcards, 38-Standard AzSCI Roadmap & Cosmo Gecko Flip-Toons',
-    authors: 'CJ Green & Sandra Green',
+    authors: 'CJ GREEN & SANDRA GREEN',
     trimSize: '8.5" × 11" Reversible',
-    pageCount: '152 Pages · 50 CER Labs · 28 Flashcards · 130 Daily Logs · 12 Reference Guides',
+    pageCount: '152 Pages · 50 CER Labs · 28 Flashcards · 130 Daily Logs · 12 Reference Guides · 4-Language Glossary',
     isbn: '979-8-953160-48-3',
     asin: 'B0HVWZFSNB',
     isbns: [
@@ -2580,6 +2579,8 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     price: 16.86,
     status: 'Available Now · $16.86 on Amazon',
     amazonUrl: 'https://www.amazon.com/dp/B0HVWZFSNB',
+    imageUrl: '/src/assets/images/cover_6th_grade_science_flipbook.jpg',
+    isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 6 (~37% of Grade 8 AzSCI!)',
     description:
       'Side A features 50 full-page CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade AzSCI state exam starts in 6th grade!), and Cosmo Gecko corner Flip-Toons. Flip upside-down to Side B for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Reference Guides.',
@@ -2602,7 +2603,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subject: 'Mathematics',
     title: 'Middle School Mathematics 2-in-1 Flip-Books',
     subtitle: 'Problem-Solving & Formula Vault Editions (Grades 6, 7 & 8)',
-    authors: 'Sandra Green & CJ Green',
+    authors: 'SANDRA GREEN & CJ GREEN',
     trimSize: '8.5" × 11" Reversible',
     pageCount: 'Reversible 2-in-1 Format',
     isbn: '979-8-953160-39-1',

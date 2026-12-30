@@ -40,9 +40,9 @@ export interface PortEylisiaPillar {
 export const PORT_EYLISIA_HERO = {
   eyebrow: 'Contemporary Techno-Thriller Trilogy · Unbroken Press LLC',
   title: 'The Port Eylisia Trilogy',
-  authorDisplay: 'CJ Green',
+  authorDisplay: 'CJ GREEN',
   imprint: 'Unbroken Press LLC',
-  hook: 'A floating mega-port engineered to outsmart international borders, a crisis that traps 45,000 people at sea, and the fight over who owns the ocean when the land finally rises.',
+  hook: 'An 8-wing floating luxury casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean sand lagoon—where a silent crisis traps 45,000 souls at sea, and rising volcanic land ignites a battle for sovereignty.',
 };
 
 export const PORT_EYLISIA_BOOK1_ASIN = 'B0HY55K8SL';
@@ -56,17 +56,17 @@ export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
     bookNumberLabel: 'Book 1',
     title: 'First Class Treatment',
     subtitle: 'A Port Eylisia Techno-Thriller',
-    authorLine: 'CJ Green',
+    authorLine: 'CJ GREEN',
     imprint: 'Unbroken Press LLC',
     statusBadge: 'Out Now (Kindle, Paperback, Hardback)',
     releaseStatus: 'available',
-    coverUrl: '/assets/aistudio/Gemini_Generated_Image__14__1a468698.jpeg',
+    coverUrl: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
     coverAlt:
-      'First Class Treatment (The Port Eylisia Trilogy, Book 1) cover by CJ Green — octagonal steel floating mega-port ring surrounded by stormy ocean waves beneath a dark radar-grid sky',
+      'First Class Treatment (A Port Eylisia Techno-Thriller, Book 1) cover by CJ GREEN — 8-wing floating luxury casino, medical and wellness mega-resort with exterior cruise piers, central Caribbean sand lagoon, and approaching storm clouds',
     coverLoading: 'eager',
-    settingFocus: '45,000 Souls Sealed Inside the Steel Ring',
+    settingFocus: '45,000 Souls Sealed Inside the Floating Mega-Resort',
     blurb:
-      "When a luxury mega-cruise docks at Port Eylisia, the world's most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
+      "When a luxury mega-cruise docks at Port Eylisia—an 8-wing floating luxury casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean sand lagoon—a silent crisis seals 45,000 passengers and crew aboard with no safe exit. Beneath the champagne decks and frictionless tech, security specialist Cole Mercer uncovers what the ocean really holds—and why someone is willing to sacrifice the ship to bury the truth.",
     asin: PORT_EYLISIA_BOOK1_ASIN,
     amazonUrl: PORT_EYLISIA_BOOK1_AMAZON_URL,
     amazonCtaLabel: 'Read on Amazon',
@@ -85,17 +85,17 @@ export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
     bookNumberLabel: 'Book 2',
     title: 'Complimentary Upgrade',
     subtitle: 'A Port Eylisia Techno-Thriller',
-    authorLine: 'CJ Green',
+    authorLine: 'CJ GREEN',
     imprint: 'Unbroken Press LLC',
     statusBadge: 'Coming Soon',
     releaseStatus: 'coming_soon',
-    coverUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a_df9d059f.jpeg',
+    coverUrl: '/assets/covers/port-eylisia-02-complimentary-upgrade.jpg',
     coverAlt:
-      'Complimentary Upgrade (The Port Eylisia Trilogy, Book 2) cover by CJ Green — illuminated floating ring city with approaching cruise liners and a glowing volcanic fissure rupturing the seabed',
+      'Complimentary Upgrade (A Port Eylisia Techno-Thriller, Book 2) cover by CJ GREEN — golden sunset aerial view of the 8-wing floating luxury mega-resort, exterior cruise piers, and central Caribbean lagoon',
     coverLoading: 'eager',
     settingFocus: 'Seamount Fracture & Tension-Leg Evacuation',
     blurb:
-      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia into a shared floating city of brand piers and live-aboard homes. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the ring breaks free.',
+      'In the aftermath of Book 1, Callum Reid brings rival cruise lines together into an unprecedented joint consortium to rebuild Port Eylisia—an 8-wing floating luxury casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean sand lagoon. Then a distant earthquake fractures the dormant seamount below and corrosive mineral biofilms eat through the tension-leg anchors, forcing former corporate rivals to unite in an all-out maritime evacuation before the resort breaks free.',
     paperbackIsbn: '979-8-953160-68-1',
     hardbackIsbn: '979-8-953160-69-8',
     formats: [
@@ -110,17 +110,17 @@ export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
     bookNumberLabel: 'Book 3',
     title: 'Sovereign Class',
     subtitle: 'A Port Eylisia Techno-Thriller',
-    authorLine: 'CJ Green',
+    authorLine: 'CJ GREEN',
     imprint: 'Unbroken Press LLC',
     statusBadge: 'Coming Soon',
     releaseStatus: 'coming_soon',
-    coverUrl: '/assets/aistudio/Gemini_Generated_Image_5a687d678134626a__1__33321237.jpeg',
+    coverUrl: '/assets/covers/port-eylisia-03-sovereign-class.jpg',
     coverAlt:
-      'Sovereign Class (The Port Eylisia Trilogy, Book 3) cover by CJ Green — floating mega-port platform beside a newly surfaced volcanic rock island under breaking storm clouds and golden sunbeams',
+      'Sovereign Class (A Port Eylisia Techno-Thriller, Book 3) cover by CJ GREEN — starlit 8-wing floating luxury mega-resort beside a newly risen volcanic mountain island',
     coverLoading: 'lazy',
     settingFocus: 'Law of Salvage & Emerging Volcanic Land',
     blurb:
-      "After the floating ring drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming luxury towers into clinics, research labs, and egalitarian housing. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
+      "After the floating mega-resort drifts clear, an international NGO claims Port Eylisia under the maritime Law of Salvage, transforming its 8 luxury casino and resort wings into clinics, research labs, and egalitarian housing around its central Caribbean sand lagoon. When cooled volcanic rock breaches the ocean surface, turning an artificial platform into real natural land, the world's powers collide over a brand-new sovereign nation.",
     paperbackIsbn: '979-8-953160-70-4',
     hardbackIsbn: '979-8-953160-71-1',
     formats: [
@@ -133,10 +133,10 @@ export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
 export const PORT_EYLISIA_PILLARS: PortEylisiaPillar[] = [
   {
     index: '01',
-    title: 'Engineering Beyond Borders',
-    subtitle: 'International Waters · Floating Mega-Port',
+    title: '8-Wing Floating Luxury Mega-Resort',
+    subtitle: 'Casino, Medical & Wellness · Central Caribbean Lagoon',
     description:
-      'Built outside national jurisdiction as a frictionless octagonal maritime hub, Port Eylisia turns international cruise infrastructure into a closed pressure vessel when crisis strikes.',
+      'Engineered beyond national borders with eight luxury resort wings, exterior cruise piers, and a central Caribbean sand lagoon, Port Eylisia turns high-end maritime hospitality into a closed pressure vessel when crisis strikes.',
   },
   {
     index: '02',
