@@ -29,6 +29,9 @@ export class ViewErrorBoundary extends React.Component<
   ViewErrorBoundaryProps,
   ViewErrorBoundaryState
 > {
+  private prevRobotsContent: string | null = null;
+  private injectedRobotsMeta = false;
+
   constructor(props: ViewErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false, isChunkError: false };
@@ -38,13 +41,52 @@ export class ViewErrorBoundary extends React.Component<
     return { hasError: true, isChunkError: isChunkLoadFailure(error) };
   }
 
+  private setNoIndexMeta(enable: boolean): void {
+    if (typeof document === 'undefined' || !document.head) return;
+    let meta = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (enable) {
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'robots');
+        document.head.appendChild(meta);
+        this.injectedRobotsMeta = true;
+        this.prevRobotsContent = null;
+      } else if (!this.injectedRobotsMeta && this.prevRobotsContent === null) {
+        this.prevRobotsContent = meta.getAttribute('content');
+      }
+      meta.setAttribute('content', 'noindex, nofollow');
+    } else if (meta) {
+      if (this.injectedRobotsMeta) {
+        meta.remove();
+      } else if (this.prevRobotsContent !== null) {
+        meta.setAttribute('content', this.prevRobotsContent);
+      }
+      this.injectedRobotsMeta = false;
+      this.prevRobotsContent = null;
+    }
+  }
+
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    this.setNoIndexMeta(true);
     console.error('[ViewErrorBoundary] Caught view render error:', error, info);
   }
 
-  componentDidUpdate(prevProps: ViewErrorBoundaryProps): void {
+  componentDidUpdate(
+    prevProps: ViewErrorBoundaryProps,
+    prevState: ViewErrorBoundaryState
+  ): void {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
       this.setState({ hasError: false, isChunkError: false });
+      return;
+    }
+    if (prevState.hasError !== this.state.hasError) {
+      this.setNoIndexMeta(this.state.hasError);
+    }
+  }
+
+  componentWillUnmount(): void {
+    if (this.state.hasError || this.injectedRobotsMeta) {
+      this.setNoIndexMeta(false);
     }
   }
 

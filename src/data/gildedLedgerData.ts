@@ -122,9 +122,9 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     authorLine: 'CJ Green • Unbroken Press LLC',
     releaseStatus: 'available',
     releaseDate: 'Live Now',
-    releaseMeta: 'Book One • Live Now on Amazon KDP (ASIN: B0HX19J3DY)',
+    releaseMeta: 'Book One • Live Now on Amazon (Kindle, Paperback & Hardcover · ASIN: B0HX1Z1YF7)',
     releaseBadge: 'LIVE NOW ON AMAZON',
-    liveUrl: 'https://a.co/d/0h4Dxe4w',
+    liveUrl: 'https://www.amazon.com/dp/B0HX1Z1YF7',
     wordCount: '128,620 Words',
     progressionTier: 'Levels 1 → 3 (Debt-Bound Weaver → Cadastral Architect)',
     levelRange: 'LVL 1 → 3',
@@ -152,6 +152,11 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
       'Not a debt. An execution order written in Silver Marks, compound penalties, and noble ink. She lifted her glowing star-iron needle just as the heavy oak cellar door exploded inward off its hinges.',
     ],
     formats: [
+      {
+        format: 'Amazon Print (ASIN)',
+        detail: 'B0HX1Z1YF7',
+        isIsbn: true,
+      },
       {
         format: 'Kindle eBook (ASIN)',
         detail: 'B0HX19J3DY',

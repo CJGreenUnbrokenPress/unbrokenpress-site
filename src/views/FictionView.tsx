@@ -68,10 +68,10 @@ const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
 ];
 
 const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
-  { id: 'all', label: 'All Fantasy & Español' },
+  { id: 'all', label: 'All Fantasy & Editions' },
   { id: 'unbroken-mark', label: 'The Unbroken Mark' },
   { id: 'sister-sagas', label: 'The Gilded Ledger' },
-  { id: 'translations', label: 'Edición en Español' },
+  { id: 'translations', label: 'Español & Deutsch' },
 ];
 
 const PORT_EYLISIA_ANCHOR_BY_ID: Record<string, string> = {
@@ -417,7 +417,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
-                      href="https://a.co/d/0h4Dxe4w"
+                      href="https://www.amazon.com/dp/B0HX1Z1YF7"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
