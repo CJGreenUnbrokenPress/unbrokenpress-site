@@ -181,7 +181,7 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     pairing: '6 Winters Prior • Pairs with Books 1–3 & Book 10',
     group: 'Founding Crew Origins',
     status: 'coming_soon',
-    coverImage: '/assets/aistudio/The_first_loaf_cover_fefcf976.jpeg',
+    coverImage: '/assets/aistudio/The_first_loaf_cover_fefcf976.jpeg?v=2',
     alt: 'The First Loaf — Unbroken Mark Prequel Chronicle 0.12 Cover by CJ Green',
     eraMotif: 'keystone',
     blurb:
