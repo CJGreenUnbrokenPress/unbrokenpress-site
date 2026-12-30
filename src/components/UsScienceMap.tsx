@@ -4,6 +4,7 @@ import {
   BookOpen,
   CheckCircle2,
   ExternalLink,
+  FileText,
   Globe2,
   Mail,
   MapPin,
@@ -11,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  getJurisdictionRolloutTier,
   US_SCIENCE_JURISDICTIONS,
   UsScienceJurisdiction,
 } from '../data/usJurisdictionsData';
@@ -22,6 +24,7 @@ const AZ_LIVE_BOOKS = [
     accentBorder: 'border-[#2C6B74]/40',
     title: '6th Grade Science 2-in-1 Flip-Book',
     asin: 'B0HVWZFSNB',
+    teIsbn: '979-8-953160-84-1',
     url: 'https://www.amazon.com/dp/B0HVWZFSNB',
   },
   {
@@ -30,6 +33,7 @@ const AZ_LIVE_BOOKS = [
     accentBorder: 'border-[#3D528C]/40',
     title: '7th Grade Science 2-in-1 Flip-Book',
     asin: 'B0HT9CY41H',
+    teIsbn: '979-8-953160-85-8',
     url: 'https://www.amazon.com/dp/B0HT9CY41H',
   },
   {
@@ -38,9 +42,19 @@ const AZ_LIVE_BOOKS = [
     accentBorder: 'border-[#D9822B]/40',
     title: '8th Grade Science 2-in-1 Flip-Book',
     asin: 'B0HSL3JLVB',
+    teIsbn: '979-8-953160-87-2',
     url: 'https://www.amazon.com/dp/B0HSL3JLVB',
   },
 ] as const;
+
+const WAVE1_EXAM_BADGE: Record<string, string> = {
+  CA: 'CAST',
+  TX: 'STAAR',
+  FL: 'SSA',
+  NY: 'NYSSLS',
+  PA: 'PSSA',
+  IL: 'ISA',
+};
 
 export const UsScienceMap: React.FC = () => {
   const [selectedCode, setSelectedCode] = useState<string>('AZ');
@@ -66,6 +80,7 @@ export const UsScienceMap: React.FC = () => {
   );
 
   const selected = byCode.get(selectedCode) || US_SCIENCE_JURISDICTIONS[2];
+  const selectedTier = getJurisdictionRolloutTier(selected);
   const hovered = hoveredCode ? byCode.get(hoveredCode) || null : null;
   const activeTooltip = hovered || selected;
 
@@ -81,11 +96,15 @@ export const UsScienceMap: React.FC = () => {
     ).slice(0, 6);
   }, [searchText]);
 
-  const bulkInquiryHref = `mailto:info@unbrokenpress.com?subject=${encodeURIComponent(
-    `${selected.name} (${selected.examName}) — 2-in-1 Science Flip-Books Inquiry`
+  const bulkInquiryHref = `mailto:cjgreen@unbrokenpress.com?subject=${encodeURIComponent(
+    `${selected.name} (${selected.examName}) — 2-in-1 Science Flip-Books Quote / Pre-Order`
   )}&body=${encodeURIComponent(
-    `Hello Unbroken Learning / Unbroken Press LLC,\n\nI am interested in your Grades 6–8 Science 2-in-1 Flip-Books ($16.99 Student / $39.99 Teacher's Edition) aligned to ${selected.name} (${selected.examName} · ${selected.standardsName}).\n\nPlease share release updates or a school/district PO quote.\n\nName & Role:\nSchool / District:\nGrade Levels & Estimated Copies:\n`
+    `Hello Unbroken Learning / Unbroken Press LLC,\n\nI would like a school PO quote, ESA invoice info, or release alert for your Grades 6–8 Science 2-in-1 Flip-Books ($16.99 Student / $39.99 Teacher's Edition) aligned to ${selected.name} (${selected.examName} · ${selected.standardsName}).\n\nName & Role:\nSchool / District / Family:\nGrade Levels & Estimated Copies:\n`
   )}`;
+
+  const scrollToQuoteDesk = () => {
+    document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <section
@@ -98,7 +117,7 @@ export const UsScienceMap: React.FC = () => {
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
               <Globe2 className="h-3.5 w-3.5 text-teal-400" aria-hidden="true" />
-              <span>336 Nationwide Flip-Books · All 56 U.S. Jurisdictions</span>
+              <span>336 Nationwide Flip-Books · All 56 U.S. Jurisdictions Built</span>
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Find Your State or Territory Science Edition
@@ -191,18 +210,18 @@ export const UsScienceMap: React.FC = () => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span>Live (AZ)</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
+                  <span>Wave 1 ISBNs (CA·TX·FL·NY·PA·IL)</span>
+                </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#F5C451]" />
                   <span>Selected</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  <span>Live on Amazon (AZ)</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#1E3A5F] border border-teal-400/40" />
-                  <span>Print-Ready Rollout</span>
                 </span>
               </div>
             </div>
@@ -219,16 +238,21 @@ export const UsScienceMap: React.FC = () => {
                   {statePaths.map((st) => {
                     const isSelected = st.code === selectedCode;
                     const isHovered = st.code === hoveredCode;
-                    const isLive = st.isLiveOnAmazon;
+                    const tier = getJurisdictionRolloutTier(st);
 
                     let fill = '#1B3152';
                     let stroke = '#3B5B87';
                     let strokeWidth = 1;
 
-                    if (isLive) {
+                    if (tier === 'wave1') {
+                      fill = '#2563EB';
+                      stroke = '#93C5FD';
+                      strokeWidth = 1.25;
+                    }
+                    if (tier === 'live') {
                       fill = '#0D9488';
                       stroke = '#5EEAD4';
-                      strokeWidth = 1.4;
+                      strokeWidth = 1.5;
                     }
                     if (isHovered) {
                       fill = '#14B8A6';
@@ -322,23 +346,37 @@ export const UsScienceMap: React.FC = () => {
                   <span className="rounded bg-[#F5C451] px-2 py-0.5 font-mono text-xs font-extrabold text-slate-950">
                     {selected.code}
                   </span>
-                  {selected.isLiveOnAmazon ? (
+                  {selectedTier === 'live' && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-200">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      <span>Live Now on Amazon</span>
+                      <span>Live on Amazon &amp; ClassWallet ESA</span>
                     </span>
-                  ) : (
+                  )}
+                  {selectedTier === 'wave1' && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/50 bg-sky-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-200">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      <span>Bowker ISBNs Assigned · Global Distribution</span>
+                    </span>
+                  )}
+                  {selectedTier === 'rollout' && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-teal-400/40 bg-teal-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-200">
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      <span>Print-Ready · Nationwide Rollout</span>
+                      <span>Print-Ready (56/56 Built) · School PO Ready</span>
                     </span>
                   )}
                 </div>
+
                 <h3 className="mt-2.5 font-display text-2xl font-bold text-white">
                   {selected.name}
                 </h3>
                 <p className="mt-1 text-xs font-medium text-teal-300">
-                  Official Exam: <strong className="text-white">{selected.examName}</strong>
+                  Official Exam:{' '}
+                  <strong className="text-white">{selected.examName}</strong>
+                  {WAVE1_EXAM_BADGE[selected.code] && (
+                    <span className="ml-2 rounded bg-sky-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-200">
+                      {WAVE1_EXAM_BADGE[selected.code]}
+                    </span>
+                  )}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400">
                   Standards: {selected.standardsName}
@@ -358,7 +396,7 @@ export const UsScienceMap: React.FC = () => {
                 8.5&quot; × 11&quot; Grade Color-Coded Reversible Editions · 12 Graphic Reference Guides · 4-Language Science Glossary (EN/ES/FR/DE) · By <strong className="text-white">CJ GREEN &amp; SANDRA GREEN</strong>.
               </p>
 
-              {selected.isLiveOnAmazon ? (
+              {selectedTier === 'live' ? (
                 <div className="mt-3.5 space-y-2">
                   {AZ_LIVE_BOOKS.map((book) => (
                     <a
@@ -413,41 +451,60 @@ export const UsScienceMap: React.FC = () => {
                 </p>
                 <span className="font-mono text-xs font-bold text-white">$39.99</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                192-page 1-for-1 desk mirrors aligned to {selected.examName} with Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide. <strong className="text-emerald-200">1 free with every 25+ class set PO.</strong>
-              </p>
+              {selectedTier === 'live' ? (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Official Bowker ISBNs assigned (<span className="font-mono text-emerald-200">979-8-953160-84-1</span> · <span className="font-mono text-emerald-200">85-8</span> · <span className="font-mono text-emerald-200">87-2</span>) — actively entering IngramSpark global distribution! <strong className="text-emerald-200">1 free with every 25+ class set PO.</strong>
+                </p>
+              ) : selectedTier === 'wave1' ? (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Bowker ISBNs assigned &amp; entering global distribution for {selected.name} ({selected.examName}) — Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide. <strong className="text-emerald-200">1 free per 25+ class set PO.</strong>
+                </p>
+              ) : (
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Print-ready 192-page desk mirrors built for {selected.name} ({selected.examName}) — scheduled nationwide rollout &amp; immediately available for school/district bulk POs. <strong className="text-emerald-200">1 free per 25+ class set PO.</strong>
+                </p>
+              )}
             </div>
 
-            {/* Action CTAs */}
+            {/* Action CTAs — Zero Dead or Third-Party Hijacked Links! */}
             <div className="mt-5 flex flex-col gap-2.5">
-              {selected.isLiveOnAmazon ? (
-                <a
-                  href="#student-editions"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('student-editions')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors"
-                >
-                  <span>Inspect All 3 Arizona Editions &amp; Look Inside</span>
-                </a>
-              ) : (
+              {selectedTier === 'live' ? (
                 <>
                   <a
-                    href={bulkInquiryHref}
+                    href="#student-editions"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById('student-editions')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
                     className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors"
                   >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Request {selected.name} Release Alert / District PO</span>
+                    <span>Inspect All 3 Arizona Editions &amp; Look Inside</span>
                   </a>
+                  <button
+                    type="button"
+                    onClick={scrollToQuoteDesk}
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:border-teal-400 hover:text-teal-200 transition-colors cursor-pointer"
+                  >
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Open Instant School PO / ClassWallet ESA Quote</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={scrollToQuoteDesk}
+                    className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors cursor-pointer"
+                  >
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Request {selected.name} School PO / ESA Quote</span>
+                  </button>
                   <a
-                    href="https://www.amazon.com/stores/author/B0HKGLB46H"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={bulkInquiryHref}
                     className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:border-teal-400 hover:text-teal-200 transition-colors"
                   >
-                    <span>Browse Unbroken Learning on Amazon</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Email Direct Desk (cjgreen@unbrokenpress.com)</span>
                   </a>
                 </>
               )}

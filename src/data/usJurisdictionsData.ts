@@ -2,6 +2,9 @@
 /* MIT-licensed Albers USA geographic SVG paths (viewBox='0 0 959 593') for all 50 US states + DC & 5 US Territories */
 
 export type JurisdictionKind = 'state' | 'district' | 'territory';
+export type RolloutTier = 'live' | 'wave1' | 'rollout';
+
+export const WAVE1_STATE_CODES = new Set(['CA', 'TX', 'FL', 'NY', 'PA', 'IL']);
 
 export interface UsScienceJurisdiction {
   code: string;
@@ -11,6 +14,12 @@ export interface UsScienceJurisdiction {
   standardsName: string;
   isLiveOnAmazon: boolean;
   svgPath?: string;
+}
+
+export function getJurisdictionRolloutTier(j: UsScienceJurisdiction): RolloutTier {
+  if (j.isLiveOnAmazon) return 'live';
+  if (WAVE1_STATE_CODES.has(j.code)) return 'wave1';
+  return 'rollout';
 }
 
 export const US_SCIENCE_JURISDICTIONS: UsScienceJurisdiction[] = [

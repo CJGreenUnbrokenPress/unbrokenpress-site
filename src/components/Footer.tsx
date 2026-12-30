@@ -254,6 +254,24 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Official Bowker ISBNs ({STUDIO_INFO.bowkerPrefix} prefix) · Global bookstore and library ordering via Ingram Content Group / IngramSpark, Amazon, Audible, and Bookshop.org.
             </p>
+            <div
+              className={`mt-4 inline-flex items-center gap-3 rounded-md border p-2.5 ${
+                isLightTheme
+                  ? 'border-slate-200 bg-white'
+                  : 'border-white/12 bg-white/95'
+              }`}
+            >
+              <img
+                src="/images/ibpa-proud-member.jpg"
+                alt="Proud Member — Independent Book Publishers Association (IBPA)"
+                loading="lazy"
+                decoding="async"
+                className="h-9 w-auto rounded-[2px] object-contain"
+              />
+              <span className="max-w-[140px] text-[10px] font-semibold leading-tight text-slate-700">
+                Proud Member · Independent Book Publishers Association (IBPA)
+              </span>
+            </div>
           </div>
 
           {/* Imprints Masonry Brick Wall Column */}

@@ -1350,11 +1350,28 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </p>
                 </div>
 
-                <div className="border-t border-slate-200 bg-slate-50 -mx-6 -mb-6 rounded-b-md px-6 py-4">
+                <div className="border-t border-slate-200 bg-slate-50 -mx-6 -mb-6 rounded-b-md px-6 py-4 space-y-3">
                   <p className="font-mono text-[11px] leading-relaxed text-slate-700">
                     <strong className="font-semibold text-[#0F1E3A]">Vendor Credentials:</strong>{' '}
                     Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready
                   </p>
+                  <div className="flex items-center gap-3 rounded-md border border-slate-200 bg-white px-3 py-2">
+                    <img
+                      src="/images/ibpa-proud-member.jpg"
+                      alt="Proud Member — Independent Book Publishers Association (IBPA)"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-9 w-auto shrink-0 rounded-[2px] object-contain"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#0F1E3A]">
+                        Proud Member — Independent Book Publishers Association (IBPA)
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Verified independent K–12 educational &amp; trade publisher · IngramSpark &amp; Amazon Business compliant
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
