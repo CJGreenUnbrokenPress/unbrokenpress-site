@@ -798,7 +798,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   { id: 'all', label: 'All Languages' },
                   { id: 'en', label: 'English' },
                   { id: 'es', label: 'Español (16)' },
-                  { id: 'de', label: 'Deutsch (9)' },
+                  { id: 'de', label: 'Deutsch (16)' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -904,7 +904,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </div>
           )}
 
-          {/* Multilingual Spotlight Bar — Deutsch (9 Editions Across All 4 Series) */}
+          {/* Multilingual Spotlight Bar — Deutsch (16 Editions Across All 4 Series) */}
           {(catalogLang === 'all' || catalogLang === 'de') && (
             <div className="mt-4 rounded-lg border border-sky-400/35 bg-gradient-to-r from-[#0E1622] via-[#12141C] to-[#0D1017] px-4 py-3.5 sm:px-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -944,17 +944,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-sky-300">
-                        Deutscher Katalog · 9 Ausgaben
+                        Deutscher Katalog · 16 Ausgaben
                       </span>
                       <span className="rounded-full border border-sky-400/35 bg-sky-500/12 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
                         4 Offizielle Reihen
                       </span>
                       <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                        Verified Bowker ISBNs
+                        100% Parität · Bowker ISBNs
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-zinc-200">
-                      Explore all 9 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bände 1–4 &amp; Grundsteine 1–2), <strong className="text-sky-200">Erstklassige Behandlung</strong>, <strong className="text-sky-200">Samt und Eisen</strong>, and <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                      Explore all 16 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Erstklassige Behandlung</strong>, <strong className="text-sky-200">Samt und Eisen</strong>, and <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
                     </p>
                   </div>
                 </div>
@@ -964,7 +964,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     onClick={() => onNavigate('fiction', 'trans-de-1')}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-sky-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-sky-300 cursor-pointer"
                   >
-                    <span>Browse All 9 Deutsch</span>
+                    <span>Browse All 16 Deutsch</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
