@@ -18,6 +18,7 @@ import { AudioPreviewProvider } from './context/AudioPreviewContext';
 import { FloatingAudioMiniPlayer } from './components/FloatingAudioMiniPlayer';
 import { BackToTopButton } from './components/BackToTopButton';
 import type { InspectableBook } from './components/BookDetailModal';
+import type { GenreFilter } from './views/FictionView';
 import {
   COOKIE_CHANGE_EVENT,
   ColorMode,
@@ -109,35 +110,35 @@ const SpeakingView = lazyWithRetry(() => import('./views/SpeakingView').then((m)
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
 
-// Lazy-loaded on-demand modals and theme overlays
-const GlobalSearchModal = lazy(() =>
+// Lazy-loaded on-demand modals and theme overlays (all guarded with chunk-retry recovery)
+const GlobalSearchModal = lazyWithRetry(() =>
   import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
 );
-const BookDetailModal = lazy(() =>
+const BookDetailModal = lazyWithRetry(() =>
   import('./components/BookDetailModal').then((m) => ({ default: m.BookDetailModal }))
 );
-const PreOrderModal = lazy(() =>
+const PreOrderModal = lazyWithRetry(() =>
   import('./components/PreOrderModal').then((m) => ({ default: m.PreOrderModal }))
 );
-const ComicReaderModal = lazy(() =>
+const ComicReaderModal = lazyWithRetry(() =>
   import('./components/ComicReaderModal').then((m) => ({ default: m.ComicReaderModal }))
 );
-const GameLaunchModal = lazy(() =>
+const GameLaunchModal = lazyWithRetry(() =>
   import('./components/GameLaunchModal').then((m) => ({ default: m.GameLaunchModal }))
 );
-const SanctumModal = lazy(() =>
+const SanctumModal = lazyWithRetry(() =>
   import('./components/SanctumModal').then((m) => ({ default: m.SanctumModal }))
 );
-const SillyModeOverlay = lazy(() =>
+const SillyModeOverlay = lazyWithRetry(() =>
   import('./components/SillyModeOverlay').then((m) => ({ default: m.SillyModeOverlay }))
 );
-const DustWindOverlay = lazy(() =>
+const DustWindOverlay = lazyWithRetry(() =>
   import('./components/DustWindOverlay').then((m) => ({ default: m.DustWindOverlay }))
 );
-const UnbrokenMineOverlay = lazy(() =>
+const UnbrokenMineOverlay = lazyWithRetry(() =>
   import('./components/UnbrokenMineOverlay').then((m) => ({ default: m.UnbrokenMineOverlay }))
 );
-const ChristmasModeOverlay = lazy(() =>
+const ChristmasModeOverlay = lazyWithRetry(() =>
   import('./components/ChristmasModeOverlay').then((m) => ({ default: m.ChristmasModeOverlay }))
 );
 
@@ -605,6 +606,7 @@ export default function App() {
     if (typeof window === 'undefined' || initialRoute.view !== 'fiction') return '';
     return new URLSearchParams(window.location.search).get('chronicle') || '';
   });
+  const [fictionInitialGenre, setFictionInitialGenre] = useState<GenreFilter | ''>('');
   const [portalFeedback, setPortalFeedback] = useState<string>('');
   const [partnerSlug, setPartnerSlug] = useState<string>(initialRoute.partnerSlug);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1095,6 +1097,20 @@ export default function App() {
     if (!itemId) return;
 
     if (view === 'fiction') {
+      if (itemId?.startsWith('tab:')) {
+        const requestedTab = itemId.slice(4) as GenreFilter;
+        if (
+          requestedTab === 'all' ||
+          requestedTab === 'techno-thriller' ||
+          requestedTab === 'dark-fantasy' ||
+          requestedTab === 'nonfiction' ||
+          requestedTab === 'es' ||
+          requestedTab === 'de'
+        ) {
+          setFictionInitialGenre(requestedTab);
+        }
+        return;
+      }
       const found = FICTION_CATALOG.find((b) => b.id === itemId);
       if (found) setInspectedBook({ kind: 'fiction', item: found });
     } else if (view === 'nonfiction') {
@@ -1129,6 +1145,10 @@ export default function App() {
 
   const clearInitialPrequel = useCallback(() => {
     setFictionInitialPrequelId('');
+  }, []);
+
+  const clearInitialGenre = useCallback(() => {
+    setFictionInitialGenre('');
   }, []);
 
   const routeFallback = (
@@ -1194,7 +1214,14 @@ export default function App() {
         <ViewErrorBoundary
           resetKey={`${activeView}:${partnerSlug}`}
           isLightTheme={isLightTheme}
-          onReturnHome={() => navigateTo('home')}
+          onReturnHome={() => {
+            setInspectedBook(null);
+            setPreOrderBook(null);
+            setActiveComic(null);
+            setActiveGameModal(null);
+            setSearchOpen(false);
+            navigateTo('home');
+          }}
         >
           <Suspense fallback={routeFallback}>
             {activeView === 'ducks' && <DuckHouseView onNavigate={navigateTo} />}
@@ -1211,6 +1238,8 @@ export default function App() {
                 scrollToPrequelVault={fictionScrollToPrequels}
                 initialPrequelId={fictionInitialPrequelId}
                 onClearInitialPrequel={clearInitialPrequel}
+                initialGenreFilter={fictionInitialGenre}
+                onClearInitialGenre={clearInitialGenre}
               />
             )}
             {activeView === 'gilded-ledger' && (

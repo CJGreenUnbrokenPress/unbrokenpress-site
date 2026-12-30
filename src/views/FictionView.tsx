@@ -28,7 +28,7 @@ import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
-type GenreFilter =
+export type GenreFilter =
   | 'all'
   | 'techno-thriller'
   | 'dark-fantasy'
@@ -57,6 +57,8 @@ interface FictionViewProps {
   scrollToPrequelVault?: boolean;
   initialPrequelId?: string;
   onClearInitialPrequel?: () => void;
+  initialGenreFilter?: GenreFilter | '';
+  onClearInitialGenre?: () => void;
 }
 
 const isBookAvailableNow = (book: FictionTitle, now: Date): boolean => {
@@ -72,7 +74,7 @@ const isBookAvailableNow = (book: FictionTitle, now: Date): boolean => {
 };
 
 const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
-  { id: 'all', label: 'All', subLabel: 'Complete Catalog' },
+  { id: 'all', label: 'All Books', subLabel: 'Complete Catalog' },
   { id: 'techno-thriller', label: 'Techno-Thriller', subLabel: 'The Port Eylisia Trilogy' },
   { id: 'dark-fantasy', label: 'Dark Fantasy & LitRPG', subLabel: 'Unbroken Mark + Gilded Ledger' },
   { id: 'nonfiction', label: 'Nonfiction', subLabel: 'Hey Clanker + Companions' },
@@ -102,16 +104,20 @@ export const FictionView: React.FC<FictionViewProps> = ({
   scrollToPrequelVault,
   initialPrequelId,
   onClearInitialPrequel,
+  initialGenreFilter,
+  onClearInitialGenre,
 }) => {
   const savedFiction = getJsonCookie<SavedFictionPrefs>(COOKIE_NAMES.fictionPrefs, {});
   const [genreFilter, setGenreFilter] = useState<GenreFilter>(
-    savedFiction.genreFilter === 'techno-thriller' ||
-      savedFiction.genreFilter === 'dark-fantasy' ||
-      savedFiction.genreFilter === 'nonfiction' ||
-      savedFiction.genreFilter === 'es' ||
-      savedFiction.genreFilter === 'de'
-      ? savedFiction.genreFilter
-      : 'all'
+    initialGenreFilter
+      ? initialGenreFilter
+      : savedFiction.genreFilter === 'techno-thriller' ||
+          savedFiction.genreFilter === 'dark-fantasy' ||
+          savedFiction.genreFilter === 'nonfiction' ||
+          savedFiction.genreFilter === 'es' ||
+          savedFiction.genreFilter === 'de'
+        ? savedFiction.genreFilter
+        : 'all'
   );
   const [seriesFilter, setSeriesFilter] = useState<FantasySubFilter>(
     savedFiction.seriesFilter === 'unbroken-mark' ||
@@ -149,6 +155,14 @@ export const FictionView: React.FC<FictionViewProps> = ({
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!initialGenreFilter) return;
+    setGenreFilter(initialGenreFilter);
+    setSeriesFilter('all');
+    setAvailabilityFilter('all');
+    onClearInitialGenre?.();
+  }, [initialGenreFilter, onClearInitialGenre]);
 
   useEffect(() => {
     if (!scrollToPrequelVault && !initialPrequelId) return;
@@ -260,6 +274,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   aria-selected={active}
                   onClick={() => {
                     setGenreFilter(tab.id);
+                    if (tab.id === 'all') {
+                      setSeriesFilter('all');
+                    }
                     setAvailabilityFilter('all');
                   }}
                   className={`min-h-[40px] rounded px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:text-sm ${

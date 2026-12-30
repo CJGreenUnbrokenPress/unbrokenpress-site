@@ -1866,7 +1866,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     imageUrl: '/src/assets/images/cover_de_die_versunkene_nadel.jpg',
     coverAlt: 'Die Versunkene Nadel (Das Ungebrochene Mal, Buch Sieben) offizielles Cover von CJ GREEN',
     isFinishedCover: true,
-    coverStyle: 'obsidian',
+    coverStyle: 'frost',
     tagline: 'Im versunkenen Westmoor wartet eine Obsidian-Nadel auf den richtigen Erdungsanker.',
     synopsis:
       'Die offizielle deutsche Ausgabe von The Sunken Needle (Buch Sieben von Das Ungebrochene Mal). Tief in den überfluteten Westmarschen stoßen die Gefährten auf eine halb versunkene Obsidian-Spitze und die angekettete Silber-Hüterin Silyra—während der Boden unter ihnen nachgibt.',
@@ -1891,7 +1891,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     imageUrl: '/src/assets/images/cover_de_das_ertrunkene_gewoelbe.jpg',
     coverAlt: 'Das Ertrunkene Gewölbe (Das Ungebrochene Mal, Buch Acht) offizielles Cover von CJ GREEN',
     isFinishedCover: true,
-    coverStyle: 'obsidian',
+    coverStyle: 'iron',
     tagline: 'Unter kaltem Tiefenwasser endet das gestohlene Gedächtnis des Ersten Zeitalters.',
     synopsis:
       'Die offizielle deutsche Ausgabe von The Drowned Vault (Buch Acht von Das Ungebrochene Mal). In den überfluteten Katakomben des Ersten Zeitalters müssen die Erbauer den Erinnerungs-Siphon des alten Drachen zerschlagen, bevor die gesamte Westküste im Abgrund versinkt.',

@@ -69,6 +69,19 @@ export class ViewErrorBoundary extends React.Component<
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
     this.setNoIndexMeta(true);
     console.error('[ViewErrorBoundary] Caught view render error:', error, info);
+    if (typeof window !== 'undefined' && isChunkLoadFailure(error)) {
+      try {
+        const lastReload = Number(
+          window.sessionStorage.getItem('unbroken_chunk_reload') || '0'
+        );
+        if (Date.now() - lastReload > 15_000) {
+          window.sessionStorage.setItem('unbroken_chunk_reload', String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
   }
 
   componentDidUpdate(
@@ -147,6 +160,13 @@ export class ViewErrorBoundary extends React.Component<
             type="button"
             onClick={() => {
               this.setState({ hasError: false, isChunkError: false });
+              if (
+                typeof window !== 'undefined' &&
+                (isChunkError || window.location.pathname === '/')
+              ) {
+                window.location.assign('/');
+                return;
+              }
               onReturnHome();
             }}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-md border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${

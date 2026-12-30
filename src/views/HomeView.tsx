@@ -406,7 +406,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('fiction')}
+                onClick={() => onNavigate('fiction', 'tab:all')}
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_rgba(245,158,11,0.28)] transition-colors hover:bg-amber-300 cursor-pointer whitespace-nowrap"
               >
                 <span>Explore Fiction &amp; Thrillers</span>
@@ -463,7 +463,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               </p>
               <button
                 type="button"
-                onClick={() => onNavigate('fiction')}
+                onClick={() => onNavigate('fiction', 'tab:all')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer"
               >
                 <span>View Full Catalog</span>
@@ -875,7 +875,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onNavigate('fiction', 'trans-es-1')}
+                    onClick={() => onNavigate('fiction', 'tab:es')}
                     className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300 cursor-pointer"
                   >
                     <span>Browse All 16 Español</span>
@@ -961,7 +961,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onNavigate('fiction', 'trans-de-1')}
+                    onClick={() => onNavigate('fiction', 'tab:de')}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-sky-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-sky-300 cursor-pointer"
                   >
                     <span>Browse All 16 Deutsch</span>
