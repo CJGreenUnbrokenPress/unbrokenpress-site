@@ -28,7 +28,13 @@ import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
-type GenreFilter = 'all' | 'techno-thriller' | 'dark-fantasy' | 'nonfiction';
+type GenreFilter =
+  | 'all'
+  | 'techno-thriller'
+  | 'dark-fantasy'
+  | 'nonfiction'
+  | 'es'
+  | 'de';
 type FantasySubFilter =
   | 'all'
   | 'unbroken-mark'
@@ -70,6 +76,8 @@ const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
   { id: 'techno-thriller', label: 'Techno-Thriller', subLabel: 'The Port Eylisia Trilogy' },
   { id: 'dark-fantasy', label: 'Dark Fantasy & LitRPG', subLabel: 'Unbroken Mark + Gilded Ledger' },
   { id: 'nonfiction', label: 'Nonfiction', subLabel: 'Hey Clanker + Companions' },
+  { id: 'es', label: 'Español (16)', subLabel: 'Todas las 4 Series' },
+  { id: 'de', label: 'Deutsch (9)', subLabel: 'Alle 4 Reihen' },
 ];
 
 const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
@@ -99,7 +107,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
   const [genreFilter, setGenreFilter] = useState<GenreFilter>(
     savedFiction.genreFilter === 'techno-thriller' ||
       savedFiction.genreFilter === 'dark-fantasy' ||
-      savedFiction.genreFilter === 'nonfiction'
+      savedFiction.genreFilter === 'nonfiction' ||
+      savedFiction.genreFilter === 'es' ||
+      savedFiction.genreFilter === 'de'
       ? savedFiction.genreFilter
       : 'all'
   );
@@ -157,6 +167,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
 
   const seriesScopedBooks = useMemo(() => {
     if (genreFilter === 'nonfiction') return [];
+    if (genreFilter === 'es') {
+      return FICTION_CATALOG.filter((b) => b.series === 'translations' && b.id.startsWith('trans-es-'));
+    }
+    if (genreFilter === 'de') {
+      return FICTION_CATALOG.filter((b) => b.series === 'translations' && b.id.startsWith('trans-de-'));
+    }
     if (genreFilter === 'techno-thriller') {
       return FICTION_CATALOG.filter((b) => b.series === 'port-eylisia');
     }
@@ -489,6 +505,36 @@ export const FictionView: React.FC<FictionViewProps> = ({
             </div>
           )}
 
+          {/* Multilingual Parity Spotlight Header (Shown on Español / Deutsch tabs) */}
+          {(genreFilter === 'es' || genreFilter === 'de') && (
+            <div className="mb-8 rounded-lg border border-amber-400/35 bg-gradient-to-r from-[#17130C] via-[#12141B] to-[#0D131D] p-5 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">
+                    {genreFilter === 'es'
+                      ? 'Catálogo Oficial en Español · 16 Ediciones · Todas las 4 Series'
+                      : 'Offizieller Deutscher Katalog · 9 Ausgaben · Alle 4 Reihen'}
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                    {genreFilter === 'es'
+                      ? 'Unbroken Press en Español — Paridad Completa'
+                      : 'Unbroken Press auf Deutsch — Alle 4 Buchreihen'}
+                  </h2>
+                  <p className="mt-1.5 max-w-3xl text-sm text-zinc-300">
+                    {genreFilter === 'es'
+                      ? 'Explora las 16 ediciones oficiales en español: La Marca Firme (Libros 1–10 + El Arco Vivo + Piedras Angulares Vols. 1–2), La Trilogía de Port Eylisia (Trato de Primera Clase), El Libro Mayor Dorado (Terciopelo y Hierro) y ¡Hey Clanker! (No Culpes al Clanker por CJ GREEN & GEMINI).'
+                      : 'Entdecke alle 9 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–4 + Grundsteine Bde. 1–2), Die Port-Eylisia-Trilogie (Erstklassige Behandlung), Das Vergoldete Hauptbuch (Samt und Eisen) und Hey Clanker! (Gib nicht dem Clanker die Schuld von CJ GREEN & GEMINI).'}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2 text-[11px] font-mono">
+                  <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 font-semibold text-emerald-200">
+                    Bowker ISBNs Verified
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Fiction & Techno-Thriller Book Grid */}
           {genreFilter !== 'nonfiction' && (
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -498,9 +544,21 @@ export const FictionView: React.FC<FictionViewProps> = ({
               const genreLabel = isPortEylisiaBook
                 ? 'Techno-Thriller'
                 : book.series === 'translations'
-                  ? book.id.startsWith('trans-de-')
-                    ? 'Dark Fantasy · Deutsch'
-                    : 'Dark Fantasy · Español'
+                  ? book.id.includes('-pe-')
+                    ? book.id.startsWith('trans-de-')
+                      ? 'Techno-Thriller · Deutsch'
+                      : 'Techno-Thriller · Español'
+                    : book.id.includes('-gl-')
+                      ? book.id.startsWith('trans-de-')
+                        ? 'Gaslamp LitRPG · Deutsch'
+                        : 'Gaslamp LitRPG · Español'
+                      : book.id.includes('-clanker-')
+                        ? book.id.startsWith('trans-de-')
+                          ? 'Sachbuch · Deutsch'
+                          : 'Pop-Science · Español'
+                        : book.id.startsWith('trans-de-')
+                          ? 'Dark Fantasy · Deutsch'
+                          : 'Dark Fantasy · Español'
                   : 'Dark Fantasy & LitRPG';
               return (
               <article

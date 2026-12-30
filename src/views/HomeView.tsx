@@ -298,7 +298,7 @@ const START_HERE_PATHS: StartPathOption[] = [
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
-  const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es'>('all');
+  const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es' | 'de'>('all');
   const [startPathId, setStartPathId] = useState<StartPathId>('thriller');
   const [formError, setFormError] = useState('');
   const [errorShakeKey, setErrorShakeKey] = useState(0);
@@ -789,15 +789,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </div>
 
             <div
-              className="inline-flex items-center self-start rounded-md border border-amber-400/35 bg-[#0F1117] p-1 text-xs font-semibold sm:self-auto"
+              className="inline-flex flex-wrap items-center self-start rounded-md border border-amber-400/35 bg-[#0F1117] p-1 text-xs font-semibold sm:self-auto"
               role="group"
               aria-label="Catalog Language Highlight"
             >
               {(
                 [
-                  { id: 'all', label: 'English | Español' },
+                  { id: 'all', label: 'All Languages' },
                   { id: 'en', label: 'English' },
-                  { id: 'es', label: 'Español' },
+                  { id: 'es', label: 'Español (16)' },
+                  { id: 'de', label: 'Deutsch (9)' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -817,54 +818,69 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </div>
           </div>
 
-          {/* Compact Bilingual Spotlight Bar — La Marca Firme */}
-          {catalogLang !== 'en' && (
+          {/* Multilingual Spotlight Bar — Español (16 Editions Across All 4 Series) */}
+          {(catalogLang === 'all' || catalogLang === 'es') && (
             <div className="mt-5 rounded-lg border border-amber-400/35 bg-gradient-to-r from-[#1A120A] via-[#131218] to-[#0E1118] px-4 py-3.5 sm:px-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <a
-                    href="https://www.amazon.com/dp/B0HXX9986S"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Rompocadenas (La Marca Firme, Libro Dos) en Amazon"
-                    className="h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-amber-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5"
-                  >
-                    <img
-                      src={resolveAssetUrl('/src/assets/images/cover_rompocadenas.jpg')}
-                      alt="Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ GREEN"
-                      loading="eager"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-contain"
-                    />
-                  </a>
+                  <div className="flex shrink-0 items-center -space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('fiction', 'trans-es-1')}
+                      aria-label="Inquebrantable, Sin Corona (La Marca Firme, Libro 1)"
+                      className="h-16 w-11 overflow-hidden rounded-[2px] border border-amber-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <img
+                        src={resolveAssetUrl('/src/assets/images/cover_inquebrantable_sin_corona.jpg')}
+                        alt="Inquebrantable, Sin Corona — portada oficial en español por CJ GREEN"
+                        loading="eager"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('fiction', 'trans-es-pe-1')}
+                      aria-label="Trato de Primera Clase (La Trilogía de Port Eylisia, Libro 1)"
+                      className="hidden h-16 w-11 overflow-hidden rounded-[2px] border border-amber-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5 sm:block cursor-pointer"
+                    >
+                      <img
+                        src={resolveAssetUrl('/src/assets/images/cover_es_trato_de_primera_clase.jpg')}
+                        alt="Trato de Primera Clase — portada oficial en español por CJ GREEN"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                  </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-300">
-                        La Marca Firme · Español
+                        Catálogo en Español · 16 Ediciones
                       </span>
                       <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                        Libros 1 &amp; 2 Live Now
+                        4 Series Oficiales
                       </span>
                       <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
                         Kindle · Paperback · Hardcover
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-zinc-200">
-                      Read the official Spanish editions <strong className="text-amber-200">Inquebrantable, Sin Corona</strong> (Libro 1) and <strong className="text-amber-200">Rompocadenas</strong> (Libro 2) — both live now on Amazon.
+                      Explore all 16 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), <strong className="text-amber-200">Trato de Primera Clase</strong>, <strong className="text-amber-200">Terciopelo y Hierro</strong>, and <strong className="text-amber-200">No Culpes al Clanker</strong>.
                     </p>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <a
-                    href="https://www.amazon.com/dp/B0HXX9986S"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300"
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('fiction', 'trans-es-1')}
+                    className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300 cursor-pointer"
                   >
-                    <span>Rompocadenas (Libro 2)</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                    <span>Browse All 16 Español</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                   <a
                     href="https://www.amazon.com/dp/B0HKHR8ZQW"
                     target="_blank"
@@ -874,12 +890,81 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <span>Libro 1 (Amazon)</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
+                  <a
+                    href="https://www.amazon.com/dp/B0HXX9986S"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white"
+                  >
+                    <span>Libro 2 (Amazon)</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Multilingual Spotlight Bar — Deutsch (9 Editions Across All 4 Series) */}
+          {(catalogLang === 'all' || catalogLang === 'de') && (
+            <div className="mt-4 rounded-lg border border-sky-400/35 bg-gradient-to-r from-[#0E1622] via-[#12141C] to-[#0D1017] px-4 py-3.5 sm:px-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex shrink-0 items-center -space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('fiction', 'trans-de-1')}
+                      aria-label="Ungebrochen, Ungekrönt (Das Ungebrochene Mal, Band 1)"
+                      className="h-16 w-11 overflow-hidden rounded-[2px] border border-sky-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <img
+                        src={resolveAssetUrl('/src/assets/images/cover_ungebrochen_ungekroent.jpg')}
+                        alt="Ungebrochen, Ungekrönt — offizielle deutsche Ausgabe von CJ GREEN"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('fiction', 'trans-de-pe-1')}
+                      aria-label="Erstklassige Behandlung (Die Port-Eylisia-Trilogie, Band 1)"
+                      className="hidden h-16 w-11 overflow-hidden rounded-[2px] border border-sky-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5 sm:block cursor-pointer"
+                    >
+                      <img
+                        src={resolveAssetUrl('/src/assets/images/cover_de_erstklassige_behandlung.jpg')}
+                        alt="Erstklassige Behandlung — offizielle deutsche Ausgabe von CJ GREEN"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-sky-300">
+                        Deutscher Katalog · 9 Ausgaben
+                      </span>
+                      <span className="rounded-full border border-sky-400/35 bg-sky-500/12 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                        4 Offizielle Reihen
+                      </span>
+                      <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                        Verified Bowker ISBNs
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-zinc-200">
+                      Explore all 9 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bände 1–4 &amp; Grundsteine 1–2), <strong className="text-sky-200">Erstklassige Behandlung</strong>, <strong className="text-sky-200">Samt und Eisen</strong>, and <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onNavigate('fiction', 'trans-es-2')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white cursor-pointer"
+                    onClick={() => onNavigate('fiction', 'trans-de-1')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-sky-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-sky-300 cursor-pointer"
                   >
-                    <span>Details</span>
+                    <span>Browse All 9 Deutsch</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -888,7 +973,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           )}
 
           {/* #1 Prominent Launch Ad: First Class Treatment (The Port Eylisia Trilogy, Book 1 — Out Now on Amazon KDP) */}
-          {catalogLang !== 'es' && portEylisiaBook1 && (
+          {(catalogLang === 'all' || catalogLang === 'en') && portEylisiaBook1 && (
             <article
               aria-label="New Release Spotlight: First Class Treatment by CJ Green"
               className="mt-6 overflow-hidden rounded-xl border-2 border-[#E59A38]/65 bg-gradient-to-br from-[#0E1D2C] via-[#071019] to-[#0D1A27] shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
@@ -1009,7 +1094,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           )}
 
           {/* Featured Marquee Release: Clanker Book 3 (Streamlined with Collapsible Specs & Why Readers Love It) */}
-          {catalogLang !== 'es' && (
+          {(catalogLang === 'all' || catalogLang === 'en') && (
             <article className="mt-6 overflow-hidden rounded-xl border border-yellow-300/40 bg-gradient-to-br from-[#1D1B13] via-[#15161C] to-[#101218] shadow-[0_14px_36px_rgba(0,0,0,0.5)]">
               <div className="grid grid-cols-1 items-center gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:p-8">
                 {/* Official Book Cover */}
@@ -1161,7 +1246,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           )}
 
           {/* Supporting Current Launches (Clean 1-Sentence Hook + Scannable Pills) */}
-          {catalogLang !== 'es' && (
+          {(catalogLang === 'all' || catalogLang === 'en') && (
             <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
               {FEATURED_SPOTLIGHTS.filter((item) => item.id !== 'spot-acorns').map((item) => {
                 const compact = SECONDARY_SPOTLIGHT_META[item.id];
