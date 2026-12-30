@@ -404,19 +404,28 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   };
 
   const quoteSummaryText = useMemo(() => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const isFamilyOrder = purchaseType === 'esa-classwallet';
     const lines: string[] = [
-      'UNBROKEN LEARNING — CLASSROOM QUOTE / PO REQUEST',
-      `Selected State / Jurisdiction: ${selectedJurisdiction.name} (${selectedJurisdiction.code} · ${selectedJurisdiction.examName})`,
-      `Order Path: ${purchaseType === 'school-po' ? 'Official School / District Purchase Order (Signed W-9 Requested)' : 'State ESA / ClassWallet Educational Materials Order'}`,
-      schoolName ? `School / Organization: ${schoolName}` : 'School / Organization: [Please enter]',
-      buyerName ? `Contact Name: ${buyerName}` : 'Contact Name: [Please enter]',
+      isFamilyOrder
+        ? 'UNBROKEN PRESS LLC — ITEMIZED CURRICULUM QUOTE / INVOICE REQUEST'
+        : 'UNBROKEN PRESS LLC — INSTITUTIONAL CURRICULUM QUOTE / PO REQUEST',
+      `Date: ${todayIso}`,
+      'Category: Curriculum / Educational Materials',
+      `Jurisdiction & Standards: ${selectedJurisdiction.name} (${selectedJurisdiction.code} · ${selectedJurisdiction.examName})`,
+      isFamilyOrder
+        ? `Student Name: ${schoolName || '[Please enter student name]'}`
+        : `School / Organization: ${schoolName || '[Please enter]'}`,
+      isFamilyOrder
+        ? `Parent / Guardian Name: ${buyerName || '[Please enter parent name]'}`
+        : `Contact Name: ${buyerName || '[Please enter]'}`,
       '',
-      'Selected Student Flip-Book Quantities:',
+      'Itemized Educational Materials:',
     ];
     for (const item of dynamicQuoteItems) {
       const qty = counts[item.key];
       if (qty > 0) {
-        lines.push(`- ${item.label} (${item.code}, $${item.price.toFixed(2)} list): ${qty} copies`);
+        lines.push(`- ${item.label} (${item.code}) — Qty ${qty} @ $${item.price.toFixed(2)} list`);
       }
     }
     lines.push('');
@@ -426,7 +435,11 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     lines.push(`Estimated Net Subtotal: $${quoteMath.netTotal.toFixed(2)} (Savings: $${quoteMath.discountAmount.toFixed(2)})`);
     lines.push(`Complimentary 192-Page Master Teacher's Guides Included: ${quoteMath.complimentaryTeacherGuides}`);
     lines.push('');
-    lines.push('Please send an official PDF Quote & Signed W-9 for Unbroken Press LLC.');
+    lines.push(
+      isFamilyOrder
+        ? 'Please reply with a clean itemized Unbroken Press LLC PDF invoice showing Student Name, Parent Name, Date, Book Title/Grade, and Single Category (Curriculum / Educational Materials).'
+        : 'Please send an official PDF Quote & Signed W-9 for Unbroken Press LLC.'
+    );
     lines.push('');
     lines.push('Vendor Credentials: Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready');
     return lines.join('\n');
@@ -1123,7 +1136,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     : 'text-slate-700 hover:text-[#0F1E3A]'
                 }`}
               >
-                Science · Unbroken Learning (79+ Active Digital Downloads)
+                Science · Unbroken Learning (98+ Active Digital Downloads)
               </button>
               <button
                 type="button"
@@ -1153,7 +1166,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   Unbroken Learning by CJ GREEN — Live TpT Storefront
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-                  <strong>79+ Active Digital Downloads</strong>—Dual-Tone K–12 Emergency Sub Plans, Middle School Science Flagship Packs (Bilingual EN/ES ELL, CER Data Labs &amp; 30-Day Bell Ringers), and State Science Reference Packets. Every resource includes both Full-Color digital/projection and Ink-Saving B&amp;W copier mirror pages.
+                  <strong>98+ Active Digital Downloads</strong>—including the newly live <strong>Complete Middle School Science CER Handbook</strong>, <strong>7 State-Aligned Science Reference &amp; Test-Readiness Packets (AZ, TX, CA, FL, NY, PA, IL)</strong>, <strong>4 FREE Classroom Samplers</strong>, Bilingual EN/ES ELL Science Packs, 30-Day Bell Ringers, and K–12 Dual-Tone Emergency Sub Plans.
                 </p>
               </div>
               <a
@@ -1167,23 +1180,23 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               </a>
             </div>
 
-            {/* 79+ Active Digital Downloads Highlight Strip */}
+            {/* 98+ Active Digital Downloads Highlight Strip */}
             <div className="mt-6 rounded-lg border border-[#0F1E3A]/15 bg-[#0F1E3A] p-5 text-white">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-[#FCC224] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F1E3A]">
-                      79+ Active Digital Downloads on TpT
+                      98+ Active Digital Downloads on TpT
                     </span>
                     <span className="font-mono text-[11px] text-emerald-300">
-                      Dual-Tone (Full-Color + B&amp;W Copier) · Zero-Prep
+                      4 FREE Classroom Samplers · Dual-Tone (Full-Color + B&amp;W Copier)
                     </span>
                   </div>
                   <h3 className="mt-2 font-display text-xl font-bold text-white">
-                    Emergency Sub Plans, Bilingual ELL Science &amp; Reference Toolkits (K–12)
+                    CER Handbook, 7 State Science Reference Packets &amp; K–12 Sub Plans
                   </h3>
                   <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-200">
-                    Start with our FREE 5 AM Emergency Science Sub Plan, grab the $4.99 CER Classroom Toolkit, or browse 79+ active digital downloads ready for instant print and projection with verified answer keys.
+                    Try our <strong className="text-[#FCC224]">4 FREE Classroom Samplers</strong>, grab the new <strong className="text-white">Complete Middle School Science CER Handbook</strong> or <strong className="text-white">7 State-Aligned Science Reference &amp; Test-Readiness Packets (AZ, TX, CA, FL, NY, PA, IL)</strong>, and explore 98+ active digital downloads with verified answer keys.
                   </p>
                 </div>
                 <a
@@ -1192,7 +1205,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-md bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0F1E3A] hover:bg-[#FDE047] transition-colors whitespace-nowrap"
                 >
-                  <span>Browse All 79+ Downloads</span>
+                  <span>Browse All 98+ Downloads</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -1449,19 +1462,19 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              {/* Path 2 — Digital Downloads (79+ Active Downloads via TPT Gift Card Exception) */}
+              {/* Path 2 — Digital Downloads (98+ Active Downloads via TPT Gift Card Exception) */}
               <div className="flex flex-col justify-between rounded-lg border-2 border-[#047857]/35 bg-emerald-50/45 p-5 lg:col-span-7">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex rounded-full bg-[#047857] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-                      Path 2 · Digital Downloads (79+ Active)
+                      Path 2 · Digital Downloads (98+ Active)
                     </span>
                     <span className="font-mono text-[11px] font-bold text-[#047857]">
                       TPT Gift Card Exception · Up to $500/Project
                     </span>
                   </div>
                   <h3 className="mt-2.5 font-display text-lg font-bold text-[#0F1E3A]">
-                    79+ Sub Plans, Bilingual Science &amp; State Reference Packets via TPT Gift Card Exception
+                    98+ Active Digital Downloads — CER Handbook, 7 State Packets, Bilingual ELL &amp; Sub Plans
                   </h3>
                   <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">
                     <li className="flex items-start gap-2">
@@ -1684,8 +1697,29 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     Arizona ESA &amp; ClassWallet Families
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    School District PO &amp; W-9 Ready • Arizona ESA / ClassWallet Educational Materials Vendor (Itemized Invoice &amp; DirectPay Ready), with itemized ISBN invoices showing grade and subject alignment.
+                    Approved Direct Pay Educational Materials Vendor—every invoice is formatted cleanly with Student Name, Parent Name, Date, Book Title/Grade, and Single Category (<em>Curriculum / Educational Materials</em>) for smooth first-pass approval.
                   </p>
+
+                  {/* Compact 4-Step ClassWallet Direct Pay in 60 Seconds Mini-Guide */}
+                  <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50/65 p-3.5">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#047857]">
+                      How to Pay with ClassWallet Direct Pay in 60 Seconds
+                    </p>
+                    <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700">
+                      <li>
+                        <strong className="font-mono text-[#0F1E3A]">1.</strong> Generate your itemized <strong className="text-[#0F1E3A]">Unbroken Press LLC</strong> PDF quote on the right (include Student Name &amp; Parent Name).
+                      </li>
+                      <li>
+                        <strong className="font-mono text-[#0F1E3A]">2.</strong> Log into your state ClassWallet ESA portal and click <strong className="text-[#0F1E3A]">Pay Vendor</strong>.
+                      </li>
+                      <li>
+                        <strong className="font-mono text-[#0F1E3A]">3.</strong> Search <strong className="text-[#0F1E3A]">Unbroken Press LLC</strong> (Approved Direct Pay Vendor) and upload your clean PDF invoice.
+                      </li>
+                      <li>
+                        <strong className="font-mono text-[#0F1E3A]">4.</strong> Select the matching single <strong className="text-[#0F1E3A]">Curriculum / Educational Materials</strong> category and submit—zero out-of-pocket reimbursement wait!
+                      </li>
+                    </ol>
+                  </div>
                 </div>
 
                 <div className="border-t border-slate-200 bg-slate-50 -mx-6 -mb-6 rounded-b-md px-6 py-4 space-y-3">
@@ -1846,31 +1880,43 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   })}
                 </div>
 
-                {/* Optional School & Buyer Inputs */}
+                {/* Optional School/Student & Contact/Parent Inputs */}
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="po-school" className="block text-xs font-medium text-slate-700">
-                      School / District / Family Name (optional)
+                      {purchaseType === 'esa-classwallet'
+                        ? 'Student Name (for itemized PDF invoice)'
+                        : 'School / District Name (optional)'}
                     </label>
                     <input
                       id="po-school"
                       type="text"
                       value={schoolName}
                       onChange={(e) => setSchoolName(e.target.value)}
-                      placeholder="e.g. Desert Ridge Middle School"
+                      placeholder={
+                        purchaseType === 'esa-classwallet'
+                          ? 'e.g. Jordan Morales'
+                          : 'e.g. Desert Ridge Middle School'
+                      }
                       className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#047857] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label htmlFor="po-buyer" className="block text-xs font-medium text-slate-700">
-                      Your Name &amp; Role (optional)
+                      {purchaseType === 'esa-classwallet'
+                        ? 'Parent / Guardian Name (for itemized PDF invoice)'
+                        : 'Your Name & Role (optional)'}
                     </label>
                     <input
                       id="po-buyer"
                       type="text"
                       value={buyerName}
                       onChange={(e) => setBuyerName(e.target.value)}
-                      placeholder="e.g. Dr. Elena Morales, Principal"
+                      placeholder={
+                        purchaseType === 'esa-classwallet'
+                          ? 'e.g. Elena Morales'
+                          : 'e.g. Dr. Elena Morales, Principal'
+                      }
                       className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#047857] focus:outline-none"
                     />
                   </div>
