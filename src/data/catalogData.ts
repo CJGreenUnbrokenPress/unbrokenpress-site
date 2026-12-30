@@ -1009,7 +1009,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     releaseDate: 'Upcoming Collector Edition',
     formats: ['Paperback ($19.99)', 'Hardcover ($33.33)'],
     ingramNote: 'Upcoming Act II collector omnibus — direct pre-orders available now via Unbroken Press LLC',
-    imageUrl: '/assets/aistudio/The_Star_Iron_span_Cover_1b6a8805.jpg',
+    imageUrl: '/src/assets/images/cover_the_star_iron_span.jpg',
     isFinishedCover: true,
     directPreOrder: {
       paperbackPrice: 19.99,
@@ -1046,7 +1046,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     releaseDate: 'Upcoming Collector Edition',
     formats: ['Paperback ($19.99)', 'Hardcover ($33.33)'],
     ingramNote: 'Upcoming Act III collector omnibus completing the 3+3+3 progression into Book Ten, The Living Hearth',
-    imageUrl: '/assets/aistudio/The_Sovereign_Anchors_Cover_fc3e5a3b.jpg',
+    imageUrl: '/src/assets/images/cover_the_sovereign_anchors.jpg',
     isFinishedCover: true,
     directPreOrder: {
       paperbackPrice: 19.99,
@@ -1083,14 +1083,15 @@ export const FICTION_CATALOG: FictionTitle[] = [
     releaseDate: 'Live Now',
     formats: ['Kindle eBook', 'Trade Paperback (6" × 9")', 'Deluxe Hardcover (6" × 9")', 'Unabridged Audiobook'],
     isbn: '979-8-953160-14-8',
-    asin: 'B0HX19J3DY',
+    asin: 'B0HX1Z1YF7',
     isbns: [
+      { label: 'Amazon Print ASIN', value: 'B0HX1Z1YF7' },
       { label: 'Amazon Kindle ASIN', value: 'B0HX19J3DY' },
       { label: 'Trade Paperback ISBN-13', value: '979-8-953160-14-8' },
       { label: 'Deluxe Hardcover ISBN-13', value: '979-8-953160-15-5' },
       { label: 'Unabridged Audiobook ISBN-13', value: '979-8-953160-17-9' },
     ],
-    amazonUrl: 'https://a.co/d/0h4Dxe4w',
+    amazonUrl: 'https://www.amazon.com/dp/B0HX1Z1YF7',
     ingramNote:
       'Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG by CJ Green · Book 1 of The Gilded Ledger · Unbroken Press LLC · 128,620 Words (Live Now on Amazon)',
     imageUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
@@ -1239,11 +1240,11 @@ export const FICTION_CATALOG: FictionTitle[] = [
     isbns: [
       { label: 'Amazon ASIN', value: 'B0HXX9986S' },
     ],
-    amazonUrl: 'https://a.co/d/0bhOJQDV',
-    ingramNote: 'Edición oficial en español de Chainbreak · Libro Dos de La Marca Firme · Próximamente: Libro Tres: La Marca Limpia',
-    imageUrl: '/assets/aistudio/cover_high_def_rompocadenas__567d87b6.png',
+    amazonUrl: 'https://www.amazon.com/dp/B0HXX9986S',
+    ingramNote: 'Edición oficial en español de Chainbreak · Libro Dos de La Marca Firme · Serie oficial de CJ GREEN',
+    imageUrl: '/src/assets/images/cover_rompocadenas.jpg',
     coverAlt:
-      'Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ Green — Izzy, Grok, Grimslam, Brom y Milicent bajo un arco de piedra con cadenas rotas',
+      'Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ GREEN — Izzy, Grok, Grimslam, Brom y Milicent bajo un arco de piedra con cadenas rotas',
     isFinishedCover: true,
     coverStyle: 'spanish',
     tagline: '«El viejo túnel prometió una salida. Treinta pasos adentro, rompió su promesa.»',
@@ -1256,6 +1257,208 @@ export const FICTION_CATALOG: FictionTitle[] = [
       '«El viejo túnel detrás del hogar les había prometido una salida. Treinta pasos adentro, rompió su promesa.»',
       'Edición oficial en español de Chainbreak (Libro Dos de La Marca Firme), ya disponible en Amazon.',
       'Con el aire envenenado cerrando los pasajes y la caverna hecha escombros, la cuadrilla fundadora desciende hacia el Pozo Siete para liberar a los encadenados y transformar un calabozo de piedra en el bastión que sostendrá el techo de toda la Cresta de Hierro.',
+    ],
+  },
+  {
+    id: 'trans-es-3',
+    title: 'La Marca Limpia',
+    subtitle: 'Libro Tres de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 3',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de The Honest Mark · Libro Tres de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_la_marca_limpia.jpg',
+    coverAlt: 'La Marca Limpia (La Marca Firme, Libro Tres) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: '«La balanza está nivelada. Comienza el asedio. Ninguna carreta rueda sola.»',
+    synopsis:
+      'La edición oficial en español de The Honest Mark (Libro Tres de La Marca Firme). Cuarenta carretas de acero forjado y cedro descienden hacia la Cuenca de Starview para intercambiar peso honesto y destapar la plata falsificada del Alto Consejo—antes de que mil soldados marchen sobre las cuatro puertas de la montaña.',
+    worldEngineNote:
+      'Protocolo de Ensaye: Plata pura de río encerrada en un collar de hierro estelar que nunca miente.',
+    excerptTitle: 'La Marca Firme · Libro Tres (Edición en Español)',
+    excerpt: [
+      '«La balanza está nivelada. Comienza el asedio. Ninguna carreta rueda sola.»',
+      'Edición oficial en español de The Honest Mark (Libro Tres de La Marca Firme) por CJ GREEN.',
+    ],
+  },
+  {
+    id: 'trans-es-omnibus-1',
+    title: 'El Arco Vivo',
+    subtitle: 'Ómnibus Vol. 1 · Libros Uno al Tres de La Marca Firme (Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Ómnibus Vol. 1 · Libros 1–3',
+    status: 'Próximamente · Edición Ómnibus en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Reúne Inquebrantable, Sin Corona; Rompocadenas y La Marca Limpia en un solo volumen oficial de CJ GREEN',
+    imageUrl: '/src/assets/images/cover_el_arco_vivo.jpg',
+    coverAlt: 'El Arco Vivo (La Marca Firme, Ómnibus 1–3) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'Tres novelas completas. Un solo cimiento inquebrantable.',
+    synopsis:
+      'Edición ómnibus oficial en español que reúne el Acto I completo de La Marca Firme: Libro 1 (Inquebrantable, Sin Corona), Libro 2 (Rompocadenas) y Libro 3 (La Marca Limpia) en una sola edición de colección.',
+    worldEngineNote:
+      'Acto I completo de La Marca Firme por CJ GREEN — Unbroken Press LLC.',
+    excerptTitle: 'El Arco Vivo · Ómnibus Libros 1–3',
+    excerpt: [
+      'Tres novelas completas de La Marca Firme reunidas en un volumen integral en español.',
+    ],
+  },
+  {
+    id: 'trans-es-4',
+    title: 'Camino de Hierro Frío',
+    subtitle: 'Libro Cuatro de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 4',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de Cold Iron Road · Libro Cuatro de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_camino_de_hierro_frio.jpg',
+    coverAlt: 'Camino de Hierro Frío (La Marca Firme, Libro Cuatro) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'El calor es misericordia. El hierro frío lleva la cuenta.',
+    synopsis:
+      'La edición oficial en español de Cold Iron Road (Libro Cuatro de La Marca Firme). Milicent, Grimslam, Grok e Izzy lideran una expedición a través del Yermo Abrasado y la Espina de Cristal hacia el segundo Motor del Mundo en el norte helado.',
+    worldEngineNote:
+      'Gradiente Térmico: En la Espina de Cristal, el agua yace congelada bajo la costra mientras la Mano martilla el cielo del norte.',
+    excerptTitle: 'La Marca Firme · Libro Cuatro (Edición en Español)',
+    excerpt: [
+      'El viento sobre el Yermo Abrasado se afilaba contra las crestas de basalto.',
+    ],
+  },
+  {
+    id: 'trans-es-5',
+    title: 'El Yunque del Trueno',
+    subtitle: 'Libro Cinco de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 5',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de Thunder’s Anvil · Libro Cinco de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_el_yunque_del_trueno.jpg',
+    coverAlt: 'El Yunque del Trueno (La Marca Firme, Libro Cinco) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'Ningún cuello fue forjado para llevar collar.',
+    synopsis:
+      'La edición oficial en español de Thunder’s Anvil (Libro Cinco de La Marca Firme). En la fragua volcánica del norte, los herreros dracónidos se sublevan para quebrar los collares que encadenan el segundo Motor del Mundo.',
+    worldEngineNote:
+      'Puesta a Tierra Volcánica: Quebrar un collar vivo exige descargar la tormenta directamente al basalto.',
+    excerptTitle: 'La Marca Firme · Libro Cinco (Edición en Español)',
+    excerpt: [
+      'En el corazón volcánico de El Yunque del Trueno, los herreros forjan su libertad.',
+    ],
+  },
+  {
+    id: 'trans-es-6',
+    title: 'El Cable de Fuego y Piedra',
+    subtitle: 'Libro Seis de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 6',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de The Star-Iron Cable · Libro Seis de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_el_cable_de_fuego_y_piedra.jpg',
+    coverAlt: 'El Cable de Fuego y Piedra (La Marca Firme, Libro Seis) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'El peso compartido tiende el puente sobre el abismo.',
+    synopsis:
+      'La edición oficial en español de The Star-Iron Cable (Libro Seis de La Marca Firme). Sobre un abismo alpino envuelto en tormentas, las cuadrillas libres tienden un cable trenzado de hierro estelar para enlazar dos Motores del Mundo.',
+    worldEngineNote:
+      'Tensión Catenaria: Cada mano en la soga comparte el tiro horizontal o toda la cresta cae.',
+    excerptTitle: 'La Marca Firme · Libro Seis (Edición en Español)',
+    excerpt: [
+      'Alto sobre el abismo de nubes, los Constructores del Arco tensan el puente de hierro estelar.',
+    ],
+  },
+  {
+    id: 'trans-es-7',
+    title: 'La Aguja Hundida',
+    subtitle: 'Libro Siete de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 7',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de The Sunken Needle · Libro Siete de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_la_aguja_hundida.jpg',
+    coverAlt: 'La Aguja Hundida (La Marca Firme, Libro Siete) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'La memoria corre más profundo que la piedra.',
+    synopsis:
+      'La edición oficial en español de The Sunken Needle (Libro Siete de La Marca Firme). En los pantanos ahogados de occidente se alza una aguja de obsidiana encadenada donde aguarda el tercer Motor del Mundo.',
+    worldEngineNote:
+      'Conducción Sumergida: El agua salobre convierte un obelisco hundido en un pararrayos vivo.',
+    excerptTitle: 'La Marca Firme · Libro Siete (Edición en Español)',
+    excerpt: [
+      'En los pantanos occidentales, el tercer Motor del Mundo pulsa bajo el lodo antiguo.',
+    ],
+  },
+  {
+    id: 'trans-es-8',
+    title: 'La Bóveda Sumergida',
+    subtitle: 'Libro Ocho de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 8',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de The Drowned Vault · Libro Ocho de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_la_boveda_sumergida.jpg',
+    coverAlt: 'La Bóveda Sumergida (La Marca Firme, Libro Ocho) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'Ninguna cadena resiste la marea creciente.',
+    synopsis:
+      'La edición oficial en español de The Drowned Vault (Libro Ocho de La Marca Firme). En las catacumbas inundadas de la Primera Edad, la hermandad lanza un asalto submarino para desmantelar el sifón de memoria y romper las cadenas del dragón de plata.',
+    worldEngineNote:
+      'Presión Hidrostática: Solo igualando la carga de la bóveda resiste el arco bajo el mar.',
+    excerptTitle: 'La Marca Firme · Libro Ocho (Edición en Español)',
+    excerpt: [
+      'En lo profundo de las catacumbas anegadas, los viejos imperios ocultaron sus libros de deuda más antiguos.',
+    ],
+  },
+  {
+    id: 'trans-de-1',
+    title: 'Ungebrochen, Ungekrönt',
+    subtitle: 'Buch Eins von Das Ungebrochene Mal (Deutsche Ausgabe)',
+    series: 'translations',
+    seriesLabel: 'Das Ungebrochene Mal (Deutsch)',
+    bookNumber: 'Buch 1 · Deutsch',
+    status: 'Demnächst · Deutsche Ausgabe',
+    releaseDate: 'Demnächst',
+    formats: ['Kindle / Kindle+', 'Taschenbuch', 'Gebundene Ausgabe'],
+    ingramNote: 'Offizielle deutsche Ausgabe von Unbroken, Uncrowned · Buch Eins von Das Ungebrochene Mal von CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_ungebrochen_ungekroent.jpg',
+    coverAlt: 'Ungebrochen, Ungekrönt (Das Ungebrochene Mal, Buch Eins) offizielles Cover von CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '«Fürsten bauen Throne. Wir halten die Decke. Kein lebendes Wesen ist Schutt für ein anderes.»',
+    synopsis:
+      'Die offizielle deutsche Ausgabe von Unbroken, Uncrowned (Buch Eins von Das Ungebrochene Mal). Auf den regennassen Bergstraßen des Eisengrats herrschen korrupte Ratsherren mit gezinkten Waagen und bleigefülltem Silber—bis vier gezeichnete Außenseiter sich weigern wegzusehen und für eine entführte Fuhrmannstochter in den Steinbruch Crown Cut hinabsteigen.',
+    worldEngineNote:
+      'Thermodynamik-Gesetz von Das Ungebrochene Mal: Jede abgeleitete Kraft fordert ehrliche Abwärme in Eisen oder Knochen—kein Zauber entkommt dem Gesetz der Energieerhaltung.',
+    excerptTitle: 'Das Ungebrochene Mal · Buch Eins (Deutsche Ausgabe)',
+    excerpt: [
+      '«Fürsten bauen Throne. Wir halten die Decke. Kein lebendes Wesen ist Schutt für ein anderes.»',
+      'Offizielle deutsche Ausgabe von Unbroken, Uncrowned (Buch Eins von Das Ungebrochene Mal) von CJ GREEN.',
     ],
   },
 ];
@@ -1428,6 +1631,57 @@ export const NONFICTION_CATALOG: NonFictionTitle[] = [
       'Look at what happened twenty-four hours after Nvidia co-founder Jensen Huang resigned amid national-security and workplace investigations as roughly six hundred billion dollars in market value vanished: tech billionaires joined more than 180,000 people in signing an online petition demanding the board hand him his job right back. One public supporter wrote right out loud: "Rules make sense most of the time. Until they don\'t."',
       'From ancient pharaohs to modern boardrooms, that single sentence is the skeleton key to 3,200 years of winter-acorn hoarding.',
     ],
+  },
+];
+
+export interface ClankerCompanionGuide {
+  id: string;
+  numberLabel: string;
+  title: string;
+  subtitle: string;
+  pairedBook: string;
+  imageUrl: string;
+  description: string;
+  ctaLabel: string;
+  ctaUrl: string;
+}
+
+export const CLANKER_COMPANION_GUIDES: ClankerCompanionGuide[] = [
+  {
+    id: 'clanker-guide-01',
+    numberLabel: 'Field Guide 01',
+    title: 'The Clanker Decoder',
+    subtitle: "Companion Field Guide to Don't Blame the Clanker",
+    pairedBook: "Pairs with Book 1: Don't Blame the Clanker",
+    imageUrl: '/src/assets/images/cover_clanker_companion_01_decoder.jpg',
+    description:
+      'Pop the hood on AI jargon, the Strawberry Test, sycophancy traps, and the kitchen-table contract audit checklist—built by CJ GREEN for everyday families and classrooms.',
+    ctaLabel: 'Explore Book 1 on Amazon',
+    ctaUrl: 'https://www.amazon.com/dp/B0HP795DLG',
+  },
+  {
+    id: 'clanker-guide-02',
+    numberLabel: 'Field Guide 02',
+    title: '25 Questions That Make AI Useful',
+    subtitle: 'Companion Field Guide to Hey Clanker?',
+    pairedBook: 'Pairs with Book 2: Hey Clanker?',
+    imageUrl: '/src/assets/images/cover_clanker_companion_02_25_questions.jpg',
+    description:
+      'Twenty-five battle-tested Socratic prompts that cut through brain-rot fluff and turn AI into a sharp study coach, workshop partner, and critical-thinking sparring mate.',
+    ctaLabel: 'Explore Book 2 on Amazon',
+    ctaUrl: 'https://www.amazon.com/dp/B0HPYS9FY8',
+  },
+  {
+    id: 'clanker-guide-03',
+    numberLabel: 'Field Guide 03',
+    title: 'Squirrel Brain Field Guide',
+    subtitle: 'Companion Field Guide to How Many Acorns Does One Squirrel Need?',
+    pairedBook: 'Pairs with Book 3: How Many Acorns Does One Squirrel Need?',
+    imageUrl: '/src/assets/images/cover_clanker_companion_03_squirrel_brain.jpg',
+    description:
+      'Spot rigged incentives, scarcity panic, and "Mistake Sticker" blind spots across history, modern tech, and daily decisions—with practical exercises for students and adults.',
+    ctaLabel: 'Explore Book 3 on Amazon',
+    ctaUrl: 'https://www.amazon.com/dp/B0HSKPXZR6',
   },
 ];
 

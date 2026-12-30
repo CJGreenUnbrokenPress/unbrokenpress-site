@@ -2,6 +2,7 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Download, ExternalLink, Headphones, Play } from 'lucide-react';
 import {
+  CLANKER_COMPANION_GUIDES,
   NONFICTION_CATALOG,
   NonFictionTitle,
   STUDIO_INFO,
@@ -332,6 +333,72 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
               </div>
             </div>
           </article>
+
+          {/* Companion Field Guides — Vintage Robot Redesign Trio */}
+          <div className="rounded-lg border border-amber-400/25 bg-[#121620] p-5 sm:p-7">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                  Featured Companion Field Guides · CJ GREEN
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold text-white">
+                  The Clanker Series Companion Field Guides
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('vault')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer whitespace-nowrap"
+              >
+                <span>Open Free Reader Vault</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {CLANKER_COMPANION_GUIDES.map((guide) => (
+                <article
+                  key={guide.id}
+                  className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1017] p-4 transition-colors hover:border-amber-400/45"
+                >
+                  <div>
+                    <div className="overflow-hidden rounded-sm border border-white/10 bg-[#090B10]">
+                      <div className="aspect-[2/3] w-full">
+                        <img
+                          src={guide.imageUrl}
+                          alt={`${guide.title} — ${guide.subtitle} by CJ GREEN`}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    </div>
+                    <p className="mt-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                      {guide.numberLabel} · {guide.pairedBook}
+                    </p>
+                    <h3 className="mt-1 font-display text-lg font-semibold text-white">
+                      {guide.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                      {guide.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 border-t border-white/10 pt-3">
+                    <a
+                      href={guide.ctaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
+                    >
+                      <span>{guide.ctaLabel}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

@@ -677,15 +677,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <a
-                    href="https://a.co/d/0bhOJQDV"
+                    href="https://www.amazon.com/dp/B0HXX9986S"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Rompocadenas (La Marca Firme, Libro Dos) en Amazon"
                     className="h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-amber-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5"
                   >
                     <img
-                      src={resolveAssetUrl('/assets/aistudio/cover_high_def_rompocadenas__567d87b6.png')}
-                      alt="Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ Green"
+                      src={resolveAssetUrl('/src/assets/images/cover_rompocadenas.jpg')}
+                      alt="Rompocadenas (La Marca Firme, Libro Dos) portada oficial por CJ GREEN"
                       loading="eager"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -711,7 +711,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <a
-                    href="https://a.co/d/0bhOJQDV"
+                    href="https://www.amazon.com/dp/B0HXX9986S"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300"
