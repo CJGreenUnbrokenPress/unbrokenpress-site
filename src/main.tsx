@@ -2,8 +2,9 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-import './carnivalMidway';
-import './sanctumSatchel';
+// Archived for future release — hidden from live UI to keep storefront uncluttered:
+// import './carnivalMidway';
+// import './sanctumSatchel';
 
 createRoot(document.getElementById('root')!).render(<App />);
 

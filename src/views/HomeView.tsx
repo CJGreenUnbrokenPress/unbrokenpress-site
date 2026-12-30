@@ -40,7 +40,6 @@ import {
   getActiveBookVaults,
   getColdIronRoadBadge,
 } from '../data/freeBookVaults';
-import { KintsugiBanner } from '../components/KintsugiBanner';
 import { ForgeEmberField } from '../components/ForgeEmberField';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -226,7 +225,7 @@ const START_HERE_PATHS: StartPathOption[] = [
     shortDesc: 'New KDP Release · The Port Eylisia Trilogy',
     recommendationTitle: 'Start Today with Book 1: First Class Treatment (Out Now on KDP)',
     recommendationBody:
-      'When a luxury mega-cruise docks at the world’s most ambitious floating sovereign port, a silent crisis seals 45,000 passengers and crew inside a steel ring with no safe exit.',
+      'When a luxury mega-cruise docks at Port Eylisia—an 8-wing floating casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean lagoon—a silent crisis seals 45,000 souls aboard with no safe exit.',
     primaryCta: 'Explore Port Eylisia Trilogy',
     primaryView: 'port-eylisia',
     primaryItemId: 'first-class-treatment',
@@ -356,46 +355,193 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
 
   return (
     <div className="bg-[#0C0D10] text-zinc-100 overflow-x-clip">
-      {/* 1. Full-Width Kintsugi Graphic-Novel Hero Loop Banner */}
-      <KintsugiBanner />
+      {/* 1. Museum-Grade Dark-Luxury Kintsugi Publisher Hero */}
+      <section className="relative overflow-hidden bg-[#08090C]">
+        {/* Full-Bleed Widescreen Kintsugi Artwork (Text-Safe Obsidian Left + 24k Gold Fracture Right) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <img
+            src={resolveAssetUrl('/src/assets/images/hero_kintsugi_rebuilding.jpg')}
+            alt=""
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover object-[76%_center] sm:object-right opacity-95"
+          />
+          {/* Velvety Obsidian Left-to-Right Gradient for Razor-Sharp Typography */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(8,9,12,0.94) 0%, rgba(8,9,12,0.82) 38%, rgba(8,9,12,0.28) 62%, rgba(8,9,12,0.04) 100%)',
+            }}
+          />
+          {/* Seamless Top & Bottom Blend into Page Canvas */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8,9,12,0.55) 0%, rgba(8,9,12,0) 20%, rgba(8,9,12,0) 72%, #0C0D10 100%)',
+            }}
+          />
+        </div>
 
-      {/* 2. Compressed Studio Hub Hero (Top of 10 Forged Stones Visible Above the Fold) */}
-      <section className="relative overflow-hidden bg-forge-hero-atmosphere">
-        <ForgeEmberField variant="forge" density={28} />
+        <ForgeEmberField variant="forge" density={16} />
 
-        <div className="relative z-10 mx-auto max-w-[1240px] px-4 py-7 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
-          <div className="text-center">
-            <h1 className="w-full text-center font-display text-[clamp(2rem,5.2vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
-              <span className="block">Stories That Hold the Ceiling.</span>{' '}
+        <div className="relative z-10 mx-auto max-w-[1240px] px-4 pt-12 pb-10 sm:px-6 sm:pt-16 sm:pb-12 lg:px-8 lg:pt-20 lg:pb-14">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/95">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]" />
+              <span>Unbroken Press LLC · Phoenix, Arizona</span>
+            </p>
+
+            <h1 className="mt-4 font-display text-[clamp(2.25rem,5.1vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]">
+              <span className="block">Stories That Hold the Ceiling.</span>
               <span className="block text-gold-foil">Tools That Sharpen the Mind.</span>
             </h1>
 
-            <p className="mx-auto mt-3.5 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-              Educator-built epic fantasy, Socratic pop-science, sequential art, browser games, and AzSCI-ready K–12 study systems.
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-200/90 sm:text-base">
+              Independent publishing by <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — epic fantasy, maritime techno-thrillers, Socratic AI nonfiction, and K–12 classroom Flip-Books mended in the spirit of Kintsugi.
             </p>
 
-            {homeAudioSample && (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            {/* Primary High-Contrast Storefront CTAs */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('fiction')}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_rgba(245,158,11,0.28)] transition-colors hover:bg-amber-300 cursor-pointer whitespace-nowrap"
+              >
+                <span>Explore Fiction &amp; Thrillers</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('learning')}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-emerald-400/55 bg-emerald-950/65 px-5 py-2.5 text-sm font-semibold text-emerald-100 backdrop-blur-sm transition-colors hover:border-emerald-300 hover:bg-emerald-900/75 hover:text-white cursor-pointer whitespace-nowrap"
+              >
+                <GraduationCap className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                <span>Unbroken Learning (K–12)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('vault')}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-white/20 bg-zinc-950/65 px-4 py-2.5 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-amber-400/60 hover:text-amber-200 cursor-pointer whitespace-nowrap"
+              >
+                <Gift className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <span>Free Reader Vault</span>
+              </button>
+            </div>
+
+            {/* Subtle Kintsugi Philosophy Line + Optional Audio Preview */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-zinc-400">
+              <span className="font-mono tracking-[0.12em] uppercase text-amber-200/80">
+                &ldquo;Unbroken doesn&rsquo;t mean never broken — it means repaired with gold.&rdquo;
+              </span>
+              {homeAudioSample && (
                 <button
                   type="button"
                   onClick={() => toggleSample(homeAudioSample)}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-amber-400/50 bg-[#141720]/90 px-4 py-2 text-xs font-semibold text-amber-200 shadow-sm transition-colors hover:border-[#F5C451] hover:bg-amber-500/18 hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-medium text-amber-300 transition-colors hover:text-amber-200 cursor-pointer"
                 >
                   {isHomePreviewPlaying ? (
-                    <Pause className="h-3.5 w-3.5 fill-current text-[#F5C451]" aria-hidden="true" />
+                    <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   ) : (
-                    <Play className="h-3.5 w-3.5 fill-current text-[#F5C451]" aria-hidden="true" />
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   )}
-                  <Headphones className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+                  <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
-                    {isHomePreviewPlaying
-                      ? 'Pause Chapter 17 Preview'
-                      : 'Listen: Chapter 17 Audiobook Preview'}
+                    {isHomePreviewPlaying ? 'Pause Book 1 Audio' : 'Preview Book 1 Audio (13:07)'}
                   </span>
-                  <span className="font-mono text-[10px] text-amber-300/80">13:07 · EC Hart</span>
                 </button>
-              </div>
-            )}
+              )}
+            </div>
+          </div>
+
+          {/* Sleek 5-Series Flagship Cover Showcase Strip (All Fresh Approved Editions) */}
+          <div className="mt-10 border-t border-white/10 pt-7">
+            <div className="flex items-center justify-between gap-4">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                Flagship Imprints &amp; New Editions
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('fiction')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer"
+              >
+                <span>View Full Catalog</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {(
+                [
+                  {
+                    title: 'The Unbroken Mark',
+                    tag: 'Epic Dark Fantasy',
+                    view: 'fiction' as ViewId,
+                    itemId: 'um-book-1',
+                    cover: '/src/assets/images/cover_unbroken_uncrowned.jpg',
+                    aspect: 'aspect-[2/3]',
+                  },
+                  {
+                    title: 'The Gilded Ledger',
+                    tag: 'Gaslamp LitRPG',
+                    view: 'gilded-ledger' as ViewId,
+                    itemId: 'velvet-and-iron',
+                    cover: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
+                    aspect: 'aspect-[2/3]',
+                  },
+                  {
+                    title: 'Port Eylisia Trilogy',
+                    tag: 'Techno-Thriller',
+                    view: 'port-eylisia' as ViewId,
+                    itemId: 'first-class-treatment',
+                    cover: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
+                    aspect: 'aspect-[2/3]',
+                  },
+                  {
+                    title: 'The Clanker Series',
+                    tag: 'AI Pop-Science',
+                    view: 'nonfiction' as ViewId,
+                    itemId: 'clanker-1',
+                    cover: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
+                    aspect: 'aspect-[2/3]',
+                  },
+                  {
+                    title: 'Unbroken Learning',
+                    tag: 'K–12 Flip-Books',
+                    view: 'learning' as ViewId,
+                    itemId: 'ul-sci-8',
+                    cover: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+                    aspect: 'aspect-[2/3]',
+                  },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => onNavigate(item.view, item.itemId)}
+                  className="group flex items-center gap-3 rounded-lg border border-white/10 bg-[#101218]/85 p-2.5 text-left backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/55 hover:bg-[#151822] cursor-pointer"
+                >
+                  <div className="h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-white/15 bg-[#090A0E] shadow-md">
+                    <img
+                      src={resolveAssetUrl(item.cover)}
+                      alt={`${item.title} — Unbroken Press`}
+                      loading="eager"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300/90 truncate">
+                      {item.tag}
+                    </p>
+                    <p className="mt-0.5 font-display text-sm font-semibold leading-tight text-white group-hover:text-amber-200 transition-colors line-clamp-2">
+                      {item.title}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
