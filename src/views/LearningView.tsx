@@ -26,6 +26,7 @@ import { BookCoverArt } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
 import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
+import { SandraTptShowcase } from '../components/SandraTptShowcase';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
@@ -284,7 +285,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               <span className="block text-[#047857]">Built by Arizona Educators.</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-slate-600 sm:text-base">
-              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">CJ Green</strong> and <strong className="font-semibold text-slate-900">Sandra Green</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
+              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">CJ GREEN</strong> and <strong className="font-semibold text-slate-900">Sandra Green</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
             </p>
           </div>
 
@@ -392,6 +393,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               { id: 'flip-simulator', label: 'Flip-Book Simulator' },
               { id: 'student-editions', label: 'Student Editions' },
               { id: 'teacher-guides', label: "Teacher's Guides" },
+              { id: 'educator-tpt-hub', label: 'Science & Math TpT' },
+              { id: 'sandra-tpt-catalog', label: 'Cre-8-ed 2 Teach (95)' },
               { id: 'quote-generator', label: 'Instant PO / ESA Quote' },
               { id: 'donorschoose-guide', label: 'DonorsChoose Tool', openWalkthrough: true },
             ] as const
@@ -1018,15 +1021,30 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 3.5 Featured Digital Materials: Unbroken Learning on Teachers Pay Teachers + AZ DonorsChoose Fast-Track */}
-      <section className="border-t border-slate-200 bg-white py-14">
+      {/* 3.5 Featured Digital Materials: Family-Built Educator Hub (Science by CJ GREEN + Math by Sandra Green) + AZ DonorsChoose */}
+      <section id="educator-tpt-hub" className="scroll-mt-24 border-t border-slate-200 bg-white py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Teachers Pay Teachers Live Storefront */}
+          {/* Family Educator Hub Intro Strip */}
+          <div className="flex flex-col gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
+                Family-Built Middle School Educator Hub · Teachers Pay Teachers
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
+                Middle School Science by CJ GREEN &amp; Middle School Math by Sandra Green
+              </h2>
+            </div>
+            <p className="text-xs font-medium text-slate-500">
+              98+ combined classroom-tested resources across Science &amp; Engage NY / Eureka Math
+            </p>
+          </div>
+
+          {/* Teachers Pay Teachers Live Storefront — Middle School Science by CJ GREEN */}
           <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
-                  Featured Classroom Downloads · Teachers Pay Teachers
+                  Middle School Science · Teachers Pay Teachers
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
                   Unbroken Learning by CJ GREEN — Live TpT Storefront
@@ -1107,6 +1125,9 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               ))}
             </div>
           </div>
+
+          {/* Sandra Green — Cre-8-ed 2 Teach Complete 95-Resource Math Catalog */}
+          <SandraTptShowcase />
 
           {/* Get a Free Class Set via DonorsChoose (Arizona Teachers) */}
           <div className="rounded-lg border-2 border-[#047857]/30 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC] p-6 sm:p-8">
