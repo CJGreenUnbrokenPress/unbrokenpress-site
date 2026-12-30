@@ -26,7 +26,7 @@ export interface GildedLedgerBook {
   wordCount: string;
   progressionTier: string;
   levelRange: string;
-  coverWebpUrl: string;
+  coverWebpUrl?: string;
   coverUrl: string;
   coverAlt: string;
   coverLoading: 'eager' | 'lazy';
@@ -128,10 +128,9 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     wordCount: '128,620 Words',
     progressionTier: 'Levels 1 → 3 (Debt-Bound Weaver → Cadastral Architect)',
     levelRange: 'LVL 1 → 3',
-    coverWebpUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.webp',
     coverUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
     coverAlt:
-      'Book cover for Velvet and Iron (The Gilded Ledger, Book 1) by CJ Green: Zevira Caelum holding a glowing star-iron needle between Landon Iron-Clad and Nolan Vance beneath rain-soaked brass pipes of Minu-Grund.',
+      'Book cover for Velvet and Iron (The Gilded Ledger, Book 1) by CJ GREEN: Zevira Caelum holding a glowing star-iron needle between Landon Iron-Clad and Nolan Vance beneath rain-soaked brass pipes of Minu-Grund.',
     coverLoading: 'eager',
     tagline:
       'She was handed a forged debt meant to break her. She turned it into a crowbar.',
@@ -196,10 +195,9 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     wordCount: 'Full-Length Novel',
     progressionTier: 'Levels 3 → 5 (Cadastral Auditor → Tectonic Vector Master)',
     levelRange: 'LVL 3 → 5',
-    coverWebpUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.webp',
     coverUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.jpg',
     coverAlt:
-      'Book cover for The Siphon War (The Gilded Ledger, Book 2) by CJ Green: Zevira Caelum weaving glowing amber threads under lightning and burning steam pipes, flanked by Landon Iron-Clad and Nolan Vance.',
+      'Book cover for The Siphon War (The Gilded Ledger, Book 2) by CJ GREEN: Zevira Caelum weaving glowing amber threads under lightning and burning steam pipes, flanked by Landon Iron-Clad and Nolan Vance.',
     coverLoading: 'lazy',
     tagline:
       "They locked the gates and starved the furnaces. She turned the mountain's own pressure against them.",

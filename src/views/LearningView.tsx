@@ -97,7 +97,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     'ABOUT MY STUDENTS & PROJECT:',
     'My middle school science students thrive when complex labs, Claim-Evidence-Reasoning (CER) writing, and academic vocabulary are organized in one durable, hands-on tool they can keep all year.',
     '',
-    'These 2-in-1 reversible Arizona Science Standards (AzSCI) Flip-Books combine 50 structured CER lab sheets, Greek/Latin root-word flashcards, and 38-standard AzSCI roadmaps on Side A with daily "I Can" clarity logs and graphic science cheat sheets on Side B. Eliminating loose worksheets helps every learner build confidence, track daily mastery, and arrive ready for the cumulative AzSCI exam.',
+    'These 2-in-1 reversible Arizona Science Standards (AzSCI) Flip-Books combine 50 structured CER lab sheets, Greek/Latin root-word flashcards, and 38-standard AzSCI roadmaps on Side A with daily "I Can" clarity logs and graphic science reference guides on Side B. Eliminating loose worksheets helps every learner build confidence, track daily mastery, and arrive ready for the cumulative AzSCI exam.',
     '',
     'AMAZON BUSINESS VERIFIED ASINs (Unbroken Learning by CJ GREEN):',
     '- 8th Grade Science 2-in-1 Flip-Book (AzSCI Test Edition): ASIN B0HSL3JLVB',
@@ -285,7 +285,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               <span className="block text-[#047857]">Built by Arizona Educators.</span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-slate-600 sm:text-base">
-              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">CJ GREEN</strong> and <strong className="font-semibold text-slate-900">Sandra Green</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
+              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">CJ GREEN &amp; SANDRA GREEN</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
             </p>
           </div>
 
@@ -475,7 +475,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              Side B (Upside-Down): 130 Daily "I Can" Logs &amp; 12 Cheat Sheets
+              Side B (Upside-Down): 130 Daily "I Can" Logs &amp; 12 Reference Guides
             </button>
           </div>
 
@@ -489,7 +489,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               <span>
                 {flipSide === 'A'
                   ? 'SIDE A ACTIVE · FRONT COVER UP — 50 CER LABS & ROOT-WORD FLASHCARDS'
-                  : 'SIDE B ACTIVE · BOOK FLIPPED 180° — 130 DAILY "I CAN" LOGS & 12 GRAPHIC CHEAT SHEETS'}
+                  : 'SIDE B ACTIVE · BOOK FLIPPED 180° — 130 DAILY "I CAN" LOGS & 12 GRAPHIC REFERENCE GUIDES'}
               </span>
               <span className="font-mono tabular-nums">8.5" × 11" Classroom Edition</span>
             </div>
@@ -611,10 +611,10 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                {/* Side B Right Page: 12 Graphic Cheat Sheets */}
+                {/* Side B Right Page: 12 Graphic Reference Guides */}
                 <div className="p-6 sm:p-8 bg-emerald-50/40">
                   <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-                    <span>GRAPHIC CHEAT SHEET 07 OF 12</span>
+                    <span>GRAPHIC REFERENCE GUIDE 07 OF 12</span>
                     <span>QUICK VISUAL REFERENCE</span>
                   </div>
                   <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
@@ -656,11 +656,19 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-semibold text-[#047857]">
-                Student Editions · 8.5" × 11" &amp; 6" × 9"
+                Student Editions · Co-Authored by CJ GREEN &amp; SANDRA GREEN · 8.5" × 11" &amp; 6" × 9"
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
                 2-in-1 Science &amp; Mathematics Flip-Books
               </h2>
+              <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#047857]">
+                  NEW MULTILINGUAL SUPPORT
+                </span>
+                <span>
+                  Includes our 4-Language Science Quick-Reference Guide (English · Español · Français · Deutsch) for ELL &amp; Title I classrooms.
+                </span>
+              </p>
             </div>
 
             {/* Grade Filter Pills */}

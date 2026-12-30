@@ -422,7 +422,7 @@ export const FEATURED_SPOTLIGHTS = [
     title: '8th Grade Science Two-in-One Flip-Book',
     imprint: 'Unbroken Learning',
     description:
-      '50 CER sheets, 24 back-to-back root-word flashcards, and all 38 AzSCI standards on Side A. Flip upside-down for 130 daily logs, 12 cheat sheets, and Echo the Lab-Coat Bat Flip-Toons.',
+      '50 CER sheets, 24 back-to-back root-word flashcards, and all 38 AzSCI standards on Side A. Flip upside-down for 130 daily logs, 12 reference guides, and Echo the Lab-Coat Bat Flip-Toons.',
     ctaLabel: 'Explore Flip-Book & POs',
     targetView: 'learning' as ViewId,
     targetItemId: 'ul-sci-8',
@@ -1073,6 +1073,60 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ],
   },
   {
+    id: 'um-foundation-stones-1',
+    title: 'Foundation Stones, Vol. 1: The Porch & The Bedrock',
+    subtitle: 'The Unbroken Mark Prequel Omnibus — Volume One',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Prequel Omnibus Vol. 1',
+    status: 'Coming Soon · Prequel Collector Edition',
+    releaseDate: 'Coming Soon',
+    formats: ['Kindle eBook', 'Trade Paperback', 'Deluxe Hardcover'],
+    ingramNote: 'Official Prequel Omnibus Volume One of The Unbroken Mark by CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_foundation_stones_vol1.jpg',
+    coverAlt:
+      'Foundation Stones Vol. 1: The Porch & The Bedrock (The Unbroken Mark Prequel Omnibus) official cover by CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: 'Before the arch rises, every stone must be tested on the porch and anchored to bedrock.',
+    synopsis:
+      'The first official Prequel Chronicle Omnibus of The Unbroken Mark by CJ GREEN. Collecting the founding origin novellas of Grimslam Goldvain, Brom Ironhand, Grok, Izzy, Danek Wainwright, and the early builders of Iron Ridge—tracing the scars, vows, and honest craft that laid the bedrock before Unbroken, Uncrowned begins.',
+    worldEngineNote:
+      'Founding Era Anthology: Every origin chronicle obeys the strict thermodynamic and working-class canon of The Unbroken Mark.',
+    excerptTitle: 'Foundation Stones, Vol. 1 · The Porch & The Bedrock',
+    excerpt: [
+      'Before the four outcasts met at the mud-churned turnpike of Crown Cut, every founder paid the price of standing upright under a rigged ceiling.',
+      'Foundation Stones, Vol. 1: The Porch & The Bedrock gathers the early Unbroken Mark prequel chronicles into one collector volume by CJ GREEN.',
+    ],
+  },
+  {
+    id: 'um-foundation-stones-2',
+    title: 'Foundation Stones, Vol. 2: The Wire & The Waking',
+    subtitle: 'The Unbroken Mark Prequel Omnibus — Volume Two',
+    series: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    bookNumber: 'Prequel Omnibus Vol. 2',
+    status: 'Coming Soon · Prequel Collector Edition',
+    releaseDate: 'Coming Soon',
+    formats: ['Kindle eBook', 'Trade Paperback', 'Deluxe Hardcover'],
+    ingramNote: 'Official Prequel Omnibus Volume Two of The Unbroken Mark by CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_foundation_stones_vol2.jpg',
+    coverAlt:
+      'Foundation Stones Vol. 2: The Wire & The Waking (The Unbroken Mark Prequel Omnibus) official cover by CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: 'Across volcanic vents, alpine cables, and drowned marshes, the old engines remember their builders.',
+    synopsis:
+      'The second official Prequel Chronicle Omnibus of The Unbroken Mark by CJ GREEN. Expanding north and west across the Glass Spine, Thunder’s Anvil, the Chasm of Seven Echoes, and the drowned obsidian vaults—following the riggers, dragonborn deep-smiths, halfling bog-singers, and First-Age stewards who kept the living wire unbroken until the engines woke.',
+    worldEngineNote:
+      'Northern & Western Fronts Anthology: Bridges the First-Age covenants straight into Acts II and III of The Unbroken Mark.',
+    excerptTitle: 'Foundation Stones, Vol. 2 · The Wire & The Waking',
+    excerpt: [
+      'Long before the Free Crews marched north across the Sun-Shorn Waste, unnamed workers were already holding cables in sleet and guarding furnace walls against imperial pikes.',
+      'Foundation Stones, Vol. 2: The Wire & The Waking collects the northern, western, and First-Age prequel chronicles by CJ GREEN.',
+    ],
+  },
+  {
     id: 'gl-book-1',
     title: 'Velvet and Iron',
     subtitle: 'Book 1 of The Gilded Ledger',
@@ -1095,7 +1149,6 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ingramNote:
       'Gaslamp Industrial Progression Fantasy & Working-Class Ledger LitRPG by CJ Green · Book 1 of The Gilded Ledger · Unbroken Press LLC · 128,620 Words (Live Now on Amazon)',
     imageUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
-    coverWebpUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.webp',
     coverAlt:
       'Velvet and Iron (The Gilded Ledger, Book 1) cover by CJ Green — Zevira holding a glowing bone needle, flanked by Landon Iron-Clad and Lord Nolan Vance against the brass aqueducts of Minu-Grund',
     isFinishedCover: true,
@@ -1139,9 +1192,8 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ingramNote:
       'Book 2 of The Gilded Ledger Trilogy by CJ Green · Unbroken Press LLC · Coming Soon across Kindle, Paperback, Hardcover, and Audiobook',
     imageUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.jpg',
-    coverWebpUrl: '/assets/covers/gilded-ledger-02-the-siphon-war.webp',
     coverAlt:
-      'The Siphon War (The Gilded Ledger, Book 2) cover by CJ Green — Zevira weaving golden star-iron threads between Landon Iron-Clad and Lord Nolan Vance amid bursting bronze siphon pipes',
+      'The Siphon War (The Gilded Ledger, Book 2) cover by CJ GREEN — Zevira weaving golden star-iron threads between Landon Iron-Clad and Lord Nolan Vance amid bursting bronze siphon pipes',
     isFinishedCover: true,
     coverStyle: 'velvet',
     tagline: 'Seizing the vein was the audit. Holding the mountain is war.',
@@ -1436,6 +1488,106 @@ export const FICTION_CATALOG: FictionTitle[] = [
     ],
   },
   {
+    id: 'trans-es-9',
+    title: 'Las Tres Anclas',
+    subtitle: 'Libro Nueve de La Marca Firme (Edición en Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 9',
+    status: 'Próximamente · Edición en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de The Three Anchors · Libro Nueve de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_las_tres_anclas.jpg',
+    coverAlt: 'Las Tres Anclas (La Marca Firme, Libro Nueve) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'Cuando las tres anclas resisten, ningún señor puede mover la tierra.',
+    synopsis:
+      'La edición oficial en español de The Three Anchors (Libro Nueve de La Marca Firme). En los cañones de roca roja, las máquinas de guerra imperiales marchan para aplastar los distritos libres mientras los Constructores del Arco luchan por tender el último cable de hierro estelar y unir Corazón, Mano y Mente.',
+    worldEngineNote:
+      'Anclaje Triangulado: Tres pernos firmes en la roca madre bloquean todo esfuerzo de corte y torsión sobre el arco.',
+    excerptTitle: 'La Marca Firme · Libro Nueve (Edición en Español)',
+    excerpt: [
+      'Cuando las tres anclas se asientan en la roca madre, ningún imperio puede derribar el arco.',
+    ],
+  },
+  {
+    id: 'trans-es-10',
+    title: 'El Fogón de los Vivos',
+    subtitle: 'Libro Diez de La Marca Firme · Gran Final de la Saga (Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Libro 10 · Gran Final',
+    status: 'Próximamente · Gran Final en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de The Living Hearth · Libro Diez (Gran Final) de La Marca Firme por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_el_fogon_de_los_vivos.jpg',
+    coverAlt: 'El Fogón de los Vivos (La Marca Firme, Libro Diez) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: '«Los amos tallan tronos. Nosotros sostenemos el techo. Ningún ser vivo es escombro de otro.»',
+    synopsis:
+      'La edición oficial en español de The Living Hearth (Libro Diez y Gran Final de La Marca Firme). Con las tres anclas firmes y los viejos libros de deuda quebrados, las bóvedas bajo la montaña se abren al amanecer mientras las cuadrillas libres sellan un pacto donde el techo abriga por igual cada mesa.',
+    worldEngineNote:
+      'Equilibrio Vivo: Cuando cada piedra soporta su parte justa, el calor sobrante calienta el hogar en lugar de quemar las manos.',
+    excerptTitle: 'La Marca Firme · Libro Diez (Gran Final en Español)',
+    excerpt: [
+      'El gran cierre de diez libros de La Marca Firme por CJ GREEN — Unbroken Press LLC.',
+    ],
+  },
+  {
+    id: 'trans-es-piedras-1',
+    title: 'Piedras Angulares, Vol. 1: El Porche y el Cimiento',
+    subtitle: 'Ómnibus de Precuelas de La Marca Firme · Volumen Uno (Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Ómnibus Precuelas Vol. 1',
+    status: 'Próximamente · Ómnibus de Precuelas en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de Foundation Stones Vol. 1: The Porch & The Bedrock por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_piedras_angulares_vol1.jpg',
+    coverAlt: 'Piedras Angulares Vol. 1: El Porche y el Cimiento (La Marca Firme) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'Antes de alzar el arco, cada piedra debe probarse en el porche y afirmarse en el cimiento.',
+    synopsis:
+      'Primer ómnibus oficial de crónicas precuela de La Marca Firme en español por CJ GREEN. Reúne los relatos de origen de Grimslam Goldvain, Brom Ironhand, Grok, Izzy y los primeros obreros de la Cresta de Hierro antes del inicio de Inquebrantable, Sin Corona.',
+    worldEngineNote:
+      'Antología de Orígenes de La Marca Firme: Fiel a la física aplicada y el credo de la cuadrilla fundadora.',
+    excerptTitle: 'Piedras Angulares, Vol. 1 · El Porche y el Cimiento',
+    excerpt: [
+      'Las historias fundacionales que forjaron el cimiento de La Marca Firme reunidas en un volumen de colección en español.',
+    ],
+  },
+  {
+    id: 'trans-es-piedras-2',
+    title: 'Piedras Angulares, Vol. 2: El Cable y el Despertar',
+    subtitle: 'Ómnibus de Precuelas de La Marca Firme · Volumen Dos (Español)',
+    series: 'translations',
+    seriesLabel: 'La Marca Firme (Español)',
+    bookNumber: 'Ómnibus Precuelas Vol. 2',
+    status: 'Próximamente · Ómnibus de Precuelas en Español',
+    releaseDate: 'Próximamente',
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
+    ingramNote: 'Edición oficial en español de Foundation Stones Vol. 2: The Wire & The Waking por CJ GREEN',
+    imageUrl: '/src/assets/images/cover_piedras_angulares_vol2.jpg',
+    coverAlt: 'Piedras Angulares Vol. 2: El Cable y el Despertar (La Marca Firme) portada oficial por CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'spanish',
+    tagline: 'Entre fraguas volcánicas, cables alpinos y pantanos hundidos, los antiguos motores despiertan.',
+    synopsis:
+      'Segundo ómnibus oficial de crónicas precuela de La Marca Firme en español por CJ GREEN. Abarca la Espina de Cristal, El Yunque del Trueno, los abismos helados y las bóvedas sumergidas, siguiendo a quienes sostuvieron el cable vivo hasta el despertar de los Motores del Mundo.',
+    worldEngineNote:
+      'Antología de los Frentes Norte y Oeste: Conecta los pactos de la Primera Edad con los Actos II y III de La Marca Firme.',
+    excerptTitle: 'Piedras Angulares, Vol. 2 · El Cable y el Despertar',
+    excerpt: [
+      'Segundo volumen integral de precuelas de La Marca Firme por CJ GREEN en edición oficial en español.',
+    ],
+  },
+  {
     id: 'trans-de-1',
     title: 'Ungebrochen, Ungekrönt',
     subtitle: 'Buch Eins von Das Ungebrochene Mal (Deutsche Ausgabe)',
@@ -1461,6 +1613,131 @@ export const FICTION_CATALOG: FictionTitle[] = [
       'Offizielle deutsche Ausgabe von Unbroken, Uncrowned (Buch Eins von Das Ungebrochene Mal) von CJ GREEN.',
     ],
   },
+  {
+    id: 'trans-de-2',
+    title: 'Kettenbruch',
+    subtitle: 'Buch Zwei von Das Ungebrochene Mal (Deutsche Ausgabe)',
+    series: 'translations',
+    seriesLabel: 'Das Ungebrochene Mal (Deutsch)',
+    bookNumber: 'Buch 2 · Deutsch',
+    status: 'Demnächst · Deutsche Ausgabe',
+    releaseDate: 'Demnächst',
+    formats: ['Kindle / Kindle+', 'Taschenbuch', 'Gebundene Ausgabe'],
+    ingramNote: 'Offizielle deutsche Ausgabe von Chainbreak · Buch Zwei von Das Ungebrochene Mal von CJ GREEN',
+    imageUrl: '/src/assets/images/cover_kettenbruch.jpg',
+    coverAlt: 'Kettenbruch (Das Ungebrochene Mal, Buch Zwei) offizielles Cover von CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'iron',
+    tagline: '«Der alte Stollen versprach einen Ausweg. Dreißig Schritte tief brach er sein Wort.»',
+    synopsis:
+      'Die offizielle deutsche Ausgabe von Chainbreak (Buch Zwei von Das Ungebrochene Mal). Eingeschlossen unter dem eingestürzten Berg müssen Milicent, Grimslam, Grok, Brom und Izzy durch vergiftete Stollen zu Schacht Sieben vordringen und die Vierte Kette sprengen, bevor das Gebirge über den Überlebenden zusammenbricht.',
+    worldEngineNote:
+      'Tragwerk-Gesetz: Ein Stollen hält nur, solange die Stempel ehrlich gesetzt und jede Last gemeinsam getragen wird.',
+    excerptTitle: 'Das Ungebrochene Mal · Buch Zwei (Deutsche Ausgabe)',
+    excerpt: [
+      'Offizielle deutsche Ausgabe von Chainbreak (Buch Zwei von Das Ungebrochene Mal) von CJ GREEN.',
+    ],
+  },
+  {
+    id: 'trans-de-3',
+    title: 'Das Ehrliche Mal',
+    subtitle: 'Buch Drei von Das Ungebrochene Mal (Deutsche Ausgabe)',
+    series: 'translations',
+    seriesLabel: 'Das Ungebrochene Mal (Deutsch)',
+    bookNumber: 'Buch 3 · Deutsch',
+    status: 'Demnächst · Deutsche Ausgabe',
+    releaseDate: 'Demnächst',
+    formats: ['Kindle / Kindle+', 'Taschenbuch', 'Gebundene Ausgabe'],
+    ingramNote: 'Offizielle deutsche Ausgabe von The Honest Mark · Buch Drei von Das Ungebrochene Mal von CJ GREEN',
+    imageUrl: '/src/assets/images/cover_das_ehrliche_mal.jpg',
+    coverAlt: 'Das Ehrliche Mal (Das Ungebrochene Mal, Buch Drei) offizielles Cover von CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'ember',
+    tagline: '«Die Waage steht gerade. Die Belagerung beginnt. Kein Wagen rollt allein.»',
+    synopsis:
+      'Die offizielle deutsche Ausgabe von The Honest Mark (Buch Drei von Das Ungebrochene Mal). Vierzig Fuhrwerke mit geschmiedetem Stahl und Zedernholz rollen ins Starview-Becken, um ehrliches Gewicht zu tauschen und das verfälschte Silber des Hohen Rates zu entlarven—bevor tausend Soldaten gegen die vier Bergtore marschieren.',
+    worldEngineNote:
+      'Eichprotokoll: Reines Flusssilber im Sterneneisen-Kragen lügt niemals auf der Waage.',
+    excerptTitle: 'Das Ungebrochene Mal · Buch Drei (Deutsche Ausgabe)',
+    excerpt: [
+      'Offizielle deutsche Ausgabe von The Honest Mark (Buch Drei von Das Ungebrochene Mal) von CJ GREEN.',
+    ],
+  },
+  {
+    id: 'trans-de-4',
+    title: 'Kalteisenstraße',
+    subtitle: 'Buch Vier von Das Ungebrochene Mal (Deutsche Ausgabe)',
+    series: 'translations',
+    seriesLabel: 'Das Ungebrochene Mal (Deutsch)',
+    bookNumber: 'Buch 4 · Deutsch',
+    status: 'Demnächst · Deutsche Ausgabe',
+    releaseDate: 'Demnächst',
+    formats: ['Kindle / Kindle+', 'Taschenbuch', 'Gebundene Ausgabe'],
+    ingramNote: 'Offizielle deutsche Ausgabe von Cold Iron Road · Buch Vier von Das Ungebrochene Mal von CJ GREEN',
+    imageUrl: '/src/assets/images/cover_kalteisenstrasse.jpg',
+    coverAlt: 'Kalteisenstraße (Das Ungebrochene Mal, Buch Vier) offizielles Cover von CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'frost',
+    tagline: 'Wärme ist Gnade. Kaltes Eisen führt Buch.',
+    synopsis:
+      'Die offizielle deutsche Ausgabe von Cold Iron Road (Buch Vier von Das Ungebrochene Mal). Die zweite uralte Weltenmaschine im eisigen Norden hat ihre Fesseln gesprengt—Milicent, Grimslam, Grok und Izzy führen eine Expedition über die Sonnenverbrannte Öde und den Glasgrat ins Herz des Sturms.',
+    worldEngineNote:
+      'Thermischer Gradient: Unter den Basaltgraten der Kalteisenstraße ruht das Wasser fünfzig Fuß tief im Eis.',
+    excerptTitle: 'Das Ungebrochene Mal · Buch Vier (Deutsche Ausgabe)',
+    excerpt: [
+      'Offizielle deutsche Ausgabe von Cold Iron Road (Buch Vier von Das Ungebrochene Mal) von CJ GREEN.',
+    ],
+  },
+  {
+    id: 'trans-de-grundsteine-1',
+    title: 'Grundsteine, Bd. 1: Die Veranda und der Fels',
+    subtitle: 'Prequel-Sammelband von Das Ungebrochene Mal · Band Eins (Deutsch)',
+    series: 'translations',
+    seriesLabel: 'Das Ungebrochene Mal (Deutsch)',
+    bookNumber: 'Prequel-Band 1 · Deutsch',
+    status: 'Demnächst · Prequel-Sammelband (Deutsch)',
+    releaseDate: 'Demnächst',
+    formats: ['Kindle / Kindle+', 'Taschenbuch', 'Gebundene Ausgabe'],
+    ingramNote: 'Offizielle deutsche Ausgabe von Foundation Stones Vol. 1: The Porch & The Bedrock von CJ GREEN',
+    imageUrl: '/src/assets/images/cover_grundsteine_bd1.jpg',
+    coverAlt: 'Grundsteine Bd. 1: Die Veranda und der Fels (Das Ungebrochene Mal) offizielles Cover von CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: 'Ehe sich der Bogen hebt, muss jeder Stein auf der Veranda geprüft und im Fels verankert sein.',
+    synopsis:
+      'Der erste offizielle Prequel-Sammelband von Das Ungebrochene Mal auf Deutsch von CJ GREEN. Versammelt die Ursprungs-Novellen von Grimslam Goldvain, Brom Ironhand, Grok, Izzy und den ersten Erbauern am Eisengrat—die Narben und Schwüre, die das Fundament vor Ungebrochen, Ungekrönt legten.',
+    worldEngineNote:
+      'Gründerzeit-Anthologie: Alle Vorgeschichten folgen streng der Thermodynamik und dem Kanon von Das Ungebrochene Mal.',
+    excerptTitle: 'Grundsteine, Bd. 1 · Die Veranda und der Fels',
+    excerpt: [
+      'Offizielle deutsche Sammelausgabe der frühen Vorgeschichten zu Das Ungebrochene Mal von CJ GREEN.',
+    ],
+  },
+  {
+    id: 'trans-de-grundsteine-2',
+    title: 'Grundsteine, Bd. 2: Der Draht und das Erwachen',
+    subtitle: 'Prequel-Sammelband von Das Ungebrochene Mal · Band Zwei (Deutsch)',
+    series: 'translations',
+    seriesLabel: 'Das Ungebrochene Mal (Deutsch)',
+    bookNumber: 'Prequel-Band 2 · Deutsch',
+    status: 'Demnächst · Prequel-Sammelband (Deutsch)',
+    releaseDate: 'Demnächst',
+    formats: ['Kindle / Kindle+', 'Taschenbuch', 'Gebundene Ausgabe'],
+    ingramNote: 'Offizielle deutsche Ausgabe von Foundation Stones Vol. 2: The Wire & The Waking von CJ GREEN',
+    imageUrl: '/src/assets/images/cover_grundsteine_bd2.jpg',
+    coverAlt: 'Grundsteine Bd. 2: Der Draht und das Erwachen (Das Ungebrochene Mal) offizielles Cover von CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: 'Über Vulkanschloten, Hochseilen und versunkenen Sümpfen erinnern sich die alten Maschinen ihrer Erbauer.',
+    synopsis:
+      'Der zweite offizielle Prequel-Sammelband von Das Ungebrochene Mal auf Deutsch von CJ GREEN. Führt über den Glasgrat, den Donneramboss, die Sieben-Echo-Schlucht und die versunkenen Gewölbe zu den Seilziehern, Drachengeborenen Schmieden und Hütern des Ersten Zeitalters.',
+    worldEngineNote:
+      'Nord- und Westfront-Anthologie: Verbindet die Schwüre des Ersten Zeitalters direkt mit Akt II und III von Das Ungebrochene Mal.',
+    excerptTitle: 'Grundsteine, Bd. 2 · Der Draht und das Erwachen',
+    excerpt: [
+      'Offizielle deutsche Sammelausgabe des zweiten Prequel-Zyklus von Das Ungebrochene Mal von CJ GREEN.',
+    ],
+  },
 ];
 
 export const UNBROKEN_ROADMAP: RoadmapBook[] = [
@@ -1483,7 +1760,7 @@ export const NONFICTION_CATALOG: NonFictionTitle[] = [
     title: "Don't Blame the Clanker",
     subtitle:
       'What a Science Teacher, 25 Years of Crazy Kitchens, and an AI Under the Hood Reveal About Fear, Greed, and How Humans Actually Work',
-    author: 'CJ Green (with Gemini)',
+    author: 'CJ GREEN & GEMINI',
     status: 'Available Now · Oct 2026',
     isbn: '979-8-953160-24-7',
     asin: 'B0HP795DLG',
@@ -1537,7 +1814,7 @@ export const NONFICTION_CATALOG: NonFictionTitle[] = [
     bookNumber: 'Book 2',
     title: 'Hey Clanker?',
     subtitle: 'Viral Toys, Screen Brain-Rot, and What Our Weirdest Crazes Reveal About Us',
-    author: 'CJ Green (with Gemini)',
+    author: 'CJ GREEN & GEMINI',
     status: 'Available Now',
     isbn: '979-8-953160-28-5',
     asin: 'B0HPYS9FY8',
@@ -1583,7 +1860,7 @@ export const NONFICTION_CATALOG: NonFictionTitle[] = [
     title: 'Hey Clanker, How Many Acorns Does One Squirrel Need?',
     subtitle:
       'Pharaohs, Billionaire Bunkers, Restaurant Kitchens, and What an AI Reveals About Greed, Fear, and Enough',
-    author: 'CJ Green (with Gemini)',
+    author: 'CJ GREEN & GEMINI',
     status: 'Available Now · Nov 2026',
     isbn: '979-8-953160-44-5',
     asin: 'B0HSKKKY4R',
@@ -2151,7 +2428,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subtitle: '144 Pages · 50 CER Labs, 24 Flashcards, All 38 AzSCI Standards & Echo the Lab-Coat Bat Flip-Toons',
     authors: 'CJ Green & Sandra Green',
     trimSize: '8.5" × 11" Full Classroom Reversible',
-    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Reference Guides',
     isbn: '979-8-953160-86-5',
     asin: 'B0HSL3JLVB',
     isbns: [
@@ -2166,11 +2443,11 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     isFinishedCover: true,
     alignment: 'All 38 Grades 6–8 Arizona Science Standards (AzSCI Capstone)',
     description:
-      'Complete Grade 8 AzSCI State Exam readiness! Side A features 50 CER Lab Sheets (Matter & Conservation of Mass, Waves & Energy E ∝ A², Geologic Time & Hazards, Genetics/Punnett Squares & Natural Selection), 24 back-to-back Root-Word Flashcards, all 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items, and Echo the Lab-Coat Bat Flip-Toons. Flip over to Side B for 130 Daily "I Can" Logs, Periodic Table (APE MAN), and 12 Cheat Sheets.',
+      'Complete Grade 8 AzSCI State Exam readiness! Side A features 50 CER Lab Sheets (Matter & Conservation of Mass, Waves & Energy E ∝ A², Geologic Time & Hazards, Genetics/Punnett Squares & Natural Selection), 24 back-to-back Root-Word Flashcards, all 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items, and Echo the Lab-Coat Bat Flip-Toons. Flip over to Side B for 130 Daily "I Can" Logs, Periodic Table (APE MAN), and 12 Reference Guides.',
     sideASummary:
       '50 structured 5-Step CER Lab Sheets (Matter & Conservation of Mass, Waves & Energy E ∝ A², Geologic Time, Genetics & Natural Selection), 24 back-to-back Root-Word Flashcards, all 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items, and Echo the Lab-Coat Bat Flip-Toons.',
     sideBSummary:
-      'Flip the book upside-down for 130 spacious Daily "I Can" Clarity Logs, Periodic Table (APE MAN), and 12 distraction-free graphic cheat sheets for year-round quiz and AzSCI state-test review.',
+      'Flip the book upside-down for 130 spacious Daily "I Can" Clarity Logs, Periodic Table (APE MAN), and 12 distraction-free graphic reference guides for year-round quiz and AzSCI state-test review.',
     highlights: [
       'Instant Front-Cover Formula Toolkit: Density & Matter (D = m ÷ V), Wave Speed (v = f × λ), Net Force (F = m × a), APE MAN, Energy & Heat (GPE & KE), DRY MIX, and the 5-Step CER Formula',
       'All 38 Grades 6–8 AzSCI Test Standards + ADE-style sample items built right into the workbook',
@@ -2188,7 +2465,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subtitle: '6" × 9" Portable Reversible Edition — 112 Daily CER Sheets & Success Criteria',
     authors: 'CJ Green & Sandra Green',
     trimSize: '6" × 9" Portable Backpack Trim',
-    pageCount: '112 Daily CER Sheets · Center Standards & Cheat Sheet Vault · Success Criteria',
+    pageCount: '112 Daily CER Sheets · Center Standards & Reference Guide Vault · Success Criteria',
     asin: 'B0HPZTD325',
     isbns: [{ label: 'Amazon ASIN', value: 'B0HPZTD325' }],
     price: 7.0,
@@ -2198,15 +2475,15 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 8',
     description:
-      'Compact 6" × 9" reversible edition built for daily backpack carry at $7.00—packing 112 daily CER investigation sheets on Side A, a Center State Standards & Cheat Sheet Vault, and full Success Criteria tracking when flipped upside-down.',
+      'Compact 6" × 9" reversible edition built for daily backpack carry at $7.00—packing 112 daily CER investigation sheets on Side A, a Center State Standards & Reference Guide Vault, and full Success Criteria tracking when flipped upside-down.',
     sideASummary:
       '112 daily Claim-Evidence-Reasoning (CER) lab sheets paired with a quick-reference front cover featuring 8th Grade formula triangles (Density, Wave Speed, Net Force), APE MAN, DRY MIX graphing, and the 5-Step CER Blueprint.',
     sideBSummary:
-      'Open the center for the State Standards & Cheat Sheet Vault, then flip the entire book upside-down for structured daily Success Criteria self-checks all year long.',
+      'Open the center for the State Standards & Reference Guide Vault, then flip the entire book upside-down for structured daily Success Criteria self-checks all year long.',
     highlights: [
       'Front-Cover Formula Triangles: Density (D = m ÷ V), Wave Speed (v = f × λ), and Net Force (F = m × a)',
       'Instant Shortcut Panels: APE MAN (Atoms), DRY MIX (Graph Variables), and 5-Step CER Blueprint',
-      '112 Daily CER Sheets + Center State Standards & Cheat Sheet Vault + Reversible Success Criteria Side',
+      '112 Daily CER Sheets + Center State Standards & Reference Guide Vault + Reversible Success Criteria Side',
       '$7.00 Retail · 15%–25% School PO Bulk Discounts, Signed W-9 Ready, and Arizona ESA / ClassWallet eligible',
     ],
     cerExemplar: CER_EXEMPLAR_8TH,
@@ -2220,7 +2497,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subtitle: '8.5" × 11" Full Classroom Edition — CER Labs, Root-Word Flashcards, Newton Frog Flip-Toons & 38-Standard AzSCI Roadmap',
     authors: 'CJ Green & Sandra Green',
     trimSize: '8.5" × 11" Full Classroom Reversible',
-    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    pageCount: '144 Pages · 50 CER Labs · 24 Flashcards · 130 Daily Logs · 12 Reference Guides',
     asin: 'B0HT9CY41H',
     isbns: [
       { label: 'Amazon ASIN', value: 'B0HT9CY41H' },
@@ -2233,11 +2510,11 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 7 (~32% of Grade 8 AzSCI!)',
     description:
-      'Full 8.5" × 11" classroom reversible AzSCI Prep edition! Side A features spacious 5-Step CER Lab Sheets (Forces & Newton\'s Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis), 24 back-to-back Root-Word Flashcards, Grade 7 Pre-Test + 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons. Flip over to Side B for 130 Daily "I Can" Clarity Logs + 12 Graphic Cheat Sheets.',
+      'Full 8.5" × 11" classroom reversible AzSCI Prep edition! Side A features spacious 5-Step CER Lab Sheets (Forces & Newton\'s Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis), 24 back-to-back Root-Word Flashcards, Grade 7 Pre-Test + 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons. Flip over to Side B for 130 Daily "I Can" Clarity Logs + 12 Graphic Reference Guides.',
     sideASummary:
       "Spacious 8.5\" × 11\" CER investigation sheets covering Forces & Newton's Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis, paired with 24 Root-Word Flashcards, the 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons.",
     sideBSummary:
-      'Flip the book upside-down for 130 Daily "I Can" Clarity Logs, Center State Standards & Cheat Sheet Vault, and 12 Graphic Cheat Sheets across forces, gravity, cells, and Earth systems.',
+      'Flip the book upside-down for 130 Daily "I Can" Clarity Logs, Center State Standards & Reference Guide Vault, and 12 Graphic Reference Guides across forces, gravity, cells, and Earth systems.',
     highlights: [
       'Full 8.5" × 11" classroom format with Front-Cover Formula Triangles: Net Force (F = m × a), Weight & Gravity (W = m × g), and Density (D = m ÷ V)',
       'Covers ~32% of the cumulative 8th-grade AzSCI state exam plus Newton Frog corner Flip-Toons',
@@ -2255,7 +2532,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subtitle: '6" × 9" Portable Reversible Edition — CER Labs, Root-Word Flashcards, Newton Frog Flip-Toons & Success Criteria',
     authors: 'CJ Green & Sandra Green',
     trimSize: '6" × 9" Portable Backpack Trim',
-    pageCount: '144 Pages · 50–112 CER Sheets · 24 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    pageCount: '144 Pages · 50–112 CER Sheets · 24 Flashcards · 130 Daily Logs · 12 Reference Guides',
     isbn: '979-8-953160-47-6',
     asin: 'B0HQ2ML2LP',
     isbns: [
@@ -2270,11 +2547,11 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     isFinishedCover: true,
     alignment: 'Arizona Science Standards (AzSCI) Grade 7 (~32% of Grade 8 AzSCI!)',
     description:
-      'Side A features structured CER Lab Sheets (Forces & Newton\'s Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis), 24 back-to-back Root-Word Flashcards, Grade 7 Pre-Test + 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons. Flip over to Side B for 130 Daily "I Can" Clarity Logs + 12 Graphic Cheat Sheets.',
+      'Side A features structured CER Lab Sheets (Forces & Newton\'s Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis), 24 back-to-back Root-Word Flashcards, Grade 7 Pre-Test + 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons. Flip over to Side B for 130 Daily "I Can" Clarity Logs + 12 Graphic Reference Guides.',
     sideASummary:
       "CER investigation sheets covering Forces & Newton's Laws, Electromagnetism, Weather, Plate Tectonics, Cells & Photosynthesis, paired with 24 Root-Word Flashcards, the 38-Standard AzSCI Roadmap (~32% of Grade 8 AzSCI!), and Newton Frog corner Flip-Toons.",
     sideBSummary:
-      'Flip the book upside-down for 130 Daily "I Can" Clarity Logs, Center State Standards & Cheat Sheet Vault, and 12 Graphic Cheat Sheets across forces, gravity, cells, and Earth systems.',
+      'Flip the book upside-down for 130 Daily "I Can" Clarity Logs, Center State Standards & Reference Guide Vault, and 12 Graphic Reference Guides across forces, gravity, cells, and Earth systems.',
     highlights: [
       'Front-Cover Formula Triangles: Net Force (F = m × a), Weight & Gravity (W = m × g, g = 9.8 m/s², Mass ≠ Weight), and Density (D = m ÷ V)',
       'Covers ~32% of the cumulative 8th-grade AzSCI state exam plus Newton Frog corner Flip-Toons',
@@ -2292,7 +2569,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     subtitle: '152 Pages · 50 CER Labs, 28 Flashcards, 38-Standard AzSCI Roadmap & Cosmo Gecko Flip-Toons',
     authors: 'CJ Green & Sandra Green',
     trimSize: '8.5" × 11" Reversible',
-    pageCount: '152 Pages · 50 CER Labs · 28 Flashcards · 130 Daily Logs · 12 Cheat Sheets',
+    pageCount: '152 Pages · 50 CER Labs · 28 Flashcards · 130 Daily Logs · 12 Reference Guides',
     isbn: '979-8-953160-48-3',
     asin: 'B0HVWZFSNB',
     isbns: [
@@ -2305,11 +2582,11 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     amazonUrl: 'https://www.amazon.com/dp/B0HVWZFSNB',
     alignment: 'Arizona Science Standards (AzSCI) Grade 6 (~37% of Grade 8 AzSCI!)',
     description:
-      'Side A features 50 full-page CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade AzSCI state exam starts in 6th grade!), and Cosmo Gecko corner Flip-Toons. Flip upside-down to Side B for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Cheat Sheets.',
+      'Side A features 50 full-page CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade AzSCI state exam starts in 6th grade!), and Cosmo Gecko corner Flip-Toons. Flip upside-down to Side B for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Reference Guides.',
     sideASummary:
       '50 full-page 5-Step CER Lab Sheets, 28 back-to-back Greek/Latin root-word Vocabulary Flashcards, Grade 6 Pre-Test + 38-Standard AzSCI Roadmap (~37% of the 8th-grade state exam begins here!), and Cosmo Gecko corner Flip-Toons.',
     sideBSummary:
-      'Flip upside-down for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Cheat Sheets.',
+      'Flip upside-down for 130 spacious Daily Teacher Clarity [1]-[2]-[3] "I Can" Logs, Periodic Table, and 12 Graphic Science Reference Guides.',
     highlights: [
       '152-page 8.5" × 11" reversible classroom edition introducing middle-school CER argumentation and kinetic particle theory',
       '~37% of the cumulative 8th-grade AzSCI state exam starts in 6th grade — mapped directly into the 38-Standard AzSCI Roadmap',
@@ -2370,11 +2647,11 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     sideASummary:
       'Pages 1–104: Semester 1 & 2 Pacing Maps, 5-Step CER Coaching Blueprint, standalone Quarter/Unit Misconception Dividers, 50 full-page CER Exemplar Keys with teacher margin notes, 28 full-page Vocabulary Flashcard Guides, and the 38-Standard AzSCI Prep Roadmap (14 Grade 6 standards ≈ 37% of the 8th-grade state test).',
     sideBSummary:
-      'Pages 105–192: Page-for-page keys matching all 130 Side B Daily Success Criteria Logs, 12 two-page Science Cheat Sheet Tool teaching spreads with AzSCI distractor traps & 60-second oral drills, 20 standalone CFA/Unit PLC Data Logs, and 10 classroom safety, IEP/504/ELL scaffold, lab supply, and reteach trackers.',
+      'Pages 105–192: Page-for-page keys matching all 130 Side B Daily Success Criteria Logs, 12 two-page Science Reference Guide Tool teaching spreads with AzSCI distractor traps & 60-second oral drills, 20 standalone CFA/Unit PLC Data Logs, and 10 classroom safety, IEP/504/ELL scaffold, lab supply, and reteach trackers.',
     highlights: [
       'Spacious 192-page 8.5" × 11" White 50 Matte desk manual — 1 full page per CER exemplar, flashcard guide, and PLC log',
       '50 complete 5-Step CER Answer Keys + Proactive Unit Misconception Coaches + 28 Flashcard Guides with 30-second oral checks',
-      '12 two-page Science Cheat Sheet Tool spreads pairing classroom modeling protocols with High-Yield AzSCI Distractor Traps',
+      '12 two-page Science Reference Guide Tool spreads pairing classroom modeling protocols with High-Yield AzSCI Distractor Traps',
       '30 standalone PLC Data Logs & Classroom Trackers (Lab Safety, Q1–Q4 Reteach, IEP/504/ELL Scaffolds, Lab Supply Checklists)',
       'Includes Single-Teacher Classroom Reproduction License & "A Note from Fellow Teachers" by CJ Green & Sandra Green',
     ],
@@ -2409,7 +2686,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     highlights: [
       'Spacious 192-page 8.5" × 11" White 50 Matte desk manual tailored for Grade 7 forces, electromagnetism, cells, and Earth systems',
       '1 full page per CER Exemplar Key + Proactive Misconception Coaches + full-page root-word flashcard guides with 30-second oral checks',
-      'Two-page Science Cheat Sheet Tool teaching spreads pairing classroom modeling with High-Yield AzSCI Distractor Traps & 60-second drills',
+      'Two-page Science Reference Guide Tool teaching spreads pairing classroom modeling with High-Yield AzSCI Distractor Traps & 60-second drills',
       '30 standalone PLC Data Logs & Classroom Trackers (Lab Safety, Q1–Q4 Reteach, IEP/504/ELL Scaffolds, Lab Supply Checklists)',
       'Includes Single-Teacher Classroom Reproduction License & "A Note from Fellow Teachers" by CJ Green & Sandra Green',
     ],
@@ -2444,7 +2721,7 @@ export const WORKBOOKS_CATALOG: WorkbookTitle[] = [
     highlights: [
       'Spacious 192-page 8.5" × 11" AzSCI Capstone desk manual covering Grade 8 chemistry, waves, genetics, evolution & all 38 cumulative 6–8 standards',
       '1 full page per CER Exemplar Key + Proactive Misconception Coaches + full-page root-word flashcard guides with 30-second oral checks',
-      '12 two-page Science Cheat Sheet Tool teaching spreads highlighting High-Yield AzSCI Distractor Traps & 60-second oral drills',
+      '12 two-page Science Reference Guide Tool teaching spreads highlighting High-Yield AzSCI Distractor Traps & 60-second oral drills',
       '30 standalone PLC Data Logs & Classroom Trackers (Lab Safety, Q1–Q4 Reteach, IEP/504/ELL Scaffolds, End-of-Year AzSCI Handoff)',
       'Includes Single-Teacher Classroom Reproduction License & "A Note from Fellow Teachers" by CJ Green & Sandra Green',
     ],

@@ -462,10 +462,12 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                       >
                         <div className="aspect-[2/3] w-full overflow-hidden bg-[#0D1117]">
                           <picture className="block h-full w-full">
-                            <source
-                              srcSet={resolveAssetUrl(book.coverWebpUrl)}
-                              type="image/webp"
-                            />
+                            {book.coverWebpUrl && (
+                              <source
+                                srcSet={resolveAssetUrl(book.coverWebpUrl)}
+                                type="image/webp"
+                              />
+                            )}
                             <img
                               src={resolveAssetUrl(book.coverUrl)}
                               alt={book.coverAlt}
@@ -1069,10 +1071,12 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
             </div>
             <div className="flex max-h-[75vh] items-center justify-center overflow-hidden bg-[#0D1117]">
               <picture className="flex items-center justify-center">
-                <source
-                  srcSet={resolveAssetUrl(lightboxBook.coverWebpUrl)}
-                  type="image/webp"
-                />
+                {lightboxBook.coverWebpUrl && (
+                  <source
+                    srcSet={resolveAssetUrl(lightboxBook.coverWebpUrl)}
+                    type="image/webp"
+                  />
+                )}
                 <img
                   src={resolveAssetUrl(lightboxBook.coverUrl)}
                   alt={lightboxBook.coverAlt}

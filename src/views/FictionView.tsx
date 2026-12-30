@@ -29,7 +29,12 @@ import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 type GenreFilter = 'all' | 'techno-thriller' | 'dark-fantasy' | 'nonfiction';
-type FantasySubFilter = 'all' | 'unbroken-mark' | 'sister-sagas' | 'translations';
+type FantasySubFilter =
+  | 'all'
+  | 'unbroken-mark'
+  | 'translations-es'
+  | 'translations-de'
+  | 'sister-sagas';
 type AvailabilityFilter = 'all' | 'available' | 'upcoming';
 
 interface SavedFictionPrefs {
@@ -69,9 +74,10 @@ const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
 
 const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
   { id: 'all', label: 'All Fantasy & Editions' },
-  { id: 'unbroken-mark', label: 'The Unbroken Mark' },
+  { id: 'unbroken-mark', label: 'The Unbroken Mark (EN)' },
+  { id: 'translations-es', label: 'La Marca Firme (Español)' },
+  { id: 'translations-de', label: 'Das Ungebrochene Mal (Deutsch)' },
   { id: 'sister-sagas', label: 'The Gilded Ledger' },
-  { id: 'translations', label: 'Español & Deutsch' },
 ];
 
 const PORT_EYLISIA_ANCHOR_BY_ID: Record<string, string> = {
@@ -99,8 +105,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
   );
   const [seriesFilter, setSeriesFilter] = useState<FantasySubFilter>(
     savedFiction.seriesFilter === 'unbroken-mark' ||
-      savedFiction.seriesFilter === 'sister-sagas' ||
-      savedFiction.seriesFilter === 'translations'
+      savedFiction.seriesFilter === 'translations-es' ||
+      savedFiction.seriesFilter === 'translations-de' ||
+      savedFiction.seriesFilter === 'sister-sagas'
       ? savedFiction.seriesFilter
       : 'all'
   );
@@ -156,6 +163,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
     if (genreFilter === 'dark-fantasy') {
       const fantasyBooks = FICTION_CATALOG.filter((b) => b.series !== 'port-eylisia');
       if (seriesFilter === 'all') return fantasyBooks;
+      if (seriesFilter === 'translations-es') {
+        return fantasyBooks.filter((b) => b.series === 'translations' && b.id.startsWith('trans-es-'));
+      }
+      if (seriesFilter === 'translations-de') {
+        return fantasyBooks.filter((b) => b.series === 'translations' && b.id.startsWith('trans-de-'));
+      }
       return fantasyBooks.filter((b) => b.series === seriesFilter);
     }
     return FICTION_CATALOG;
@@ -212,7 +225,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
             <span className="block text-amber-400">Built Across Every Genre.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Explore contemporary maritime techno-thrillers, working-class dark fantasy &amp; LitRPG, pop-science nonfiction, and K–12 classroom companions from CJ Green &amp; Unbroken Press LLC.
+            Explore contemporary maritime techno-thrillers, working-class dark fantasy &amp; LitRPG, pop-science nonfiction, and K–12 classroom companions from CJ GREEN &amp; Unbroken Press LLC.
           </p>
 
           {/* Primary Genre Filter Tabs */}
@@ -451,10 +464,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     >
                       <div className="aspect-[2/3] w-full overflow-hidden bg-[#0D1117]">
                         <picture className="block h-full w-full">
-                          <source
-                            srcSet={resolveAssetUrl(book.coverWebpUrl)}
-                            type="image/webp"
-                          />
+                          {book.coverWebpUrl && (
+                            <source
+                              srcSet={resolveAssetUrl(book.coverWebpUrl)}
+                              type="image/webp"
+                            />
+                          )}
                           <img
                             src={resolveAssetUrl(book.coverUrl)}
                             alt={book.coverAlt}
@@ -483,7 +498,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
               const genreLabel = isPortEylisiaBook
                 ? 'Techno-Thriller'
                 : book.series === 'translations'
-                  ? 'Dark Fantasy · Español'
+                  ? book.id.startsWith('trans-de-')
+                    ? 'Dark Fantasy · Deutsch'
+                    : 'Dark Fantasy · Español'
                   : 'Dark Fantasy & LitRPG';
               return (
               <article
@@ -505,7 +522,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       title={book.title}
                       subtitle={book.subtitle}
                       kicker={`${book.seriesLabel} · ${book.bookNumber}`}
-                      author="CJ Green"
+                      author="CJ GREEN"
                       imageUrl={book.imageUrl}
                       webpUrl={isGildedLedgerBook ? book.coverWebpUrl : undefined}
                       altText={book.coverAlt}
@@ -899,7 +916,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
-                Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo), Español &amp; Direct Print.
+                Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo), Español, Deutsch &amp; Direct Print.
               </p>
             </div>
 
