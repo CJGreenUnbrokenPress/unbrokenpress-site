@@ -60,12 +60,14 @@ interface QuoteGradeSelection {
   math68: number;
 }
 
-const QUOTE_ITEMS = [
-  { key: 'sci6', label: '6th Grade Science 2-in-1 Flip-Book (8.5" × 11")', code: 'ASIN B0HVWZFSNB · ISBN 979-8-953160-48-3', price: 16.99 },
-  { key: 'sci7azsci', label: '7th Grade Science 2-in-1 Flip-Book (8.5" × 11")', code: 'ASIN B0HT9CY41H', price: 16.99 },
-  { key: 'sci8', label: '8th Grade Science 2-in-1 Flip-Book (8.5" × 11")', code: 'ASIN B0HSL3JLVB · ISBN 979-8-953160-86-5', price: 16.99 },
-  { key: 'math68', label: 'Middle School Math 2-in-1 Flip-Books (Gr. 6–8)', code: 'ISBN 979-8-953160-39-1', price: 16.99 },
-] as const;
+type QuoteFieldKey = keyof QuoteGradeSelection;
+
+const QUOTE_SHORT_LABELS: Record<QuoteFieldKey, string> = {
+  sci6: '6th Grade Science',
+  sci7azsci: '7th Grade Science',
+  sci8: '8th Grade Science',
+  math68: 'Middle School Math (Gr. 6–8)',
+};
 
 export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   const savedQuote = getJsonCookie<SavedLearningQuote>(COOKIE_NAMES.learningQuote, {});
@@ -94,6 +96,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   );
   const [copiedQuote, setCopiedQuote] = useState(false);
   const [copiedAzTemplate, setCopiedAzTemplate] = useState(false);
+  const [activeQuoteTarget, setActiveQuoteTarget] = useState<QuoteFieldKey>('sci6');
   const hasMountedQuoteRef = useRef(false);
 
   const azDonorsChooseTemplate = [
@@ -260,6 +263,56 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     document.getElementById('donorschoose-funding')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const dynamicQuoteItems = useMemo(
+    () =>
+      [
+        {
+          key: 'sci6' as QuoteFieldKey,
+          shortLabel: `6th Grade ${selectedJurisdiction.code} Science`,
+          label: isArizonaSelected
+            ? '6th Grade Science 2-in-1 Flip-Book (8.5" × 11")'
+            : `6th Grade ${selectedJurisdiction.name} Science Flip-Book (8.5" × 11")`,
+          code: isArizonaSelected
+            ? 'ASIN B0HVWZFSNB · ISBN 979-8-953160-48-3'
+            : `${selectedJurisdiction.code} · ${selectedJurisdiction.examName}`,
+          price: 16.99,
+        },
+        {
+          key: 'sci7azsci' as QuoteFieldKey,
+          shortLabel: `7th Grade ${selectedJurisdiction.code} Science`,
+          label: isArizonaSelected
+            ? '7th Grade Science 2-in-1 Flip-Book (8.5" × 11")'
+            : `7th Grade ${selectedJurisdiction.name} Science Flip-Book (8.5" × 11")`,
+          code: isArizonaSelected
+            ? 'ASIN B0HT9CY41H'
+            : `${selectedJurisdiction.code} · ${selectedJurisdiction.examName}`,
+          price: 16.99,
+        },
+        {
+          key: 'sci8' as QuoteFieldKey,
+          shortLabel: `8th Grade ${selectedJurisdiction.code} Science`,
+          label: isArizonaSelected
+            ? '8th Grade Science 2-in-1 Flip-Book (8.5" × 11")'
+            : `8th Grade ${selectedJurisdiction.name} Science Flip-Book (8.5" × 11")`,
+          code: isArizonaSelected
+            ? 'ASIN B0HSL3JLVB · ISBN 979-8-953160-86-5'
+            : `${selectedJurisdiction.code} · ${selectedJurisdiction.examName}`,
+          price: 16.99,
+        },
+        {
+          key: 'math68' as QuoteFieldKey,
+          shortLabel: 'Middle School Math (Gr. 6–8)',
+          label: 'Middle School Math 2-in-1 Flip-Books (Gr. 6–8)',
+          code: 'ISBN 979-8-953160-39-1 · SANDRA GREEN & CJ GREEN',
+          price: 16.99,
+        },
+      ] as const,
+    [isArizonaSelected, selectedJurisdiction]
+  );
+
+  const activeQuoteItem =
+    dynamicQuoteItems.find((item) => item.key === activeQuoteTarget) || dynamicQuoteItems[0];
+
   const quoteMath = useMemo(() => {
     const totalCopies = counts.sci6 + counts.sci7azsci + counts.sci8 + counts.math68;
     let discountRate = 0;
@@ -275,7 +328,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
       tierLabel = 'Classroom Set Tier (25–74 copies · 15% off)';
     }
 
-    const retailSubtotal = QUOTE_ITEMS.reduce(
+    const retailSubtotal = dynamicQuoteItems.reduce(
       (sum, item) => sum + counts[item.key] * item.price,
       0
     );
@@ -294,37 +347,44 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
       unitAfterDiscount,
       complimentaryTeacherGuides,
     };
-  }, [counts]);
+  }, [counts, dynamicQuoteItems]);
 
   const handleQuickPreset = (copies: number) => {
-    setCounts({ sci6: 0, sci7azsci: 0, sci8: copies, math68: 0 });
+    setCounts((prev) => ({ ...prev, [activeQuoteTarget]: copies }));
   };
 
   const handleAddFromCatalog = (wb: WorkbookTitle) => {
     const el = document.getElementById('quote-generator');
     if (wb.id.startsWith('ul-sci-6') || wb.id.startsWith('ul-tg-6')) {
+      setActiveQuoteTarget('sci6');
       setCounts((c) => ({ ...c, sci6: Math.max(c.sci6, 30) }));
     }
     if (wb.id.startsWith('ul-sci-7') || wb.id.startsWith('ul-tg-7')) {
+      setActiveQuoteTarget('sci7azsci');
       setCounts((c) => ({ ...c, sci7azsci: Math.max(c.sci7azsci, 30) }));
     }
     if (wb.id.startsWith('ul-sci-8') || wb.id.startsWith('ul-tg-8')) {
+      setActiveQuoteTarget('sci8');
       setCounts((c) => ({ ...c, sci8: Math.max(c.sci8, 30) }));
     }
-    if (wb.id === 'ul-math-68') setCounts((c) => ({ ...c, math68: Math.max(c.math68, 30) }));
+    if (wb.id === 'ul-math-68') {
+      setActiveQuoteTarget('math68');
+      setCounts((c) => ({ ...c, math68: Math.max(c.math68, 30) }));
+    }
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const quoteSummaryText = useMemo(() => {
     const lines: string[] = [
       'UNBROKEN LEARNING — CLASSROOM QUOTE / PO REQUEST',
-      `Order Path: ${purchaseType === 'school-po' ? 'Official School / District Purchase Order (Signed W-9 Requested)' : 'Arizona ESA / ClassWallet Educational Materials Order'}`,
+      `Selected State / Jurisdiction: ${selectedJurisdiction.name} (${selectedJurisdiction.code} · ${selectedJurisdiction.examName})`,
+      `Order Path: ${purchaseType === 'school-po' ? 'Official School / District Purchase Order (Signed W-9 Requested)' : 'State ESA / ClassWallet Educational Materials Order'}`,
       schoolName ? `School / Organization: ${schoolName}` : 'School / Organization: [Please enter]',
       buyerName ? `Contact Name: ${buyerName}` : 'Contact Name: [Please enter]',
       '',
       'Selected Student Flip-Book Quantities:',
     ];
-    for (const item of QUOTE_ITEMS) {
+    for (const item of dynamicQuoteItems) {
       const qty = counts[item.key];
       if (qty > 0) {
         lines.push(`- ${item.label} (${item.code}, $${item.price.toFixed(2)} list): ${qty} copies`);
@@ -341,10 +401,10 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     lines.push('');
     lines.push('Vendor Credentials: Unbroken Press LLC (Phoenix, AZ) • D-U-N-S®: 15-254-5514 • AZ ACC ID: 25141590 • Bowker ISBN Prefix: 979-8-953160 • Signed W-9 Ready');
     return lines.join('\n');
-  }, [buyerName, schoolName, purchaseType, counts, quoteMath]);
+  }, [buyerName, schoolName, purchaseType, counts, quoteMath, dynamicQuoteItems, selectedJurisdiction]);
 
   const mailtoHref = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
-    `Unbroken Learning Quote Request — ${quoteMath.totalCopies} Copies${schoolName ? ` (${schoolName})` : ''}`
+    `Unbroken Learning Quote Request (${selectedJurisdiction.code}) — ${quoteMath.totalCopies} Copies${schoolName ? ` (${schoolName})` : ''}`
   )}&body=${encodeURIComponent(quoteSummaryText)}`;
 
   const handleCopySummary = async () => {
@@ -1510,32 +1570,56 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </button>
                 </div>
 
-                {/* Quick Class Size Presets */}
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-slate-500">Quick presets (8th Sci):</span>
-                  {[30, 60, 100, 150].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => handleQuickPreset(preset)}
-                      className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono tabular-nums text-slate-700 hover:border-[#0F1E3A] hover:text-[#0F1E3A] cursor-pointer"
-                    >
-                      {preset} copies
-                    </button>
-                  ))}
+                {/* Dynamic Quick Class Size Presets (Targets Active Focused/Clicked Field) */}
+                <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#047857] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                      Quick Presets Target: {activeQuoteItem.shortLabel || QUOTE_SHORT_LABELS[activeQuoteTarget]}
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold text-slate-600">
+                      State: {selectedJurisdiction.name} ({selectedJurisdiction.code})
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <span className="text-slate-600">Click any grade card below, then tap a preset:</span>
+                    {[30, 60, 100, 120, 150].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleQuickPreset(preset)}
+                        className={`rounded border px-2.5 py-1 font-mono tabular-nums font-semibold transition-colors cursor-pointer ${
+                          counts[activeQuoteTarget] === preset
+                            ? 'border-[#047857] bg-[#047857] text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:border-[#047857] hover:text-[#047857]'
+                        }`}
+                      >
+                        {preset} copies
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Grade Quantity Inputs */}
+                {/* Grade Quantity Inputs (Click or Focus Any Row to Target Quick Presets) */}
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {QUOTE_ITEMS.map((row) => (
+                  {dynamicQuoteItems.map((row) => {
+                    const isActiveTarget = activeQuoteTarget === row.key;
+                    return (
                     <div
                       key={row.key}
-                      className="rounded border border-slate-200 bg-slate-50 p-3.5"
+                      onClick={() => {
+                        setActiveQuoteTarget(row.key);
+                        document.getElementById(`qty-${row.key}`)?.focus();
+                      }}
+                      className={`rounded-md border p-3.5 transition-all cursor-pointer ${
+                        isActiveTarget
+                          ? 'border-[#047857] bg-emerald-50/75 ring-2 ring-[#047857]/25 shadow-xs'
+                          : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                      }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <label
                           htmlFor={`qty-${row.key}`}
-                          className="block text-xs font-semibold text-[#0F1E3A]"
+                          className="block text-xs font-semibold text-[#0F1E3A] cursor-pointer"
                         >
                           {row.label}
                         </label>
@@ -1543,21 +1627,39 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                           ${row.price.toFixed(2)}
                         </span>
                       </div>
-                      <p className="font-mono text-[11px] text-slate-500">{row.code}</p>
+                      <div className="mt-0.5 flex flex-wrap items-center justify-between gap-1">
+                        <p className="font-mono text-[11px] text-slate-500">{row.code}</p>
+                        {isActiveTarget && (
+                          <span className="rounded bg-[#047857]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#047857]">
+                            Preset Target
+                          </span>
+                        )}
+                      </div>
                       <input
                         id={`qty-${row.key}`}
                         type="number"
                         min={0}
                         max={5000}
                         value={counts[row.key]}
+                        onFocus={() => setActiveQuoteTarget(row.key)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveQuoteTarget(row.key);
+                        }}
                         onChange={(e) => {
+                          setActiveQuoteTarget(row.key);
                           const val = Math.max(0, parseInt(e.target.value || '0', 10) || 0);
                           setCounts((prev) => ({ ...prev, [row.key]: val }));
                         }}
-                        className="mt-2 w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm tabular-nums text-slate-900 focus:border-[#047857] focus:outline-none"
+                        className={`mt-2 w-full rounded border bg-white px-3 py-1.5 font-mono text-sm tabular-nums text-slate-900 focus:outline-none ${
+                          isActiveTarget
+                            ? 'border-[#047857] ring-1 ring-[#047857]/30'
+                            : 'border-slate-300 focus:border-[#047857]'
+                        }`}
                       />
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Optional School & Buyer Inputs */}

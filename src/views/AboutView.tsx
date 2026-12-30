@@ -106,26 +106,48 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
           </h2>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* CJ Green */}
+            {/* CJ GREEN */}
             <article className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-6">
               <div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                    Founder &amp; Author
+                    Founder &amp; Managing Publisher
+                  </span>
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+                    2025 Teacher of the Year
                   </span>
                   <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
-                    Science Educator
+                    AZ State-Certified K–12 Educator
                   </span>
-                  <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[10px] text-zinc-300">
-                    Game Designer
+                  <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                    IBPA Proud Member
                   </span>
                 </div>
                 <h3 className="mt-3 font-display text-2xl font-semibold text-white">
-                  CJ Green (Cameron Green)
+                  CJ GREEN (Cameron Green)
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                  Arizona Title I public-school science teacher, 25-year commercial kitchen veteran, and author of <em>The Unbroken Mark</em>, <em>The Gilded Ledger</em>, and <em>The Clanker Series</em>.
+                  Arizona State-Certified K–12 Educator, <strong className="text-white">2025 Teacher of the Year</strong> &amp; Teacher of the Month award recipient, Founder &amp; Managing Publisher of <strong className="text-white">Unbroken Press LLC</strong> &amp; <strong className="text-white">Unbroken Learning</strong>, and author of <em>The Unbroken Mark</em>, <em>The Port Eylisia Trilogy</em>, <em>The Gilded Ledger</em>, and <em>The Clanker Series</em>.
                 </p>
+
+                <ul className="mt-3.5 grid grid-cols-1 gap-1.5 text-xs text-zinc-300 sm:grid-cols-2">
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">SNHU · 4.0 Perfect A GPA</span>
+                    <span className="block text-[11px] text-zinc-400">Southern New Hampshire University</span>
+                  </li>
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">University of Arizona</span>
+                    <span className="block text-[11px] text-zinc-400">Alumnus</span>
+                  </li>
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">Pacific Christian College</span>
+                    <span className="block text-[11px] text-zinc-400">Now Hope International University</span>
+                  </li>
+                  <li className="rounded border border-white/8 bg-[#0E1015] px-2.5 py-1.5">
+                    <span className="font-semibold text-amber-300">25+ Years Leadership</span>
+                    <span className="block text-[11px] text-zinc-400">Real-World Ops &amp; Science Instruction</span>
+                  </li>
+                </ul>
               </div>
 
               <DisclosurePanel
@@ -135,10 +157,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
               >
                 <div className="space-y-2.5 rounded-md border border-white/10 bg-[#0D0F15] p-3.5 text-xs leading-relaxed text-zinc-300">
                   <p>
-                    CJ Green is a certified Arizona seventh- and eighth-grade Title I public school science teacher in Phoenix, Arizona, a 25-year veteran of high-volume restaurant kitchens and Ecolab commercial dish and hospital laundry service, a 48,000-mile / 192-National-Park-unit traveler, and the founder of Unbroken Press.
+                    CJ GREEN (Cameron Green) is an Arizona State-Certified K–12 Educator, <strong className="text-zinc-100">2025 Teacher of the Year</strong> and Teacher of the Month honoree, and the Founder &amp; Managing Publisher of Unbroken Press LLC and Unbroken Learning (an Independent Book Publishers Association — IBPA — Proud Member).
                   </p>
                   <p className="text-zinc-400">
-                    Having earned a degree in theology from Pacific Christian College and his bachelor&rsquo;s and teaching certification degrees from Southern New Hampshire University, he writes gritty working-class fantasy, Socratic nonfiction, browser strategy/science games, and classroom learning tools alongside his wife, Sandra Green.
+                    Drawing on 25+ years of real-world operational leadership and classroom science instruction—and academic training at Southern New Hampshire University (graduating with a <strong className="text-zinc-200">4.0 Perfect A GPA</strong>), the University of Arizona, and Pacific Christian College (now Hope International University)—he builds working-class epic fantasy, maritime techno-thrillers, Socratic AI nonfiction, browser learning games, and 50-state science Flip-Books alongside co-founder Sandra Green.
                   </p>
                 </div>
               </DisclosurePanel>
