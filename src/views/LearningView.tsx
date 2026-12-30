@@ -33,6 +33,7 @@ import {
   ScienceFlagshipCategory,
 } from '../data/scienceFlagshipTptData';
 import { StateFlipBookCoverCard } from '../components/StateFlipBookCoverCard';
+import { getRealStateCoverUrl } from '../data/stateCoverAssets';
 import { UsScienceMap } from '../components/UsScienceMap';
 import {
   getJurisdictionRolloutTier,
@@ -189,6 +190,11 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         : base.grade.includes('7th')
           ? 7
           : 8;
+      const realCoverUrl = getRealStateCoverUrl(
+        selectedJurisdiction.code,
+        'student',
+        gradeNum
+      );
       return {
         ...base,
         id: `${base.id}-${selectedJurisdiction.code.toLowerCase()}`,
@@ -200,6 +206,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         asin: undefined,
         isbn: undefined,
         isbns: undefined,
+        imageUrl: realCoverUrl ?? base.imageUrl,
+        isFinishedCover: Boolean(realCoverUrl),
         authors: 'UNBROKEN LEARNING ▪ CJ GREEN & SANDRA GREEN',
         description: `Reversible 2-in-1 middle school science flip-book built specifically for ${selectedJurisdiction.name} (${selectedJurisdiction.examName} · ${selectedJurisdiction.standardsName}). Side A delivers 50 structured Claim-Evidence-Reasoning (CER) lab sheets and Greek/Latin root-word flashcards; flip upside-down to Side B for 130 daily "I Can" mastery trackers, 12 Graphic Reference Guides, and our 4-Language Science Glossary (EN/ES/FR/DE).`,
       };
@@ -234,6 +242,11 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         : base.grade.includes('7th')
           ? 7
           : 8;
+      const realCoverUrl = getRealStateCoverUrl(
+        selectedJurisdiction.code,
+        'teacher',
+        gradeNum
+      );
       return {
         ...base,
         id: `${base.id}-${selectedJurisdiction.code.toLowerCase()}`,
@@ -245,6 +258,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         asin: undefined,
         isbn: undefined,
         isbns: undefined,
+        imageUrl: realCoverUrl ?? base.imageUrl,
+        isFinishedCover: Boolean(realCoverUrl),
         authors: 'UNBROKEN LEARNING ▪ CJ GREEN & SANDRA GREEN',
         description: `Complete 192-page Teacher's Edition aligned 1-for-1 with the ${selectedJurisdiction.name} ${gradeNum}th Grade Science 2-in-1 Flip-Book (${selectedJurisdiction.examName}). Includes verified CER exemplar keys, 4-point grading rubrics, pacing calendar, and 4-Language ELL teaching supports.`,
       };
@@ -636,15 +651,22 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#047857]"
                     aria-label={`Look inside ${wb.title}`}
                   >
-                    {isArizonaSelected ? (
+                    {Boolean(
+                      getRealStateCoverUrl(selectedJurisdiction.code, 'student', gradeNum)
+                    ) ? (
                       <BookCoverArt
                         title={wb.title}
                         subtitle={wb.subtitle}
                         kicker={`${wb.grade} · ${wb.subject}`}
                         author={wb.authors}
-                        imageUrl={wb.imageUrl}
-                        isFinishedCover={wb.isFinishedCover}
+                        imageUrl={getRealStateCoverUrl(
+                          selectedJurisdiction.code,
+                          'student',
+                          gradeNum
+                        )}
+                        isFinishedCover
                         variant="workbook-student"
+                        aspectClass="aspect-[17/22]"
                         compact
                       />
                     ) : (
@@ -831,14 +853,20 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#047857]"
                       aria-label={`Look inside ${tg.title}`}
                     >
-                      {isArizonaSelected ? (
+                      {Boolean(
+                        getRealStateCoverUrl(selectedJurisdiction.code, 'teacher', gradeNum)
+                      ) ? (
                         <BookCoverArt
                           title={tg.title}
                           subtitle={tg.subtitle}
                           kicker={`${tg.grade} · Teacher's Guide`}
                           author={tg.authors}
-                          imageUrl={tg.imageUrl}
-                          isFinishedCover={tg.isFinishedCover}
+                          imageUrl={getRealStateCoverUrl(
+                            selectedJurisdiction.code,
+                            'teacher',
+                            gradeNum
+                          )}
+                          isFinishedCover
                           variant="workbook-teacher"
                           aspectClass="aspect-[17/22]"
                           compact
