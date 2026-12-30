@@ -56,8 +56,21 @@ const WAVE1_EXAM_BADGE: Record<string, string> = {
   IL: 'ISA',
 };
 
-export const UsScienceMap: React.FC = () => {
-  const [selectedCode, setSelectedCode] = useState<string>('AZ');
+interface UsScienceMapProps {
+  selectedCode?: string;
+  onSelectCode?: (code: string) => void;
+}
+
+export const UsScienceMap: React.FC<UsScienceMapProps> = ({
+  selectedCode: controlledCode,
+  onSelectCode,
+}) => {
+  const [internalCode, setInternalCode] = useState<string>('AZ');
+  const selectedCode = controlledCode ?? internalCode;
+  const setSelectedCode = (code: string) => {
+    setInternalCode(code);
+    onSelectCode?.(code);
+  };
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [searchText, setSearchText] = useState<string>('');
 

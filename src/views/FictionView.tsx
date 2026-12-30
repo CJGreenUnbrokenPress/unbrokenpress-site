@@ -78,8 +78,8 @@ const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
   { id: 'techno-thriller', label: 'Techno-Thriller', subLabel: 'The Port Eylisia Trilogy' },
   { id: 'dark-fantasy', label: 'Dark Fantasy & LitRPG', subLabel: 'Unbroken Mark + Gilded Ledger' },
   { id: 'nonfiction', label: 'Nonfiction', subLabel: 'Hey Clanker + Companions' },
-  { id: 'es', label: 'Español (16)', subLabel: 'Todas las 4 Series' },
-  { id: 'de', label: 'Deutsch (16)', subLabel: 'Alle 4 Reihen' },
+  { id: 'es', label: 'Español (18)', subLabel: 'Todas las 4 Series' },
+  { id: 'de', label: 'Deutsch (18)', subLabel: 'Alle 4 Reihen' },
 ];
 
 const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
@@ -529,18 +529,18 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 <div>
                   <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">
                     {genreFilter === 'es'
-                      ? 'Catálogo Oficial en Español · 16 Ediciones · Todas las 4 Series'
-                      : 'Offizieller Deutscher Katalog · 16 Ausgaben · Alle 4 Reihen'}
+                      ? 'Catálogo Oficial en Español · 18 Ediciones · Todas las 4 Series'
+                      : 'Offizieller Deutscher Katalog · 18 Ausgaben · Alle 4 Reihen'}
                   </p>
                   <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
                     {genreFilter === 'es'
-                      ? 'Unbroken Press en Español — Paridad Completa'
-                      : 'Unbroken Press auf Deutsch — Volle Parität (16 Ausgaben)'}
+                      ? 'Unbroken Press en Español — Paridad Completa (18 Ediciones)'
+                      : 'Unbroken Press auf Deutsch — Volle Parität (18 Ausgaben)'}
                   </h2>
                   <p className="mt-1.5 max-w-3xl text-sm text-zinc-300">
                     {genreFilter === 'es'
-                      ? 'Explora las 16 ediciones oficiales en español: La Marca Firme (Libros 1–10 + El Arco Vivo + Piedras Angulares Vols. 1–2), La Trilogía de Port Eylisia (Trato de Primera Clase), El Libro Mayor Dorado (Terciopelo y Hierro) y ¡Hey Clanker! (No Culpes al Clanker por CJ GREEN & GEMINI).'
-                      : 'Entdecke alle 16 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–10 + Der Lebende Bogen + Grundsteine Bde. 1–2), Die Port-Eylisia-Trilogie (Erstklassige Behandlung), Das Vergoldete Hauptbuch (Samt und Eisen) und Hey Clanker! (Gib nicht dem Clanker die Schuld von CJ GREEN & GEMINI).'}
+                      ? 'Explora las 18 ediciones oficiales en español: La Marca Firme (Libros 1–10 + El Arco Vivo + Piedras Angulares Vols. 1–2), La Trilogía de Port Eylisia completa (Trato de Primera Clase, Ascenso de Cortesía y Clase Soberana), El Libro Mayor Dorado (Terciopelo y Hierro) y ¡Hey Clanker! (No Culpes al Clanker por CJ GREEN & GEMINI).'
+                      : 'Entdecke alle 18 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–10 + Der Lebende Bogen + Grundsteine Bde. 1–2), die komplette Port-Eylisia-Trilogie (Erstklassige Behandlung, Kostenloses Upgrade und Souveräne Klasse), Das Vergoldete Hauptbuch (Samt und Eisen) und Hey Clanker! (Gib nicht dem Clanker die Schuld von CJ GREEN & GEMINI).'}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2 text-[11px] font-mono">

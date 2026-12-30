@@ -27,7 +27,17 @@ import { DisclosurePanel } from '../components/DisclosurePanel';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
 import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
 import { SandraTptShowcase } from '../components/SandraTptShowcase';
+import {
+  SCIENCE_FLAGSHIP_TPT_PACKS,
+  SCIENCE_FLAGSHIP_TPT_STORE_URL,
+  ScienceFlagshipCategory,
+} from '../data/scienceFlagshipTptData';
+import { StateFlipBookCoverCard } from '../components/StateFlipBookCoverCard';
 import { UsScienceMap } from '../components/UsScienceMap';
+import {
+  getJurisdictionRolloutTier,
+  US_SCIENCE_JURISDICTIONS,
+} from '../data/usJurisdictionsData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
@@ -128,11 +138,32 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     );
   }, [flipSide, counts, buyerName, schoolName, purchaseType]);
 
+  const [selectedStateCode, setSelectedStateCode] = useState<string>('AZ');
   const [studentGradeFilter, setStudentGradeFilter] = useState<
     'all' | '6th' | '7th' | '8th'
   >('all');
   const [tptStoreTab, setTptStoreTab] = useState<'science' | 'math'>('science');
+  const [scienceFlagshipFilter, setScienceFlagshipFilter] = useState<
+    'all' | ScienceFlagshipCategory
+  >('all');
   const [donorsWalkthroughSignal, setDonorsWalkthroughSignal] = useState(0);
+
+  const selectedJurisdiction = useMemo(
+    () =>
+      US_SCIENCE_JURISDICTIONS.find((j) => j.code === selectedStateCode) ||
+      US_SCIENCE_JURISDICTIONS[2],
+    [selectedStateCode]
+  );
+  const selectedJurisdictionTier = useMemo(
+    () => getJurisdictionRolloutTier(selectedJurisdiction),
+    [selectedJurisdiction]
+  );
+  const isArizonaSelected = selectedJurisdiction.code === 'AZ';
+
+  const filteredScienceFlagshipPacks = useMemo(() => {
+    if (scienceFlagshipFilter === 'all') return SCIENCE_FLAGSHIP_TPT_PACKS;
+    return SCIENCE_FLAGSHIP_TPT_PACKS.filter((p) => p.category === scienceFlagshipFilter);
+  }, [scienceFlagshipFilter]);
 
   const studentScienceEditions = useMemo(
     () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'student' && w.subject === 'Science'),
@@ -142,21 +173,87 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     () => WORKBOOKS_CATALOG.find((w) => w.id === 'ul-math-68'),
     []
   );
+
+  const activeStateStudentEditions = useMemo(() => {
+    if (isArizonaSelected) return studentScienceEditions;
+    const statusLabel =
+      selectedJurisdictionTier === 'wave1'
+        ? 'Bowker ISBNs Assigned · Direct / ESA Ready'
+        : 'Print-Ready · School PO & Direct Pre-Order';
+    return studentScienceEditions.map((base) => {
+      const gradeNum: 6 | 7 | 8 = base.grade.includes('6th')
+        ? 6
+        : base.grade.includes('7th')
+          ? 7
+          : 8;
+      return {
+        ...base,
+        id: `${base.id}-${selectedJurisdiction.code.toLowerCase()}`,
+        title: `${gradeNum}th Grade ${selectedJurisdiction.name} Science 2-in-1 Flip-Book`,
+        subtitle: `${selectedJurisdiction.examName} & ${selectedJurisdiction.standardsName} Edition · 8.5" × 11" Classroom Format`,
+        alignment: `${selectedJurisdiction.name} · ${selectedJurisdiction.examName} (${selectedJurisdiction.standardsName})`,
+        status: statusLabel,
+        amazonUrl: undefined,
+        asin: undefined,
+        isbn: undefined,
+        isbns: undefined,
+        authors: 'UNBROKEN LEARNING ▪ CJ GREEN & SANDRA GREEN',
+        description: `Reversible 2-in-1 middle school science flip-book built specifically for ${selectedJurisdiction.name} (${selectedJurisdiction.examName} · ${selectedJurisdiction.standardsName}). Side A delivers 50 structured Claim-Evidence-Reasoning (CER) lab sheets and Greek/Latin root-word flashcards; flip upside-down to Side B for 130 daily "I Can" mastery trackers, 12 Graphic Reference Guides, and our 4-Language Science Glossary (EN/ES/FR/DE).`,
+      };
+    });
+  }, [isArizonaSelected, selectedJurisdiction, selectedJurisdictionTier, studentScienceEditions]);
+
   const filteredStudentEditions = useMemo(() => {
-    if (studentGradeFilter === 'all') return studentScienceEditions;
+    if (studentGradeFilter === 'all') return activeStateStudentEditions;
     if (studentGradeFilter === '6th') {
-      return studentScienceEditions.filter((w) => w.grade.includes('6th'));
+      return activeStateStudentEditions.filter((w) => w.grade.includes('6th'));
     }
     if (studentGradeFilter === '7th') {
-      return studentScienceEditions.filter((w) => w.grade.includes('7th'));
+      return activeStateStudentEditions.filter((w) => w.grade.includes('7th'));
     }
-    return studentScienceEditions.filter((w) => w.grade.includes('8th'));
-  }, [studentScienceEditions, studentGradeFilter]);
+    return activeStateStudentEditions.filter((w) => w.grade.includes('8th'));
+  }, [activeStateStudentEditions, studentGradeFilter]);
 
   const teacherGuides = useMemo(
     () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'teacher'),
     []
   );
+
+  const activeStateTeacherGuides = useMemo(() => {
+    if (isArizonaSelected) return teacherGuides;
+    const statusLabel =
+      selectedJurisdictionTier === 'wave1'
+        ? 'Bowker ISBNs Assigned · Entering Distribution'
+        : 'Print-Ready · School PO & Direct Pre-Order';
+    return teacherGuides.map((base) => {
+      const gradeNum: 6 | 7 | 8 = base.grade.includes('6th')
+        ? 6
+        : base.grade.includes('7th')
+          ? 7
+          : 8;
+      return {
+        ...base,
+        id: `${base.id}-${selectedJurisdiction.code.toLowerCase()}`,
+        title: `${gradeNum}th Grade ${selectedJurisdiction.name} Science Teacher's Edition`,
+        subtitle: `192-Page Desk Mirror · ${selectedJurisdiction.examName} Answer Keys, Rubrics & 4-Language ELL Guide`,
+        alignment: `${selectedJurisdiction.name} · ${selectedJurisdiction.examName} (${selectedJurisdiction.standardsName})`,
+        status: statusLabel,
+        amazonUrl: undefined,
+        asin: undefined,
+        isbn: undefined,
+        isbns: undefined,
+        authors: 'UNBROKEN LEARNING ▪ CJ GREEN & SANDRA GREEN',
+        description: `Complete 192-page Teacher's Edition aligned 1-for-1 with the ${selectedJurisdiction.name} ${gradeNum}th Grade Science 2-in-1 Flip-Book (${selectedJurisdiction.examName}). Includes verified CER exemplar keys, 4-point grading rubrics, pacing calendar, and 4-Language ELL teaching supports.`,
+      };
+    });
+  }, [isArizonaSelected, selectedJurisdiction, selectedJurisdictionTier, teacherGuides]);
+
+  const buildDirectOrderMailto = (wb: WorkbookTitle) =>
+    `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
+      `Direct Publisher / School PO & ESA Order — ${wb.title} (${selectedJurisdiction.code})`
+    )}&body=${encodeURIComponent(
+      `Hello UNBROKEN LEARNING (CJ GREEN & SANDRA GREEN),\n\nI would like to order directly at publisher price (IngramSpark Share & Sell / School PO / ESA Invoice) for:\n- Title: ${wb.title}\n- Jurisdiction & Exam: ${selectedJurisdiction.name} (${selectedJurisdiction.examName} · ${selectedJurisdiction.standardsName})\n- List Price: $${wb.price.toFixed(2)}\n\nOrder Type (Single Direct Copy / ESA / Classroom Set PO):\nEstimated Quantity:\nName & School/Family:\n`
+    )}`;
 
   const jumpToDonorsChoose = () => {
     setDonorsWalkthroughSignal((n) => n + 1);
@@ -205,13 +302,13 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
   const handleAddFromCatalog = (wb: WorkbookTitle) => {
     const el = document.getElementById('quote-generator');
-    if (wb.id === 'ul-sci-6' || wb.id === 'ul-tg-6') {
+    if (wb.id.startsWith('ul-sci-6') || wb.id.startsWith('ul-tg-6')) {
       setCounts((c) => ({ ...c, sci6: Math.max(c.sci6, 30) }));
     }
-    if (wb.id === 'ul-sci-7-azsci' || wb.id === 'ul-tg-7') {
+    if (wb.id.startsWith('ul-sci-7') || wb.id.startsWith('ul-tg-7')) {
       setCounts((c) => ({ ...c, sci7azsci: Math.max(c.sci7azsci, 30) }));
     }
-    if (wb.id === 'ul-sci-8' || wb.id === 'ul-tg-8') {
+    if (wb.id.startsWith('ul-sci-8') || wb.id.startsWith('ul-tg-8')) {
       setCounts((c) => ({ ...c, sci8: Math.max(c.sci8, 30) }));
     }
     if (wb.id === 'ul-math-68') setCounts((c) => ({ ...c, math68: Math.max(c.math68, 30) }));
@@ -369,6 +466,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               { id: 'educator-tpt-hub', label: 'TpT Stores (Science & 95 Math)' },
               { id: 'donorschoose-funding', label: 'DonorsChoose & ESA Funding', openWalkthrough: true },
               { id: 'quote-generator', label: 'Instant PO Quote' },
+              { id: 'flip-simulator', label: 'How 2-in-1 Works' },
             ] as const
           ).map((link) => (
             <a
@@ -391,257 +489,37 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
       </nav>
 
       {/* 1.5 Interactive Clickable 50-State + DC + 5 U.S. Territories Science Map */}
-      <UsScienceMap />
+      <UsScienceMap
+        selectedCode={selectedStateCode}
+        onSelectCode={(code) => setSelectedStateCode(code)}
+      />
 
-      {/* 2. Interactive 2-in-1 Flip-Book Simulator Widget */}
-      <section id="flip-simulator" className="scroll-mt-28 border-b border-slate-200 py-16">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-xs font-semibold text-[#047857]">
-                Interactive Format Demonstration
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
-                How the Reversible 2-in-1 Flip-Book Works
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-slate-600">
-                One physical book replaces both a lab manual and a daily clarity binder. Flip it over and upside-down to switch immediately between structured CER investigation labs and daily "I Can" mastery tracking.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setFlipSide((s) => (s === 'A' ? 'B' : 'A'))}
-              className="inline-flex items-center gap-2 self-start rounded-md bg-[#047857] px-5 py-3 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#065F46] transition-colors cursor-pointer md:self-auto"
-            >
-              <RotateCw
-                className={`h-4 w-4 transition-transform duration-300 ${
-                  flipSide === 'B' ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-              <span>
-                {flipSide === 'A'
-                  ? 'Flip Upside-Down to Side B'
-                  : 'Flip Back to Side A'}
-              </span>
-            </button>
-          </div>
-
-          {/* Segmented Side Switcher */}
-          <div className="mt-6 flex flex-wrap gap-2 rounded-md border border-slate-200 bg-white p-1.5 w-fit">
-            <button
-              type="button"
-              onClick={() => setFlipSide('A')}
-              className={`rounded px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                flipSide === 'A'
-                  ? 'bg-[#0F1E3A] text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              Side A: 50 CER Labs &amp; Root-Word Flashcards
-            </button>
-            <button
-              type="button"
-              onClick={() => setFlipSide('B')}
-              className={`rounded px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                flipSide === 'B'
-                  ? 'bg-[#047857] text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              Side B (Upside-Down): 130 Daily "I Can" Logs &amp; 12 Reference Guides
-            </button>
-          </div>
-
-          {/* Interactive Physical Spread Preview */}
-          <div className="mt-6 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm transition-all duration-200">
-            <div
-              className={`flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs font-semibold text-white transition-colors ${
-                flipSide === 'A' ? 'bg-[#0F1E3A]' : 'bg-[#047857]'
-              }`}
-            >
-              <span>
-                {flipSide === 'A'
-                  ? 'SIDE A ACTIVE · FRONT COVER UP — 50 CER LABS & ROOT-WORD FLASHCARDS'
-                  : 'SIDE B ACTIVE · BOOK FLIPPED 180° — 130 DAILY "I CAN" LOGS & 12 GRAPHIC REFERENCE GUIDES'}
-              </span>
-              <span className="font-mono tabular-nums">8.5" × 11" Classroom Edition</span>
-            </div>
-
-            {flipSide === 'A' ? (
-              <div className="grid grid-cols-1 divide-y divide-slate-200 md:grid-cols-2 md:divide-y-0 md:divide-x">
-                {/* Left Spread Page: CER Lab */}
-                <div className="p-6 sm:p-8">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-                    <span>LAB 14 OF 50 · PHYSICAL SCIENCE</span>
-                    <span>AzSCI 8.P4U1.3</span>
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
-                    Thermal Energy &amp; Mass Transfer CER Lab
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Guiding Question: Why does a 200g cast-iron skillet retain heat longer than a 200g aluminum pan heated on the same burner?
-                  </p>
-                  <div className="mt-5 space-y-3 text-xs">
-                    <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
-                      <p className="font-semibold text-[#0F1E3A]">1. Claim (1 Clear Sentence)</p>
-                      <p className="mt-1 text-slate-500">
-                        State which material holds more thermal energy per degree change based on the observed cooling curve.
-                      </p>
-                    </div>
-                    <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
-                      <p className="font-semibold text-[#0F1E3A]">2. Evidence (Measured Data)</p>
-                      <p className="mt-1 font-mono tabular-nums text-slate-600">
-                        t=0m: 92°C → t=5m: Iron 68°C vs. Aluminum 51°C (ΔT = 24°C vs. 41°C)
-                      </p>
-                    </div>
-                    <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
-                      <p className="font-semibold text-[#0F1E3A]">3. Reasoning (Scientific Principle)</p>
-                      <p className="mt-1 text-slate-500">
-                        Connect specific heat capacity, kinetic molecular motion, and conservation of thermal energy.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Spread Page: Greek/Latin Root-Word Flashcards */}
-                <div className="p-6 sm:p-8 bg-slate-50/60">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-                    <span>UNIT VOCABULARY · ROOT-WORD FLASHCARDS</span>
-                    <span>CUT OR FOLD PRACTICE</span>
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
-                    High-Frequency AzSCI Word Roots
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Helps Title I, ELL, and honors students decode unfamiliar state assessment vocabulary in seconds.
-                  </p>
-                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {[
-                      { root: 'therm-', meaning: 'Heat / thermal energy', ex: 'Endothermic, Thermostat' },
-                      { root: 'kine-', meaning: 'Motion / movement', ex: 'Kinetic energy, Kinematics' },
-                      { root: 'geo-', meaning: 'Earth / ground', ex: 'Geothermal, Geology' },
-                      { root: 'photo-', meaning: 'Light', ex: 'Photosynthesis, Photon' },
-                    ].map((card) => (
-                      <div
-                        key={card.root}
-                        className="rounded border border-dashed border-slate-300 bg-white p-3.5"
-                      >
-                        <p className="font-mono text-sm font-semibold text-[#047857]">
-                          {card.root}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-slate-800">
-                          {card.meaning}
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-500">
-                          {card.ex}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 divide-y divide-slate-200 md:grid-cols-2 md:divide-y-0 md:divide-x">
-                {/* Side B Left Page: 130 Daily "I Can" Clarity Logs */}
-                <div className="p-6 sm:p-8">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-                    <span>WEEK 18 · DAILY CLARITY LOG (130 DAYS)</span>
-                    <span>STUDENT SELF-CHECK</span>
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
-                    Daily “I Can” Standards Tracker
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Two-minute bell-ringer and exit-ticket structure that keeps students accountable for every standard without loose worksheet clutter.
-                  </p>
-                  <div className="mt-5 overflow-hidden rounded border border-slate-200">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-100 text-slate-700">
-                        <tr>
-                          <th className="px-3 py-2 font-semibold">Day</th>
-                          <th className="px-3 py-2 font-semibold">“I Can” Learning Target</th>
-                          <th className="px-3 py-2 font-semibold text-right">Mastery</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 bg-white">
-                        <tr>
-                          <td className="px-3 py-2.5 font-mono tabular-nums text-slate-500">086</td>
-                          <td className="px-3 py-2.5 text-slate-800">Model balanced vs. unbalanced forces</td>
-                          <td className="px-3 py-2.5 text-right font-mono text-[#047857]">4 / 4</td>
-                        </tr>
-                        <tr>
-                          <td className="px-3 py-2.5 font-mono tabular-nums text-slate-500">087</td>
-                          <td className="px-3 py-2.5 text-slate-800">Interpret acceleration from velocity graphs</td>
-                          <td className="px-3 py-2.5 text-right font-mono text-[#047857]">3 / 4</td>
-                        </tr>
-                        <tr>
-                          <td className="px-3 py-2.5 font-mono tabular-nums text-slate-500">088</td>
-                          <td className="px-3 py-2.5 text-slate-800">Predict wave energy from amplitude &amp; frequency</td>
-                          <td className="px-3 py-2.5 text-right font-mono text-slate-500">In Review</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Side B Right Page: 12 Graphic Reference Guides */}
-                <div className="p-6 sm:p-8 bg-emerald-50/40">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-                    <span>GRAPHIC REFERENCE GUIDE 07 OF 12</span>
-                    <span>QUICK VISUAL REFERENCE</span>
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
-                    Newton’s Laws &amp; Energy Reference Anchors
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Clean, distraction-free one-page visual summaries students reference all year before quizzes and AzSCI benchmark exams.
-                  </p>
-                  <div className="mt-5 grid grid-cols-1 gap-3">
-                    <div className="rounded border border-emerald-200 bg-white p-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#0F1E3A]">Force &amp; Acceleration</span>
-                        <span className="font-mono text-xs font-semibold text-[#047857]">F = m × a</span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Doubling net force doubles acceleration; doubling mass halves acceleration for the same push.
-                      </p>
-                    </div>
-                    <div className="rounded border border-emerald-200 bg-white p-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#0F1E3A]">Kinetic Energy</span>
-                        <span className="font-mono text-xs font-semibold text-[#047857]">KE = ½mv²</span>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Speed is squared: doubling velocity quadruples kinetic energy on impact.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Student Editions & Expanded 192-Page Master Teacher's Guides */}
+      {/* 2. Dynamic State-Powered Student Editions & Expanded 192-Page Master Teacher's Guides */}
       <section id="student-editions" className="scroll-mt-28 border-b border-slate-200 bg-white py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-semibold text-[#047857]">
-                Student Editions · Co-Authored by CJ GREEN &amp; SANDRA GREEN · 8.5" × 11" Classroom Format · $16.99
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
-                2-in-1 Science Flip-Books (Grades 6, 7 &amp; 8)
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-[#0F1E3A] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#F5C451]">
+                  {selectedJurisdiction.code}
+                </span>
+                <p className="text-xs font-semibold text-[#047857]">
+                  UNBROKEN LEARNING ▪ CJ GREEN &amp; SANDRA GREEN · {selectedJurisdiction.examName} · $16.99
+                </p>
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
+                {selectedJurisdiction.name} 2-in-1 Science Flip-Books (Grades 6, 7 &amp; 8)
               </h2>
               <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#047857]">
-                  336 NATIONWIDE FLIP-BOOKS · ALL 50 US STATES, DC &amp; 5 TERRITORIES
+                  {selectedJurisdictionTier === 'live'
+                    ? 'LIVE ON AMAZON PRIME & CLASSWALLET ESA'
+                    : selectedJurisdictionTier === 'wave1'
+                      ? 'WAVE 1 BOWKER ISBNs ASSIGNED · DIRECT & ESA READY'
+                      : 'PRINT-READY (56/56 BUILT) · DIRECT / SCHOOL PO READY'}
                 </span>
                 <span>
-                  Includes 12 Graphic Reference Guides + our 4-Language Science Glossary (English · Español · Français · Deutsch) for ELL &amp; Title I classrooms.
+                  Aligned to {selectedJurisdiction.standardsName} · Includes 12 Graphic Reference Guides &amp; 4-Language Science Glossary (EN/ES/FR/DE).
                 </span>
               </p>
             </div>
@@ -680,7 +558,13 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
           </div>
 
           <div className="mt-8 grid grid-cols-1 items-start gap-7 md:grid-cols-3">
-            {filteredStudentEditions.map((wb) => (
+            {filteredStudentEditions.map((wb) => {
+              const gradeNum: 6 | 7 | 8 = wb.grade.includes('6th')
+                ? 6
+                : wb.grade.includes('7th')
+                  ? 7
+                  : 8;
+              return (
               <article
                 key={wb.id}
                 className="group flex flex-col justify-between rounded-md border border-slate-200 bg-[#F8FAFC] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F1E3A]/45"
@@ -692,26 +576,42 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#047857]"
                     aria-label={`Look inside ${wb.title}`}
                   >
-                    <BookCoverArt
-                      title={wb.title}
-                      subtitle={wb.subtitle}
-                      kicker={`${wb.grade} · ${wb.subject}`}
-                      author={wb.authors}
-                      imageUrl={wb.imageUrl}
-                      isFinishedCover={wb.isFinishedCover}
-                      variant="workbook-student"
-                      compact
-                    />
+                    {isArizonaSelected ? (
+                      <BookCoverArt
+                        title={wb.title}
+                        subtitle={wb.subtitle}
+                        kicker={`${wb.grade} · ${wb.subject}`}
+                        author={wb.authors}
+                        imageUrl={wb.imageUrl}
+                        isFinishedCover={wb.isFinishedCover}
+                        variant="workbook-student"
+                        compact
+                      />
+                    ) : (
+                      <StateFlipBookCoverCard
+                        stateCode={selectedJurisdiction.code}
+                        stateName={selectedJurisdiction.name}
+                        examName={selectedJurisdiction.examName}
+                        standardsName={selectedJurisdiction.standardsName}
+                        gradeNumber={gradeNum}
+                        editionType="student"
+                        statusBadge={
+                          selectedJurisdictionTier === 'wave1'
+                            ? 'Wave 1 · Bowker ISBNs Assigned'
+                            : 'Print-Ready · School PO Ready'
+                        }
+                      />
+                    )}
                   </button>
 
                   {/* Clean non-dangling metadata row */}
                   <div className="mt-4 flex items-start justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] whitespace-nowrap">
-                        {wb.grade}
+                        {selectedJurisdiction.code} · {wb.grade}
                       </span>
                       <span className="text-xs font-medium leading-snug text-slate-600">
-                        {wb.status || (wb.amazonUrl ? 'Available Now' : 'Institutional Edition')}
+                        {wb.status || (wb.amazonUrl ? 'Available Now' : 'Direct / ESA Ready')}
                       </span>
                     </div>
                     <span className="font-mono font-semibold tabular-nums text-[#0F1E3A] shrink-0 pt-0.5">
@@ -726,7 +626,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
                   <DisclosurePanel
                     variant="light"
-                    label="Details & ISBNs"
+                    label="Details & Standards Alignment"
                     openLabel="Hide Details"
                     className="mt-3"
                     triggerClassName="w-full"
@@ -741,43 +641,63 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       {wb.isbn && <span>ISBN {wb.isbn}</span>}
                       {wb.isbn && wb.asin && <span> · </span>}
                       {wb.asin && <span>ASIN {wb.asin}</span>}
+                      {!wb.isbn && !wb.asin && (
+                        <span>{selectedJurisdiction.name} · {selectedJurisdiction.examName}</span>
+                      )}
                     </div>
                   </DisclosurePanel>
                 </div>
 
-                {/* Actions matching Fiction structure + PO quote button */}
+                {/* Look Inside + Dual Purchase Options (Buy Direct / School PO & ESA + Amazon Prime) */}
                 <div className="mt-5 flex flex-col gap-2 border-t border-slate-200 pt-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setInspectedWorkbook(wb)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-[#0F1E3A]/25 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-slate-100 transition-colors cursor-pointer"
+                  <button
+                    type="button"
+                    onClick={() => setInspectedWorkbook(wb)}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#0F1E3A]/25 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Look Inside / Sample Pages</span>
+                  </button>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <a
+                      href={buildDirectOrderMailto(wb)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0F1E3A] px-3 py-2 text-center text-[11px] font-bold text-white hover:bg-[#192F59] transition-colors"
                     >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Look Inside &amp; Specs</span>
-                    </button>
-                    {wb.amazonUrl && (
+                      <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Buy Direct / ESA</span>
+                    </a>
+
+                    {wb.amazonUrl ? (
                       <a
                         href={wb.amazonUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#065F46] transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#047857] px-3 py-2 text-center text-[11px] font-bold text-white hover:bg-[#065F46] transition-colors"
                       >
-                        <span>Amazon</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Amazon Prime</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleAddFromCatalog(wb)}
+                        className="inline-flex items-center justify-center gap-1 rounded-md border border-emerald-600/40 bg-emerald-50 px-2.5 py-2 text-center text-[11px] font-bold text-[#047857] hover:bg-emerald-100 transition-colors cursor-pointer"
+                      >
+                        <span>School PO Quote</span>
+                      </button>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleAddFromCatalog(wb)}
-                    className="w-full rounded-md bg-[#0F1E3A] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#192F59] transition-colors cursor-pointer"
-                  >
-                    Add to School PO / ESA Quote
-                  </button>
+
+                  {!wb.amazonUrl && (
+                    <p className="text-center font-mono text-[10px] text-slate-500">
+                      Coming to Amazon · Request Direct / ESA Pre-Order Today
+                    </p>
+                  )}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           {mathFlipBookEdition && (
@@ -818,13 +738,13 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-[#047857]">
-                  1-for-1 Desk Mirrors · 192 Pages · Co-Authored by CJ GREEN &amp; SANDRA GREEN
+                  1-for-1 Desk Mirrors · 192 Pages · UNBROKEN LEARNING ▪ CJ GREEN &amp; SANDRA GREEN
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
-                  Teacher&rsquo;s Editions (Grades 6, 7 &amp; 8 · $39.99)
+                  {selectedJurisdiction.name} Teacher&rsquo;s Editions (Grades 6, 7 &amp; 8 · $39.99)
                 </h2>
                 <p className="mt-1 text-xs text-slate-600">
-                  Aligned to our upgraded 2-in-1 Flip-Books with Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide.
+                  Aligned to {selectedJurisdiction.name} ({selectedJurisdiction.examName}) with Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide.
                 </p>
               </div>
               <p className="text-xs font-medium text-slate-600">
@@ -833,7 +753,13 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-3">
-              {teacherGuides.map((tg) => (
+              {activeStateTeacherGuides.map((tg) => {
+                const gradeNum: 6 | 7 | 8 = tg.grade.includes('6th')
+                  ? 6
+                  : tg.grade.includes('7th')
+                    ? 7
+                    : 8;
+                return (
                 <article
                   key={tg.id}
                   className="group flex flex-col justify-between rounded-md border border-emerald-200 bg-emerald-50/35 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#047857]/60"
@@ -845,22 +771,38 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#047857]"
                       aria-label={`Look inside ${tg.title}`}
                     >
-                      <BookCoverArt
-                        title={tg.title}
-                        subtitle={tg.subtitle}
-                        kicker={`${tg.grade} · Teacher's Guide`}
-                        author={tg.authors}
-                        imageUrl={tg.imageUrl}
-                        isFinishedCover={tg.isFinishedCover}
-                        variant="workbook-teacher"
-                        aspectClass="aspect-[17/22]"
-                        compact
-                      />
+                      {isArizonaSelected ? (
+                        <BookCoverArt
+                          title={tg.title}
+                          subtitle={tg.subtitle}
+                          kicker={`${tg.grade} · Teacher's Guide`}
+                          author={tg.authors}
+                          imageUrl={tg.imageUrl}
+                          isFinishedCover={tg.isFinishedCover}
+                          variant="workbook-teacher"
+                          aspectClass="aspect-[17/22]"
+                          compact
+                        />
+                      ) : (
+                        <StateFlipBookCoverCard
+                          stateCode={selectedJurisdiction.code}
+                          stateName={selectedJurisdiction.name}
+                          examName={selectedJurisdiction.examName}
+                          standardsName={selectedJurisdiction.standardsName}
+                          gradeNumber={gradeNum}
+                          editionType="teacher"
+                          statusBadge={
+                            selectedJurisdictionTier === 'wave1'
+                              ? 'Wave 1 · Bowker ISBNs Assigned'
+                              : 'Print-Ready · School PO Ready'
+                          }
+                        />
+                      )}
                     </button>
 
                     <div className="mt-4 flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-[#047857]">
-                        {tg.grade} · 192 Pages
+                        {selectedJurisdiction.code} · {tg.grade} · 192 Pages
                       </span>
                       <span className="font-mono font-semibold tabular-nums text-[#0F1E3A]">
                         ${tg.price.toFixed(2)}
@@ -891,7 +833,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                         {tg.trimSize} · {tg.authors}
                       </p>
                       <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
-                        ISBN {tg.isbn} · IngramSpark &amp; School PO Ready
+                        {tg.isbn ? `ISBN ${tg.isbn} · IngramSpark & School PO Ready` : `${selectedJurisdiction.name} · IngramSpark & School PO Ready`}
                       </p>
                     </DisclosurePanel>
                   </div>
@@ -903,18 +845,28 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#047857]/35 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-emerald-50 transition-colors cursor-pointer"
                     >
                       <BookOpen className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
-                      <span>Look Inside &amp; 192-Page Specs</span>
+                      <span>Look Inside / Sample Pages</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleAddFromCatalog(tg)}
-                      className="w-full rounded-md bg-[#047857] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#065F46] transition-colors cursor-pointer"
-                    >
-                      Include Free with 25+ Class PO
-                    </button>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <a
+                        href={buildDirectOrderMailto(tg)}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0F1E3A] px-3 py-2 text-center text-[11px] font-bold text-white hover:bg-[#192F59] transition-colors"
+                      >
+                        <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Buy Direct / ESA</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleAddFromCatalog(tg)}
+                        className="rounded-md bg-[#047857] px-3 py-2 text-center text-[11px] font-bold text-white hover:bg-[#065F46] transition-colors cursor-pointer"
+                      >
+                        Free w/ 25+ PO
+                      </button>
+                    </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -1069,7 +1021,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     : 'text-slate-700 hover:text-[#0F1E3A]'
                 }`}
               >
-                Science · CJ GREEN (3)
+                Science · Unbroken Learning (69+ Live &amp; Flagship)
               </button>
               <button
                 type="button"
@@ -1087,23 +1039,23 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Teachers Pay Teachers Live Storefront — Middle School Science by CJ GREEN */}
+          {/* Teachers Pay Teachers Live Storefront — Middle School Science by CJ GREEN & Sandra Green */}
           {tptStoreTab === 'science' && (
           <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
-                  Middle School Science · Teachers Pay Teachers
+                  UNBROKEN LEARNING ▪ CJ GREEN &amp; SANDRA GREEN · Teachers Pay Teachers
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
                   Unbroken Learning by CJ GREEN — Live TpT Storefront
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-                  Zero-prep middle school science sub plans and standards-aligned Claim-Evidence-Reasoning (CER) toolkits built for busy classrooms—ready for instant PDF download.
+                  57+ live Dual-Tone K–12 Emergency Sub Plans plus 12 brand-new Middle School Science Flagship Packs (Bilingual EN/ES ELL, CER Data Labs &amp; 30-Day Bell Ringers)—every resource includes both Full-Color digital/projection and Ink-Saving B&amp;W copier mirror pages.
                 </p>
               </div>
               <a
-                href="https://www.teacherspayteachers.com/store/unbroken-learning-by-cj-green"
+                href={SCIENCE_FLAGSHIP_TPT_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-md bg-[#047857] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#065F46] transition-colors whitespace-nowrap"
@@ -1113,7 +1065,38 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               </a>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {/* 57+ Live Dual-Tone K–12 Emergency Sub Plans Highlight Strip */}
+            <div className="mt-6 rounded-lg border border-[#0F1E3A]/15 bg-[#0F1E3A] p-5 text-white">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[#FCC224] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F1E3A]">
+                      57+ Live K–12 Sub Plans on TpT
+                    </span>
+                    <span className="font-mono text-[11px] text-emerald-300">
+                      Dual-Tone (Full-Color + B&amp;W Copier) · Zero-Prep
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-bold text-white">
+                    Emergency Sub Plans &amp; Core Science Toolkits (Grades K–12)
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-200">
+                    Start with our FREE 5 AM Emergency Science Sub Plan, grab the $4.99 CER Classroom Toolkit, or browse 57+ ready-to-print K–12 emergency sub plans with verified answer keys.
+                  </p>
+                </div>
+                <a
+                  href={SCIENCE_FLAGSHIP_TPT_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-md bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0F1E3A] hover:bg-[#FDE047] transition-colors whitespace-nowrap"
+                >
+                  <span>Browse All 57+ Sub Plans</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
               {[
                 {
                   badge: 'FREE DOWNLOAD',
@@ -1161,7 +1144,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </div>
                   <div className="mt-4 border-t border-slate-100 pt-3">
                     <a
-                      href="https://www.teacherspayteachers.com/store/unbroken-learning-by-cj-green"
+                      href={SCIENCE_FLAGSHIP_TPT_STORE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:text-[#065F46]"
@@ -1172,6 +1155,117 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </div>
                 </article>
               ))}
+            </div>
+
+            {/* 12 Middle School Science Flagship Packs (Bilingual EN/ES · CER · 30-Day Bell Ringers) */}
+            <div className="mt-8 border-t border-slate-200 pt-7">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
+                    NEW FLAGSHIP COLLECTION · 12 DUAL-TONE MIDDLE SCHOOL SCIENCE PACKS (GRADES 6–8)
+                  </p>
+                  <h3 className="mt-1 font-display text-xl font-bold text-[#0F1E3A] sm:text-2xl">
+                    Middle School Science Flagship Packs (Bilingual EN/ES · CER · Bell Ringers)
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600">
+                    NGSS &amp; Arizona AzSS aligned · 6 Bilingual EN/ES ELL Packs ($5.99), 3 Science CER 10-Lab Packs ($5.50 · 30 Investigations), and 3 Daily 30-Day Bell-Ringer &amp; Error-Analysis Packs ($5.50 · 90 Warm-Ups).
+                  </p>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Filter Science Flagship Packs"
+                  className="inline-flex flex-wrap items-center gap-1.5"
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'All Flagship (12)' },
+                      { id: 'bilingual', label: 'Bilingual EN/ES (6)' },
+                      { id: 'cer', label: 'CER Case Studies (3)' },
+                      { id: 'bell-ringers', label: '30-Day Bell Ringers (3)' },
+                    ] as const
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setScienceFlagshipFilter(pill.id)}
+                      className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        scienceFlagshipFilter === pill.id
+                          ? 'border-[#047857] bg-[#047857] text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-[#047857] hover:text-[#047857]'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredScienceFlagshipPacks.map((pack) => (
+                  <article
+                    key={pack.id}
+                    className="flex flex-col justify-between overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex items-center gap-3.5 border-b border-slate-100 bg-slate-50/80 p-3.5">
+                        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-white shadow-xs">
+                          <img
+                            src={resolveAssetUrl(pack.coverUrl)}
+                            alt={`${pack.title} — ${pack.brandCredit}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-emerald-900">
+                              {pack.grade} · {pack.categoryLabel}
+                            </span>
+                            <span className="font-mono text-sm font-bold text-[#0F1E3A] tabular-nums">
+                              {pack.price}
+                            </span>
+                          </div>
+                          <h4 className="mt-1.5 font-display text-sm font-bold leading-snug text-[#0F1E3A] line-clamp-2">
+                            {pack.title}
+                          </h4>
+                          <p className="mt-1 font-mono text-[10px] text-slate-500 truncate">
+                            {pack.pages} · Dual-Tone PDF
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="p-4">
+                        <p className="text-xs leading-relaxed text-slate-600 line-clamp-3">
+                          {pack.summary}
+                        </p>
+                        <p className="mt-2 font-mono text-[10px] text-slate-500">
+                          {pack.standards}
+                        </p>
+                        <p className="mt-1 text-[11px] font-medium text-[#047857]">
+                          {pack.bundleTier}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-3">
+                      <span className="font-mono text-[9px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+                        {pack.brandCredit}
+                      </span>
+                      <a
+                        href={pack.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F1E3A] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#1E3A5F] transition-colors whitespace-nowrap"
+                      >
+                        <span>View on TpT</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs">
@@ -1568,6 +1662,234 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Interactive 2-in-1 Flip-Book Format Demonstration (Relocated near bottom above footer) */}
+      <section id="flip-simulator" className="scroll-mt-28 border-t border-slate-200 bg-white py-16">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-xs font-semibold text-[#047857]">
+                Interactive Format Demonstration
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
+                How the Reversible 2-in-1 Flip-Book Works
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-slate-600">
+                One physical book replaces both a lab manual and a daily clarity binder. Flip it over and upside-down to switch immediately between structured CER investigation labs and daily &ldquo;I Can&rdquo; mastery tracking.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setFlipSide((s) => (s === 'A' ? 'B' : 'A'))}
+              className="inline-flex items-center gap-2 self-start rounded-md bg-[#047857] px-5 py-3 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#065F46] transition-colors cursor-pointer md:self-auto"
+            >
+              <RotateCw
+                className={`h-4 w-4 transition-transform duration-300 ${
+                  flipSide === 'B' ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                {flipSide === 'A'
+                  ? 'Flip Upside-Down to Side B'
+                  : 'Flip Back to Side A'}
+              </span>
+            </button>
+          </div>
+
+          {/* Segmented Side Switcher */}
+          <div className="mt-6 flex flex-wrap gap-2 rounded-md border border-slate-200 bg-[#F8FAFC] p-1.5 w-fit">
+            <button
+              type="button"
+              onClick={() => setFlipSide('A')}
+              className={`rounded px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                flipSide === 'A'
+                  ? 'bg-[#0F1E3A] text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              Side A: 50 CER Labs &amp; Root-Word Flashcards
+            </button>
+            <button
+              type="button"
+              onClick={() => setFlipSide('B')}
+              className={`rounded px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                flipSide === 'B'
+                  ? 'bg-[#047857] text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              Side B (Upside-Down): 130 Daily &ldquo;I Can&rdquo; Logs &amp; 12 Reference Guides
+            </button>
+          </div>
+
+          {/* Interactive Physical Spread Preview */}
+          <div className="mt-6 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm transition-all duration-200">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs font-semibold text-white transition-colors ${
+                flipSide === 'A' ? 'bg-[#0F1E3A]' : 'bg-[#047857]'
+              }`}
+            >
+              <span>
+                {flipSide === 'A'
+                  ? 'SIDE A ACTIVE · FRONT COVER UP — 50 CER LABS & ROOT-WORD FLASHCARDS'
+                  : 'SIDE B ACTIVE · BOOK FLIPPED 180° — 130 DAILY "I CAN" LOGS & 12 GRAPHIC REFERENCE GUIDES'}
+              </span>
+              <span className="font-mono tabular-nums">8.5&quot; × 11&quot; Classroom Edition</span>
+            </div>
+
+            {flipSide === 'A' ? (
+              <div className="grid grid-cols-1 divide-y divide-slate-200 md:grid-cols-2 md:divide-y-0 md:divide-x">
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                    <span>LAB 14 OF 50 · PHYSICAL SCIENCE</span>
+                    <span>{selectedJurisdiction.examName}</span>
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
+                    Thermal Energy &amp; Mass Transfer CER Lab
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Guiding Question: Why does a 200g cast-iron skillet retain heat longer than a 200g aluminum pan heated on the same burner?
+                  </p>
+                  <div className="mt-5 space-y-3 text-xs">
+                    <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="font-semibold text-[#0F1E3A]">1. Claim (1 Clear Sentence)</p>
+                      <p className="mt-1 text-slate-500">
+                        State which material holds more thermal energy per degree change based on the observed cooling curve.
+                      </p>
+                    </div>
+                    <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="font-semibold text-[#0F1E3A]">2. Evidence (Measured Data)</p>
+                      <p className="mt-1 font-mono tabular-nums text-slate-600">
+                        t=0m: 92°C → t=5m: Iron 68°C vs. Aluminum 51°C (ΔT = 24°C vs. 41°C)
+                      </p>
+                    </div>
+                    <div className="rounded border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="font-semibold text-[#0F1E3A]">3. Reasoning (Scientific Principle)</p>
+                      <p className="mt-1 text-slate-500">
+                        Connect specific heat capacity, kinetic molecular motion, and conservation of thermal energy.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8 bg-slate-50/60">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                    <span>UNIT VOCABULARY · ROOT-WORD FLASHCARDS</span>
+                    <span>CUT OR FOLD PRACTICE</span>
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
+                    High-Frequency Science Word Roots
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Helps Title I, ELL, and honors students decode unfamiliar state assessment vocabulary in seconds.
+                  </p>
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {[
+                      { root: 'therm-', meaning: 'Heat / thermal energy', ex: 'Endothermic, Thermostat' },
+                      { root: 'kine-', meaning: 'Motion / movement', ex: 'Kinetic energy, Kinematics' },
+                      { root: 'geo-', meaning: 'Earth / ground', ex: 'Geothermal, Geology' },
+                      { root: 'photo-', meaning: 'Light', ex: 'Photosynthesis, Photon' },
+                    ].map((card) => (
+                      <div
+                        key={card.root}
+                        className="rounded border border-dashed border-slate-300 bg-white p-3.5"
+                      >
+                        <p className="font-mono text-sm font-semibold text-[#047857]">
+                          {card.root}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-slate-800">
+                          {card.meaning}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          {card.ex}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 divide-y divide-slate-200 md:grid-cols-2 md:divide-y-0 md:divide-x">
+                <div className="p-6 sm:p-8">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                    <span>WEEK 18 · DAILY CLARITY LOG (130 DAYS)</span>
+                    <span>STUDENT SELF-CHECK</span>
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
+                    Daily &ldquo;I Can&rdquo; Standards Tracker
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Two-minute bell-ringer and exit-ticket structure that keeps students accountable for every standard without loose worksheet clutter.
+                  </p>
+                  <div className="mt-5 overflow-hidden rounded border border-slate-200">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-100 text-slate-700">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">Day</th>
+                          <th className="px-3 py-2 font-semibold">&ldquo;I Can&rdquo; Learning Target</th>
+                          <th className="px-3 py-2 font-semibold text-right">Mastery</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 bg-white">
+                        <tr>
+                          <td className="px-3 py-2.5 font-mono tabular-nums text-slate-500">086</td>
+                          <td className="px-3 py-2.5 text-slate-800">Model balanced vs. unbalanced forces</td>
+                          <td className="px-3 py-2.5 text-right font-mono text-[#047857]">4 / 4</td>
+                        </tr>
+                        <tr>
+                          <td className="px-3 py-2.5 font-mono tabular-nums text-slate-500">087</td>
+                          <td className="px-3 py-2.5 text-slate-800">Interpret acceleration from velocity graphs</td>
+                          <td className="px-3 py-2.5 text-right font-mono text-[#047857]">3 / 4</td>
+                        </tr>
+                        <tr>
+                          <td className="px-3 py-2.5 font-mono tabular-nums text-slate-500">088</td>
+                          <td className="px-3 py-2.5 text-slate-800">Predict wave energy from amplitude &amp; frequency</td>
+                          <td className="px-3 py-2.5 text-right font-mono text-slate-500">In Review</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8 bg-emerald-50/40">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                    <span>GRAPHIC REFERENCE GUIDE 07 OF 12</span>
+                    <span>QUICK VISUAL REFERENCE</span>
+                  </div>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-[#0F1E3A]">
+                    Newton&rsquo;s Laws &amp; Energy Reference Anchors
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Clean, distraction-free one-page visual summaries students reference all year before quizzes and state benchmark exams.
+                  </p>
+                  <div className="mt-5 grid grid-cols-1 gap-3">
+                    <div className="rounded border border-emerald-200 bg-white p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#0F1E3A]">Force &amp; Acceleration</span>
+                        <span className="font-mono text-xs font-semibold text-[#047857]">F = m × a</span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">
+                        Doubling net force doubles acceleration; doubling mass halves acceleration for the same push.
+                      </p>
+                    </div>
+                    <div className="rounded border border-emerald-200 bg-white p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#0F1E3A]">Kinetic Energy</span>
+                        <span className="font-mono text-xs font-semibold text-[#047857]">KE = ½mv²</span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">
+                        Speed is squared: doubling velocity quadruples kinetic energy on impact.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
