@@ -87,7 +87,32 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     savedQuote.purchaseType === 'esa-classwallet' ? 'esa-classwallet' : 'school-po'
   );
   const [copiedQuote, setCopiedQuote] = useState(false);
+  const [copiedAzTemplate, setCopiedAzTemplate] = useState(false);
   const hasMountedQuoteRef = useRef(false);
+
+  const azDonorsChooseTemplate = [
+    'PROJECT TITLE: Hands-On Reversible Science Flip-Books for Arizona AzSCI Mastery',
+    '',
+    'ABOUT MY STUDENTS & PROJECT:',
+    'My middle school science students thrive when complex labs, Claim-Evidence-Reasoning (CER) writing, and academic vocabulary are organized in one durable, hands-on tool they can keep all year.',
+    '',
+    'These 2-in-1 reversible Arizona Science Standards (AzSCI) Flip-Books combine 50 structured CER lab sheets, Greek/Latin root-word flashcards, and 38-standard AzSCI roadmaps on Side A with daily "I Can" clarity logs and graphic science cheat sheets on Side B. Eliminating loose worksheets helps every learner build confidence, track daily mastery, and arrive ready for the cumulative AzSCI exam.',
+    '',
+    'AMAZON BUSINESS VERIFIED ASINs (Unbroken Learning by CJ GREEN):',
+    '- 8th Grade Science 2-in-1 Flip-Book (AzSCI Test Edition): ASIN B0HSL3JLVB',
+    '- 7th Grade Science 2-in-1 Flip-Book (8.5"x11" AzSCI Prep): ASIN B0HT9CY41H',
+    '- 6th Grade Science 2-in-1 Flip-Book (8.5"x11" AzSCI Prep): ASIN B0HVWZFSNB',
+  ].join('\n');
+
+  const handleCopyAzTemplate = async () => {
+    try {
+      await navigator.clipboard.writeText(azDonorsChooseTemplate);
+      setCopiedAzTemplate(true);
+      setTimeout(() => setCopiedAzTemplate(false), 2400);
+    } catch {
+      setCopiedAzTemplate(false);
+    }
+  };
 
   useEffect(() => {
     if (!hasMountedQuoteRef.current) {
@@ -989,6 +1014,184 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 3.5 Featured Digital Materials: Unbroken Learning on Teachers Pay Teachers + AZ DonorsChoose Fast-Track */}
+      <section className="border-t border-slate-200 bg-white py-14">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Teachers Pay Teachers Live Storefront */}
+          <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
+                  Featured Classroom Downloads · Teachers Pay Teachers
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
+                  Unbroken Learning by CJ GREEN — Live TpT Storefront
+                </h2>
+                <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+                  Zero-prep middle school science sub plans and standards-aligned Claim-Evidence-Reasoning (CER) toolkits built for busy classrooms—ready for instant PDF download.
+                </p>
+              </div>
+              <a
+                href="https://www.teacherspayteachers.com/store/unbroken-learning-by-cj-green"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-md bg-[#047857] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#065F46] transition-colors whitespace-nowrap"
+              >
+                <span>Visit Official TpT Store</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {[
+                {
+                  badge: 'FREE DOWNLOAD',
+                  badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                  title: '5 AM Emergency Science Sub Plan',
+                  price: 'FREE',
+                  desc: 'Complete zero-prep middle school science rescue packet with clear student directions, reading passage, and answer key—designed for unexpected sick mornings.',
+                },
+                {
+                  badge: 'CLASSROOM TOOLKIT',
+                  badgeClass: 'bg-sky-100 text-sky-900 border-sky-200',
+                  title: 'CER Classroom Toolkit',
+                  price: '$4.99',
+                  desc: 'Ready-to-print 5-Step Claim-Evidence-Reasoning (CER) lab templates, sentence stems, grading rubrics, and student self-check scaffolds for Grades 6–8.',
+                },
+                {
+                  badge: 'BUNDLE & SAVE',
+                  badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+                  title: 'Emergency Science Sub Plans 3-Pack',
+                  price: '$5.99',
+                  desc: 'Three complete, high-engagement middle school science sub plans covering core life, physical, and Earth science concepts—print once and keep in your sub binder all year.',
+                },
+              ].map((prod) => (
+                <article
+                  key={prod.title}
+                  className="flex flex-col justify-between rounded-md border border-slate-200 bg-white p-5 shadow-xs"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${prod.badgeClass}`}
+                      >
+                        {prod.badge}
+                      </span>
+                      <span className="font-mono text-sm font-bold text-[#0F1E3A] tabular-nums">
+                        {prod.price}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 font-display text-lg font-semibold text-[#0F1E3A]">
+                      {prod.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      {prod.desc}
+                    </p>
+                  </div>
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <a
+                      href="https://www.teacherspayteachers.com/store/unbroken-learning-by-cj-green"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:text-[#065F46]"
+                    >
+                      <span>Get on Teachers Pay Teachers</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Get a Free Class Set via DonorsChoose (Arizona Teachers) */}
+          <div className="rounded-lg border-2 border-[#047857]/30 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC] p-6 sm:p-8">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
+                  Arizona Public &amp; Charter Educators · Unaffiliated Districts Welcome
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
+                  Get a Free Class Set via DonorsChoose (Arizona Teachers)
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Teachers at any eligible Arizona public or charter school can request a full classroom set of AzSCI 2-in-1 Flip-Books at $0 out-of-pocket through DonorsChoose&apos;s Amazon Business vendor portal. Copy our screening-proof template and paste the exact verified ASIN for your grade level:
+                </p>
+
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  {[
+                    { grade: '8th Grade AzSCI', asin: 'B0HSL3JLVB', url: 'https://www.amazon.com/dp/B0HSL3JLVB' },
+                    { grade: '7th Grade AzSCI', asin: 'B0HT9CY41H', url: 'https://www.amazon.com/dp/B0HT9CY41H' },
+                    { grade: '6th Grade AzSCI', asin: 'B0HVWZFSNB', url: 'https://www.amazon.com/dp/B0HVWZFSNB' },
+                  ].map((item) => (
+                    <a
+                      key={item.asin}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-col rounded-md border border-emerald-200 bg-white px-3.5 py-2.5 hover:border-[#047857] transition-colors"
+                    >
+                      <span className="text-[11px] font-semibold text-slate-600">{item.grade}</span>
+                      <span className="mt-0.5 font-mono text-xs font-bold text-[#0F1E3A]">
+                        ASIN: {item.asin}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="rounded-md border border-slate-200 bg-white p-4 shadow-xs">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F1E3A]">
+                      Ready-to-Paste DonorsChoose Template
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyAzTemplate}
+                      className="inline-flex items-center gap-1.5 rounded bg-[#047857] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#065F46] transition-colors cursor-pointer"
+                    >
+                      {copiedAzTemplate ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy Template</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <pre className="mt-2.5 max-h-40 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-600">
+                    {azDonorsChooseTemplate}
+                  </pre>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                    <a
+                      href="https://www.donorschoose.org/teachers"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:text-[#065F46]"
+                    >
+                      <span>Start Project on DonorsChoose</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={jumpToDonorsChoose}
+                      className="text-xs font-medium text-slate-500 underline hover:text-[#0F1E3A] cursor-pointer"
+                    >
+                      Full Step-by-Step Guide ↓
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
