@@ -82,52 +82,35 @@ export const DONORS_CHOOSE_GROUPS: DonorsChooseCatalogGroup[] = [
 ];
 
 export const DONORS_CHOOSE_CATALOG: DonorsChooseCatalogItem[] = [
-  // Science 2-in-1 Flip-Books
-  {
-    id: 'dc-sci-7-cer',
-    title: '7th Grade Science 2-in-1 Flip-Book: CER & Success Criteria',
-    category: 'flip-books',
-    gradeBand: 'Grade 7 · 6" × 9" Portable Workbook',
-    asin: 'B0HQ2ML2LP',
-    isbn: '979-8-953160-47-6',
-    amazonUrl: 'https://www.amazon.com/dp/B0HQ2ML2LP',
-  },
-  {
-    id: 'dc-sci-7-azsci',
-    title: '7th Grade Science 8.5"×11" AzSCI Prep 2-in-1 Flip-Book',
-    category: 'flip-books',
-    gradeBand: 'Grade 7 · 8.5" × 11" AzSCI Workbook ($16.87)',
-    asin: 'B0HT9CY41H',
-    amazonUrl: 'https://www.amazon.com/dp/B0HT9CY41H',
-  },
-  {
-    id: 'dc-sci-8-cer',
-    title: '8th Grade Science 2-in-1 Flip-Book: CER & Success Criteria',
-    category: 'flip-books',
-    gradeBand: 'Grade 8 · 6" × 9" Portable Workbook',
-    asin: 'B0HPZTD325',
-    amazonUrl: 'https://www.amazon.com/dp/B0HPZTD325',
-  },
-  {
-    id: 'dc-sci-8-azsci',
-    title: '8th Grade Science 2-in-1 Flip-Book AzSCI Test Ready',
-    category: 'flip-books',
-    gradeBand: 'Grade 8 · 8.5" × 11" AzSCI Capstone',
-    asin: 'B0HSL3JLVB',
-    isbn: '979-8-953160-86-5',
-    amazonUrl: 'https://www.amazon.com/dp/B0HSL3JLVB',
-  },
+  // Science 2-in-1 Flip-Books (8.5" × 11" Classroom Editions · $16.99)
   {
     id: 'dc-sci-6-azsci',
     title: '6th Grade Science 8.5"×11" AzSCI Prep 2-in-1 Flip-Book',
     category: 'flip-books',
-    gradeBand: 'Grade 6 · 8.5" × 11" AzSCI Workbook ($16.86)',
+    gradeBand: 'Grade 6 · 8.5" × 11" Classroom Flip-Book ($16.99)',
     asin: 'B0HVWZFSNB',
     isbn: '979-8-953160-48-3',
     copyTitleEnabled: true,
     amazonUrl: 'https://www.amazon.com/dp/B0HVWZFSNB',
     amazonLinkLabel: 'View on Amazon',
     statusNote: 'Paste Paperback ISBN (979-8-953160-48-3) or ASIN B0HVWZFSNB in Amazon Business',
+  },
+  {
+    id: 'dc-sci-7-azsci',
+    title: '7th Grade Science 8.5"×11" AzSCI Prep 2-in-1 Flip-Book',
+    category: 'flip-books',
+    gradeBand: 'Grade 7 · 8.5" × 11" Classroom Flip-Book ($16.99)',
+    asin: 'B0HT9CY41H',
+    amazonUrl: 'https://www.amazon.com/dp/B0HT9CY41H',
+  },
+  {
+    id: 'dc-sci-8-azsci',
+    title: '8th Grade Science 2-in-1 Flip-Book AzSCI Test Ready',
+    category: 'flip-books',
+    gradeBand: 'Grade 8 · 8.5" × 11" AzSCI Capstone ($16.99)',
+    asin: 'B0HSL3JLVB',
+    isbn: '979-8-953160-86-5',
+    amazonUrl: 'https://www.amazon.com/dp/B0HSL3JLVB',
   },
 
   // AI Literacy, STEM & Classroom Library Titles

@@ -27,6 +27,7 @@ import { DisclosurePanel } from '../components/DisclosurePanel';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
 import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
 import { SandraTptShowcase } from '../components/SandraTptShowcase';
+import { UsScienceMap } from '../components/UsScienceMap';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
@@ -45,19 +46,15 @@ interface LearningViewProps {
 interface QuoteGradeSelection {
   sci6: number;
   sci7azsci: number;
-  sci7: number;
   sci8: number;
-  sci8cer: number;
   math68: number;
 }
 
 const QUOTE_ITEMS = [
-  { key: 'sci8', label: '8th Grade Science Flip-Book (8.5" × 11")', code: 'ISBN 979-8-953160-86-5', price: 16.88 },
-  { key: 'sci8cer', label: '8th Grade Science Flip-Book: CER (6" × 9")', code: 'ASIN B0HPZTD325', price: 7.0 },
-  { key: 'sci7azsci', label: '7th Grade Science Flip-Book (8.5" × 11")', code: 'ASIN B0HT9CY41H', price: 16.87 },
-  { key: 'sci7', label: '7th Grade Science Flip-Book: CER (6" × 9")', code: 'ISBN 979-8-953160-47-6', price: 7.0 },
-  { key: 'sci6', label: '6th Grade Science Flip-Book (8.5" × 11")', code: 'ASIN B0HVWZFSNB · ISBN 979-8-953160-48-3', price: 16.86 },
-  { key: 'math68', label: 'Middle School Math (Gr. 6–8)', code: 'ISBN 979-8-953160-39-1', price: 16.88 },
+  { key: 'sci6', label: '6th Grade Science 2-in-1 Flip-Book (8.5" × 11")', code: 'ASIN B0HVWZFSNB · ISBN 979-8-953160-48-3', price: 16.99 },
+  { key: 'sci7azsci', label: '7th Grade Science 2-in-1 Flip-Book (8.5" × 11")', code: 'ASIN B0HT9CY41H', price: 16.99 },
+  { key: 'sci8', label: '8th Grade Science 2-in-1 Flip-Book (8.5" × 11")', code: 'ASIN B0HSL3JLVB · ISBN 979-8-953160-86-5', price: 16.99 },
+  { key: 'math68', label: 'Middle School Math 2-in-1 Flip-Books (Gr. 6–8)', code: 'ISBN 979-8-953160-39-1', price: 16.99 },
 ] as const;
 
 export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
@@ -73,9 +70,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   const [counts, setCounts] = useState<QuoteGradeSelection>({
     sci6: typeof savedQuote.counts?.sci6 === 'number' ? savedQuote.counts.sci6 : 0,
     sci7azsci: typeof savedQuote.counts?.sci7azsci === 'number' ? savedQuote.counts.sci7azsci : 0,
-    sci7: typeof savedQuote.counts?.sci7 === 'number' ? savedQuote.counts.sci7 : 0,
     sci8: typeof savedQuote.counts?.sci8 === 'number' ? savedQuote.counts.sci8 : 60,
-    sci8cer: typeof savedQuote.counts?.sci8cer === 'number' ? savedQuote.counts.sci8cer : 0,
     math68: typeof savedQuote.counts?.math68 === 'number' ? savedQuote.counts.math68 : 0,
   });
   const [buyerName, setBuyerName] = useState(
@@ -134,27 +129,29 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   }, [flipSide, counts, buyerName, schoolName, purchaseType]);
 
   const [studentGradeFilter, setStudentGradeFilter] = useState<
-    'all' | '8th' | '7th' | '6th' | 'math'
+    'all' | '6th' | '7th' | '8th'
   >('all');
+  const [tptStoreTab, setTptStoreTab] = useState<'science' | 'math'>('science');
   const [donorsWalkthroughSignal, setDonorsWalkthroughSignal] = useState(0);
 
-  const studentEditions = useMemo(
-    () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'student'),
+  const studentScienceEditions = useMemo(
+    () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'student' && w.subject === 'Science'),
+    []
+  );
+  const mathFlipBookEdition = useMemo(
+    () => WORKBOOKS_CATALOG.find((w) => w.id === 'ul-math-68'),
     []
   );
   const filteredStudentEditions = useMemo(() => {
-    if (studentGradeFilter === 'all') return studentEditions;
-    if (studentGradeFilter === '8th') {
-      return studentEditions.filter((w) => w.grade.includes('8th'));
+    if (studentGradeFilter === 'all') return studentScienceEditions;
+    if (studentGradeFilter === '6th') {
+      return studentScienceEditions.filter((w) => w.grade.includes('6th'));
     }
     if (studentGradeFilter === '7th') {
-      return studentEditions.filter((w) => w.grade.includes('7th'));
+      return studentScienceEditions.filter((w) => w.grade.includes('7th'));
     }
-    if (studentGradeFilter === '6th') {
-      return studentEditions.filter((w) => w.grade.includes('6th'));
-    }
-    return studentEditions.filter((w) => w.subject.toLowerCase().includes('math'));
-  }, [studentEditions, studentGradeFilter]);
+    return studentScienceEditions.filter((w) => w.grade.includes('8th'));
+  }, [studentScienceEditions, studentGradeFilter]);
 
   const teacherGuides = useMemo(
     () => WORKBOOKS_CATALOG.filter((w) => w.editionType === 'teacher'),
@@ -163,12 +160,11 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
   const jumpToDonorsChoose = () => {
     setDonorsWalkthroughSignal((n) => n + 1);
-    document.getElementById('donorschoose-guide')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('donorschoose-funding')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const quoteMath = useMemo(() => {
-    const totalCopies =
-      counts.sci6 + counts.sci7azsci + counts.sci7 + counts.sci8 + counts.sci8cer + counts.math68;
+    const totalCopies = counts.sci6 + counts.sci7azsci + counts.sci8 + counts.math68;
     let discountRate = 0;
     let tierLabel = 'Standard Retail (1–24 copies)';
     if (totalCopies >= 150) {
@@ -204,7 +200,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   }, [counts]);
 
   const handleQuickPreset = (copies: number) => {
-    setCounts({ sci6: 0, sci7azsci: 0, sci7: 0, sci8: copies, sci8cer: 0, math68: 0 });
+    setCounts({ sci6: 0, sci7azsci: 0, sci8: copies, math68: 0 });
   };
 
   const handleAddFromCatalog = (wb: WorkbookTitle) => {
@@ -215,14 +211,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     if (wb.id === 'ul-sci-7-azsci' || wb.id === 'ul-tg-7') {
       setCounts((c) => ({ ...c, sci7azsci: Math.max(c.sci7azsci, 30) }));
     }
-    if (wb.id === 'ul-sci-7') {
-      setCounts((c) => ({ ...c, sci7: Math.max(c.sci7, 30) }));
-    }
     if (wb.id === 'ul-sci-8' || wb.id === 'ul-tg-8') {
       setCounts((c) => ({ ...c, sci8: Math.max(c.sci8, 30) }));
-    }
-    if (wb.id === 'ul-sci-8-compact') {
-      setCounts((c) => ({ ...c, sci8cer: Math.max(c.sci8cer, 30) }));
     }
     if (wb.id === 'ul-math-68') setCounts((c) => ({ ...c, math68: Math.max(c.math68, 30) }));
     el?.scrollIntoView({ behavior: 'smooth' });
@@ -272,131 +262,113 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
   return (
     <div className="bg-[#F8FAFC] text-slate-900">
-      {/* 1. High-Trust Institutional Hero */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:py-12 lg:px-8">
-          {/* Full-Width Centered Monumental Institutional Headline */}
-          <div className="border-b border-slate-200 pb-7 text-center">
-            <p className="text-xs font-semibold tracking-wide text-[#047857]">
-              Unbroken Learning · K–12 Curriculum &amp; Study Aids
+      {/* 1. Flagship Studio-Lit Dark-Blueprint Unbroken Learning Hero */}
+      <section className="relative overflow-hidden border-b border-slate-800 bg-[#0B1220] text-white">
+        {/* Full-Bleed 16:9 Studio Flip-Books Artwork (Dark Blueprint Left + Fanned 6th/7th/8th Flip-Books Right) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <img
+            src={resolveAssetUrl('/src/assets/images/hero_unbroken_learning_flipbooks.jpg')}
+            alt=""
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover object-[74%_center] sm:object-right opacity-95"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(11,18,32,0.96) 0%, rgba(11,18,32,0.88) 42%, rgba(11,18,32,0.34) 68%, rgba(11,18,32,0.08) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(11,18,32,0.45) 0%, rgba(11,18,32,0) 22%, rgba(11,18,32,0) 76%, #0B1220 100%)',
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-[1240px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.9)]" />
+              <span>Unbroken Learning · 336 Nationwide Flip-Books · All 56 U.S. Jurisdictions</span>
             </p>
-            <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5.2vw,4.35rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0F1E3A]">
+
+            <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,4.15rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">
               <span className="block">Classroom-Tested Flip-Books.</span>
-              <span className="block text-[#047857]">Built by Arizona Educators.</span>
+              <span className="block text-teal-300">Built for All 50 States &amp; Territories.</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-slate-600 sm:text-base">
-              Co-authored by Phoenix educators <strong className="font-semibold text-slate-900">CJ GREEN &amp; SANDRA GREEN</strong> for school districts, Title I classrooms, homeschoolers, and Arizona ESA families.
+
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              Co-authored by <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — Grade color-coded 8.5&quot; × 11&quot; Student 2-in-1 Flip-Books (<strong className="text-[#F5C451]">$16.99</strong>) &amp; 192-page Teacher&rsquo;s Editions (<strong className="text-[#F5C451]">$39.99</strong>) featuring 12 Graphic Reference Guides and our 4-Language Science Glossary.
             </p>
-          </div>
 
-          <div className="mt-7 grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
-            <div className="flex flex-col justify-center lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-700">
-                <span>School &amp; District POs (15–25% Off)</span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>Signed W-9 Ready</span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>Arizona ESA / ClassWallet</span>
-                <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>DonorsChoose Eligible</span>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <a
-                  href="#quote-generator"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#0F1E3A] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap hover:bg-[#192F59] transition-colors"
-                >
-                  <span>Build Instant PO Quote</span>
-                </a>
-                <a
-                  href="#donorschoose-guide"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    jumpToDonorsChoose();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-md border border-[#C99E4C] bg-[#FBF8F1] px-4 py-3 text-sm font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-[#F5EDD9] transition-colors"
-                >
-                  <span>Fund via DonorsChoose</span>
-                </a>
-                <a
-                  href="#flip-simulator"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('flip-simulator')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-[#0F1E3A] whitespace-nowrap hover:bg-slate-50 transition-colors"
-                >
-                  <span>Try 2-in-1 Flip Simulator</span>
-                </a>
-              </div>
-
-              <DisclosurePanel
-                variant="light"
-                label="What’s Inside Every 2-in-1 Flip-Book"
-                openLabel="Hide Flip-Book Overview"
-                className="mt-4"
-              >
-                <p className="text-xs leading-relaxed text-slate-600">
-                  Every student 2-in-1 Flip-Book combines 50–112 structured Claim-Evidence-Reasoning (CER) labs, root-word vocabulary flashcards, daily &ldquo;I Can&rdquo; clarity logs, and front-cover formula toolkits—paired with 192-page Master Teacher&rsquo;s Guides.
-                </p>
-              </DisclosurePanel>
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-300">
+              <span>School &amp; District POs (15–25% Off)</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>Signed W-9 Ready</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>State ESA / ClassWallet</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span>DonorsChoose Eligible</span>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="relative h-full min-h-[240px] overflow-hidden rounded-md border border-slate-200 bg-stone-900">
-                <img
-                  src={resolveAssetUrl(STUDIO_INFO.learningHeroImage)}
-                  alt="Sunlit middle school science workbench with open reversible STEM workbook, glass prism, compass, and calculator"
-                  loading="eager"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-900/60 to-stone-900/20"
-                  aria-hidden="true"
-                />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white">
-                  <div>
-                    <p className="inline-block rounded-full bg-stone-950/75 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                      AzSCI &amp; Arizona Standards Aligned
-                    </p>
-                    <p className="mt-1.5 text-sm">
-                      Reversible Student Workbooks + 192-Page 1-for-1 Master Teacher’s Guides
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs tabular-nums text-slate-200 whitespace-nowrap">
-                    $7.00–$16.88 Retail
-                  </span>
-                </div>
-              </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#nationwide-science-map"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('nationwide-science-map')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-sm font-bold text-slate-950 shadow-[0_8px_24px_rgba(245,196,81,0.28)] whitespace-nowrap hover:bg-amber-300 transition-colors"
+              >
+                <span>Explore 50-State &amp; Territory Map</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href="#student-editions"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('student-editions')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-teal-400/55 bg-teal-950/65 px-5 py-2.5 text-sm font-semibold text-teal-100 backdrop-blur-sm whitespace-nowrap hover:border-teal-300 hover:bg-teal-900/75 hover:text-white transition-colors"
+              >
+                <span>Browse $16.99 Flip-Books</span>
+              </a>
+              <a
+                href="#quote-generator"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-white/20 bg-slate-950/60 px-4 py-2.5 text-sm font-semibold text-slate-100 backdrop-blur-sm whitespace-nowrap hover:border-[#F5C451]/60 hover:text-[#F5C451] transition-colors"
+              >
+                <span>Instant PO Quote</span>
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Sticky Educator Quick-Jump Bar */}
+      {/* Sticky Educator Resource Navigator Bar */}
       <nav
-        aria-label="Educator section quick-jump"
+        aria-label="Educator resource navigator"
         className="sticky top-16 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-xs"
       >
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
           <span className="mr-1 font-mono text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-            Quick Jump:
+            Resources:
           </span>
           {(
             [
-              { id: 'flip-simulator', label: 'Flip-Book Simulator' },
-              { id: 'student-editions', label: 'Student Editions' },
-              { id: 'teacher-guides', label: "Teacher's Guides" },
-              { id: 'educator-tpt-hub', label: 'Science & Math TpT' },
-              { id: 'sandra-tpt-catalog', label: 'Cre-8-ed 2 Teach (95)' },
-              { id: 'quote-generator', label: 'Instant PO / ESA Quote' },
-              { id: 'donorschoose-guide', label: 'DonorsChoose Tool', openWalkthrough: true },
+              { id: 'nationwide-science-map', label: '50-State & Territory Map (56)' },
+              { id: 'student-editions', label: 'Student Flip-Books ($16.99)' },
+              { id: 'teacher-guides', label: "Teacher's Editions ($39.99)" },
+              { id: 'educator-tpt-hub', label: 'TpT Stores (Science & 95 Math)' },
+              { id: 'donorschoose-funding', label: 'DonorsChoose & ESA Funding', openWalkthrough: true },
+              { id: 'quote-generator', label: 'Instant PO Quote' },
             ] as const
           ).map((link) => (
             <a
@@ -417,6 +389,9 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
           ))}
         </div>
       </nav>
+
+      {/* 1.5 Interactive Clickable 50-State + DC + 5 U.S. Territories Science Map */}
+      <UsScienceMap />
 
       {/* 2. Interactive 2-in-1 Flip-Book Simulator Widget */}
       <section id="flip-simulator" className="scroll-mt-28 border-b border-slate-200 py-16">
@@ -656,14 +631,14 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs font-semibold text-[#047857]">
-                Student Editions · Co-Authored by CJ GREEN &amp; SANDRA GREEN · 8.5" × 11" &amp; 6" × 9"
+                Student Editions · Co-Authored by CJ GREEN &amp; SANDRA GREEN · 8.5" × 11" Classroom Format · $16.99
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
-                2-in-1 Science &amp; Mathematics Flip-Books
+                2-in-1 Science Flip-Books (Grades 6, 7 &amp; 8)
               </h2>
               <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900">
                 <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#047857]">
-                  28+ US STATES &amp; TERRITORIES EXPANDING NATIONWIDE
+                  336 NATIONWIDE FLIP-BOOKS · ALL 50 US STATES, DC &amp; 5 TERRITORIES
                 </span>
                 <span>
                   Includes 12 Graphic Reference Guides + our 4-Language Science Glossary (English · Español · Français · Deutsch) for ELL &amp; Title I classrooms.
@@ -674,16 +649,15 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             {/* Grade Filter Pills */}
             <div
               role="group"
-              aria-label="Filter student flip-books by grade or subject"
+              aria-label="Filter student flip-books by grade"
               className="flex flex-wrap items-center gap-1.5"
             >
               {(
                 [
-                  { id: 'all', label: `All (${studentEditions.length})` },
-                  { id: '8th', label: '8th Grade' },
-                  { id: '7th', label: '7th Grade' },
+                  { id: 'all', label: `All Grades (${studentScienceEditions.length})` },
                   { id: '6th', label: '6th Grade' },
-                  { id: 'math', label: 'Math' },
+                  { id: '7th', label: '7th Grade' },
+                  { id: '8th', label: '8th Grade' },
                 ] as const
               ).map((pill) => {
                 const active = studentGradeFilter === pill.id;
@@ -705,7 +679,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 items-start gap-7 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 items-start gap-7 md:grid-cols-3">
             {filteredStudentEditions.map((wb) => (
               <article
                 key={wb.id}
@@ -806,19 +780,55 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
             ))}
           </div>
 
-          {/* Expanded 192-Page Master Teacher's Guides */}
+          {mathFlipBookEdition && (
+            <div className="mt-6 flex flex-col gap-4 rounded-md border border-slate-200 bg-[#F8FAFC] p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#047857]">
+                  Middle School Mathematics · Co-Authored by SANDRA GREEN &amp; CJ GREEN
+                </p>
+                <h3 className="mt-0.5 font-display text-lg font-semibold text-[#0F1E3A]">
+                  {mathFlipBookEdition.title} (Grades 6–8 · $16.99)
+                </h3>
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600">
+                  {mathFlipBookEdition.description}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInspectedWorkbook(mathFlipBookEdition)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#0F1E3A]/25 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F1E3A] hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Specs &amp; ISBN</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAddFromCatalog(mathFlipBookEdition)}
+                  className="rounded-md bg-[#0F1E3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#192F59] cursor-pointer whitespace-nowrap"
+                >
+                  Add Math to PO Quote
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Teacher's Editions (Grades 6–8 · $39.99) */}
           <div id="teacher-guides" className="scroll-mt-28 mt-14 border-t border-slate-200 pt-12">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-[#047857]">
-                  1-for-1 Desk Mirrors · 192 Pages · 8.5" × 11" White 50 Matte
+                  1-for-1 Desk Mirrors · 192 Pages · Co-Authored by CJ GREEN &amp; SANDRA GREEN
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-semibold text-[#0F1E3A] sm:text-3xl">
-                  Expanded Master Teacher’s Guides (Grades 6–8)
+                  Teacher&rsquo;s Editions (Grades 6, 7 &amp; 8 · $39.99)
                 </h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  Aligned to our upgraded 2-in-1 Flip-Books with Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide.
+                </p>
               </div>
               <p className="text-xs font-medium text-slate-600">
-                1 Complimentary Teacher’s Guide ($39.99 value) included free with every 25+ student class set.
+                1 Complimentary Teacher&rsquo;s Edition ($39.99 value) included free with every 25+ student class set.
               </p>
             </div>
 
@@ -1032,8 +1042,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
       {/* 3.5 Featured Digital Materials: Family-Built Educator Hub (Science by CJ GREEN + Math by Sandra Green) + AZ DonorsChoose */}
       <section id="educator-tpt-hub" className="scroll-mt-24 border-t border-slate-200 bg-white py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Family Educator Hub Intro Strip */}
-          <div className="flex flex-col gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          {/* Family Educator Hub Intro Strip + Sleek Store Switcher Tabs */}
+          <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
                 Family-Built Middle School Educator Hub · Teachers Pay Teachers
@@ -1042,12 +1052,43 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 Middle School Science by CJ GREEN &amp; Middle School Math by Sandra Green
               </h2>
             </div>
-            <p className="text-xs font-medium text-slate-500">
-              98+ combined classroom-tested resources across Science &amp; Engage NY / Eureka Math
-            </p>
+
+            <div
+              role="tablist"
+              aria-label="Switch Teachers Pay Teachers Storefront"
+              className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tptStoreTab === 'science'}
+                onClick={() => setTptStoreTab('science')}
+                className={`rounded-md px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  tptStoreTab === 'science'
+                    ? 'bg-[#0F1E3A] text-white shadow-xs'
+                    : 'text-slate-700 hover:text-[#0F1E3A]'
+                }`}
+              >
+                Science · CJ GREEN (3)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tptStoreTab === 'math'}
+                onClick={() => setTptStoreTab('math')}
+                className={`rounded-md px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  tptStoreTab === 'math'
+                    ? 'bg-[#047857] text-white shadow-xs'
+                    : 'text-slate-700 hover:text-[#047857]'
+                }`}
+              >
+                Math · Cre-8-ed 2 Teach (95 Resources)
+              </button>
+            </div>
           </div>
 
           {/* Teachers Pay Teachers Live Storefront — Middle School Science by CJ GREEN */}
+          {tptStoreTab === 'science' && (
           <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -1132,13 +1173,31 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </article>
               ))}
             </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs">
+              <span className="font-medium text-emerald-950">
+                Looking for Middle School Math? Explore <strong className="font-bold">Sandra Green&rsquo;s Cre-8-ed 2 Teach</strong> storefront (5.0 ★ · 540 Reviews · 95 Engage NY &amp; Eureka Math resources).
+              </span>
+              <button
+                type="button"
+                onClick={() => setTptStoreTab('math')}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#047857] px-3.5 py-1.5 font-bold text-white hover:bg-[#065F46] cursor-pointer whitespace-nowrap"
+              >
+                <span>Open 95 Math Resources</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
+          )}
 
           {/* Sandra Green — Cre-8-ed 2 Teach Complete 95-Resource Math Catalog */}
-          <SandraTptShowcase />
+          {tptStoreTab === 'math' && <SandraTptShowcase />}
 
           {/* Get a Free Class Set via DonorsChoose (Arizona Teachers) */}
-          <div className="rounded-lg border-2 border-[#047857]/30 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC] p-6 sm:p-8">
+          <div
+            id="donorschoose-funding"
+            className="scroll-mt-28 rounded-lg border-2 border-[#047857]/30 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC] p-6 sm:p-8"
+          >
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
                 <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
@@ -1259,7 +1318,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       15%–25% Classroom Set Bulk Discounts
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      25–74 copies receive 15% off · 75–149 copies receive 20% off · 150+ copies receive 25% off list price ($7.00 CER · $16.88 Full Editions).
+                      25–74 copies receive 15% off · 75–149 copies receive 20% off · 150+ copies receive 25% off list price ($16.99 Student Editions · 1 Free $39.99 Teacher&rsquo;s Edition per 25+ Class Set).
                     </p>
                   </div>
                 </div>

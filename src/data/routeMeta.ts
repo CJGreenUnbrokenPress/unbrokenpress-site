@@ -85,11 +85,11 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   learning: {
     path: '/learning',
-    title: 'Unbroken Learning · K–12 Arizona Science Flip-Books | Unbroken Press',
+    title: 'Unbroken Learning · 50-State K–12 Science 2-in-1 Flip-Books | Unbroken Press',
     description:
-      'AzSCI-ready 7th and 8th grade Arizona Science Flip-Books, classroom desk references, and streamlined school purchase order quotes from Unbroken Learning.',
+      'Explore all 336 nationwide Grades 6–8 Science 2-in-1 Flip-Books ($16.99) & Teacher’s Editions ($39.99) by CJ GREEN & SANDRA GREEN across all 50 U.S. states, D.C. & 5 territories—with 12 Reference Guides, 4-Language Science Glossary, TpT stores, DonorsChoose & School POs.',
     indexable: true,
-    ogImage: '/src/assets/images/learning_classroom_desk_1795834652840.jpg',
+    ogImage: '/src/assets/images/hero_unbroken_learning_flipbooks.jpg',
   },
   vault: {
     path: '/vault',
