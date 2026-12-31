@@ -35,6 +35,7 @@ import {
   PORT_EYLISIA_BOOKS,
 } from '../data/portEylisiaData';
 import { useAudioPreview } from '../context/AudioPreviewContext';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
 import {
   formatVaultCloseDate,
   getActiveBookVaults,
@@ -282,14 +283,14 @@ const START_HERE_PATHS: StartPathOption[] = [
     id: 'free',
     label: 'Want Free Stories First',
     shortDesc: '$0.00 prequels & live BookFunnel vaults',
-    recommendationTitle: 'Enter the Free Reader Vault & 16 Prequel Chronicles',
+    recommendationTitle: 'Enter the Free Reader Vault — All 25 Free Prequels & Guides',
     recommendationBody:
-      'Browse live date-gated $0.00 BookFunnel indie fantasy & nonfiction showcases, redeem bonus reader codes, and preview all 16 standalone spoiler-free Prequel Chronicles of The Unbroken Mark.',
-    primaryCta: 'Open the Free Vault',
+      'Download all 25 free standalone reader magnets—all 20 Foundation Stones prequels (Books 0.00–0.16), all 3 Hey Clanker! Field Guides, Iron on the Ditch Road, and Eight Legs on a Dead Volcano—plus live $0.00 BookFunnel indie showcases.',
+    primaryCta: 'Open the Free Vault (25 Freebies)',
     primaryView: 'vault',
-    secondaryCta: 'Browse 16 Prequel Chronicles',
-    secondaryView: 'vault',
-    secondaryItemId: 'prequels',
+    secondaryCta: 'Browse 20 Foundation Stones',
+    secondaryView: 'fiction',
+    secondaryItemId: 'vault',
     accentBorder: 'border-emerald-400/45',
     accentText: 'text-emerald-300',
   },
@@ -299,6 +300,127 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es' | 'de'>('all');
+  const { languageFilter, setLanguageFilter, showEnglish, showSpanish, showGerman, uiCopy } =
+    useLanguageFilter();
+  const effectiveCatalogLang: 'all' | 'en' | 'es' | 'de' =
+    languageFilter === 'all' ? catalogLang : languageFilter;
+  const flagshipStripItems = useMemo(() => {
+    if (languageFilter === 'es') {
+      return [
+        {
+          title: 'La Marca Firme',
+          tag: 'Fantasía Oscura · ES',
+          view: 'fiction' as ViewId,
+          itemId: 'trans-es-1',
+          cover: '/src/assets/images/cover_inquebrantable_sin_corona.jpg',
+        },
+        {
+          title: 'Terciopelo y Hierro',
+          tag: 'Libro Mayor Dorado · ES',
+          view: 'gilded-ledger' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_es_terciopelo_y_hierro.jpg',
+        },
+        {
+          title: 'Trato de Primera Clase',
+          tag: 'Port Eylisia · ES',
+          view: 'port-eylisia' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_es_trato_de_primera_clase.jpg',
+        },
+        {
+          title: 'No Culpes al Clanker',
+          tag: 'Divulgación IA · ES',
+          view: 'nonfiction' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_es_no_culpes_al_clanker.jpg',
+        },
+        {
+          title: 'Unbroken Learning',
+          tag: 'Ciencias K–12 (EN/ES)',
+          view: 'learning' as ViewId,
+          itemId: 'ul-sci-8',
+          cover: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+        },
+      ];
+    }
+    if (languageFilter === 'de') {
+      return [
+        {
+          title: 'Das Ungebrochene Mal',
+          tag: 'Dark Fantasy · DE',
+          view: 'fiction' as ViewId,
+          itemId: 'trans-de-1',
+          cover: '/src/assets/images/cover_ungebrochen_ungekroent.jpg',
+        },
+        {
+          title: 'Samt und Eisen',
+          tag: 'Vergoldetes Hauptbuch · DE',
+          view: 'gilded-ledger' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_de_samt_und_eisen.jpg',
+        },
+        {
+          title: 'Erstklassige Behandlung',
+          tag: 'Port Eylisia · DE',
+          view: 'port-eylisia' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_de_erstklassige_behandlung.jpg',
+        },
+        {
+          title: 'Gib nicht dem Clanker die Schuld',
+          tag: 'KI-Sachbuch · DE',
+          view: 'nonfiction' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_de_gib_nicht_dem_clanker.jpg',
+        },
+        {
+          title: 'Unbroken Learning',
+          tag: 'K–12 Flip-Books (4 Sprachen)',
+          view: 'learning' as ViewId,
+          itemId: 'ul-sci-8',
+          cover: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+        },
+      ];
+    }
+    return [
+      {
+        title: 'The Unbroken Mark',
+        tag: 'Epic Dark Fantasy',
+        view: 'fiction' as ViewId,
+        itemId: 'um-book-1',
+        cover: '/src/assets/images/cover_unbroken_uncrowned.jpg',
+      },
+      {
+        title: 'The Gilded Ledger',
+        tag: 'Gaslamp LitRPG',
+        view: 'gilded-ledger' as ViewId,
+        itemId: 'velvet-and-iron',
+        cover: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
+      },
+      {
+        title: 'Port Eylisia Trilogy',
+        tag: 'Techno-Thriller',
+        view: 'port-eylisia' as ViewId,
+        itemId: 'first-class-treatment',
+        cover: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
+      },
+      {
+        title: 'The Clanker Series',
+        tag: 'AI Pop-Science',
+        view: 'nonfiction' as ViewId,
+        itemId: 'clanker-1',
+        cover: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
+      },
+      {
+        title: 'Unbroken Learning',
+        tag: 'K–12 Flip-Books',
+        view: 'learning' as ViewId,
+        itemId: 'ul-sci-8',
+        cover: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+      },
+    ];
+  }, [languageFilter]);
   const [startPathId, setStartPathId] = useState<StartPathId>('thriller');
   const [formError, setFormError] = useState('');
   const [errorShakeKey, setErrorShakeKey] = useState(0);
@@ -394,22 +516,55 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </p>
 
             <h1 className="mt-4 font-display text-[clamp(2.25rem,5.1vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]">
-              <span className="block">Stories That Hold the Ceiling.</span>
-              <span className="block text-gold-foil">Tools That Sharpen the Mind.</span>
+              <span className="block">
+                {languageFilter === 'es'
+                  ? 'Historias Que Sostienen el Techo.'
+                  : languageFilter === 'de'
+                    ? 'Geschichten, die die Decke halten.'
+                    : 'Stories That Hold the Ceiling.'}
+              </span>
+              <span className="block text-gold-foil">
+                {languageFilter === 'es'
+                  ? 'Herramientas Que Afilan la Mente.'
+                  : languageFilter === 'de'
+                    ? 'Werkzeuge, die den Geist schärfen.'
+                    : 'Tools That Sharpen the Mind.'}
+              </span>
             </h1>
 
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-200/90 sm:text-base">
-              Independent publishing by <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — epic fantasy, maritime techno-thrillers, Socratic AI nonfiction, and K–12 classroom Flip-Books mended in the spirit of Kintsugi.
+              {languageFilter === 'es' ? (
+                <>
+                  Editorial independiente de <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — fantasía oscura, tecno-thrillers marítimos, no ficción socrática sobre IA y libros educativos K–12 reparados con el espíritu del Kintsugi.
+                </>
+              ) : languageFilter === 'de' ? (
+                <>
+                  Unabhängiger Verlag von <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — Dark Fantasy, maritime Techno-Thriller, sokratische KI-Sachbücher und K–12-Arbeitsbücher im Geist des Kintsugi.
+                </>
+              ) : (
+                <>
+                  Independent publishing by <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — epic fantasy, maritime techno-thrillers, Socratic AI nonfiction, and K–12 classroom Flip-Books mended in the spirit of Kintsugi.
+                </>
+              )}
             </p>
 
             {/* Primary High-Contrast Storefront CTAs */}
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('fiction', 'tab:all')}
+                onClick={() =>
+                  onNavigate(
+                    'fiction',
+                    languageFilter === 'es'
+                      ? 'tab:es'
+                      : languageFilter === 'de'
+                        ? 'tab:de'
+                        : 'tab:all'
+                  )
+                }
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_rgba(245,158,11,0.28)] transition-colors hover:bg-amber-300 cursor-pointer whitespace-nowrap"
               >
-                <span>Explore Fiction &amp; Thrillers</span>
+                <span>{uiCopy.actions.exploreFiction}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
@@ -418,7 +573,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-emerald-400/55 bg-emerald-950/65 px-5 py-2.5 text-sm font-semibold text-emerald-100 backdrop-blur-sm transition-colors hover:border-emerald-300 hover:bg-emerald-900/75 hover:text-white cursor-pointer whitespace-nowrap"
               >
                 <GraduationCap className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                <span>Unbroken Learning (K–12)</span>
+                <span>{uiCopy.nav.learning} (K–12)</span>
               </button>
               <button
                 type="button"
@@ -426,7 +581,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-white/20 bg-zinc-950/65 px-4 py-2.5 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-amber-400/60 hover:text-amber-200 cursor-pointer whitespace-nowrap"
               >
                 <Gift className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                <span>Free Reader Vault</span>
+                <span>{uiCopy.actions.openFreeVault}</span>
               </button>
             </div>
 
@@ -455,69 +610,35 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </div>
           </div>
 
-          {/* Sleek 5-Series Flagship Cover Showcase Strip (All Fresh Approved Editions) */}
+          {/* Sleek 5-Series Flagship Cover Showcase Strip (Language-Aware Editions) */}
           <div className="mt-10 border-t border-white/10 pt-7">
             <div className="flex items-center justify-between gap-4">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                Flagship Imprints &amp; New Editions
+                {uiCopy.labels.flagshipImprints}
               </p>
               <button
                 type="button"
-                onClick={() => onNavigate('fiction', 'tab:all')}
+                onClick={() =>
+                  onNavigate(
+                    'fiction',
+                    languageFilter === 'es'
+                      ? 'tab:es'
+                      : languageFilter === 'de'
+                        ? 'tab:de'
+                        : 'tab:all'
+                  )
+                }
                 className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer"
               >
-                <span>View Full Catalog</span>
+                <span>{uiCopy.actions.viewFullCatalog}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {(
-                [
-                  {
-                    title: 'The Unbroken Mark',
-                    tag: 'Epic Dark Fantasy',
-                    view: 'fiction' as ViewId,
-                    itemId: 'um-book-1',
-                    cover: '/src/assets/images/cover_unbroken_uncrowned.jpg',
-                    aspect: 'aspect-[2/3]',
-                  },
-                  {
-                    title: 'The Gilded Ledger',
-                    tag: 'Gaslamp LitRPG',
-                    view: 'gilded-ledger' as ViewId,
-                    itemId: 'velvet-and-iron',
-                    cover: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
-                    aspect: 'aspect-[2/3]',
-                  },
-                  {
-                    title: 'Port Eylisia Trilogy',
-                    tag: 'Techno-Thriller',
-                    view: 'port-eylisia' as ViewId,
-                    itemId: 'first-class-treatment',
-                    cover: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
-                    aspect: 'aspect-[2/3]',
-                  },
-                  {
-                    title: 'The Clanker Series',
-                    tag: 'AI Pop-Science',
-                    view: 'nonfiction' as ViewId,
-                    itemId: 'clanker-1',
-                    cover: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
-                    aspect: 'aspect-[2/3]',
-                  },
-                  {
-                    title: 'Unbroken Learning',
-                    tag: 'K–12 Flip-Books',
-                    view: 'learning' as ViewId,
-                    itemId: 'ul-sci-8',
-                    cover: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
-                    aspect: 'aspect-[2/3]',
-                  },
-                ] as const
-              ).map((item) => (
+              {flagshipStripItems.map((item) => (
                 <button
-                  key={item.title}
+                  key={`${languageFilter}-${item.title}`}
                   type="button"
                   onClick={() => onNavigate(item.view, item.itemId)}
                   className="group flex items-center gap-3 rounded-lg border border-white/10 bg-[#101218]/85 p-2.5 text-left backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/55 hover:bg-[#151822] cursor-pointer"
@@ -554,10 +675,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold tracking-[0.14em] uppercase text-amber-400">
-                House of Imprints
+                {uiCopy.labels.houseOfImprints}
               </p>
               <h2 className="mt-0.5 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Choose Your Wing
+                {uiCopy.labels.chooseYourWing}
               </h2>
             </div>
             <p className="text-xs text-zinc-400 sm:text-sm">
@@ -781,13 +902,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             <div>
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-yellow-300">
                 <KintsugiDiamondIcon className="h-3.5 w-3.5 text-yellow-300" />
-                <span>Featured Releases</span>
+                <span>{uiCopy.labels.featuredReleases}</span>
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Current Launch Spotlight
+                {uiCopy.labels.launchSpotlight}
               </h2>
             </div>
 
+            {languageFilter === 'all' ? (
             <div
               className="inline-flex flex-wrap items-center self-start rounded-md border border-amber-400/35 bg-[#0F1117] p-1 text-xs font-semibold sm:self-auto"
               role="group"
@@ -816,10 +938,19 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 </button>
               ))}
             </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLanguageFilter('all')}
+                className="inline-flex items-center gap-1.5 self-start rounded-md border border-amber-400/40 bg-amber-500/12 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors cursor-pointer sm:self-auto whitespace-nowrap"
+              >
+                <span>{uiCopy.actions.switchToAllLanguages}</span>
+              </button>
+            )}
           </div>
 
-          {/* Multilingual Spotlight Bar — Español (16 Editions Across All 4 Series) */}
-          {(catalogLang === 'all' || catalogLang === 'es') && (
+          {/* Multilingual Spotlight Bar — Español (18 Editions Across All 4 Series) */}
+          {showSpanish && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'es') && (
             <div className="mt-5 rounded-lg border border-amber-400/35 bg-gradient-to-r from-[#1A120A] via-[#131218] to-[#0E1118] px-4 py-3.5 sm:px-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -868,7 +999,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-zinc-200">
-                      Explore all 18 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), the complete <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">Terciopelo y Hierro</strong>, and <strong className="text-amber-200">No Culpes al Clanker</strong>.
+                      {languageFilter === 'es' ? (
+                        <>
+                          Explora las 18 ediciones oficiales en español: <strong className="text-amber-200">La Marca Firme</strong> (Libros 1–10, El Arco Vivo y Piedras Angulares), la trilogía completa <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">Terciopelo y Hierro</strong> y <strong className="text-amber-200">No Culpes al Clanker</strong>.
+                        </>
+                      ) : (
+                        <>
+                          Explore all 18 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), the complete <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">Terciopelo y Hierro</strong>, and <strong className="text-amber-200">No Culpes al Clanker</strong>.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -878,7 +1017,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     onClick={() => onNavigate('fiction', 'tab:es')}
                     className="forge-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-amber-300 cursor-pointer"
                   >
-                    <span>Browse All 18 Español</span>
+                    <span>{uiCopy.actions.browseAllSpanish}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <a
@@ -904,8 +1043,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </div>
           )}
 
-          {/* Multilingual Spotlight Bar — Deutsch (16 Editions Across All 4 Series) */}
-          {(catalogLang === 'all' || catalogLang === 'de') && (
+          {/* Multilingual Spotlight Bar — Deutsch (18 Editions Across All 4 Series) */}
+          {showGerman && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'de') && (
             <div className="mt-4 rounded-lg border border-sky-400/35 bg-gradient-to-r from-[#0E1622] via-[#12141C] to-[#0D1017] px-4 py-3.5 sm:px-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -954,7 +1093,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-zinc-200">
-                      Explore all 18 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), the complete <strong className="text-sky-200">Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Samt und Eisen</strong>, and <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                      {languageFilter === 'de' ? (
+                        <>
+                          Entdecke alle 18 offiziellen deutschen Ausgaben: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), die komplette <strong className="text-sky-200">Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Samt und Eisen</strong> und <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                        </>
+                      ) : (
+                        <>
+                          Explore all 18 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), the complete <strong className="text-sky-200">Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Samt und Eisen</strong>, and <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -964,7 +1111,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     onClick={() => onNavigate('fiction', 'tab:de')}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-sky-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-sky-300 cursor-pointer"
                   >
-                    <span>Browse All 18 Deutsch</span>
+                    <span>{uiCopy.actions.browseAllGerman}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -973,7 +1120,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           )}
 
           {/* #1 Prominent Launch Ad: First Class Treatment (The Port Eylisia Trilogy, Book 1 — Out Now on Amazon KDP) */}
-          {(catalogLang === 'all' || catalogLang === 'en') && portEylisiaBook1 && (
+          {showEnglish && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'en') && portEylisiaBook1 && (
             <article
               aria-label="New Release Spotlight: First Class Treatment by CJ Green"
               className="mt-6 overflow-hidden rounded-xl border-2 border-[#E59A38]/65 bg-gradient-to-br from-[#0E1D2C] via-[#071019] to-[#0D1A27] shadow-[0_20px_50px_rgba(0,0,0,0.65)]"
@@ -1094,7 +1241,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           )}
 
           {/* Featured Marquee Release: Clanker Book 3 (Streamlined with Collapsible Specs & Why Readers Love It) */}
-          {(catalogLang === 'all' || catalogLang === 'en') && (
+          {showEnglish && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'en') && (
             <article className="mt-6 overflow-hidden rounded-xl border border-yellow-300/40 bg-gradient-to-br from-[#1D1B13] via-[#15161C] to-[#101218] shadow-[0_14px_36px_rgba(0,0,0,0.5)]">
               <div className="grid grid-cols-1 items-center gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:p-8">
                 {/* Official Book Cover */}
@@ -1246,7 +1393,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           )}
 
           {/* Supporting Current Launches (Clean 1-Sentence Hook + Scannable Pills) */}
-          {(catalogLang === 'all' || catalogLang === 'en') && (
+          {showEnglish && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'en') && (
             <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
               {FEATURED_SPOTLIGHTS.filter((item) => item.id !== 'spot-acorns').map((item) => {
                 const compact = SECONDARY_SPOTLIGHT_META[item.id];

@@ -17,36 +17,76 @@ export interface PrequelChronicle {
   coverImage: string;
   alt: string;
   downloadUrl?: string;
+  isDirectEpub?: boolean;
+  wordCount?: number;
   releaseDate?: string;
   eraMotif: 'keystone' | 'dragon' | 'anvil' | 'glass';
+}
+
+export type MagnetSeriesId =
+  | 'unbroken-mark'
+  | 'hey-clanker'
+  | 'gilded-ledger'
+  | 'port-eylisia';
+
+export interface FreeReaderMagnet {
+  id: string;
+  orderLabel: string;
+  title: string;
+  subtitle: string;
+  seriesId: MagnetSeriesId;
+  seriesLabel: string;
+  pairing: string;
+  blurb: string;
+  coverImage: string;
+  alt: string;
+  downloadUrl: string;
+  isDirectEpub: boolean;
+  wordCount?: number;
+  ctaLabel: string;
+  companionAmazonUrl?: string;
+  companionAmazonLabel?: string;
 }
 
 export const PREQUEL_FILTER_GROUPS: {
   id: 'all' | PrequelEraGroup;
   label: string;
 }[] = [
-  { id: 'all', label: 'All 16 Chronicles' },
+  { id: 'all', label: 'All 20 Chronicles' },
   { id: 'Founding Crew Origins', label: 'Founding Crew Origins' },
   { id: 'First-Age & Dragon Lore', label: 'First-Age & Dragon Lore' },
   { id: 'Northern & Western Fronts', label: 'Northern & Western Fronts' },
 ];
 
 /**
- * Maintainable single source of truth for all 16 standalone ~10,000-word
- * Unbroken Mark Prequel Chronicles.
- *
- * To flip any chronicle live:
- *   1. Change `status` from `'coming_soon'` to `'live'` (or `'available'`).
- *   2. Set `downloadUrl` to its direct BookFunnel / Reader Vault URL.
- *   3. Update `coverImage` if replacing the cover asset in `/public/assets/aistudio/`.
+ * Maintainable single source of truth for all 20 standalone Foundation Stones
+ * Unbroken Mark Prequel Chronicles (Books 0.00 through 0.16) — ALL LIVE NOW.
  */
 export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
+  {
+    id: '0.00',
+    title: 'Stone Zero: Three Lights in the Rack',
+    pairing: 'Epoch Zero-Minus-One • Sealed Archival Coda (Book 0.00)',
+    group: 'First-Age & Dragon Lore',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_00_stone_zero.epub',
+    isDirectEpub: true,
+    wordCount: 11167,
+    coverImage: '/assets/covers/magnets/unbroken_mark_0_00_stone_zero_cover.jpg',
+    alt: 'Stone Zero: Three Lights in the Rack — Unbroken Mark Sealed Archival Coda (Book 0.00) Cover by CJ GREEN',
+    eraMotif: 'keystone',
+    blurb:
+      'Lords build thrones. We hold the ceiling. No living being is rubble for another. Stone Zero: Three Lights in the Rack is the sealed archival coda of Foundation Stones (Book 0.00 of The Unbroken Mark), reaching back to Epoch Zero-Minus-One and the Fall of the Three Pillars. Inside the desert dark, three warm lights burn in the rack where stone remembers every load, heat obeys real law, and five thousand winters on the wire begin.',
+  },
   {
     id: '0.01',
     title: 'Before the Stone Had Names',
     pairing: "First-Age Builders' Prelude (~5,000 Winters Prior)",
     group: 'First-Age & Dragon Lore',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_01_before_the_stone_had_names.epub',
+    isDirectEpub: true,
+    wordCount: 10900,
     coverImage: '/assets/aistudio/Before_the_stone_had_names_fb763567.jpeg',
     alt: 'Before the Stone Had Names — Unbroken Mark Prequel Chronicle 0.01 Cover by CJ Green',
     eraMotif: 'keystone',
@@ -58,7 +98,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The Weight of Silver',
     pairing: '600 Winters Prior • Pairs with Books 4–8',
     group: 'First-Age & Dragon Lore',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_02_the_weight_of_silver.epub',
+    isDirectEpub: true,
+    wordCount: 12737,
     coverImage: '/assets/aistudio/The_Weight_of_silver_cover_2fe60c97.jpeg',
     alt: 'The Weight of Silver — Unbroken Mark Prequel Chronicle 0.02 Cover by CJ Green',
     eraMotif: 'dragon',
@@ -66,11 +109,29 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
       "High in the crags of Silver-Run Gorge, Elder Silver Dragon Silyra forges the sacred Tenth-Ingot covenant alongside her mortal kin—long before the Sallow Cabal's star-iron collar drags her beneath the sea. Across three hundred freezing winters of captivity and slag-scraping, she holds the Western Anchor in the dark, listening through two hundred leagues of living stone for four bruised hands willing to answer her pulse.",
   },
   {
+    id: '0.025',
+    title: 'The Cracked Alms-Bowl',
+    pairing: '~330 Winters Prior • Deep-Shaft Lineage Prelude (Book 0.025)',
+    group: 'First-Age & Dragon Lore',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_025_the_cracked_alms_bowl.epub',
+    isDirectEpub: true,
+    wordCount: 11979,
+    coverImage: '/assets/covers/magnets/unbroken_mark_0_025_the_cracked_alms_bowl_cover.jpg',
+    alt: 'The Cracked Alms-Bowl — Unbroken Mark Prequel Chronicle 0.025 Cover by CJ GREEN',
+    eraMotif: 'keystone',
+    blurb:
+      "Three hundred winters after Veladhur's High Terrace priests outlawed every old hearth-oath to bless their debt slates, five rough links of cold-hammered iron survive six flights underground behind the coal-scuttle. The Cracked Alms-Bowl tells how an outlawed mark of working-class solidarity endured inside a mended soup bowl—100% spoiler-free.",
+  },
+  {
     id: '0.03',
     title: 'Shaft Three',
     pairing: '35 Winters Prior • Pairs with Book 3: The Honest Mark',
     group: 'Founding Crew Origins',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_03_shaft_three.epub',
+    isDirectEpub: true,
+    wordCount: 12507,
     coverImage: '/assets/aistudio/Shaft_three_cover_8ab5d036.jpeg',
     alt: 'Shaft Three — Unbroken Mark Prequel Chronicle 0.03 Cover by CJ Green',
     eraMotif: 'anvil',
@@ -82,7 +143,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The Glass Seal',
     pairing: '28 Winters Prior • Pairs with Book 8: The Drowned Vault',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_04_the_glass_seal.epub',
+    isDirectEpub: true,
+    wordCount: 13719,
     coverImage: '/assets/aistudio/The_Glass_Seal_cover_eab86908.jpeg',
     alt: 'The Glass Seal — Unbroken Mark Prequel Chronicle 0.04 Cover by CJ Green',
     eraMotif: 'glass',
@@ -94,7 +158,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The Slag-Chapel',
     pairing: '18 Winters Prior • Pairs with Book 9: The Three Anchors',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_05_the_slag_chapel.epub',
+    isDirectEpub: true,
+    wordCount: 13150,
     coverImage: '/assets/aistudio/The_Slag_Chapel_f6320211.jpeg',
     alt: 'The Slag-Chapel — Unbroken Mark Prequel Chronicle 0.05 Cover by CJ Green',
     eraMotif: 'anvil',
@@ -106,7 +173,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The Tenth-Night Scale',
     pairing: '12 Winters to 48 Hours Prior • Pairs with Books 2, 4 & 5',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_06_the_tenth_night_scale.epub',
+    isDirectEpub: true,
+    wordCount: 12093,
     coverImage: '/assets/aistudio/the_Tenth_Night_Scale_cover_66f3ef7c.jpeg',
     alt: 'The Tenth-Night Scale — Unbroken Mark Prequel Chronicle 0.06 Cover by CJ Green',
     eraMotif: 'keystone',
@@ -118,7 +188,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The Quiet Arithmetic of Stone',
     pairing: '11 Winters Prior • Pairs with Books 1 & 4: Cold Iron Road',
     group: 'Founding Crew Origins',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_07_the_quiet_arithmetic_of_stone.epub',
+    isDirectEpub: true,
+    wordCount: 16882,
     coverImage: '/assets/aistudio/the_quite_arith_of_stone_cover_f5b549f8.jpeg',
     alt: 'The Quiet Arithmetic of Stone — Unbroken Mark Prequel Chronicle 0.07 Cover by CJ Green',
     eraMotif: 'anvil',
@@ -132,6 +205,8 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     group: 'Founding Crew Origins',
     status: 'live',
     downloadUrl: 'https://dl.bookfunnel.com/5aynh3jste',
+    isDirectEpub: false,
+    wordCount: 11400,
     coverImage: '/assets/aistudio/Law_of_the_haul_cover_1d67fc20.jpeg',
     alt: 'The Law of the Haul — Unbroken Mark Prequel Chronicle 0.08 Cover by CJ Green',
     eraMotif: 'keystone',
@@ -139,11 +214,29 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
       'Seven winters before the Iron Ridge erupts, eleven-year-old Elisander Wainwright practices skipping his crookedly drilled Champion Stone across the lily-rimmed Starview millpond while big sister Milicent watches the bank. Out on the steep mountain switchbacks, their father—independent master wagoner Danek Wainwright—binds forty mule-teams into an unbreakable teamster compact that refuses to bow to a hollowed brass counterweight.',
   },
   {
+    id: '0.085',
+    title: 'One Arm at the Stove',
+    pairing: '19 Winters to Opening Eve • Barney Coe & The Broken Axle (Book 0.085)',
+    group: 'Founding Crew Origins',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_085_one_arm_at_the_stove.epub',
+    isDirectEpub: true,
+    wordCount: 10500,
+    coverImage: '/assets/covers/magnets/unbroken_mark_0_085_one_arm_at_the_stove_cover.jpg',
+    alt: 'One Arm at the Stove — Unbroken Mark Prequel Chronicle 0.085 Cover by CJ GREEN',
+    eraMotif: 'anvil',
+    blurb:
+      "At the foot of nine miles of iced granite switchbacks, former border pikeman Barney Coe pours his muster pay into a crooked cedar waystation with an oak door whose inner bolt stays rusted open for good. When a six-ton runaway rig shears away his left arm on black winter ice, Barney refuses to sell the boards to High Terrace bailiffs—forging a leather-and-iron stove harness and keeping the copper chicory kettle singing day and night for every tired hauler coming down the Killer Grade.",
+  },
+  {
     id: '0.09',
     title: "The Keystone's Measure",
     pairing: '6 Winters Prior • Unbroken Mark / Gilded Ledger Bridge',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_09_the_keystones_measure.epub',
+    isDirectEpub: true,
+    wordCount: 13412,
     coverImage: '/assets/aistudio/The_keystone_meauser_cover_18a61958.jpeg',
     alt: "The Keystone's Measure — Unbroken Mark Prequel Chronicle 0.09 Cover by CJ Green",
     eraMotif: 'keystone',
@@ -151,11 +244,29 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
       'Along eighty-four miles of ancient black Glass-Road stretching toward the gaslamp metropolis of Minu-Grund, Toragian Sub-Assayer Henrik Solberg and House Olander stake their livelihoods on true structural compression. Caught between aristocratic cartels who cook their ledgers and First-Age masonry that never lies, Henrik must prove that an arch holds only when every stone carries its honest measure.',
   },
   {
+    id: '0.095',
+    title: 'Two Spoons of Salt',
+    pairing: '2 Winters Prior • Pipwick Bramblefoot & South Wharf (Book 0.095)',
+    group: 'Northern & Western Fronts',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_095_two_spoons_of_salt.epub',
+    isDirectEpub: true,
+    wordCount: 7649,
+    coverImage: '/assets/covers/magnets/unbroken_mark_0_095_two_spoons_of_salt_cover.jpg',
+    alt: 'Two Spoons of Salt — Unbroken Mark Prequel Chronicle 0.095 Cover by CJ GREEN',
+    eraMotif: 'keystone',
+    blurb:
+      "Four-foot-one halfling audit clerk Pipwick Bramblefoot sits eighteen inches off the cold slate floor inside Lord-Factor Belcor's South Wharf Annex—until he spots the red-ink fraction hiding forty-eight sand-poisoned tenement salt sacks meant for working families. Armed with double-entry math, three sticks of white chalk, and his father's marsh-alder salt-spoon, Pipwick balances the books his own way.",
+  },
+  {
     id: '0.10',
     title: 'The Red Vest in the Peat',
     pairing: '7 Winters Prior • Pairs with Book 2: Chainbreak',
     group: 'Founding Crew Origins',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_10_the_red_vest_in_the_peat.epub',
+    isDirectEpub: true,
+    wordCount: 15962,
     coverImage: '/assets/aistudio/the_red_vest_in_the_peat_cover_7567a499.jpeg',
     alt: 'The Red Vest in the Peat — Unbroken Mark Prequel Chronicle 0.10 Cover by CJ Green',
     eraMotif: 'glass',
@@ -169,6 +280,8 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     group: 'Founding Crew Origins',
     status: 'live',
     downloadUrl: 'https://dl.bookfunnel.com/dpjga6zfqo',
+    isDirectEpub: false,
+    wordCount: 11200,
     coverImage: '/assets/aistudio/The_Spill_at_the_high_seam_010f2eb1.jpeg',
     alt: 'The Spill at the High Seam — Unbroken Mark Prequel Chronicle 0.11 Cover by CJ Green',
     eraMotif: 'anvil',
@@ -180,7 +293,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The First Loaf',
     pairing: '6 Winters Prior • Pairs with Books 1–3 & Book 10',
     group: 'Founding Crew Origins',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_12_the_first_loaf.epub',
+    isDirectEpub: true,
+    wordCount: 11910,
     coverImage: '/assets/aistudio/The_first_loaf_cover_fefcf976.jpeg?v=2',
     alt: 'The First Loaf — Unbroken Mark Prequel Chronicle 0.12 Cover by CJ Green',
     eraMotif: 'keystone',
@@ -192,7 +308,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: "The High Rigger's Line",
     pairing: '4 Winters Prior • Pairs with Book 6: The Star-Iron Cable',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_13_the_high_riggers_line.epub',
+    isDirectEpub: true,
+    wordCount: 11656,
     coverImage: '/assets/aistudio/The_high_rigger_line_cover_4f91341a.jpeg',
     alt: "The High Rigger's Line — Unbroken Mark Prequel Chronicle 0.13 Cover by CJ Green",
     eraMotif: 'anvil',
@@ -204,7 +323,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'The First Bellows',
     pairing: "26 Moons Prior • Pairs with Book 5: Thunder's Anvil",
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_14_the_first_bellows.epub',
+    isDirectEpub: true,
+    wordCount: 10338,
     coverImage: '/assets/aistudio/The_first_bellows_9ad967ea.jpeg',
     alt: 'The First Bellows — Unbroken Mark Prequel Chronicle 0.14 Cover by CJ Green',
     eraMotif: 'dragon',
@@ -216,7 +338,10 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'Three Aces in the Glass Spine',
     pairing: 'Direct Feeder into Book 4: Cold Iron Road (Ch. 5)',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_15_three_aces_in_the_glass_spine.epub',
+    isDirectEpub: true,
+    wordCount: 11688,
     coverImage: '/assets/aistudio/Three_Aces_cover_b48ae8a3.jpeg',
     alt: 'Three Aces in the Glass Spine — Unbroken Mark Prequel Chronicle 0.15 Cover by CJ Green',
     eraMotif: 'glass',
@@ -228,13 +353,138 @@ export const PREQUEL_VAULT_DATA: PrequelChronicle[] = [
     title: 'Songs of the Blackwater',
     pairing: 'Pairs with Book 7: The Sunken Needle',
     group: 'Northern & Western Fronts',
-    status: 'coming_soon',
+    status: 'live',
+    downloadUrl: '/downloads/magnets/unbroken_mark_0_16_songs_of_the_blackwater.epub',
+    isDirectEpub: true,
+    wordCount: 12280,
     coverImage: '/assets/aistudio/Songs_of_the_Black_water_Cover_ea2313c1.jpeg',
     alt: 'Songs of the Blackwater — Unbroken Mark Prequel Chronicle 0.16 Cover by CJ Green',
     eraMotif: 'glass',
     blurb:
       "Across the fog-draped Dry Hummock peat marches, barefoot halfling poler Edda Sedge, Judd, and Uncle Ives navigate shifting bog-channels where brass compasses spin uselessly and imperial dredging barges poison the reeds. Guided only by four-throat terrace harmonies passed down from the First Age, they guard a living musical map to the drowned western spire before Proctor-Dredger Silt's iron hooks can tear the wetlands apart.",
   },
+];
+
+/**
+ * Additional Free Standalone Reader Magnets across Hey Clanker!, The Gilded Ledger,
+ * and Port Eylisia — completing the 25-Title Free Reader Magnet Library ($0.00).
+ */
+export const SERIES_READER_MAGNETS: FreeReaderMagnet[] = [
+  {
+    id: 'hey-clanker-guide-01',
+    orderLabel: 'Field Guide 01',
+    title: 'The Clanker Decoder',
+    subtitle: '10 Everyday Brain Glitches You Blame on AI (and How to Spot Them Fast)',
+    seriesId: 'hey-clanker',
+    seriesLabel: 'Hey Clanker!',
+    pairing: "Official Companion Field Guide to Don't Blame the Clanker (Book 1)",
+    blurb:
+      "Ever ask an AI chatbot a simple question, skim a smooth answer, and get burned five minutes later? Written by Phoenix science teacher and 25-year restaurant veteran CJ Green, The Clanker Decoder is a laugh-out-loud, plain-English pocket tune-up for your bull detector—complete with a 60-Second Warm-Up Quiz, 10 Everyday Brain Glitches paired with 10-Second Fixes, and a 1-Page Printable Checklist ('Pause Before You Blame the Bot').",
+    coverImage: '/assets/covers/magnets/hey_clanker_companion_01_the_clanker_decoder_cover.jpg',
+    alt: "The Clanker Decoder — Official Companion Field Guide to Don't Blame the Clanker by CJ GREEN",
+    downloadUrl: '/downloads/magnets/hey_clanker_companion_01_the_clanker_decoder.epub',
+    isDirectEpub: true,
+    wordCount: 5299,
+    ctaLabel: 'Download Free EPUB ($0.00)',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HP795DLG',
+    companionAmazonLabel: 'Explore Book 1 on Amazon',
+  },
+  {
+    id: 'hey-clanker-guide-02',
+    orderLabel: 'Field Guide 02',
+    title: '25 Questions That Make AI Actually Useful',
+    subtitle: '(Instead of Confidently Wrong)',
+    seriesId: 'hey-clanker',
+    seriesLabel: 'Hey Clanker!',
+    pairing: 'Official Companion Field Guide to Hey Clanker? (Book 2)',
+    blurb:
+      'Type five fuzzy words into an AI chatbot and it hands you three pages of smooth, confidently wrong fluff. Built by CJ Green, this free copy-paste playbook gives you 25 plain-English questions—spanning household life, honest step-by-step homework coaching, classrooms, and small businesses—plus the BONUS Printable 3-Step Hallucination Spot-Check Card.',
+    coverImage: '/assets/covers/magnets/hey_clanker_companion_02_25_questions_ai_useful_cover.jpg',
+    alt: '25 Questions That Make AI Actually Useful — Official Companion Field Guide by CJ GREEN',
+    downloadUrl: '/downloads/magnets/hey_clanker_companion_02_25_questions_ai_useful.epub',
+    isDirectEpub: true,
+    wordCount: 4821,
+    ctaLabel: 'Download Free EPUB ($0.00)',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HPYS9FY8',
+    companionAmazonLabel: 'Explore Book 2 on Amazon',
+  },
+  {
+    id: 'hey-clanker-guide-03',
+    orderLabel: 'Field Guide 03',
+    title: 'The Squirrel-Brain Field Guide to Weird Numbers & AI Logic',
+    subtitle: '7 Hilarious Everyday Estimation Puzzles Where Common Sense Beats a Supercomputer',
+    seriesId: 'hey-clanker',
+    seriesLabel: 'Hey Clanker!',
+    pairing: 'Official Companion Field Guide to How Many Acorns Does One Squirrel Need? (Book 3)',
+    blurb:
+      'How many acorns does one gray squirrel eat all winter? How high does a stack of ONE BILLION single-dollar bills reach? Written by CJ Green (with kitchen-table math help from his sixth-grade-math-teacher wife Sandra), The Squirrel-Brain Field Guide puts your bull detector to the test with the 4-Step Kitchen-Table Napkin Method, 7 hilarious estimation puzzles, and full plain-English answer keys.',
+    coverImage: '/assets/covers/magnets/hey_clanker_companion_03_squirrel_brain_field_guide_cover.jpg',
+    alt: 'The Squirrel-Brain Field Guide to Weird Numbers & AI Logic — Official Companion Field Guide by CJ GREEN',
+    downloadUrl: '/downloads/magnets/hey_clanker_companion_03_squirrel_brain_field_guide.epub',
+    isDirectEpub: true,
+    wordCount: 4802,
+    ctaLabel: 'Download Free EPUB ($0.00)',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HSKPXZR6',
+    companionAmazonLabel: 'Explore Book 3 on Amazon',
+  },
+  {
+    id: 'gilded-ledger-0.01',
+    orderLabel: 'Prequel 0.01',
+    title: 'Iron on the Ditch Road',
+    subtitle: 'A Prequel to The Gilded Ledger (Book 0.01)',
+    seriesId: 'gilded-ledger',
+    seriesLabel: 'The Gilded Ledger',
+    pairing: '12 Winters Before Velvet and Iron (Book 1)',
+    blurb:
+      "Twelve winters before Velvet and Iron, rain hammers Minu-Grund's Lower Ditch on the night House Vance locks the Black Cut quarry gate and quadruples wheel-tolls on independent coal haulers. When First Keystone toll factors move to seize a dwarven driver's winter coal bound for twelve widows on Tallow Lane, seventeen-year-old Landon steps into an illegal boiler-house cinder pit against seven-foot furnace giant Pugs the Maul—walking out with his chin scar, his iron-banded oak club, and the first night-guard pact of the Lower Ditch.",
+    coverImage: '/assets/covers/magnets/gilded_ledger_0_01_iron_on_the_ditch_road_cover.jpg',
+    alt: 'Iron on the Ditch Road — A Prequel to The Gilded Ledger (Book 0.01) Cover by CJ GREEN',
+    downloadUrl: '/downloads/magnets/gilded_ledger_0_01_iron_on_the_ditch_road.epub',
+    isDirectEpub: true,
+    wordCount: 3655,
+    ctaLabel: 'Download Free EPUB ($0.00)',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HX1Z1YF7',
+    companionAmazonLabel: 'Read Book 1: Velvet and Iron on Amazon',
+  },
+  {
+    id: 'port-eylisia-0.01',
+    orderLabel: 'Prequel 0.01',
+    title: 'Eight Legs on a Dead Volcano',
+    subtitle: 'A Founding Story of Port Eylisia (Prequel 0.01)',
+    seriesId: 'port-eylisia',
+    seriesLabel: 'Port Eylisia',
+    pairing: 'Direct Founding Adventure Leading into First Class Treatment (Book 1)',
+    blurb:
+      "Two hundred and one miles out in the open Atlantic, every naval engineer in Europe laughs when maverick shipyard builder Callum Reid proposes floating an eight-kilometer luxury city over a dormant volcanic seamount. When a freak spring swell parts a braided steel tow hawser during the maiden sea trial of thousand-meter Leg One, Callum, North Sea veteran Arthur Finch, and ballast engineer Tessa Quintalio jump aboard to flood the forward cells by hand—right before Morningstar Maritime Group's white helicopter touches down with a trillion-dollar buyout and a trap in the fine print.",
+    coverImage: '/assets/covers/magnets/port_eylisia_0_01_eight_legs_on_a_dead_volcano_cover.jpg',
+    alt: 'Eight Legs on a Dead Volcano — A Founding Story of Port Eylisia (Prequel 0.01) Cover by CJ GREEN',
+    downloadUrl: '/downloads/magnets/port_eylisia_0_01_eight_legs_on_a_dead_volcano.epub',
+    isDirectEpub: true,
+    wordCount: 3201,
+    ctaLabel: 'Download Free EPUB ($0.00)',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HY55K8SL',
+    companionAmazonLabel: 'Read Book 1: First Class Treatment on Amazon',
+  },
+];
+
+export const ALL_FREE_READER_MAGNETS: FreeReaderMagnet[] = [
+  ...PREQUEL_VAULT_DATA.map((p): FreeReaderMagnet => ({
+    id: `prequel-${p.id}`,
+    orderLabel: `Book ${p.id}`,
+    title: p.title,
+    subtitle: p.pairing,
+    seriesId: 'unbroken-mark',
+    seriesLabel: 'The Unbroken Mark',
+    pairing: p.group,
+    blurb: p.blurb,
+    coverImage: p.coverImage,
+    alt: p.alt,
+    downloadUrl: p.downloadUrl || 'https://dl.bookfunnel.com/dpjga6zfqo',
+    isDirectEpub: Boolean(p.isDirectEpub),
+    wordCount: p.wordCount,
+    ctaLabel: p.isDirectEpub ? 'Download Free EPUB ($0.00)' : 'Claim Free on BookFunnel',
+  })),
+  ...SERIES_READER_MAGNETS,
 ];
 
 export function isPrequelLive(item: PrequelChronicle): boolean {

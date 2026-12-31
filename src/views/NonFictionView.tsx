@@ -3,6 +3,7 @@ import React from 'react';
 import { ArrowRight, BookOpen, Download, ExternalLink, Headphones, Play } from 'lucide-react';
 import {
   CLANKER_COMPANION_GUIDES,
+  FictionTitle,
   NONFICTION_CATALOG,
   NonFictionTitle,
   STUDIO_INFO,
@@ -17,35 +18,98 @@ import {
 } from '../data/clankerColoringData';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface NonFictionViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
   onInspectBook: (book: NonFictionTitle) => void;
+  onInspectFiction?: (book: FictionTitle) => void;
 }
 
 export const NonFictionView: React.FC<NonFictionViewProps> = ({
   onNavigate,
   onInspectBook,
+  onInspectFiction,
 }) => {
+  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
+
   return (
     <div className="bg-[#0E1014] text-zinc-100">
       {/* Editorial Charcoal & Whiteboard Header */}
       <section className="border-b border-white/10 bg-whiteboard-grid py-10 sm:py-12">
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-wider uppercase text-yellow-300">
-            The Clanker Series · Pop-Science &amp; Cultural Commentary
+            {languageFilter === 'es'
+              ? 'Serie ¡Hey Clanker! · Divulgación Científica e IA en Español'
+              : languageFilter === 'de'
+                ? 'Hey Clanker! Reihe · KI-Sachbuch & Wissenschaft auf Deutsch'
+                : 'The Clanker Series · Pop-Science & Cultural Commentary'}
           </p>
           <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
-            <span className="block">Brain Science &amp; Kitchen Reality.</span>
-            <span className="block text-yellow-300">Zero Academic Snobbery.</span>
+            <span className="block">
+              {languageFilter === 'es'
+                ? 'Neurociencia y Realidad de Cocina.'
+                : languageFilter === 'de'
+                  ? 'Hirnforschung & Küchenrealität.'
+                  : 'Brain Science & Kitchen Reality.'}
+            </span>
+            <span className="block text-yellow-300">
+              {languageFilter === 'es'
+                ? 'Cero Esnobismo Académico.'
+                : languageFilter === 'de'
+                  ? 'Null akademischer Dünkel.'
+                  : 'Zero Academic Snobbery.'}
+            </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Plain-English biology, restaurant-line perspective, and unfiltered AI cross-examinations from Phoenix’s Room C105 science bench.
+            {languageFilter === 'es'
+              ? 'Biología clara, 25 años de experiencia en cocinas y diálogos socráticos sin filtros con Gemini AI desde Phoenix.'
+              : languageFilter === 'de'
+                ? 'Klare Biologie, 25 Jahre Küchenerfahrung und ungefilterte sokratische KI-Gespräche mit Gemini AI aus Phoenix.'
+                : 'Plain-English biology, restaurant-line perspective, and unfiltered AI cross-examinations from Phoenix’s Room C105 science bench.'}
           </p>
         </div>
       </section>
 
-      {/* 3-Book Clanker Series Showcase */}
+      {/* Spotlight ES / DE Edition when Non-English Filter Active */}
+      {!showEnglish && (
+        <>
+          <InternationalEditionsShelf
+            variant="clanker"
+            bookIds={['trans-es-clanker-1', 'trans-de-clanker-1']}
+            eyebrow="International Editions · Español & Deutsch"
+            heading="Hey Clanker! Around the World"
+            description="Official Spanish (No Culpes al Clanker) and German (Gib nicht dem Clanker die Schuld) editions of Book One by CJ GREEN & GEMINI."
+            esHeading="No Culpes al Clanker — Edición Oficial en Español"
+            esDescription="La edición oficial en español de Libro Uno de la serie ¡Hey Clanker! por CJ GREEN & GEMINI — biología real, IA sin filtros y cero jerga académica."
+            deHeading="Gib nicht dem Clanker die Schuld — Offizielle Deutsche Ausgabe"
+            deDescription="Die offizielle deutsche Ausgabe von Band Eins der Hey Clanker!-Reihe von CJ GREEN & GEMINI — klare Wissenschaft, echte Gespräche mit KI und null Hype."
+            onNavigate={onNavigate}
+            onInspectBook={(book) =>
+              onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
+            }
+          />
+          <section className="border-b border-white/10 bg-[#121620] py-8">
+            <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+              <p className="max-w-2xl text-sm text-zinc-300">
+                {uiCopy.labels.englishSeriesNoticeBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLanguageFilter('all')}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-yellow-200 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>{uiCopy.actions.switchToAllLanguages}</span>
+              </button>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* 3-Book Clanker Series Showcase (English) */}
+      {showEnglish && (
       <section className="border-b border-white/10 py-12">
         <div className="mx-auto max-w-[1240px] space-y-6 px-4 sm:px-6 lg:px-8">
           {NONFICTION_CATALOG.map((book) => {
@@ -334,12 +398,12 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
             </div>
           </article>
 
-          {/* Companion Field Guides — Vintage Robot Redesign Trio */}
-          <div className="rounded-lg border border-amber-400/25 bg-[#121620] p-5 sm:p-7">
+          {/* Companion Field Guides — Free Downloadable EPUB Trio */}
+          <div id="clanker-field-guides" className="scroll-mt-24 rounded-lg border border-amber-400/25 bg-[#121620] p-5 sm:p-7">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                  Featured Companion Field Guides · CJ GREEN
+                  Free Downloadable Companion Field Guides ($0.00) · CJ GREEN
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-semibold text-white">
                   The Clanker Series Companion Field Guides
@@ -350,7 +414,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                 onClick={() => onNavigate('vault')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer whitespace-nowrap"
               >
-                <span>Open Free Reader Vault</span>
+                <span>Open Full 25-Book Free Vault</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -362,16 +426,20 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                   className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1017] p-4 transition-colors hover:border-amber-400/45"
                 >
                   <div>
-                    <div className="overflow-hidden rounded-sm border border-white/10 bg-[#090B10]">
+                    <div className="relative overflow-hidden rounded-sm border border-white/10 bg-[#090B10]">
                       <div className="aspect-[2/3] w-full">
                         <img
-                          src={guide.imageUrl}
+                          src={resolveAssetUrl(guide.imageUrl)}
                           alt={`${guide.title} — ${guide.subtitle} by CJ GREEN`}
                           loading="lazy"
                           decoding="async"
+                          referrerPolicy="no-referrer"
                           className="h-full w-full object-cover object-top"
                         />
                       </div>
+                      <span className="absolute right-2 top-2 rounded-full border border-emerald-300/70 bg-emerald-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E1013] shadow">
+                        FREE EPUB
+                      </span>
                     </div>
                     <p className="mt-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
                       {guide.numberLabel} · {guide.pairedBook}
@@ -379,17 +447,32 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                     <h3 className="mt-1 font-display text-lg font-semibold text-white">
                       {guide.title}
                     </h3>
+                    {guide.wordCount && (
+                      <p className="mt-0.5 font-mono text-[11px] text-emerald-300">
+                        {guide.wordCount}
+                      </p>
+                    )}
                     <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
                       {guide.description}
                     </p>
                   </div>
 
-                  <div className="mt-4 border-t border-white/10 pt-3">
+                  <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3">
+                    {guide.downloadUrl && (
+                      <a
+                        href={resolveAssetUrl(guide.downloadUrl)}
+                        download
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md bg-yellow-300 px-3.5 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-yellow-200 whitespace-nowrap"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Download Free EPUB ($0.00)</span>
+                      </a>
+                    )}
                     <a
                       href={guide.ctaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
+                      className="inline-flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-amber-300 hover:text-amber-200"
                     >
                       <span>{guide.ctaLabel}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -401,6 +484,22 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
           </div>
         </div>
       </section>
+      )}
+
+      {/* International Editions of Hey Clanker! (Español & Deutsch) */}
+      {showEnglish && (
+      <InternationalEditionsShelf
+        variant="clanker"
+        bookIds={['trans-es-clanker-1', 'trans-de-clanker-1']}
+        eyebrow="International Editions · Español & Deutsch"
+        heading="Hey Clanker! Around the World"
+        description="Official Spanish (No Culpes al Clanker) and German (Gib nicht dem Clanker die Schuld) editions of Book One by CJ GREEN & GEMINI."
+        onNavigate={onNavigate}
+        onInspectBook={(book) =>
+          onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
+        }
+      />
+      )}
 
       {/* The Clanker Files — YouTube Whiteboard Series */}
       <section className="py-12 sm:py-14">

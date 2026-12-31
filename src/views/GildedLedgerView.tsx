@@ -6,6 +6,7 @@ import {
   BookOpen,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Layers,
   Mail,
@@ -27,7 +28,10 @@ import {
   SyndicateFigure,
 } from '../data/gildedLedgerData';
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
+import { SERIES_READER_MAGNETS } from '../data/prequelVaultData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 const CharacterPortraitFrame: React.FC<{
@@ -181,6 +185,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
   onNavigate,
   onInspectBook,
 }) => {
+  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
   const [pillarFilter, setPillarFilter] = useState<PillarFilter>('all');
   const [castTab, setCastTab] = useState<CastFactionGroup>('caelum-allies');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -306,33 +311,50 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
           {/* Breadcrumb & Imprint Eyebrow */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2B3440]/80 pb-4 text-xs">
             <p className="font-semibold tracking-[0.14em] text-[#C99E4C]">
-              {GILDED_LEDGER_HERO.eyebrow}
+              {languageFilter === 'es'
+                ? 'EL LIBRO MAYOR DORADO · EDICIÓN EN ESPAÑOL · UNBROKEN PRESS'
+                : languageFilter === 'de'
+                  ? 'DAS VERGOLDETE HAUPTBUCH · DEUTSCHE AUSGABE · UNBROKEN PRESS'
+                  : GILDED_LEDGER_HERO.eyebrow}
             </p>
             <button
               type="button"
               onClick={() => onNavigate('fiction')}
               className="text-xs font-medium text-[#F4F1EA]/75 hover:text-[#C99E4C] transition-colors cursor-pointer whitespace-nowrap"
             >
-              ← Back to All Fiction &amp; Worlds
+              {uiCopy.actions.backToCatalog}
             </button>
           </div>
 
           {/* Centered Display Header & Quick Actions */}
           <div className="mt-8 text-center">
             <h1 className="mx-auto max-w-4xl font-display text-[clamp(2.25rem,5.6vw,4.6rem)] font-bold leading-[1.02] tracking-[0.04em] text-transparent bg-clip-text bg-gradient-to-b from-[#F5DDA0] via-[#C99E4C] to-[#8C6826] drop-shadow-[0_4px_24px_rgba(201,158,76,0.22)]">
-              {GILDED_LEDGER_HERO.title}
+              {languageFilter === 'es'
+                ? 'EL LIBRO MAYOR DORADO'
+                : languageFilter === 'de'
+                  ? 'DAS VERGOLDETE HAUPTBUCH'
+                  : GILDED_LEDGER_HERO.title}
             </h1>
 
             <p className="mx-auto mt-3 font-display text-lg italic text-[#38BDF8] sm:text-xl">
-              {GILDED_LEDGER_HERO.seriesTagline}
+              {languageFilter === 'es'
+                ? '«Los señores visten el terciopelo. Nosotros sostenemos las costuras.»'
+                : languageFilter === 'de'
+                  ? '«Die Fürsten tragen den Samt. Wir halten die Nähte.»'
+                  : GILDED_LEDGER_HERO.seriesTagline}
             </p>
 
             <p className="mx-auto mt-3.5 max-w-3xl text-balance text-sm leading-relaxed text-[#F4F1EA]/90 sm:text-base">
               By <strong className="font-semibold text-[#C99E4C]">{GILDED_LEDGER_HERO.authorDisplay}</strong> &mdash;{' '}
-              {GILDED_LEDGER_HERO.elevatorPitchLead}
+              {languageFilter === 'es'
+                ? 'Una saga gaslamp industrial LitRPG en Minu-Grund donde el hilo de hierro estelar y la contabilidad catastral deciden quién sobrevive.'
+                : languageFilter === 'de'
+                  ? 'Eine Gaslamp-Industrial-LitRPG-Saga in Minu-Grund, in der Sterneneisengarn und uralte Kataster-Bücher über das Überleben entscheiden.'
+                  : GILDED_LEDGER_HERO.elevatorPitchLead}
             </p>
 
             {/* Quick Book Jump & Launch Alert Bar */}
+            {showEnglish && (
             <div className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-2.5">
               {GILDED_LEDGER_BOOKS.map((book) => (
                 <button
@@ -354,6 +376,7 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 <span>Get All 3 Launch Alerts</span>
               </button>
             </div>
+            )}
 
             {/* Progressive Disclosure: Dual Epigraphs & Series Overview */}
             <div className="mx-auto mt-6 max-w-4xl text-left">
@@ -398,8 +421,44 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
       </section>
 
       {/* ===================================================================
-          SECTION 2: THE TRILOGY SHOWCASE (3-CARD BOOK GRID)
+          SECTION 2 (LANGUAGE-FILTERED): SPOTLIGHT ES/DE EDITION FIRST
       =================================================================== */}
+      {!showEnglish && (
+        <>
+          <InternationalEditionsShelf
+            variant="ledger"
+            bookIds={['trans-es-gl-1', 'trans-de-gl-1']}
+            eyebrow="International Editions · Español & Deutsch"
+            heading="The Gilded Ledger Around the World"
+            description="Read Velvet and Iron in official Spanish (El Libro Mayor Dorado: Terciopelo y Hierro) and German (Das Vergoldete Hauptbuch: Samt und Eisen) editions by CJ GREEN."
+            esHeading="El Libro Mayor Dorado — Edición Oficial en Español"
+            esDescription="Descubre Terciopelo y Hierro (Libro Uno) de CJ GREEN — fantasía gaslamp industrial y LitRPG de auditoría con portada oficial e ISBN registrados."
+            deHeading="Das Vergoldete Hauptbuch — Offizielle Deutsche Ausgabe"
+            deDescription="Entdecke Samt und Eisen (Band Eins) von CJ GREEN — Gaslamp-Industrial-Fantasy und LitRPG mit offiziellem Cover und registrierten ISBNs."
+            onNavigate={onNavigate}
+            onInspectBook={onInspectBook}
+          />
+          <section className="border-b border-[#2B3440] bg-[#10151D] py-8">
+            <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+              <p className="max-w-2xl text-sm text-[#F4F1EA]/85">
+                {uiCopy.labels.englishSeriesNoticeBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLanguageFilter('all')}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm bg-[#C99E4C] px-4 py-2 text-xs font-bold text-[#0D1117] hover:bg-[#DFB968] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>{uiCopy.actions.switchToAllLanguages}</span>
+              </button>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* ===================================================================
+          SECTION 2: THE TRILOGY SHOWCASE (3-CARD BOOK GRID — ENGLISH)
+      =================================================================== */}
+      {showEnglish && (
       <section className="border-b border-[#2B3440] py-16 lg:py-20">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -645,6 +704,102 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
           </div>
         </div>
       </section>
+      )}
+
+      {/* ===================================================================
+          SECTION 2B: FREE STANDALONE PREQUEL (BOOK 0.01 — IRON ON THE DITCH ROAD)
+      =================================================================== */}
+      {showEnglish && (() => {
+        const glPrequel = SERIES_READER_MAGNETS.find((m) => m.id === 'gilded-ledger-0.01');
+        if (!glPrequel) return null;
+        return (
+          <section
+            id="gilded-ledger-0.01"
+            className="scroll-mt-24 border-b border-[#2B3440] bg-[#10151D] py-12 lg:py-14"
+          >
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+              <article className="grid grid-cols-1 gap-6 rounded-sm border border-[#C99E4C]/45 bg-gradient-to-br from-[#161C24] via-[#0D1117] to-[#161C24] p-5 sm:p-7 lg:grid-cols-12 lg:items-center">
+                <div className="mx-auto w-full max-w-[210px] lg:col-span-3 lg:mx-0 lg:max-w-none">
+                  <div className="overflow-hidden rounded-[2px] border border-[#C99E4C]/40 bg-[#0D1117] p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.65)]">
+                    <div className="aspect-[2/3] w-full overflow-hidden bg-[#0D1117]">
+                      <img
+                        src={resolveAssetUrl(glPrequel.coverImage)}
+                        alt={glPrequel.alt}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-4 lg:col-span-9">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded-sm bg-emerald-400 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#0D1117]">
+                        FREE READER MAGNET · $0.00
+                      </span>
+                      <span className="font-mono text-[#C99E4C]">
+                        {glPrequel.orderLabel} · {glPrequel.pairing}
+                      </span>
+                      {glPrequel.wordCount && (
+                        <span className="font-mono text-[#38BDF8] tabular-nums">
+                          · {glPrequel.wordCount.toLocaleString()} Words
+                        </span>
+                      )}
+                    </div>
+
+                    <h2 className="mt-2.5 font-display text-2xl font-bold text-white sm:text-3xl">
+                      {glPrequel.title}
+                    </h2>
+                    <p className="mt-1 text-xs font-medium text-[#E8C97E]">
+                      {glPrequel.subtitle} · By CJ GREEN
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-[#F4F1EA]/85">
+                      {glPrequel.blurb}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 border-t border-[#2B3440] pt-4">
+                    <a
+                      href={resolveAssetUrl(glPrequel.downloadUrl)}
+                      download
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[#C99E4C] px-5 py-2.5 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Download Free EPUB ($0.00)</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('vault')}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-sm border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2.5 text-xs font-semibold text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/20 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Browse All 25 Free Reader Magnets</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* ===================================================================
+          SECTION 2C: INTERNATIONAL EDITIONS (ESPAÑOL & DEUTSCH)
+      =================================================================== */}
+      {showEnglish && (
+      <InternationalEditionsShelf
+        variant="ledger"
+        bookIds={['trans-es-gl-1', 'trans-de-gl-1']}
+        eyebrow="International Editions · Español & Deutsch"
+        heading="The Gilded Ledger Around the World"
+        description="Read Velvet and Iron in official Spanish (El Libro Mayor Dorado: Terciopelo y Hierro) and German (Das Vergoldete Hauptbuch: Samt und Eisen) editions by CJ GREEN."
+        onNavigate={onNavigate}
+        onInspectBook={onInspectBook}
+      />
+      )}
 
       {/* ===================================================================
           SECTION 3: SERIES PILLARS — WORLD, MECHANICS & THE CINDER SYNDICATE

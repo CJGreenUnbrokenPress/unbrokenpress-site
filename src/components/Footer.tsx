@@ -6,6 +6,7 @@ import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
 import { SanctumTripleKeyArchCrest } from './ForgeIcons';
 import { useAudioPreview } from '../context/AudioPreviewContext';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
 
 interface FooterProps {
   onNavigate: (view: ViewId) => void;
@@ -159,6 +160,8 @@ export const Footer: React.FC<FooterProps> = ({
   colorMode = 'unbroken',
 }) => {
   const { isMiniPlayerVisible } = useAudioPreview();
+  const { uiCopy } = useLanguageFilter();
+
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
     : colorMode === 'christmas'
@@ -238,7 +241,7 @@ export const Footer: React.FC<FooterProps> = ({
                 isLightTheme ? 'text-slate-700' : 'text-zinc-300'
               }`}
             >
-              {STUDIO_INFO.creed}
+              {uiCopy.footer.creed}
             </p>
             <p
               className={`mt-2 max-w-md text-xs leading-relaxed ${
@@ -281,7 +284,7 @@ export const Footer: React.FC<FooterProps> = ({
                 isLightTheme ? 'text-[#0F1E3A]' : 'text-zinc-200'
               }`}
             >
-              House of Imprints
+              {uiCopy.footer.houseOfImprints}
             </h3>
             <div
               className={`mt-3.5 rounded-md border p-2.5 ${
@@ -314,7 +317,7 @@ export const Footer: React.FC<FooterProps> = ({
                         {brick.isSanctumModal && (
                           <SanctumTripleKeyArchCrest className="h-4 w-4 shrink-0" />
                         )}
-                        <span>{brick.label}</span>
+                        <span>{uiCopy.footer.bricks[brick.id] || brick.label}</span>
                       </span>
                       <ArrowUpRight
                         className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
@@ -336,7 +339,7 @@ export const Footer: React.FC<FooterProps> = ({
                 isLightTheme ? 'text-[#0F1E3A]' : 'text-zinc-200'
               }`}
             >
-              Direct Desk &amp; Channels
+              {uiCopy.footer.directDesk}
             </h3>
             <ul className="mt-3.5 space-y-2.5">
               <li>
@@ -354,7 +357,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className={`${linkClass} inline-block text-left cursor-pointer`}
                 >
-                  Speaking &amp; Keynotes
+                  {uiCopy.footer.speakingKeynotes}
                 </a>
               </li>
               <li>
@@ -367,7 +370,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className={`${linkClass} inline-block text-left cursor-pointer`}
                 >
-                  A Friendly Hand for New Authors
+                  {uiCopy.footer.friendlyHandAuthors}
                 </a>
               </li>
               <li>
@@ -380,7 +383,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className={`${linkClass} inline-block text-left cursor-pointer`}
                 >
-                  Universe Lore Wiki · Codex
+                  {uiCopy.footer.universeWiki}
                 </a>
               </li>
               <li className="pt-2">
@@ -389,7 +392,7 @@ export const Footer: React.FC<FooterProps> = ({
                     isLightTheme ? 'text-slate-500' : 'text-zinc-500'
                   }`}
                 >
-                  Official Social Channels
+                  {uiCopy.footer.officialSocialChannels}
                 </p>
                 <ul className="mt-1.5 space-y-1.5">
                   <li>
@@ -450,7 +453,7 @@ export const Footer: React.FC<FooterProps> = ({
                     isLightTheme ? 'text-slate-500' : 'text-zinc-500'
                   }`}
                 >
-                  Zero-Ad Browser Games
+                  {uiCopy.footer.zeroAdGames}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                   <a
@@ -490,7 +493,7 @@ export const Footer: React.FC<FooterProps> = ({
               : 'border-white/10 text-zinc-500'
           }`}
         >
-          <p>© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.</p>
+          <p>{uiCopy.footer.allRightsReserved}</p>
           <div className="flex flex-wrap items-center gap-3">
             <span>Founded by CJ GREEN &amp; Sandra Green · unbrokenpress.com</span>
             {onOpenCookiePrefs && (
@@ -506,7 +509,7 @@ export const Footer: React.FC<FooterProps> = ({
                   }`}
                 >
                   <Cookie className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Cookie Preferences</span>
+                  <span>{uiCopy.footer.cookiePreferences}</span>
                 </button>
               </>
             )}

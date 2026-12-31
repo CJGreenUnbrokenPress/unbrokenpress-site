@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Clock, Search, X } from 'lucide-react';
 import { getAllSearchableItems, SearchableItem, ViewId } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ const CATEGORY_FILTERS = [
   'Coloring & Companions',
   'K–12 Science & POs',
   'Edición en Español',
+  'Deutsche Ausgabe',
   'Interactive Games',
 ] as const;
 
@@ -32,8 +34,40 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
+  const { languageFilter, setLanguageFilter, isFiltered, uiCopy } = useLanguageFilter();
 
-  const allItems = useMemo(() => getAllSearchableItems(), []);
+  const visibleCategoryFilters = useMemo(() => {
+    if (languageFilter === 'es') {
+      return CATEGORY_FILTERS.filter(
+        (cat) => cat === 'All Products' || cat === 'Edición en Español'
+      );
+    }
+    if (languageFilter === 'de') {
+      return CATEGORY_FILTERS.filter(
+        (cat) => cat === 'All Products' || cat === 'Deutsche Ausgabe'
+      );
+    }
+    if (languageFilter === 'en') {
+      return CATEGORY_FILTERS.filter(
+        (cat) => cat !== 'Edición en Español' && cat !== 'Deutsche Ausgabe'
+      );
+    }
+    return CATEGORY_FILTERS;
+  }, [languageFilter]);
+
+  useEffect(() => {
+    if (!visibleCategoryFilters.includes(selectedCategory as (typeof CATEGORY_FILTERS)[number])) {
+      setSelectedCategory('All Products');
+    }
+  }, [visibleCategoryFilters, selectedCategory]);
+
+  const allItems = useMemo(() => {
+    const base = getAllSearchableItems();
+    if (languageFilter === 'all') return base;
+    if (languageFilter === 'es') return base.filter((item) => item.language === 'es');
+    if (languageFilter === 'de') return base.filter((item) => item.language === 'de');
+    return base.filter((item) => item.language !== 'es' && item.language !== 'de');
+  }, [languageFilter]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -147,7 +181,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search books, 16 prequels (0.01–0.16), ISBNs, AzSCI grades, comics, or games..."
+            placeholder={uiCopy.labels.searchPlaceholder}
             aria-autocomplete="list"
             aria-activedescendant={
               results[activeIndex] ? `search-option-${activeIndex}` : undefined
@@ -166,7 +200,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
         {/* Category Filter Bar */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 bg-[#0E1015] px-4 py-2.5">
-          {CATEGORY_FILTERS.map((cat) => {
+          {visibleCategoryFilters.map((cat) => {
             const active = selectedCategory === cat;
             return (
               <button
@@ -215,11 +249,24 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           {results.length === 0 ? (
             <div className="px-6 py-12 text-center">
               <p className="text-sm font-medium text-zinc-200">
-                No titles match "{query}".
+                {uiCopy.labels.searchNoMatchesPrefix} "{query}".
               </p>
               <p className="mt-1 text-xs text-zinc-500">
-                Try searching by series name, prequel number (0.01–0.16), grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.
+                {languageFilter === 'es'
+                  ? 'Prueba con La Marca Firme, Port Eylisia, Terciopelo y Hierro, Clanker o prefijo ISBN 979-8.'
+                  : languageFilter === 'de'
+                    ? 'Versuche Das Ungebrochene Mal, Port Eylisia, Samt und Eisen, Clanker oder ISBN 979-8.'
+                    : 'Try searching by series name, prequel number (0.00–0.16), grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.'}
               </p>
+              {isFiltered && (
+                <button
+                  type="button"
+                  onClick={() => setLanguageFilter('all')}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/15 px-3.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                >
+                  <span>{uiCopy.actions.switchToAllLanguages}</span>
+                </button>
+              )}
             </div>
           ) : (
             results.map((item, idx) => {
@@ -263,9 +310,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
         {/* Footer Count */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0E1015] px-4 py-2.5 text-xs text-zinc-500">
-          <span className="tabular-nums">
-            Showing {results.length} of {allItems.length} books, prequels, workbooks, comics &amp; games
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="tabular-nums">
+              {uiCopy.labels.showingResults} {results.length} / {allItems.length}
+            </span>
+            {isFiltered && (
+              <button
+                type="button"
+                onClick={() => setLanguageFilter('all')}
+                className="rounded border border-amber-400/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors cursor-pointer"
+              >
+                {uiCopy.actions.switchToAllLanguages}
+              </button>
+            )}
+          </div>
           <span>↑↓ Navigate · Enter Open · Esc Close</span>
         </div>
       </div>

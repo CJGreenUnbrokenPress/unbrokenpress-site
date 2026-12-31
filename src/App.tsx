@@ -15,6 +15,7 @@ import { Footer } from './components/Footer';
 import { CookieConsent } from './components/CookieConsent';
 import { ViewErrorBoundary } from './components/ViewErrorBoundary';
 import { AudioPreviewProvider } from './context/AudioPreviewContext';
+import { LanguageFilterProvider } from './context/LanguageFilterContext';
 import { FloatingAudioMiniPlayer } from './components/FloatingAudioMiniPlayer';
 import { BackToTopButton } from './components/BackToTopButton';
 import type { InspectableBook } from './components/BookDetailModal';
@@ -1011,7 +1012,10 @@ export default function App() {
     document.body.removeAttribute('data-sanctum-open');
     setActiveView(view);
     if (view === 'gilded-ledger') {
-      const anchor = itemId && GILDED_BOOK_ANCHORS.has(itemId) ? itemId : '';
+      const anchor =
+        itemId && (GILDED_BOOK_ANCHORS.has(itemId) || itemId === 'gilded-ledger-0.01')
+          ? itemId
+          : '';
       setGildedSection(anchor);
       setPartnerSlug('');
       const targetPath = buildCanonicalPath('gilded-ledger', anchor);
@@ -1025,7 +1029,10 @@ export default function App() {
     }
 
     if (view === 'port-eylisia') {
-      const anchor = itemId && PORT_EYLISIA_BOOK_ANCHORS.has(itemId) ? itemId : '';
+      const anchor =
+        itemId && (PORT_EYLISIA_BOOK_ANCHORS.has(itemId) || itemId === 'port-eylisia-0.01')
+          ? itemId
+          : '';
       setGildedSection(anchor);
       setPartnerSlug('');
       const targetPath = buildCanonicalPath('port-eylisia', anchor);
@@ -1181,6 +1188,7 @@ export default function App() {
   }, []);
 
   return (
+    <LanguageFilterProvider>
     <AudioPreviewProvider>
     <div
       ref={appShellRef}
@@ -1260,6 +1268,7 @@ export default function App() {
               <NonFictionView
                 onNavigate={navigateTo}
                 onInspectBook={(item) => setInspectedBook({ kind: 'nonfiction', item })}
+                onInspectFiction={(item) => setInspectedBook({ kind: 'fiction', item })}
               />
             )}
             {activeView === 'clanker-coloring' && (
@@ -1411,5 +1420,6 @@ export default function App() {
       )}
     </div>
     </AudioPreviewProvider>
+    </LanguageFilterProvider>
   );
 }

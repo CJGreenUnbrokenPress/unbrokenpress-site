@@ -1,11 +1,12 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, Search, X } from 'lucide-react';
+import { ChevronDown, Globe, Menu, Search, X } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { SanctumTripleKeyArchCrest } from './ForgeIcons';
+import { LanguageFilterMode, useLanguageFilter } from '../context/LanguageFilterContext';
 
 interface TopNavProps {
   activeView: ViewId;
@@ -19,37 +20,59 @@ interface TopNavProps {
 
 interface NavItem {
   id: ViewId;
-  label: string;
-  badge?: string;
+  labelKey:
+    | 'home'
+    | 'fiction'
+    | 'nonfiction'
+    | 'learning'
+    | 'games'
+    | 'vault'
+    | 'speaking'
+    | 'comics'
+    | 'authorGuidance'
+    | 'about';
+  hasVaultBadge?: boolean;
 }
 
 const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'fiction', label: 'Fiction' },
-  { id: 'nonfiction', label: 'Non-Fiction' },
-  { id: 'learning', label: 'Learning' },
-  { id: 'games', label: 'Games' },
-  { id: 'vault', label: 'Free Vault', badge: 'FREE' },
+  { id: 'home', labelKey: 'home' },
+  { id: 'fiction', labelKey: 'fiction' },
+  { id: 'nonfiction', labelKey: 'nonfiction' },
+  { id: 'learning', labelKey: 'learning' },
+  { id: 'games', labelKey: 'games' },
+  { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
 ];
 
 const MORE_WING_ITEMS: NavItem[] = [
-  { id: 'speaking', label: 'Speaking & Keynotes' },
-  { id: 'comics', label: 'Comics & Coloring' },
-  { id: 'author-guidance', label: 'For Fellow Authors' },
-  { id: 'about', label: 'About & Wholesale' },
+  { id: 'speaking', labelKey: 'speaking' },
+  { id: 'comics', labelKey: 'comics' },
+  { id: 'author-guidance', labelKey: 'authorGuidance' },
+  { id: 'about', labelKey: 'about' },
 ];
 
 const ALL_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'fiction', label: 'Fiction' },
-  { id: 'nonfiction', label: 'Non-Fiction' },
-  { id: 'learning', label: 'Learning' },
-  { id: 'speaking', label: 'Speaking & Keynotes' },
-  { id: 'comics', label: 'Comics' },
-  { id: 'games', label: 'Games' },
-  { id: 'author-guidance', label: 'For Fellow Authors' },
-  { id: 'vault', label: 'Free Vault', badge: 'FREE' },
-  { id: 'about', label: 'About' },
+  { id: 'home', labelKey: 'home' },
+  { id: 'fiction', labelKey: 'fiction' },
+  { id: 'nonfiction', labelKey: 'nonfiction' },
+  { id: 'learning', labelKey: 'learning' },
+  { id: 'speaking', labelKey: 'speaking' },
+  { id: 'comics', labelKey: 'comics' },
+  { id: 'games', labelKey: 'games' },
+  { id: 'author-guidance', labelKey: 'authorGuidance' },
+  { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
+  { id: 'about', labelKey: 'about' },
+];
+
+const LANGUAGE_OPTIONS: {
+  id: LanguageFilterMode;
+  shortLabel: string;
+  fullLabel: string;
+  title: string;
+}[] = [
+  { id: 'all', shortLabel: 'All', fullLabel: 'All Languages', title: 'All Languages (EN · ES · DE)' },
+  { id: 'en', shortLabel: 'EN', fullLabel: 'English', title: 'English Only' },
+  { id: 'es', shortLabel: 'ES', fullLabel: 'Español', title: 'Solo Español' },
+  { id: 'de', shortLabel: 'DE', fullLabel: 'Deutsch', title: 'Nur Deutsch' },
 ];
 
 function isViewMatch(itemId: ViewId, activeView: ViewId): boolean {
@@ -77,6 +100,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const { languageFilter, setLanguageFilter, uiCopy } = useLanguageFilter();
 
   const isMoreActive = MORE_WING_ITEMS.some((item) => isViewMatch(item.id, activeView));
 
@@ -153,11 +177,48 @@ export const TopNav: React.FC<TopNavProps> = ({
                   ? '#047857'
                   : '#E5A13B';
 
+  const langGroupShellClass =
+    colorMode === 'christmas'
+      ? 'border-red-400/50 bg-[#0D271B]'
+      : colorMode === 'unbroken'
+        ? 'border-amber-500/40 bg-[#15171C]'
+        : colorMode === 'silly'
+          ? 'border-yellow-300/70 bg-yellow-300/15'
+          : colorMode === 'dust'
+            ? 'border-amber-400/45 bg-[#2A1B10]'
+            : colorMode === 'psychedelic'
+              ? 'border-cyan-300/50 bg-white/10'
+              : colorMode === 'synthwave'
+                ? 'border-cyan-400/40 bg-[#101436]'
+                : isLightTheme
+                  ? 'border-slate-300 bg-slate-100/90'
+                  : 'border-white/15 bg-white/5';
+
+  const getLangPillClass = (mode: LanguageFilterMode, isActive: boolean) => {
+    if (!isActive) {
+      return isLightTheme
+        ? 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+        : 'text-zinc-300 hover:bg-white/10 hover:text-white';
+    }
+    if (isLightTheme) {
+      return mode === 'es'
+        ? 'bg-emerald-700 text-white shadow-xs'
+        : mode === 'de'
+          ? 'bg-sky-700 text-white shadow-xs'
+          : 'bg-[#0F1E3A] text-white shadow-xs';
+    }
+    return mode === 'es'
+      ? 'bg-emerald-400 text-zinc-950 font-bold shadow-xs'
+      : mode === 'de'
+        ? 'bg-sky-400 text-zinc-950 font-bold shadow-xs'
+        : 'bg-amber-400 text-zinc-950 font-bold shadow-xs';
+  };
+
   return (
     <header
       className={`sticky top-0 z-40 border-b transition-colors duration-200 ${headerThemeClass}`}
     >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2.5 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="/"
@@ -166,7 +227,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             e.preventDefault();
             handleSelect('home');
           }}
-          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
+          className="flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
         >
           <BrandMark
             className="h-8 w-8 shrink-0"
@@ -174,7 +235,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             isLightTheme={isLightTheme}
           />
           <span
-            className={`font-display text-lg font-semibold tracking-tight ${
+            className={`font-display text-base font-semibold tracking-tight sm:text-lg ${
               isLightTheme ? 'text-[#0F1E3A]' : 'text-zinc-50'
             }`}
           >
@@ -185,10 +246,11 @@ export const TopNav: React.FC<TopNavProps> = ({
         {/* Zone 2: Clean single-line desktop navigation (6 primary + More Wings dropdown) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-5"
+          className="hidden lg:flex items-center gap-3.5 xl:gap-4"
         >
           {PRIMARY_NAV_ITEMS.map((item) => {
             const isActive = isViewMatch(item.id, activeView);
+            const label = uiCopy.nav[item.labelKey];
             return (
               <a
                 key={item.id}
@@ -209,8 +271,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                       : 'text-zinc-300 hover:text-white'
                 }`}
               >
-                <span>{item.label}</span>
-                {item.badge && (
+                <span>{label}</span>
+                {item.hasVaultBadge && (
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide ${
                       isLightTheme
@@ -218,7 +280,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                         : 'bg-amber-500/20 text-amber-300 border border-amber-400/35'
                     }`}
                   >
-                    {item.badge}
+                    {uiCopy.nav.vaultBadge}
                   </span>
                 )}
                 {isActive && (
@@ -249,7 +311,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     : 'text-zinc-300 hover:text-white'
               }`}
             >
-              <span>More Wings</span>
+              <span>{uiCopy.nav.moreWings}</span>
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
                   moreOpen ? 'rotate-180' : ''
@@ -268,7 +330,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             {moreOpen && (
               <div
                 role="menu"
-                aria-label="More wings of Unbroken Press"
+                aria-label={uiCopy.nav.moreWings}
                 className={`absolute right-0 mt-3 w-60 rounded-lg border p-1.5 shadow-2xl ${
                   isLightTheme
                     ? 'border-slate-200 bg-white text-slate-900'
@@ -277,6 +339,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               >
                 {MORE_WING_ITEMS.map((item) => {
                   const isActive = isViewMatch(item.id, activeView);
+                  const label = uiCopy.nav[item.labelKey];
                   return (
                     <a
                       key={item.id}
@@ -298,8 +361,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                             : 'text-zinc-200 hover:bg-white/5 hover:text-white'
                       }`}
                     >
-                      <span>{item.label}</span>
-                      {isActive && <span className="text-[10px] opacity-80">Active</span>}
+                      <span>{label}</span>
+                      {isActive && <span className="text-[10px] opacity-80">{uiCopy.nav.active}</span>}
                     </a>
                   );
                 })}
@@ -320,7 +383,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                         e.preventDefault();
                         handleOpenSanctum();
                       }}
-                      title="The Three Engines Sanctum"
+                      title={uiCopy.nav.sanctum}
                       className={`sanctum-trigger-btn flex items-center gap-2 rounded-md px-3 py-2.5 text-xs font-semibold transition-colors ${
                         isLightTheme
                           ? 'text-amber-800 hover:bg-amber-50'
@@ -328,7 +391,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                       }`}
                     >
                       <SanctumTripleKeyArchCrest className="h-4 w-4 shrink-0" />
-                      <span>Three Engines Sanctum</span>
+                      <span>{uiCopy.nav.sanctum}</span>
                     </a>
                   </>
                 )}
@@ -337,8 +400,40 @@ export const TopNav: React.FC<TopNavProps> = ({
           </div>
         </nav>
 
-        {/* Zone 3: Theme Switcher + Search + Mobile Drawer Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: 4-Way Language Selector + Theme Switcher + Search + Mobile Drawer Toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Compact 4-Way Language Selector (All | EN | ES | DE) */}
+          <div
+            role="group"
+            aria-label={uiCopy.langSelectorLabel}
+            className={`inline-flex h-9 items-center gap-0.5 rounded-md border p-0.5 text-[11px] font-semibold ${langGroupShellClass}`}
+          >
+            <Globe
+              className={`ml-1.5 mr-0.5 hidden h-3.5 w-3.5 shrink-0 sm:inline-block ${
+                isLightTheme ? 'text-slate-500' : 'text-amber-300/80'
+              }`}
+              aria-hidden="true"
+            />
+            {LANGUAGE_OPTIONS.map((opt) => {
+              const isActive = languageFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLanguageFilter(opt.id)}
+                  aria-pressed={isActive}
+                  title={opt.title}
+                  className={`inline-flex h-7 items-center justify-center rounded-[4px] px-1.5 sm:px-2 text-[11px] leading-none whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500 ${getLangPillClass(
+                    opt.id,
+                    isActive
+                  )}`}
+                >
+                  {opt.id === 'all' ? uiCopy.langAllShort : opt.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
           <ThemeSwitcher
             colorMode={colorMode}
             onChange={onChangeColorMode}
@@ -348,7 +443,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenSearch}
-            className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 sm:px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
               colorMode === 'christmas'
                 ? 'border-red-400/50 bg-[#0D271B] text-amber-100 hover:border-amber-300 hover:text-white'
                 : colorMode === 'unbroken'
@@ -367,7 +462,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             }`}
           >
             <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Search</span>
+            <span className="hidden md:inline">{uiCopy.nav.search}</span>
             <kbd
               className={`hidden xl:inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] leading-none opacity-80 ${
                 isLightTheme
@@ -408,6 +503,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <ul className="grid grid-cols-1 gap-1">
               {ALL_NAV_ITEMS.map((item) => {
                 const isActive = isViewMatch(item.id, activeView);
+                const label = uiCopy.nav[item.labelKey];
                 return (
                   <li key={item.id}>
                     <a
@@ -429,8 +525,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
-                        <span>{item.label}</span>
-                        {item.badge && (
+                        <span>{label}</span>
+                        {item.hasVaultBadge && (
                           <span
                             className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide ${
                               isLightTheme
@@ -438,11 +534,11 @@ export const TopNav: React.FC<TopNavProps> = ({
                                 : 'bg-amber-500/20 text-amber-300 border border-amber-400/35'
                             }`}
                           >
-                            {item.badge}
+                            {uiCopy.nav.vaultBadge}
                           </span>
                         )}
                       </span>
-                      {isActive && <span className="text-xs">Current</span>}
+                      {isActive && <span className="text-xs">{uiCopy.nav.current}</span>}
                     </a>
                   </li>
                 );
@@ -465,7 +561,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   >
                     <span className="sanctum-trigger-btn inline-flex items-center gap-2">
                       <SanctumTripleKeyArchCrest className="h-4 w-4" />
-                      <span>The Three Engines Sanctum</span>
+                      <span>{uiCopy.nav.sanctum}</span>
                     </span>
                   </a>
                 </li>
@@ -477,6 +573,50 @@ export const TopNav: React.FC<TopNavProps> = ({
                 isLightTheme ? 'border-slate-200' : 'border-white/10'
               }`}
             >
+              <p
+                className={`mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${
+                  isLightTheme ? 'text-slate-500' : 'text-zinc-400'
+                }`}
+              >
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{uiCopy.langSelectorLabel}</span>
+              </p>
+              <div
+                role="group"
+                aria-label={uiCopy.langSelectorLabel}
+                className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+              >
+                {LANGUAGE_OPTIONS.map((opt) => {
+                  const isActive = languageFilter === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setLanguageFilter(opt.id);
+                        setMobileOpen(false);
+                      }}
+                      aria-pressed={isActive}
+                      className={`min-h-[40px] rounded-md border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? opt.id === 'es'
+                            ? 'border-emerald-400 bg-emerald-400 text-zinc-950'
+                            : opt.id === 'de'
+                              ? 'border-sky-400 bg-sky-400 text-zinc-950'
+                              : isLightTheme
+                                ? 'border-[#0F1E3A] bg-[#0F1E3A] text-white'
+                                : 'border-amber-400 bg-amber-400 text-zinc-950'
+                          : isLightTheme
+                            ? 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                            : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50'
+                      }`}
+                    >
+                      {opt.id === 'all' ? uiCopy.langAllFull : opt.fullLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
               <ThemeSwitcher
                 colorMode={colorMode}
                 onChange={(mode) => {

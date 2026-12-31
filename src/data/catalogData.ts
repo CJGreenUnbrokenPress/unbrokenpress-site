@@ -1,5 +1,5 @@
 import { UNBROKEN_GAMES } from './gamesData';
-import { PREQUEL_VAULT_DATA } from './prequelVaultData';
+import { PREQUEL_VAULT_DATA, SERIES_READER_MAGNETS } from './prequelVaultData';
 
 export type ViewId =
   | 'home'
@@ -2379,6 +2379,8 @@ export interface ClankerCompanionGuide {
   pairedBook: string;
   imageUrl: string;
   description: string;
+  wordCount?: string;
+  downloadUrl?: string;
   ctaLabel: string;
   ctaUrl: string;
 }
@@ -2388,35 +2390,41 @@ export const CLANKER_COMPANION_GUIDES: ClankerCompanionGuide[] = [
     id: 'clanker-guide-01',
     numberLabel: 'Field Guide 01',
     title: 'The Clanker Decoder',
-    subtitle: "Companion Field Guide to Don't Blame the Clanker",
+    subtitle: "10 Everyday Brain Glitches You Blame on AI (and How to Spot Them Fast)",
     pairedBook: "Pairs with Book 1: Don't Blame the Clanker",
-    imageUrl: '/src/assets/images/cover_clanker_companion_01_decoder.jpg',
+    imageUrl: '/assets/covers/magnets/hey_clanker_companion_01_the_clanker_decoder_cover.jpg',
     description:
-      'Pop the hood on AI jargon, the Strawberry Test, sycophancy traps, and the kitchen-table contract audit checklist—built by CJ GREEN for everyday families and classrooms.',
+      'Pop the hood on AI jargon, a 60-Second Warm-Up Quiz, 10 Everyday Brain Glitches paired with 10-Second Fixes, and a 1-Page Printable Checklist ("Pause Before You Blame the Bot")—built by CJ GREEN for everyday families and classrooms.',
+    wordCount: '5,299 Words · Free EPUB',
+    downloadUrl: '/downloads/magnets/hey_clanker_companion_01_the_clanker_decoder.epub',
     ctaLabel: 'Explore Book 1 on Amazon',
     ctaUrl: 'https://www.amazon.com/dp/B0HP795DLG',
   },
   {
     id: 'clanker-guide-02',
     numberLabel: 'Field Guide 02',
-    title: '25 Questions That Make AI Useful',
-    subtitle: 'Companion Field Guide to Hey Clanker?',
+    title: '25 Questions That Make AI Actually Useful',
+    subtitle: '(Instead of Confidently Wrong) · Companion Field Guide to Hey Clanker?',
     pairedBook: 'Pairs with Book 2: Hey Clanker?',
-    imageUrl: '/src/assets/images/cover_clanker_companion_02_25_questions.jpg',
+    imageUrl: '/assets/covers/magnets/hey_clanker_companion_02_25_questions_ai_useful_cover.jpg',
     description:
-      'Twenty-five battle-tested Socratic prompts that cut through brain-rot fluff and turn AI into a sharp study coach, workshop partner, and critical-thinking sparring mate.',
+      'Twenty-five plain-English copy-paste prompts for household life, parents, classrooms, and small businesses—plus the BONUS Printable 3-Step Hallucination Spot-Check Card.',
+    wordCount: '4,821 Words · Free EPUB',
+    downloadUrl: '/downloads/magnets/hey_clanker_companion_02_25_questions_ai_useful.epub',
     ctaLabel: 'Explore Book 2 on Amazon',
     ctaUrl: 'https://www.amazon.com/dp/B0HPYS9FY8',
   },
   {
     id: 'clanker-guide-03',
     numberLabel: 'Field Guide 03',
-    title: 'Squirrel Brain Field Guide',
-    subtitle: 'Companion Field Guide to How Many Acorns Does One Squirrel Need?',
+    title: 'The Squirrel-Brain Field Guide to Weird Numbers & AI Logic',
+    subtitle: '7 Hilarious Everyday Estimation Puzzles Where Common Sense Beats a Supercomputer',
     pairedBook: 'Pairs with Book 3: How Many Acorns Does One Squirrel Need?',
-    imageUrl: '/src/assets/images/cover_clanker_companion_03_squirrel_brain.jpg',
+    imageUrl: '/assets/covers/magnets/hey_clanker_companion_03_squirrel_brain_field_guide_cover.jpg',
     description:
-      'Spot rigged incentives, scarcity panic, and "Mistake Sticker" blind spots across history, modern tech, and daily decisions—with practical exercises for students and adults.',
+      'Test your bull detector with the 4-Step Kitchen-Table Napkin Method, 7 hilarious estimation puzzles where common sense beats a supercomputer, and full plain-English answer keys & scoreboard.',
+    wordCount: '4,802 Words · Free EPUB',
+    downloadUrl: '/downloads/magnets/hey_clanker_companion_03_squirrel_brain_field_guide.epub',
     ctaLabel: 'Explore Book 3 on Amazon',
     ctaUrl: 'https://www.amazon.com/dp/B0HSKPXZR6',
   },
@@ -3127,6 +3135,7 @@ export interface SearchableItem {
   title: string;
   subtitle: string;
   imprint: string;
+  language?: 'en' | 'es' | 'de';
   category:
     | 'Techno-Thriller'
     | 'Epic Fantasy'
@@ -3135,6 +3144,7 @@ export interface SearchableItem {
     | 'Coloring & Companions'
     | 'K–12 Science & POs'
     | 'Edición en Español'
+    | 'Deutsche Ausgabe'
     | 'Interactive Games';
   view: ViewId;
   meta: string;
@@ -3150,18 +3160,26 @@ export function getAllSearchableItems(): SearchableItem[] {
 
   const fiction: SearchableItem[] = FICTION_CATALOG.map((b) => {
     const allIsbnText = b.isbns ? b.isbns.map((i) => i.value).join(' ') : '';
-    const isSpanish = b.series === 'translations';
+    const isSpanish = b.series === 'translations' && b.id.startsWith('trans-es-');
+    const isGerman = b.series === 'translations' && b.id.startsWith('trans-de-');
     const isPortEylisia = b.series === 'port-eylisia';
     return {
       id: isPortEylisia ? portEylisiaAnchorById[b.id] || b.id : b.id,
       title: b.title,
       subtitle: b.subtitle || b.seriesLabel,
-      imprint: isSpanish ? 'Edición en Español' : b.seriesLabel,
+      imprint: isSpanish
+        ? 'Edición en Español'
+        : isGerman
+          ? 'Deutsche Ausgabe'
+          : b.seriesLabel,
+      language: isSpanish ? 'es' : isGerman ? 'de' : 'en',
       category: isPortEylisia
         ? 'Techno-Thriller'
         : isSpanish
           ? 'Edición en Español'
-          : 'Epic Fantasy',
+          : isGerman
+            ? 'Deutsche Ausgabe'
+            : 'Epic Fantasy',
       view: isPortEylisia ? 'port-eylisia' : 'fiction',
       meta: `${b.bookNumber} · ${b.status}${b.isbn ? ` · ISBN ${b.isbn}` : ''}`,
       keywords: `${b.title} ${b.subtitle || ''} ${b.seriesLabel} ${b.synopsis} ${b.isbn || ''} ${allIsbnText} ${b.asin || ''} ${isPortEylisia ? 'port eylisia techno-thriller cj green maritime floating port cole mercer callum reid law of salvage' : ''}`.toLowerCase(),
@@ -3235,11 +3253,40 @@ export function getAllSearchableItems(): SearchableItem[] {
     title: p.title,
     subtitle: p.pairing,
     imprint: 'Prequel Chronicles · The Unbroken Mark',
+    language: 'en',
     category: 'Prequel Chronicles',
     view: 'fiction',
-    meta: `Book ${p.id} · ${p.group}`,
-    keywords: `prequel chronicle ${p.id} book ${p.id} ${p.title} ${p.pairing} ${p.group} ${p.blurb} reader vault free novelette unbroken mark fiction`.toLowerCase(),
+    meta: `Book ${p.id} · Free Reader Magnet · ${p.group}`,
+    keywords: `prequel chronicle ${p.id} book ${p.id} ${p.title} ${p.pairing} ${p.group} ${p.blurb} reader vault free novelette epub unbroken mark foundation stones fiction`.toLowerCase(),
   }));
 
-  return [...fiction, ...prequels, ...nonfiction, clankerColoringSearchItem, ...comics, ...games, ...learning];
+  const seriesMagnets: SearchableItem[] = SERIES_READER_MAGNETS.map((m) => ({
+    id: m.id,
+    title: m.title,
+    subtitle: m.subtitle,
+    imprint: `Free Reader Magnet · ${m.seriesLabel}`,
+    language: 'en',
+    category: 'Prequel Chronicles',
+    view:
+      m.seriesId === 'gilded-ledger'
+        ? 'gilded-ledger'
+        : m.seriesId === 'port-eylisia'
+          ? 'port-eylisia'
+          : m.seriesId === 'hey-clanker'
+            ? 'nonfiction'
+            : 'vault',
+    meta: `${m.orderLabel} · Free EPUB ($0.00)`,
+    keywords: `free reader magnet prequel field guide epub ${m.orderLabel} ${m.title} ${m.subtitle} ${m.seriesLabel} ${m.pairing} ${m.blurb}`.toLowerCase(),
+  }));
+
+  return [
+    ...fiction,
+    ...prequels,
+    ...seriesMagnets,
+    ...nonfiction,
+    clankerColoringSearchItem,
+    ...comics,
+    ...games,
+    ...learning,
+  ];
 }

@@ -8,6 +8,7 @@ import {
   Check,
   Compass,
   Copy,
+  Download,
   ExternalLink,
   Mail,
   Maximize2,
@@ -20,7 +21,10 @@ import {
   PortEylisiaBook,
 } from '../data/portEylisiaData';
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
+import { SERIES_READER_MAGNETS } from '../data/prequelVaultData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface PortEylisiaViewProps {
@@ -41,6 +45,7 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
   onNavigate,
   onInspectBook,
 }) => {
+  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [lightboxBook, setLightboxBook] = useState<PortEylisiaBook | null>(null);
 
@@ -159,21 +164,31 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#22364A]/80 pb-4 text-xs">
             <div className="flex flex-wrap items-center gap-2 font-medium text-[#9DB7CE]">
               <Anchor className="h-3.5 w-3.5 text-[#E59A38]" aria-hidden="true" />
-              <span>{PORT_EYLISIA_HERO.eyebrow}</span>
+              <span>
+                {languageFilter === 'es'
+                  ? 'La Trilogía de Port Eylisia · Ediciones en Español · Unbroken Press'
+                  : languageFilter === 'de'
+                    ? 'Die Port-Eylisia-Trilogie · Deutsche Ausgaben · Unbroken Press'
+                    : PORT_EYLISIA_HERO.eyebrow}
+              </span>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('fiction')}
               className="text-xs font-medium text-[#CBD8E6] hover:text-[#F5B759] transition-colors cursor-pointer whitespace-nowrap"
             >
-              ← Back to Books Catalog
+              {uiCopy.actions.backToCatalog}
             </button>
           </div>
 
           {/* Centered Display Header */}
           <div className="mt-8 text-center">
             <h1 className="mx-auto max-w-4xl text-balance font-display text-[clamp(2.25rem,5.4vw,4.35rem)] font-bold leading-[1.04] tracking-[-0.015em] text-[#F1F6FA]">
-              {PORT_EYLISIA_HERO.title}
+              {languageFilter === 'es'
+                ? 'La Trilogía de Port Eylisia'
+                : languageFilter === 'de'
+                  ? 'Die Port-Eylisia-Trilogie'
+                  : PORT_EYLISIA_HERO.title}
             </h1>
 
             <p className="mx-auto mt-3 text-sm font-medium text-[#9DB7CE] sm:text-base">
@@ -181,14 +196,25 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
               <span aria-hidden="true" className="mx-2 text-[#3B556E]">·</span>
               <span>{PORT_EYLISIA_HERO.imprint}</span>
               <span aria-hidden="true" className="mx-2 text-[#3B556E]">·</span>
-              <span>Contemporary Techno-Thriller</span>
+              <span>
+                {languageFilter === 'es'
+                  ? 'Tecno-Thriller Marítimo Contemporáneo'
+                  : languageFilter === 'de'
+                    ? 'Zeitgenössischer Maritimer Techno-Thriller'
+                    : 'Contemporary Techno-Thriller'}
+              </span>
             </p>
 
             <p className="mx-auto mt-4 max-w-3xl text-balance text-sm leading-relaxed text-[#D2DFE9] sm:text-base">
-              {PORT_EYLISIA_HERO.hook}
+              {languageFilter === 'es'
+                ? 'Una crisis silenciosa sella a 45.000 pasajeros en un mega-complejo flotante de ocho alas en el Caribe sin salida segura.'
+                : languageFilter === 'de'
+                  ? 'Eine lautlose Krise riegelt 45.000 Menschen auf einem schwimmenden Acht-Flügel-Megaresort in der Karibik ab.'
+                  : PORT_EYLISIA_HERO.hook}
             </p>
 
             {/* Read-in-Order Jump Bar & Release Alert CTA */}
+            {showEnglish && (
             <div className="mx-auto mt-7 flex flex-wrap items-center justify-center gap-2.5">
               {PORT_EYLISIA_BOOKS.map((book) => (
                 <button
@@ -212,13 +238,57 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
                 <span>Get Books 2 &amp; 3 Alerts</span>
               </button>
             </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          SECTION 2: READ-IN-ORDER TRILOGY SHOWCASE (BOOKS 1–3)
+          SECTION 2 (LANGUAGE-FILTERED): ES / DE TRILOGY FIRST
       =================================================================== */}
+      {!showEnglish && (
+        <>
+          <InternationalEditionsShelf
+            variant="maritime"
+            bookIds={[
+              'trans-es-pe-1',
+              'trans-es-pe-2',
+              'trans-es-pe-3',
+              'trans-de-pe-1',
+              'trans-de-pe-2',
+              'trans-de-pe-3',
+            ]}
+            eyebrow="International Editions · Español & Deutsch"
+            heading="The Port Eylisia Trilogy Around the World"
+            description="Read First Class Treatment in official Spanish (Trato de Primera Clase) and German (Erstklassige Behandlung) editions with registered Bowker ISBNs."
+            esHeading="La Trilogía de Port Eylisia — Ediciones Oficiales en Español"
+            esDescription="Explora los tres volúmenes en español de CJ GREEN: Trato de Primera Clase (Libro 1), Ascenso de Cortesía (Libro 2) y Clase Soberana (Libro 3)."
+            deHeading="Die Port-Eylisia-Trilogie — Offizielle Deutsche Ausgaben"
+            deDescription="Entdecke alle drei deutschen Bände von CJ GREEN: Erstklassige Behandlung (Band 1), Kostenloses Upgrade (Band 2) und Souveräne Klasse (Band 3)."
+            onNavigate={onNavigate}
+            onInspectBook={onInspectBook}
+          />
+          <section className="border-b border-[#22364A] bg-[#0A1520] py-8">
+            <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+              <p className="max-w-2xl text-sm text-[#D2DFE9]">
+                {uiCopy.labels.englishSeriesNoticeBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLanguageFilter('all')}
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm bg-[#E59A38] px-4 py-2 text-xs font-bold text-[#071019] hover:bg-[#F5B759] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>{uiCopy.actions.switchToAllLanguages}</span>
+              </button>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* ===================================================================
+          SECTION 2: READ-IN-ORDER TRILOGY SHOWCASE (BOOKS 1–3 — ENGLISH)
+      =================================================================== */}
+      {showEnglish && (
       <section className="border-b border-[#22364A] py-14 lg:py-18">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -390,6 +460,102 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
           </div>
         </div>
       </section>
+      )}
+
+      {/* ===================================================================
+          SECTION 2B: FREE FOUNDING PREQUEL (BOOK 0.01 — EIGHT LEGS ON A DEAD VOLCANO)
+      =================================================================== */}
+      {showEnglish && (() => {
+        const pePrequel = SERIES_READER_MAGNETS.find((m) => m.id === 'port-eylisia-0.01');
+        if (!pePrequel) return null;
+        return (
+          <section
+            id="port-eylisia-0.01"
+            className="scroll-mt-24 border-b border-[#22364A] bg-[#0A1520] py-12 lg:py-14"
+          >
+            <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+              <article className="grid grid-cols-1 gap-6 rounded-sm border border-[#2B435B] bg-gradient-to-br from-[#0E1A26] via-[#071019] to-[#0E1A26] p-5 sm:p-7 lg:grid-cols-12 lg:items-center">
+                <div className="mx-auto w-full max-w-[210px] lg:col-span-3 lg:mx-0 lg:max-w-none">
+                  <div className="overflow-hidden rounded-[2px] border border-[#2B435B] bg-[#071019] p-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.65)]">
+                    <div className="aspect-[2/3] w-full overflow-hidden bg-[#071019]">
+                      <img
+                        src={resolveAssetUrl(pePrequel.coverImage)}
+                        alt={pePrequel.alt}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-4 lg:col-span-9">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded-sm bg-emerald-400 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#071019]">
+                        FREE FOUNDING PREQUEL · $0.00
+                      </span>
+                      <span className="font-mono text-[#E59A38]">
+                        {pePrequel.orderLabel} · {pePrequel.pairing}
+                      </span>
+                      {pePrequel.wordCount && (
+                        <span className="font-mono text-[#7FB0D6] tabular-nums">
+                          · {pePrequel.wordCount.toLocaleString()} Words
+                        </span>
+                      )}
+                    </div>
+
+                    <h2 className="mt-2.5 font-display text-2xl font-bold text-white sm:text-3xl">
+                      {pePrequel.title}
+                    </h2>
+                    <p className="mt-1 text-xs font-medium text-[#9DB7CE]">
+                      {pePrequel.subtitle} · By CJ GREEN
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-[#D2DFE9]">
+                      {pePrequel.blurb}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 border-t border-[#22364A] pt-4">
+                    <a
+                      href={resolveAssetUrl(pePrequel.downloadUrl)}
+                      download
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[#E59A38] px-5 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
+                    >
+                      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Download Free EPUB ($0.00)</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('vault')}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-sm border border-[#2B435B] bg-[#09131D] px-4 py-2.5 text-xs font-semibold text-[#D2DFE9] transition-colors hover:border-[#7FB0D6] hover:text-white cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Browse All 25 Free Reader Magnets</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* ===================================================================
+          SECTION 2C: INTERNATIONAL EDITIONS (ESPAÑOL & DEUTSCH)
+      =================================================================== */}
+      {showEnglish && (
+      <InternationalEditionsShelf
+        variant="maritime"
+        bookIds={['trans-es-pe-1', 'trans-de-pe-1']}
+        eyebrow="International Editions · Español & Deutsch"
+        heading="The Port Eylisia Trilogy Around the World"
+        description="Read First Class Treatment in official Spanish (Trato de Primera Clase) and German (Erstklassige Behandlung) editions with registered Bowker ISBNs."
+        onNavigate={onNavigate}
+        onInspectBook={onInspectBook}
+      />
+      )}
 
       {/* ===================================================================
           SECTION 3: MARITIME WORLD & TRILOGY ARCHITECTURE
