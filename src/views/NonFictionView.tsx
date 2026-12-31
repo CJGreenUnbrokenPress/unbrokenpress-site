@@ -95,17 +95,21 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
               'trans-es-clanker-1',
               'trans-es-clanker-2',
               'trans-es-clanker-3',
+              'trans-es-clanker-4',
+              'trans-es-clanker-coloring',
               'trans-de-clanker-1',
               'trans-de-clanker-2',
               'trans-de-clanker-3',
+              'trans-de-clanker-4',
+              'trans-de-clanker-coloring',
             ]}
             eyebrow="International Editions · Español & Deutsch"
             heading="Hey Clanker! Around the World"
-            description="Official Spanish and German editions of all three Hey Clanker! books by CJ GREEN & GEMINI."
+            description="Official Spanish and German editions of Hey Clanker! Books 1–4 and the Official Workshop & Science Coloring Companion by CJ GREEN & GEMINI."
             esHeading="Serie ¡Hey Clanker! — Ediciones Oficiales en Español"
-            esDescription="Explora los tres libros de ¡Hey Clanker! en español por CJ GREEN & GEMINI: No Culpes al Clanker (Libro 1), ¿Oye, Clanker? (Libro 2) y Oye, Clanker, ¿Cuántas Bellotas Necesita una Sola Ardilla? (Libro 3)."
+            esDescription="Explora los cuatro libros de ¡Hey Clanker! y el Cuaderno Oficial de Colorear en español por CJ GREEN & GEMINI: No Culpes al Clanker (Libro 1), ¿Oye, Clanker? (Libro 2), ¿Cuántas Bellotas...? (Libro 3), ¿Qué Pasa Cuando el Marcador Deja de Llevar la Cuenta? (Libro 4) y el Cuaderno del Taller y la Ciencia."
             deHeading="Hey Clanker! Reihe — Offizielle Deutsche Ausgaben"
-            deDescription="Entdecke alle drei deutschen Bände von CJ GREEN & GEMINI: Gib nicht dem Clanker die Schuld (Band 1), Hey Clanker? (Band 2) und Hey Clanker, wie viele Eicheln braucht ein einzelnes Eichhörnchen? (Band 3)."
+            deDescription="Entdecke alle vier deutschen Bände und das Offizielle Werkstatt- & Wissenschafts-Malbuch von CJ GREEN & GEMINI: Gib nicht dem Clanker die Schuld (Band 1), Hey Clanker? (Band 2), Wie viele Eicheln...? (Band 3) und Wenn die Anzeigetafel nicht mehr zählt? (Band 4)."
             onNavigate={onNavigate}
             onInspectBook={(book) =>
               onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
@@ -542,13 +546,17 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
           'trans-es-clanker-1',
           'trans-es-clanker-2',
           'trans-es-clanker-3',
+          'trans-es-clanker-4',
+          'trans-es-clanker-coloring',
           'trans-de-clanker-1',
           'trans-de-clanker-2',
           'trans-de-clanker-3',
+          'trans-de-clanker-4',
+          'trans-de-clanker-coloring',
         ]}
         eyebrow="International Editions · Español & Deutsch"
         heading="Hey Clanker! Around the World"
-        description="Explore all three Hey Clanker! books in official Spanish (No Culpes al Clanker, ¿Oye, Clanker?, ¿Cuántas Bellotas...?) and German (Gib nicht dem Clanker die Schuld, Hey Clanker?, Wie viele Eicheln...?) editions by CJ GREEN & GEMINI."
+        description="Explore Hey Clanker! Books 1–4 and the Official Workshop & Science Coloring Companion in official Spanish and German editions by CJ GREEN & GEMINI."
         onNavigate={onNavigate}
         onInspectBook={(book) =>
           onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)

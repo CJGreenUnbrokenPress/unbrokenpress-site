@@ -256,17 +256,19 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
               'trans-es-pe-1',
               'trans-es-pe-2',
               'trans-es-pe-3',
+              'trans-es-pe-coloring',
               'trans-de-pe-1',
               'trans-de-pe-2',
               'trans-de-pe-3',
+              'trans-de-pe-coloring',
             ]}
             eyebrow="International Editions · Español & Deutsch"
             heading="The Port Eylisia Trilogy Around the World"
-            description="Read First Class Treatment in official Spanish (Trato de Primera Clase) and German (Erstklassige Behandlung) editions with registered Bowker ISBNs."
+            description="Read The Port Eylisia Trilogy and its Official Coloring Companion in Spanish and German editions with registered Bowker ISBNs."
             esHeading="La Trilogía de Port Eylisia — Ediciones Oficiales en Español"
-            esDescription="Explora los tres volúmenes en español de CJ GREEN: Trato de Primera Clase (Libro 1), Ascenso de Cortesía (Libro 2) y Clase Soberana (Libro 3)."
+            esDescription="Explora los tres volúmenes y el Cuaderno Oficial de Colorear en español de CJ GREEN: Trato de Primera Clase (Libro 1), Ascenso de Cortesía (Libro 2), Clase Soberana (Libro 3) y Travesías de Puerto Eylisia."
             deHeading="Die Port-Eylisia-Trilogie — Offizielle Deutsche Ausgaben"
-            deDescription="Entdecke alle drei deutschen Bände von CJ GREEN: Erstklassige Behandlung (Band 1), Kostenloses Upgrade (Band 2) und Souveräne Klasse (Band 3)."
+            deDescription="Entdecke alle drei deutschen Bände und das Offizielle Malbuch von CJ GREEN: Erstklassige Behandlung (Band 1), Kostenloses Upgrade (Band 2), Souveräne Klasse (Band 3) und Fahrten von Port Eylisia."
             onNavigate={onNavigate}
             onInspectBook={onInspectBook}
           />
@@ -570,13 +572,15 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
           'trans-es-pe-1',
           'trans-es-pe-2',
           'trans-es-pe-3',
+          'trans-es-pe-coloring',
           'trans-de-pe-1',
           'trans-de-pe-2',
           'trans-de-pe-3',
+          'trans-de-pe-coloring',
         ]}
         eyebrow="International Editions · Español & Deutsch"
         heading="The Port Eylisia Trilogy Around the World"
-        description="Explore all three volumes in official Spanish (Trato de Primera Clase, Ascenso de Cortesía, Clase Soberana) and German (Erstklassige Behandlung, Kostenloses Upgrade, Souveräne Klasse) editions by CJ GREEN."
+        description="Explore all three volumes and the Official Coloring Companion in Spanish (Trato de Primera Clase, Ascenso de Cortesía, Clase Soberana, Travesías de Puerto Eylisia) and German (Erstklassige Behandlung, Kostenloses Upgrade, Souveräne Klasse, Fahrten von Port Eylisia) by CJ GREEN."
         onNavigate={onNavigate}
         onInspectBook={onInspectBook}
       />

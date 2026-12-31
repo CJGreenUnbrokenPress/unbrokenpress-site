@@ -433,17 +433,19 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
               'trans-es-gl-1',
               'trans-es-gl-2',
               'trans-es-gl-3',
+              'trans-es-gl-coloring',
               'trans-de-gl-1',
               'trans-de-gl-2',
               'trans-de-gl-3',
+              'trans-de-gl-coloring',
             ]}
             eyebrow="International Editions · Español & Deutsch"
             heading="The Gilded Ledger Around the World"
-            description="Explore all three volumes of The Gilded Ledger in official Spanish (El Libro Mayor Dorado) and German (Das Vergoldete Hauptbuch) editions by CJ GREEN."
-            esHeading="El Libro Mayor Dorado — Trilogía Oficial en Español"
-            esDescription="Descubre los tres volúmenes en español de CJ GREEN: Terciopelo y Hierro (Libro 1), La Guerra del Sifón (Libro 2) y El Libro Mayor Soberano (Libro 3)."
-            deHeading="Das Vergoldete Hauptbuch — Offizielle Deutsche Trilogie"
-            deDescription="Entdecke alle drei deutschen Bände von CJ GREEN: Samt und Eisen (Band 1), Der Siphonkrieg (Band 2) und Das Souveräne Hauptbuch (Band 3)."
+            description="Explore all three volumes of The Gilded Ledger and the Official Coloring Companion in Spanish (El Libro Mayor Dorado) and German (Das Vergoldete Hauptbuch) by CJ GREEN."
+            esHeading="El Libro Mayor Dorado — Trilogía y Cuaderno de Colorear en Español"
+            esDescription="Descubre los tres volúmenes y el Cuaderno Oficial de Colorear en español de CJ GREEN: Terciopelo y Hierro (Libro 1), La Guerra del Sifón (Libro 2), El Libro Mayor Soberano (Libro 3) y Bóvedas del Libro Mayor Dorado."
+            deHeading="Das Vergoldete Hauptbuch — Deutsche Trilogie & Offizielles Malbuch"
+            deDescription="Entdecke alle drei deutschen Bände und das Offizielle Malbuch von CJ GREEN: Samt und Eisen (Band 1), Der Siphonkrieg (Band 2), Das Souveräne Hauptbuch (Band 3) und Gewölbe des Vergoldeten Hauptbuchs."
             onNavigate={onNavigate}
             onInspectBook={onInspectBook}
           />
@@ -821,13 +823,15 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
           'trans-es-gl-1',
           'trans-es-gl-2',
           'trans-es-gl-3',
+          'trans-es-gl-coloring',
           'trans-de-gl-1',
           'trans-de-gl-2',
           'trans-de-gl-3',
+          'trans-de-gl-coloring',
         ]}
         eyebrow="International Editions · Español & Deutsch"
         heading="The Gilded Ledger Around the World"
-        description="Explore all three volumes of The Gilded Ledger in official Spanish (Terciopelo y Hierro, La Guerra del Sifón, El Libro Mayor Soberano) and German (Samt und Eisen, Der Siphonkrieg, Das Souveräne Hauptbuch) editions by CJ GREEN."
+        description="Explore all three volumes and the Official Coloring Companion in Spanish (Terciopelo y Hierro, La Guerra del Sifón, El Libro Mayor Soberano, Bóvedas del Libro Mayor Dorado) and German (Samt und Eisen, Der Siphonkrieg, Das Souveräne Hauptbuch, Gewölbe des Vergoldeten Hauptbuchs) by CJ GREEN."
         onNavigate={onNavigate}
         onInspectBook={onInspectBook}
       />

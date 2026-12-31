@@ -4,6 +4,10 @@ import { ArrowRight, BookOpen, Download, ExternalLink } from 'lucide-react';
 import { COMICS_CATALOG, ComicTitle, ViewId } from '../data/catalogData';
 import { BookCoverArt, CoverVariant } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import {
+  matchesLanguageFilter,
+  useLanguageFilter,
+} from '../context/LanguageFilterContext';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface ComicsViewProps {
@@ -12,8 +16,13 @@ interface ComicsViewProps {
 }
 
 export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate }) => {
+  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
   const comics = COMICS_CATALOG.filter((c) => c.category === 'comic');
-  const companions = COMICS_CATALOG.filter((c) => c.category === 'companion');
+  const companions = COMICS_CATALOG.filter(
+    (c) =>
+      c.category === 'companion' &&
+      matchesLanguageFilter(c.language || 'en', languageFilter)
+  );
 
   const mapVariant = (item: ComicTitle): CoverVariant => {
     if (item.category === 'comic') {
@@ -28,19 +37,40 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
       <section className="border-b-2 border-white/15 py-10 sm:py-12">
         <div className="mx-auto max-w-[1240px] px-4 text-center sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-wider uppercase text-orange-400">
-            Sequential Art &amp; Visual Editions
+            {languageFilter === 'es'
+              ? 'Cuadernos Oficiales de Colorear en Español'
+              : languageFilter === 'de'
+                ? 'Offizielle Deutsche Malbücher & Begleitbände'
+                : 'Sequential Art & Visual Editions'}
           </p>
           <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
-            <span className="block">Comics &amp; Graphic Novels.</span>
-            <span className="block text-orange-400">Story &amp; STEM Companions.</span>
+            <span className="block">
+              {languageFilter === 'es'
+                ? 'Cuadernos de Colorear.'
+                : languageFilter === 'de'
+                  ? 'Offizielle Malbücher.'
+                  : 'Comics & Graphic Novels.'}
+            </span>
+            <span className="block text-orange-400">
+              {languageFilter === 'es'
+                ? 'Todas las 4 Series de Unbroken Press.'
+                : languageFilter === 'de'
+                  ? 'Alle 4 Welten von Unbroken Press.'
+                  : 'Story & STEM Companions.'}
+            </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Crisp ink linework, interactive 4-page panel previews, and 60-spread illustrated coloring companions.
+            {languageFilter === 'es'
+              ? 'Ediciones oficiales en español de 8.5" × 11" a una sola cara para La Marca Firme, ¡Hey Clanker!, Puerto Eylisia y El Libro Mayor Dorado.'
+              : languageFilter === 'de'
+                ? 'Offizielle deutsche 8,5" × 11" Großformat-Malbücher zu Das Ungebrochene Mal, Hey Clanker!, Port Eylisia und Das Vergoldete Hauptbuch.'
+                : 'Crisp ink linework, interactive 4-page panel previews, and official illustrated coloring companions across English, Español, and Deutsch.'}
           </p>
         </div>
       </section>
 
-      {/* Section 1: Unbroken Comics & Graphic Novels */}
+      {/* Section 1: Unbroken Comics & Graphic Novels (English) */}
+      {showEnglish && (
       <section className="border-b-2 border-white/15 py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
@@ -231,26 +261,60 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
           </div>
         </div>
       </section>
+      )}
 
       {/* Section 2: Official Illustrated & Coloring Story Companions */}
       <section className="py-12 sm:py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-mono text-amber-400">
-                02. 60 Spreads + 16-Color Guides
+                {languageFilter === 'es'
+                  ? 'Ediciones en Español · 8.5" × 11" a Una Sola Cara'
+                  : languageFilter === 'de'
+                    ? 'Deutsche Ausgaben · 8,5" × 11" Einseitig Bedruckt'
+                    : '02. English, Español & Deutsch · 8.5" × 11" Print Editions'}
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Official Illustrated &amp; Coloring Companions
+                {languageFilter === 'es'
+                  ? 'Cuadernos Oficiales de Colorear (4 Ediciones)'
+                  : languageFilter === 'de'
+                    ? 'Offizielle Malbücher (4 Ausgaben)'
+                    : `Official Illustrated & Coloring Companions (${companions.length})`}
               </h2>
             </div>
-            <p className="text-xs text-zinc-400">
-              High-contrast print editions for readers, families, and STEM classrooms.
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs text-zinc-400">
+                {languageFilter === 'es'
+                  ? 'Ediciones impresas de alto contraste con ISBN asignado.'
+                  : languageFilter === 'de'
+                    ? 'Kontrastreiche Großformat-Ausgaben mit zugewiesener ISBN.'
+                    : 'High-contrast single-sided print editions for readers, families, and classrooms.'}
+              </p>
+              {languageFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setLanguageFilter('all')}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/12 px-3 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>{uiCopy.actions.switchToAllLanguages}</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {companions.map((item) => (
+            {companions.map((item) => {
+              const lang = item.language || 'en';
+              const langBadge =
+                lang === 'es'
+                  ? { label: 'ESPAÑOL', cls: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200' }
+                  : lang === 'de'
+                    ? { label: 'DEUTSCH', cls: 'border-sky-400/40 bg-sky-500/15 text-sky-200' }
+                    : { label: 'ENGLISH', cls: 'border-amber-400/35 bg-amber-500/12 text-amber-200' };
+              const useLegacyRatio = item.id === 'comp-living-arch' || item.id === 'comp-clanker';
+
+              return (
               <article
                 key={item.id}
                 className="grid grid-cols-1 gap-5 rounded-lg border-2 border-zinc-700/80 bg-[#13151B] p-5 sm:grid-cols-12 transition-colors hover:border-amber-400/70"
@@ -266,10 +330,10 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                       title={item.title}
                       subtitle={item.subtitle}
                       kicker={item.issueLabel}
-                      author="CJ GREEN"
+                      author={item.creators.includes('GEMINI') ? 'CJ GREEN & GEMINI' : 'CJ GREEN'}
                       imageUrl={item.imageUrl}
                       isFinishedCover={item.isFinishedCover}
-                      aspectClass={item.isFinishedCover ? 'aspect-[17/22]' : undefined}
+                      aspectClass={item.isFinishedCover ? (useLegacyRatio ? 'aspect-[17/22]' : 'aspect-[5/8]') : undefined}
                       variant={mapVariant(item)}
                       compact
                     />
@@ -279,6 +343,9 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                 <div className="flex flex-col justify-between sm:col-span-7">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${langBadge.cls}`}>
+                        {langBadge.label}
+                      </span>
                       <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
                         {item.status}
                       </span>
@@ -369,7 +436,8 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

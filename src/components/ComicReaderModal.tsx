@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { ComicPagePlate, ComicTitle } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
+import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface SavedComicProgress {
   pages: Record<string, number>;
@@ -38,7 +39,7 @@ const IllustratedPlateSVG: React.FC<{
 
         <div className="flex items-center justify-center bg-[#090B10] p-3 sm:p-5">
           <img
-            src={plate.pageImageUrl}
+            src={resolveAssetUrl(plate.pageImageUrl)}
             alt={plate.title}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}

@@ -928,8 +928,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 [
                   { id: 'all', label: 'All Languages' },
                   { id: 'en', label: 'English' },
-                  { id: 'es', label: 'Español (22)' },
-                  { id: 'de', label: 'Deutsch (22)' },
+                  { id: 'es', label: 'Español (27)' },
+                  { id: 'de', label: 'Deutsch (27)' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -998,7 +998,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-300">
-                        Catálogo en Español · 22 Ediciones
+                        Catálogo en Español · 27 Ediciones
                       </span>
                       <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
                         4 Series Oficiales
@@ -1010,11 +1010,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <p className="mt-1.5 text-sm text-zinc-200">
                       {languageFilter === 'es' ? (
                         <>
-                          Explora las 22 ediciones oficiales en español: <strong className="text-amber-200">La Marca Firme</strong> (Libros 1–10, El Arco Vivo y Piedras Angulares), <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">El Libro Mayor Dorado</strong> (Libros 1–3) y <strong className="text-amber-200">¡Hey Clanker!</strong> (Libros 1–3).
+                          Explora las 27 ediciones oficiales en español: <strong className="text-amber-200">La Marca Firme</strong> (Libros 1–10, El Arco Vivo y Piedras Angulares), <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">El Libro Mayor Dorado</strong> (Libros 1–3), <strong className="text-amber-200">¡Hey Clanker!</strong> (Libros 1–4) y 4 Cuadernos Oficiales de Colorear.
                         </>
                       ) : (
                         <>
-                          Explore all 22 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">El Libro Mayor Dorado</strong> (Libros 1–3), and <strong className="text-amber-200">¡Hey Clanker!</strong> (Libros 1–3).
+                          Explore all 27 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">El Libro Mayor Dorado</strong> (Libros 1–3), <strong className="text-amber-200">¡Hey Clanker!</strong> (Libros 1–4), and 4 Official Coloring Companions.
                         </>
                       )}
                     </p>
@@ -1101,7 +1101,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-sky-300">
-                        Deutscher Katalog · 22 Ausgaben
+                        Deutscher Katalog · 27 Ausgaben
                       </span>
                       <span className="rounded-full border border-sky-400/35 bg-sky-500/12 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
                         4 Offizielle Reihen
@@ -1113,11 +1113,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <p className="mt-1.5 text-sm text-zinc-200">
                       {languageFilter === 'de' ? (
                         <>
-                          Entdecke alle 22 offiziellen deutschen Ausgaben: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Die Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Das Vergoldete Hauptbuch</strong> (Bände 1–3) und <strong className="text-sky-200">Hey Clanker!</strong> (Bände 1–3).
+                          Entdecke alle 27 offiziellen deutschen Ausgaben: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Die Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Das Vergoldete Hauptbuch</strong> (Bände 1–3), <strong className="text-sky-200">Hey Clanker!</strong> (Bände 1–4) und 4 offizielle Malbücher.
                         </>
                       ) : (
                         <>
-                          Explore all 22 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Die Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Das Vergoldete Hauptbuch</strong> (Bände 1–3), and <strong className="text-sky-200">Hey Clanker!</strong> (Bände 1–3).
+                          Explore all 27 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Die Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Das Vergoldete Hauptbuch</strong> (Bände 1–3), <strong className="text-sky-200">Hey Clanker!</strong> (Bände 1–4), and 4 Official Coloring Companions.
                         </>
                       )}
                     </p>

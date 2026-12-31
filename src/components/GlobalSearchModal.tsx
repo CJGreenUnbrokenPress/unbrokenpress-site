@@ -36,7 +36,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const resultsContainerRef = useRef<HTMLDivElement>(null);
   const { languageFilter, setLanguageFilter, isFiltered, uiCopy } = useLanguageFilter();
 
-  const visibleCategoryFilters = useMemo(() => {
+  const visibleCategoryFilters = useMemo<readonly (typeof CATEGORY_FILTERS)[number][]>(() => {
     if (languageFilter === 'es') {
       return CATEGORY_FILTERS.filter(
         (cat) => cat === 'All Products' || cat === 'Edición en Español'
