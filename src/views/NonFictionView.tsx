@@ -490,7 +490,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                         />
                       </div>
                       <span className="absolute right-2 top-2 rounded-full border border-emerald-300/70 bg-emerald-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E1013] shadow">
-                        FREE EPUB
+                        FREE · $0.00
                       </span>
                     </div>
                     <p className="mt-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
@@ -512,12 +512,11 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                   <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3">
                     {guide.downloadUrl && (
                       <a
-                        href={resolveAssetUrl(guide.downloadUrl)}
-                        download
+                        href={guide.downloadUrl}
                         className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md bg-yellow-300 px-3.5 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-yellow-200 whitespace-nowrap"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Download Free EPUB ($0.00)</span>
+                        <span>Request Free BookFunnel Copy</span>
                       </a>
                     )}
                     <a

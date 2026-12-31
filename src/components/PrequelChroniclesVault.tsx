@@ -508,16 +508,7 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
 
                   <div className="mt-4 flex items-center gap-2 border-t border-[#2C323D]/80 pt-3.5">
                     {isLive && chronicle.downloadUrl ? (
-                      chronicle.isDirectEpub ? (
-                        <a
-                          href={resolveAssetUrl(chronicle.downloadUrl)}
-                          download
-                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[#D9822B] px-3 py-2 text-xs font-bold text-[#0E1013] whitespace-nowrap transition-colors hover:bg-[#F0A24B]"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Download Free EPUB</span>
-                        </a>
-                      ) : (
+                      chronicle.deliveryMode === 'bookfunnel' ? (
                         <a
                           href={chronicle.downloadUrl}
                           target="_blank"
@@ -525,7 +516,16 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
                           className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[#D9822B] px-3 py-2 text-xs font-bold text-[#0E1013] whitespace-nowrap transition-colors hover:bg-[#F0A24B]"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Download Free</span>
+                          <span>Get Free via BookFunnel</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <a
+                          href={chronicle.downloadUrl}
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-md border border-[#D9822B]/55 bg-[#D9822B]/15 px-3 py-2 text-xs font-bold text-[#F4EFE6] whitespace-nowrap transition-colors hover:border-[#F0A24B] hover:bg-[#D9822B]/25"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-[#F0A24B]" aria-hidden="true" />
+                          <span>Request BookFunnel Copy</span>
                         </a>
                       )
                     ) : (
@@ -839,16 +839,7 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
                 {/* Primary & Secondary CTAs */}
                 <div className="mt-6 flex flex-col gap-3 border-t border-[#2C323D] pt-5">
                   {isPrequelLive(selectedChronicle) && selectedChronicle.downloadUrl ? (
-                    selectedChronicle.isDirectEpub ? (
-                      <a
-                        href={resolveAssetUrl(selectedChronicle.downloadUrl)}
-                        download
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#D9822B] px-5 py-3 text-sm font-bold text-[#0E1013] transition-colors hover:bg-[#F0A24B]"
-                      >
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Download Free EPUB Now ($0.00)</span>
-                      </a>
-                    ) : (
+                    selectedChronicle.deliveryMode === 'bookfunnel' ? (
                       <a
                         href={selectedChronicle.downloadUrl}
                         target="_blank"
@@ -856,8 +847,16 @@ export const PrequelChroniclesVault: React.FC<PrequelChroniclesVaultProps> = ({
                         className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#D9822B] px-5 py-3 text-sm font-bold text-[#0E1013] transition-colors hover:bg-[#F0A24B]"
                       >
                         <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Download Free Chronicle Now</span>
+                        <span>Get Free Ebook via BookFunnel</span>
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <a
+                        href={selectedChronicle.downloadUrl}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#D9822B] px-5 py-3 text-sm font-bold text-[#0E1013] transition-colors hover:bg-[#F0A24B]"
+                      >
+                        <Mail className="h-4 w-4" aria-hidden="true" />
+                        <span>Request Free BookFunnel Copy</span>
                       </a>
                     )
                   ) : (

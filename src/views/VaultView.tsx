@@ -9,6 +9,8 @@ import {
   ExternalLink,
   HelpCircle,
   KeyRound,
+  Mail,
+  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
@@ -28,7 +30,8 @@ import { useLiveVaultStats } from '../hooks/useLiveVaultStats';
 import { TimesSquareVaultTicker } from '../components/TimesSquareVaultTicker';
 import { ForgeEmberField } from '../components/ForgeEmberField';
 import { ForgedSparkIcon, VaultSealIcon } from '../components/ForgeIcons';
-import { ViewId } from '../data/catalogData';
+import { EcHartLink } from '../components/EcHartLink';
+import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
@@ -78,6 +81,12 @@ const MAGNET_SERIES_TABS: { id: MagnetFilterTab; label: string }[] = [
   { id: 'gilded-ledger', label: 'The Gilded Ledger (1)' },
   { id: 'port-eylisia', label: 'Port Eylisia (1)' },
 ];
+
+const FEATURED_AUTHOR_INQUIRY_MAILTO = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
+  'Free Indie Author Spotlight Inquiry — unbrokenpress.com'
+)}&body=${encodeURIComponent(
+  'Hi CJ,\n\nI saw the Featured Authors section on unbrokenpress.com/vault and would love to be considered for a free Indie Author Spotlight!\n\nAuthor Name:\nBook / Series Title:\nGenre:\nWebsite / Reader Magnet Link:\n'
+)}`;
 
 export const VaultView: React.FC<VaultViewProps> = ({
   initialCode = '',
@@ -272,18 +281,20 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-zinc-200 sm:text-base">
             {languageFilter === 'es'
-              ? 'Canjea códigos de regalo de BookFunnel o cambia a Todos los idiomas para descargar las 25 precuelas y guías gratuitas en inglés ($0.00).'
+              ? 'Explora colecciones gratuitas de BookFunnel, descubre autores independientes destacados, canjea códigos de regalo y consigue las 25 precuelas y guías gratuitas en inglés ($0.00) vía BookFunnel.'
               : languageFilter === 'de'
-                ? 'Löse BookFunnel-Geschenkcodes ein oder wechsle zu Alle Sprachen, um alle 25 kostenlosen Prequels und Begleit-Leitfäden auf Englisch ($0.00) herunterzuladen.'
-                : 'Browse live multi-author BookFunnel giveaways and redeem gift codes right at the top—plus download all 25 free Unbroken Press prequels & companion field guides ($0.00) right below.'}
+                ? 'Entdecke kostenlose BookFunnel-Sammlungen, ausgewählte Indie-Autoren, löse Geschenkcodes ein und hol dir alle 25 kostenlosen Prequels & Begleit-Leitfäden auf Englisch ($0.00) über BookFunnel.'
+                : 'Browse live multi-author BookFunnel giveaways, discover fellow independent authors we love, redeem gift codes, and claim free Unbroken Press prequels & companion field guides ($0.00) delivered cleanly via BookFunnel.'}
           </p>
         </div>
       </section>
 
       <div className="kintsugi-divider" aria-hidden="true" />
 
-      {/* 1. HIGH-VISIBILITY LIVE MULTI-BOOK BOOKFUNNEL COLLECTIONS */}
-      <section id="bookfunnel-collections" className="py-10 sm:py-12">
+      {/* =====================================================================
+          SECTION 1 (TOP): MULTI-AUTHOR FREE COLLECTIONS & NOVELLA BUNDLES
+         ===================================================================== */}
+      <section id="bookfunnel-collections" className="scroll-mt-24 py-10 sm:py-12">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -291,7 +302,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 Live Multi-Author BookFunnel Giveaways ($0.00)
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Multi-Book Free Collections &amp; Novella Bundles
+                Multi-Author Free Collections &amp; Novella Bundles
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-zinc-400">
                 Every collection below links directly to a live BookFunnel promo board packed with
@@ -301,6 +312,13 @@ export const VaultView: React.FC<VaultViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 self-start lg:self-end">
+              <a
+                href="#featured-authors"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#C99E4C]/45 bg-[#F5C451]/10 px-3.5 py-2 text-xs font-semibold text-[#F5C451] transition-colors hover:bg-[#F5C451]/20"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Featured Authors ↓</span>
+              </a>
               <a
                 href="#vault-downloads"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
@@ -312,8 +330,8 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 href="#free-magnet-library"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>All 25 Free EPUBs ↓</span>
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Free Prequels &amp; Guides ↓</span>
               </a>
             </div>
           </div>
@@ -354,12 +372,15 @@ export const VaultView: React.FC<VaultViewProps> = ({
             </div>
 
             {upcomingCount > 0 && (
-              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-200/80">
+              <a
+                href="#opening-soon-collections"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-amber-200/85 transition-colors hover:text-[#F5C451]"
+              >
                 <Calendar className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
                 <span>
-                  {upcomingCount} more scheduled BookFunnel bundles auto-unlocking soon
+                  {upcomingCount} more scheduled BookFunnel bundles auto-unlocking soon ↓
                 </span>
-              </p>
+              </a>
             )}
           </div>
 
@@ -479,75 +500,222 @@ export const VaultView: React.FC<VaultViewProps> = ({
               </div>
             )}
           </div>
+        </div>
+      </section>
 
-          {/* OPENING SOON AUTO-UNLOCK BOOKFUNNEL VAULTS */}
-          {upcomingGroupPromos.length > 0 && (
-            <div className="mt-12 border-t border-white/10 pt-10">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="text-xs font-semibold tracking-wide uppercase text-sky-300">
-                    Pre-Scheduled Auto-Unlock BookFunnel Bundles
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-semibold text-white sm:text-2xl">
-                    Opening Soon — Upcoming Multi-Author Free Collections
-                  </h3>
+      <div className="kintsugi-divider" aria-hidden="true" />
+
+      {/* =====================================================================
+          SECTION 2: FEATURED AUTHORS — FELLOW INDEPENDENT AUTHORS WE LOVE
+         ===================================================================== */}
+      <section
+        id="featured-authors"
+        className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-[#11131B] via-[#0E1016] to-[#0C0D10] py-12 sm:py-16"
+      >
+        <span id="friends-of-the-forge" className="sr-only" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-[320px] w-[320px] rounded-full bg-[#C99E4C]/10 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5C451]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Friends of the Forge &middot; Indie Author Spotlights</span>
+              </p>
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#FAF6EE] sm:text-3xl">
+                Featured Authors — Fellow Independent Authors We Love
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-zinc-300">
+                100% free magazine-style editorial profiles celebrating independent sci-fi and
+                fantasy storytellers building remarkable worlds.
+              </p>
+            </div>
+
+            <a
+              href={FEATURED_AUTHOR_INQUIRY_MAILTO}
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-[#C99E4C]/40 bg-[#C99E4C]/10 px-3.5 py-2 text-xs font-medium text-[#E5C274] transition-colors hover:border-[#F5C451] hover:bg-[#C99E4C]/20 hover:text-[#FAF6EE] sm:self-end"
+            >
+              <Mail className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+              <span>Want to be featured free? Contact CJ Green</span>
+            </a>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Prominent Obsidian-and-Gold Scott Ellis Showcase */}
+            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-8">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+                <div className="w-32 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
+                  <img
+                    src={resolveAssetUrl('/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg')}
+                    alt="Shadows Over Earth by Scott Ellis"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[5/8] w-full object-cover"
+                  />
                 </div>
-                <p className="text-xs text-zinc-400">
-                  These BookFunnel boards unlock automatically at 00:01 UTC on launch day.
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center rounded-full border border-[#F5C451]/45 bg-[#F5C451]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C451]">
+                    Featured Indie Author Spotlight
+                  </span>
+                  <h3 className="mt-2.5 font-display text-2xl font-bold text-[#FAF6EE] sm:text-3xl">
+                    Scott Ellis
+                  </h3>
+                  <p className="mt-1 font-display text-sm italic text-[#E5C274] sm:text-base">
+                    Family physician by day, Christian space opera author by night.
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                    Creator of <em className="text-white">Shadows Over Earth</em> (Book 1 of a
+                    nine-book saga), 10 free prequel stories (5 in cinematic audio), and a
+                    130+ Easter egg hunt across the galaxy.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C99E4C]/25 pt-4">
+                <a
+                  href="/spotlight/scott-ellis"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate?.('spotlight-scott-ellis');
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-[#090A0D] transition-colors hover:bg-[#FAD67A]"
+                >
+                  <span>Read Editorial Spotlight</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://www.shadowsoverearth.com/enter"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 transition-colors hover:text-[#F5C451]"
+                >
+                  <span>Claim Scott&rsquo;s 10 Free Prequels</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+
+            {/* Subtle Fellow Indie Author Invitation + Narrator Spotlight Companion Card */}
+            <aside className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#12151D] p-6 lg:col-span-4">
+              <div>
+                <span className="inline-flex items-center rounded-full border border-[#C99E4C]/35 bg-[#C99E4C]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E5C274]">
+                  Open Indie Invite &middot; $0.00
+                </span>
+                <h3 className="mt-3 font-display text-xl font-bold text-white">
+                  Fellow Independent Author?
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                  We feature human-first indie sci-fi, fantasy, and non-fiction authors in our
+                  obsidian-and-gold editorial spotlight—completely free, with zero pay-to-play fees.
                 </p>
+
+                <div className="mt-4 rounded-lg border border-white/10 bg-[#0C0F16] p-3.5 text-xs leading-relaxed text-zinc-300">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                    Also in the Forge Spotlight
+                  </span>
+                  <p className="mt-1">
+                    Meet our Featured Audiobook Narrator,{' '}
+                    <EcHartLink onNavigate={onNavigate} />—voice of{' '}
+                    <em className="text-zinc-100">The Unbroken Mark</em>.
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {upcomingGroupPromos.map((promo) => (
-                  <article
-                    key={promo.id}
-                    className="forge-card flex flex-col justify-between rounded-xl border border-white/10 bg-[#11141C] p-5 hover:border-sky-400/45"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-                          Auto-unlocks {formatVaultOpenDate(promo.liveFrom)}
-                        </span>
-                        <span className="text-[11px] text-zinc-400">{promo.badge}</span>
-                      </div>
-
-                      <h4 className="mt-3 font-display text-base font-bold leading-snug text-white">
-                        {promo.title}
-                      </h4>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        Organizer: <span className="text-zinc-300">{promo.organizer}</span> · Runs
-                        through {formatVaultCloseDate(promo.expiresAt)}
-                      </p>
-
-                      <p className="mt-2.5 text-xs font-medium text-amber-200/90">
-                        {promo.featuredUnbrokenTitle}
-                      </p>
-                      <DisclosurePanel
-                        label="Bundle Preview"
-                        variant="dark"
-                        className="mt-2.5"
-                        triggerClassName="w-full"
-                      >
-                        <p className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
-                          {promo.description}
-                        </p>
-                      </DisclosurePanel>
-                    </div>
-
-                    <div className="mt-4 border-t border-white/10 pt-3.5">
-                      <a
-                        href={promo.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="forge-cta-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-sky-400/50 hover:text-white"
-                      >
-                        <span>Bookmark BookFunnel Page</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </article>
-                ))}
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <a
+                  href={FEATURED_AUTHOR_INQUIRY_MAILTO}
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-[#C99E4C]/50 bg-[#C99E4C]/15 px-4 py-2.5 text-xs font-semibold text-[#FAF6EE] transition-colors hover:border-[#F5C451] hover:bg-[#C99E4C]/25"
+                >
+                  <Mail className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+                  <span>Want to be featured free? Contact CJ Green</span>
+                </a>
               </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <div className="kintsugi-divider" aria-hidden="true" />
+
+      {/* =====================================================================
+          SECTION 3: OPENING SOON — UPCOMING MULTI-AUTHOR FEATURE COLLECTIONS
+         ===================================================================== */}
+      <section id="opening-soon-collections" className="scroll-mt-24 py-10 sm:py-14">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold tracking-wide uppercase text-sky-300">
+                Pre-Scheduled Auto-Unlock BookFunnel Bundles
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
+                Opening Soon — Upcoming Multi-Author Feature Collections
+              </h2>
+            </div>
+            <p className="text-xs text-zinc-400">
+              These BookFunnel boards unlock automatically at 00:01 UTC on launch day.
+            </p>
+          </div>
+
+          {upcomingGroupPromos.length > 0 ? (
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {upcomingGroupPromos.map((promo) => (
+                <article
+                  key={promo.id}
+                  className="forge-card flex flex-col justify-between rounded-xl border border-white/10 bg-[#11141C] p-5 hover:border-sky-400/45"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+                        Auto-unlocks {formatVaultOpenDate(promo.liveFrom)}
+                      </span>
+                      <span className="text-[11px] text-zinc-400">{promo.badge}</span>
+                    </div>
+
+                    <h3 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                      {promo.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Organizer: <span className="text-zinc-300">{promo.organizer}</span> · Runs
+                      through {formatVaultCloseDate(promo.expiresAt)}
+                    </p>
+
+                    <p className="mt-2.5 text-xs font-medium text-amber-200/90">
+                      {promo.featuredUnbrokenTitle}
+                    </p>
+                    <DisclosurePanel
+                      label="Bundle Preview"
+                      variant="dark"
+                      className="mt-2.5"
+                      triggerClassName="w-full"
+                    >
+                      <p className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
+                        {promo.description}
+                      </p>
+                    </DisclosurePanel>
+                  </div>
+
+                  <div className="mt-4 border-t border-white/10 pt-3.5">
+                    <a
+                      href={promo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="forge-cta-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-sky-400/50 hover:text-white"
+                    >
+                      <span>Bookmark BookFunnel Page</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-xl border border-white/10 bg-[#11141C] p-6 text-center text-sm text-zinc-300">
+              All scheduled multi-author BookFunnel bundles are live right now in Section 1 above—check
+              back soon for the next wave of upcoming collections!
             </div>
           )}
         </div>
@@ -555,7 +723,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
       <div className="kintsugi-divider" aria-hidden="true" />
 
-      {/* 2. DIRECT FREE BOOKFUNNEL DOWNLOADS & GIFT CODE REDEEMER */}
+      {/* =====================================================================
+          SECTION 4: DIRECT FREE BOOKFUNNEL DOWNLOAD CODE REDEEMER
+         ===================================================================== */}
       <section id="vault-downloads" className="scroll-mt-24 py-12 sm:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -564,11 +734,11 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 Direct BookFunnel Freebies &amp; Gift Codes
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Direct Free BookFunnel Downloads &amp; Code Redeemer
+                Direct Free BookFunnel Download Code Redeemer
               </h2>
             </div>
             <p className="text-sm text-zinc-400">
-              Instant EPUB, Kindle, Apple Books, Kobo &amp; PDF delivery via BookFunnel.
+              Instant Kindle, Apple Books, Kobo, Nook &amp; browser delivery via BookFunnel.
             </p>
           </div>
 
@@ -762,8 +932,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
       <div className="kintsugi-divider" aria-hidden="true" />
 
-      {/* 3. COMPLETE 25-TITLE FREE READER MAGNET & PREQUEL LIBRARY ($0.00) */}
-      <section id="free-magnet-library" className="scroll-mt-24 py-10 sm:py-12">
+      {/* =====================================================================
+          SECTION 5 (BOTTOM): FREE PREQUELS & COMPANION FIELD GUIDES
+         ===================================================================== */}
+      <section id="free-magnet-library" className="scroll-mt-24 py-10 sm:py-14">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           {!showEnglish ? (
             <div className="rounded-xl border border-amber-400/35 bg-gradient-to-br from-[#191610] via-[#13161E] to-[#0E131D] p-6 sm:p-8">
@@ -806,249 +978,180 @@ export const VaultView: React.FC<VaultViewProps> = ({
             </div>
           ) : (
             <>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-amber-400">
-                Unbroken Press Free Library · All 4 Series · $0.00 Forever
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-                All 25 Free Prequels &amp; Companion Field Guides
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-zinc-300">
-                Every single standalone prequel chronicle and companion field guide by CJ GREEN—20{' '}
-                <em>Foundation Stones</em> prequels (Books 0.00–0.16), all 3 <em>Hey Clanker!</em>{' '}
-                Field Guides, <em>Iron on the Ditch Road</em>, and <em>Eight Legs on a Dead Volcano</em>.
-              </p>
-            </div>
-            <a
-              href="#bookfunnel-collections"
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 lg:self-end"
-            >
-              <span>↑ Multi-Author BookFunnel Vaults</span>
-            </a>
-          </div>
-
-          {/* Series Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter free reader magnets by series"
-            className="mt-6 flex flex-wrap gap-2"
-          >
-            {MAGNET_SERIES_TABS.map((tab) => {
-              const isActive = magnetFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setMagnetFilter(tab.id)}
-                  className={`inline-flex min-h-[42px] items-center rounded-md border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:text-sm ${
-                    isActive
-                      ? 'border-[#F5C451] bg-[#F5C451] text-[#060709] shadow-[0_6px_18px_-4px_rgba(245,196,81,0.45)]'
-                      : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-[#F5C451]/45 hover:text-white'
-                  }`}
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <p className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-amber-400">
+                    Unbroken Press Free Library · All 4 Series · $0.00 Forever
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                    Free Prequels &amp; Companion Field Guides
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm text-zinc-300">
+                    Every standalone prequel chronicle and companion field guide by CJ GREEN—20{' '}
+                    <em>Foundation Stones</em> prequels (Books 0.00–0.16), all 3 <em>Hey Clanker!</em>{' '}
+                    Field Guides, <em>Iron on the Ditch Road</em>, and <em>Eight Legs on a Dead Volcano</em>.
+                  </p>
+                </div>
+                <a
+                  href="#bookfunnel-collections"
+                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 lg:self-end"
                 >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+                  <span>↑ Multi-Author BookFunnel Collections</span>
+                </a>
+              </div>
 
-          {/* Clean 1-Line EPUB Reader Tip Banner */}
-          <div
-            role="note"
-            className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-100 sm:items-center sm:text-[13px]"
-          >
-            <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300 sm:mt-0" aria-hidden="true" />
-            <p>
-              <strong className="font-semibold text-amber-300">Reading Tip:</strong> Download{' '}
-              <code className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] text-amber-200">
-                .epub
-              </code>{' '}
-              files and open them in Kindle, Apple Books, Kobo, Calibre, or the BookFunnel app
-              (Microsoft Word cannot open{' '}
-              <code className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] text-amber-200">
-                .epub
-              </code>{' '}
-              files). If Windows warns on a new download, click &lsquo;Keep&rsquo;—all files are
-              clean, verified EPUB3 books.
-            </p>
-          </div>
+              {/* Series Filter Tabs */}
+              <div
+                role="tablist"
+                aria-label="Filter free reader magnets by series"
+                className="mt-6 flex flex-wrap gap-2"
+              >
+                {MAGNET_SERIES_TABS.map((tab) => {
+                  const isActive = magnetFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setMagnetFilter(tab.id)}
+                      className={`inline-flex min-h-[42px] items-center rounded-md border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:text-sm ${
+                        isActive
+                          ? 'border-[#F5C451] bg-[#F5C451] text-[#060709] shadow-[0_6px_18px_-4px_rgba(245,196,81,0.45)]'
+                          : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-[#F5C451]/45 hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* 25-Magnet Responsive Cover Grid */}
-          <div className="mt-7 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredMagnets.map((magnet) => {
-              const seriesAccent =
-                magnet.seriesId === 'hey-clanker'
-                  ? 'text-yellow-300'
-                  : magnet.seriesId === 'port-eylisia'
-                    ? 'text-sky-300'
-                    : magnet.seriesId === 'gilded-ledger'
-                      ? 'text-[#E8C97E]'
-                      : 'text-amber-400';
-
-              return (
-                <article
-                  key={magnet.id}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#13161E] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/55"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMagnet(magnet)}
-                    aria-label={`Read blurb for ${magnet.title}`}
-                    className="relative block aspect-[2/3] w-full overflow-hidden border-b border-white/10 bg-[#0B0D12] text-left cursor-pointer"
+              {/* Clean BookFunnel Delivery Banner (Zero Raw EPUB Warnings) */}
+              <div
+                role="note"
+                className="mt-5 flex items-start gap-2.5 rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-xs leading-relaxed text-emerald-100 sm:items-center sm:text-[13px]"
+              >
+                <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300 sm:mt-0" aria-hidden="true" />
+                <p>
+                  <strong className="font-semibold text-emerald-300">Effortless BookFunnel Delivery:</strong>{' '}
+                  Free ebooks open directly on BookFunnel so you can send them straight to Kindle,
+                  Apple Books, Kobo, Nook, or read in your browser with zero file-trust errors. Need
+                  a hand?{' '}
+                  <a
+                    href="https://bookfunnel.com/help"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-amber-300 underline hover:text-amber-200"
                   >
-                    <img
-                      src={resolveAssetUrl(magnet.coverImage)}
-                      alt={magnet.alt}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute right-2.5 top-2.5 rounded-full border border-emerald-300/70 bg-emerald-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E1013] shadow">
-                      FREE · $0.00
-                    </span>
-                  </button>
+                    bookfunnel.com/help
+                  </a>
+                </p>
+              </div>
 
-                  <div className="flex flex-1 flex-col justify-between p-4">
-                    <div>
-                      <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${seriesAccent}`}>
-                        {magnet.seriesLabel} · {magnet.orderLabel}
-                      </p>
-                      <h3 className="mt-1 font-display text-base font-bold leading-snug text-white">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMagnet(magnet)}
-                          className="text-left transition-colors hover:text-amber-300 cursor-pointer"
-                        >
-                          {magnet.title}
-                        </button>
-                      </h3>
-                      <p className="mt-1 text-[11px] font-medium text-zinc-400 line-clamp-1">
-                        {magnet.subtitle}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-300 line-clamp-2">
-                        {magnet.blurb}
-                      </p>
-                    </div>
+              {/* 25-Magnet Responsive Cover Grid */}
+              <div className="mt-7 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredMagnets.map((magnet) => {
+                  const seriesAccent =
+                    magnet.seriesId === 'hey-clanker'
+                      ? 'text-yellow-300'
+                      : magnet.seriesId === 'port-eylisia'
+                        ? 'text-sky-300'
+                        : magnet.seriesId === 'gilded-ledger'
+                          ? 'text-[#E8C97E]'
+                          : 'text-amber-400';
 
-                    <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3">
-                      {magnet.isDirectEpub ? (
-                        <a
-                          href={resolveAssetUrl(magnet.downloadUrl)}
-                          download
-                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-300"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Free EPUB</span>
-                        </a>
-                      ) : (
-                        <a
-                          href={magnet.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-300"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>BookFunnel</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      )}
+                  const isInstantBookFunnel = magnet.deliveryMode === 'bookfunnel';
+
+                  return (
+                    <article
+                      key={magnet.id}
+                      className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#13161E] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/55"
+                    >
                       <button
                         type="button"
                         onClick={() => setSelectedMagnet(magnet)}
-                        className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+                        aria-label={`Read blurb for ${magnet.title}`}
+                        className="relative block aspect-[2/3] w-full overflow-hidden border-b border-white/10 bg-[#0B0D12] text-left cursor-pointer"
                       >
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Details</span>
+                        <img
+                          src={resolveAssetUrl(magnet.coverImage)}
+                          alt={magnet.alt}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                        <span
+                          className={`absolute right-2.5 top-2.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider shadow ${
+                            isInstantBookFunnel
+                              ? 'border-emerald-300/70 bg-emerald-400 text-[#0E1013]'
+                              : 'border-amber-300/60 bg-[#0E1013]/90 text-amber-300'
+                          }`}
+                        >
+                          {isInstantBookFunnel ? 'FREE · BOOKFUNNEL' : 'FREE · $0.00'}
+                        </span>
                       </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <div>
+                          <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${seriesAccent}`}>
+                            {magnet.seriesLabel} · {magnet.orderLabel}
+                          </p>
+                          <h3 className="mt-1 font-display text-base font-bold leading-snug text-white">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedMagnet(magnet)}
+                              className="text-left transition-colors hover:text-amber-300 cursor-pointer"
+                            >
+                              {magnet.title}
+                            </button>
+                          </h3>
+                          <p className="mt-1 text-[11px] font-medium text-zinc-400 line-clamp-1">
+                            {magnet.subtitle}
+                          </p>
+                          <p className="mt-2 text-xs leading-relaxed text-zinc-300 line-clamp-2">
+                            {magnet.blurb}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3">
+                          {isInstantBookFunnel ? (
+                            <a
+                              href={magnet.downloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-300"
+                            >
+                              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>Get Free Ebook via BookFunnel</span>
+                              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <a
+                              href={magnet.downloadUrl}
+                              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 transition-colors hover:border-amber-300 hover:bg-amber-500/25 hover:text-white"
+                            >
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                              <span>Request Free BookFunnel Copy</span>
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedMagnet(magnet)}
+                            className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+                          >
+                            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Read Full Blurb &amp; Details</span>
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </>
           )}
-        </div>
-      </section>
-
-      {/* 4. FRIENDS OF THE FORGE · INDIE AUTHOR SPOTLIGHTS */}
-      <div className="kintsugi-divider" aria-hidden="true" />
-      <section id="friends-of-the-forge" className="scroll-mt-24 py-10 sm:py-14">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#F5C451]">
-                Friends of the Forge &middot; Indie Author Spotlights
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-                Fellow Independent Authors We Love
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-zinc-300">
-                100% free magazine-style editorial profiles celebrating independent sci-fi and
-                fantasy storytellers building remarkable worlds.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/45 bg-gradient-to-br from-[#191610] via-[#13161E] to-[#0D0F15] p-5 sm:p-6 transition-all duration-200 hover:border-[#F5C451]">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <div className="w-28 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/45 bg-[#090A0D] shadow-lg">
-                  <img
-                    src={resolveAssetUrl('/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg')}
-                    alt="Shadows Over Earth by Scott Ellis"
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[5/8] w-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center rounded-full border border-[#F5C451]/45 bg-[#F5C451]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C451]">
-                    Indie Author Spotlight
-                  </span>
-                  <h3 className="mt-2.5 font-display text-2xl font-bold text-[#FAF6EE]">
-                    Scott Ellis
-                  </h3>
-                  <p className="mt-1 font-display text-sm italic text-[#E5C274]">
-                    Family physician by day, Christian space opera author by night.
-                  </p>
-                  <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
-                    Creator of <em className="text-white">Shadows Over Earth</em> (Book 1 of a
-                    nine-book saga), 10 free prequel stories (5 in cinematic audio), and a
-                    130+ Easter egg hunt across the galaxy.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <a
-                  href="/spotlight/scott-ellis"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                    e.preventDefault();
-                    onNavigate?.('spotlight-scott-ellis');
-                  }}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#F5C451] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[#090A0D] transition-colors hover:bg-[#FAD67A]"
-                >
-                  <span>Read Editorial Spotlight</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://www.shadowsoverearth.com/enter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-[#F5C451]"
-                >
-                  <span>10 Free Prequels</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-          </div>
         </div>
       </section>
 
@@ -1106,16 +1209,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 </div>
 
                 <div className="flex flex-col gap-2.5 border-t border-white/10 pt-4">
-                  {selectedMagnet.isDirectEpub ? (
-                    <a
-                      href={resolveAssetUrl(selectedMagnet.downloadUrl)}
-                      download
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 transition-colors hover:bg-amber-300"
-                    >
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                      <span>{selectedMagnet.ctaLabel}</span>
-                    </a>
-                  ) : (
+                  {selectedMagnet.deliveryMode === 'bookfunnel' ? (
                     <a
                       href={selectedMagnet.downloadUrl}
                       target="_blank"
@@ -1125,6 +1219,14 @@ export const VaultView: React.FC<VaultViewProps> = ({
                       <Download className="h-4 w-4" aria-hidden="true" />
                       <span>{selectedMagnet.ctaLabel}</span>
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <a
+                      href={selectedMagnet.downloadUrl}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 transition-colors hover:bg-amber-300"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>{selectedMagnet.ctaLabel}</span>
                     </a>
                   )}
                   {selectedMagnet.companionAmazonUrl && (

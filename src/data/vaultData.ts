@@ -150,7 +150,7 @@ export const directFreeDownloads: DirectFreeDownload[] = [
     category: 'Fantasy Prequel',
     description:
       "Before Grimslam bore the five-link slave brand across his cheek, he was fourth son of King Thrain Goldvain. Discover the scalding palace spill that broke a royal covenant and forged the priest of the Beggar's God.",
-    ctaLabel: 'Download Free via BookFunnel',
+    ctaLabel: 'Get Free Ebook via BookFunnel',
     url: 'https://dl.bookfunnel.com/dpjga6zfqo',
     accent: 'amber',
   },
@@ -161,7 +161,7 @@ export const directFreeDownloads: DirectFreeDownload[] = [
     category: 'Fantasy Prequel',
     description:
       'Ride the high Starview timber grades with Danek, Milicent, and gap-toothed young Eli Wainwright—and see how a crookedly drilled river-slate became the Champion Stone.',
-    ctaLabel: 'Download Free via BookFunnel',
+    ctaLabel: 'Get Free Ebook via BookFunnel',
     url: 'https://dl.bookfunnel.com/5aynh3jste',
     accent: 'amber',
   },
@@ -172,7 +172,7 @@ export const directFreeDownloads: DirectFreeDownload[] = [
     category: 'Non-Fiction Field Guide',
     description:
       "Test why a multi-billion-dollar AI trips counting the three R's in 'strawberry'—and learn the 3-step kitchen-table playbook for auditing 40-page corporate contracts and medical bills.",
-    ctaLabel: 'Download Free Non-Fiction Guide',
+    ctaLabel: 'Get Free Guide via BookFunnel',
     url: 'https://books.bookfunnel.com/bfhostrdrmagnetnlnf/8p2iuo1amu',
     accent: 'yellow',
   },
