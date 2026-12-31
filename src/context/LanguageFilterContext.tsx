@@ -1,5 +1,16 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  AmazonDomain,
+  CurrencyCode,
+  detectVisitorRegion,
+  formatLocalPrice as formatRegionalPrice,
+  localizeAmazonUrl as localizeRegionalAmazonUrl,
+  resolveRegionalStoreForMode,
+} from '../utils/regionalStore';
+
+export { formatRegionalPrice as formatLocalPrice, localizeRegionalAmazonUrl as localizeAmazonUrl };
+export type { AmazonDomain, CurrencyCode };
 
 export type LanguageFilterMode = 'all' | 'en' | 'es' | 'de';
 export type UiLocale = 'en' | 'es' | 'de';
@@ -46,6 +57,7 @@ export interface UiCopyDictionary {
     switchToAllLanguages: string;
     browseAllSpanish: string;
     browseAllGerman: string;
+    barnesAndNoble: string;
   };
   labels: {
     internationalEditions: string;
@@ -120,6 +132,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       switchToAllLanguages: 'Switch to All Languages',
       browseAllSpanish: 'All Español (18)',
       browseAllGerman: 'All Deutsch (18)',
+      barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
       internationalEditions: 'International Editions',
@@ -207,6 +220,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       switchToAllLanguages: 'Cambiar a Todos los Idiomas',
       browseAllSpanish: 'Todo en Español (18)',
       browseAllGerman: 'Todo en Deutsch (18)',
+      barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
       internationalEditions: 'Ediciones en Español',
@@ -295,6 +309,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       switchToAllLanguages: 'Zu Alle Sprachen wechseln',
       browseAllSpanish: 'Alle Español (18)',
       browseAllGerman: 'Alle Deutsch (18)',
+      barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
       internationalEditions: 'Deutsche Ausgaben',
@@ -350,6 +365,12 @@ interface LanguageFilterContextValue {
   languageFilter: LanguageFilterMode;
   uiLocale: UiLocale;
   uiCopy: UiCopyDictionary;
+  currency: CurrencyCode;
+  amazonDomain: AmazonDomain;
+  regionLabel: string;
+  isAutoDetectedRegion: boolean;
+  localizeAmazonUrl: (url: string) => string;
+  formatLocalPrice: (usdPrice: string | number) => string;
   showEnglish: boolean;
   showSpanish: boolean;
   showGerman: boolean;
@@ -363,6 +384,12 @@ const LanguageFilterContext = createContext<LanguageFilterContextValue>({
   languageFilter: 'all',
   uiLocale: 'en',
   uiCopy: UI_COPY_BY_LOCALE.en,
+  currency: 'USD',
+  amazonDomain: 'amazon.com',
+  regionLabel: 'US',
+  isAutoDetectedRegion: false,
+  localizeAmazonUrl: (url: string) => url,
+  formatLocalPrice: (usdPrice: string | number) => formatRegionalPrice(usdPrice, 'USD'),
   showEnglish: true,
   showSpanish: true,
   showGerman: true,
@@ -376,15 +403,15 @@ function isValidMode(val: string | null): val is LanguageFilterMode {
   return val === 'all' || val === 'en' || val === 'es' || val === 'de';
 }
 
-function readStoredLanguageFilter(): LanguageFilterMode {
-  if (typeof window === 'undefined') return 'all';
+function readStoredLanguageFilter(): LanguageFilterMode | null {
+  if (typeof window === 'undefined') return null;
   try {
     const saved = window.localStorage.getItem(LANGUAGE_FILTER_STORAGE_KEY);
     if (isValidMode(saved)) return saved;
   } catch {
     // Ignore storage access errors in private browsing modes
   }
-  return 'all';
+  return null;
 }
 
 export function getBookLanguage(book: { id: string; series?: string }): 'en' | 'es' | 'de' {
@@ -410,12 +437,19 @@ export function isNonEnglishTitle(book: { id: string; series?: string }): boolea
 }
 
 export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [languageFilter, setLanguageFilterState] = useState<LanguageFilterMode>(() =>
-    readStoredLanguageFilter()
+  const detectedRegion = useMemo(() => detectVisitorRegion(), []);
+  const initialStored = useMemo(() => readStoredLanguageFilter(), []);
+
+  const [languageFilter, setLanguageFilterState] = useState<LanguageFilterMode>(
+    () => initialStored ?? detectedRegion.defaultLanguage
+  );
+  const [isAutoDetectedRegion, setIsAutoDetectedRegion] = useState<boolean>(
+    () => initialStored === null
   );
 
   const setLanguageFilter = useCallback((mode: LanguageFilterMode) => {
     setLanguageFilterState(mode);
+    setIsAutoDetectedRegion(false);
     try {
       window.localStorage.setItem(LANGUAGE_FILTER_STORAGE_KEY, mode);
     } catch {
@@ -424,6 +458,7 @@ export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = (
   }, []);
 
   const toggleEnglishOnly = useCallback(() => {
+    setIsAutoDetectedRegion(false);
     setLanguageFilterState((prev) => {
       const next: LanguageFilterMode = prev === 'en' ? 'all' : 'en';
       try {
@@ -440,6 +475,7 @@ export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = (
       if (e.key !== LANGUAGE_FILTER_STORAGE_KEY) return;
       if (isValidMode(e.newValue)) {
         setLanguageFilterState(e.newValue);
+        setIsAutoDetectedRegion(false);
       }
     };
     window.addEventListener('storage', handleStorage);
@@ -449,10 +485,19 @@ export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = (
   const value = useMemo<LanguageFilterContextValue>(() => {
     const uiLocale: UiLocale =
       languageFilter === 'es' ? 'es' : languageFilter === 'de' ? 'de' : 'en';
+    const regionalStore = resolveRegionalStoreForMode(languageFilter, detectedRegion);
     return {
       languageFilter,
       uiLocale,
       uiCopy: UI_COPY_BY_LOCALE[uiLocale],
+      currency: regionalStore.currency,
+      amazonDomain: regionalStore.amazonDomain,
+      regionLabel: regionalStore.regionLabel,
+      isAutoDetectedRegion,
+      localizeAmazonUrl: (url: string) =>
+        localizeRegionalAmazonUrl(url, regionalStore.amazonDomain),
+      formatLocalPrice: (usdPrice: string | number) =>
+        formatRegionalPrice(usdPrice, regionalStore.currency),
       showEnglish: languageFilter === 'all' || languageFilter === 'en',
       showSpanish: languageFilter === 'all' || languageFilter === 'es',
       showGerman: languageFilter === 'all' || languageFilter === 'de',
@@ -461,7 +506,7 @@ export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = (
       setLanguageFilter,
       toggleEnglishOnly,
     };
-  }, [languageFilter, setLanguageFilter, toggleEnglishOnly]);
+  }, [languageFilter, detectedRegion, isAutoDetectedRegion, setLanguageFilter, toggleEnglishOnly]);
 
   return (
     <LanguageFilterContext.Provider value={value}>

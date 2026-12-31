@@ -20,6 +20,7 @@ import { BookCoverArt } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
+import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface NonFictionViewProps {
@@ -33,7 +34,19 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
   onInspectBook,
   onInspectFiction,
 }) => {
-  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
+  const {
+    languageFilter,
+    setLanguageFilter,
+    showEnglish,
+    uiCopy,
+    localizeAmazonUrl,
+    formatLocalPrice,
+    currency,
+  } = useLanguageFilter();
+  const clankerColoringBnUrl = getBarnesAndNobleUrl({
+    amazonUrl: CLANKER_COLORING_BUY_URL,
+    isbn: CLANKER_COLORING_META.isbn13,
+  });
 
   return (
     <div className="bg-[#0E1014] text-zinc-100">
@@ -228,7 +241,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                       book.formatLinks.map((fl, idx) => (
                         <a
                           key={fl.label}
-                          href={fl.url}
+                          href={localizeAmazonUrl(fl.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className={
@@ -243,7 +256,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                       ))
                     ) : (
                       <a
-                        href={book.amazonUrl}
+                        href={localizeAmazonUrl(book.amazonUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors"
@@ -252,6 +265,22 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
+
+                    {(() => {
+                      const bnUrl = getBarnesAndNobleUrl(book);
+                      if (!bnUrl) return null;
+                      return (
+                        <a
+                          href={bnUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
+                        >
+                          <span>{uiCopy.actions.barnesAndNoble}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      );
+                    })()}
 
                     {book.audiobookUrl && (
                       <a
@@ -324,7 +353,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                     126 Pages · 60 Spreads
                   </span>
                   <span className="rounded-full border border-[#FCC224]/35 bg-[#0B1A3A]/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FCC224]">
-                    $15.99 USD
+                    {formatLocalPrice('$15.99')} {currency}
                   </span>
                 </div>
 
@@ -365,14 +394,26 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
 
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#C8A987]/25 pt-4">
                 <a
-                  href={CLANKER_COLORING_BUY_URL}
+                  href={localizeAmazonUrl(CLANKER_COLORING_BUY_URL)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0E224A] whitespace-nowrap hover:bg-[#FDE047] transition-colors"
                 >
-                  <span>Order on Amazon ($15.99)</span>
+                  <span>Order on Amazon ({formatLocalPrice('$15.99')})</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
+
+                {clankerColoringBnUrl && (
+                  <a
+                    href={clankerColoringBnUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-emerald-400/55 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/25 transition-colors"
+                  >
+                    <span>{uiCopy.actions.barnesAndNoble}</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
 
                 <button
                   type="button"
@@ -469,7 +510,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                       </a>
                     )}
                     <a
-                      href={guide.ctaUrl}
+                      href={localizeAmazonUrl(guide.ctaUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-1.5 py-1 text-xs font-semibold text-amber-300 hover:text-amber-200"

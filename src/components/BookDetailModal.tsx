@@ -6,6 +6,8 @@ import { SITE_ORIGIN } from '../data/routeMeta';
 import { BookCoverArt, CoverVariant } from './BookCoverArt';
 import { AudioSamplePlayer } from './AudioSamplePlayer';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+import { useLanguageFilter } from '../context/LanguageFilterContext';
+import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 
 export type InspectableBook =
   | { kind: 'fiction'; item: FictionTitle }
@@ -52,6 +54,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const { localizeAmazonUrl, formatLocalPrice, uiCopy } = useLanguageFilter();
 
   useEffect(() => {
     try {
@@ -136,6 +139,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   const asin = book.item.asin;
   const formats = book.item.formats;
   const amazonUrl = book.item.amazonUrl;
+  const localizedAmazonUrl = amazonUrl ? localizeAmazonUrl(amazonUrl) : undefined;
+  const bnUrl = getBarnesAndNobleUrl(book.item);
   const audibleUrl = isFiction ? book.item.audibleUrl : undefined;
   const narrator = isFiction ? book.item.narrator : undefined;
   const synopsis = book.item.synopsis;
@@ -163,9 +168,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         : 'clanker-amber';
 
   const bookshopSearchUrl = `https://bookshop.org/beta-search?keywords=${encodeURIComponent(
-    `${title} CJ Green`
-  )}`;
-  const bnSearchUrl = `https://www.barnesandnoble.com/s/${encodeURIComponent(
     `${title} CJ Green`
   )}`;
 
@@ -393,7 +395,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     book.item.formatLinks.map((fl, idx) => (
                       <a
                         key={fl.label}
-                        href={fl.url}
+                        href={localizeAmazonUrl(fl.url)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={
@@ -406,9 +408,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     ))
-                  ) : amazonUrl ? (
+                  ) : localizedAmazonUrl ? (
                     <a
-                      href={amazonUrl}
+                      href={localizedAmazonUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
@@ -432,10 +434,21 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     >
                       <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
-                        Pre-Order Direct (${book.item.directPreOrder.paperbackPrice.toFixed(2)} PB / ${book.item.directPreOrder.hardbackPrice.toFixed(2)} HB)
+                        Pre-Order Direct ({formatLocalPrice(book.item.directPreOrder.paperbackPrice)} PB / {formatLocalPrice(book.item.directPreOrder.hardbackPrice)} HB)
                       </span>
                     </button>
                   ) : null}
+                  {bnUrl && (
+                    <a
+                      href={bnUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/45 bg-emerald-500/12 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
+                    >
+                      <span>{uiCopy.actions.barnesAndNoble}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                   {audibleUrl && (
                     <a
                       href={audibleUrl}
@@ -483,17 +496,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   )}
                 </div>
 
-                {amazonUrl ? (
+                {bnUrl ? (
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
-                    <a
-                      href={bnSearchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline decoration-zinc-600 underline-offset-4 hover:text-amber-300"
-                    >
-                      Barnes &amp; Noble
-                    </a>
-                    <span aria-hidden="true">·</span>
                     <a
                       href={bookshopSearchUrl}
                       target="_blank"
@@ -828,9 +832,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         {/* Sticky Bottom CTA Footer */}
         <div className="z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#0E1015] px-6 py-3.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            {amazonUrl ? (
+            {localizedAmazonUrl ? (
               <a
-                href={amazonUrl}
+                href={localizedAmazonUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
@@ -856,6 +860,17 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <span>Pre-Order Direct</span>
               </button>
             ) : null}
+            {bnUrl && (
+              <a
+                href={bnUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/45 bg-emerald-500/12 px-3.5 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
+              >
+                <span>{uiCopy.actions.barnesAndNoble}</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
           </div>
 
           <button

@@ -100,7 +100,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
-  const { languageFilter, setLanguageFilter, uiCopy } = useLanguageFilter();
+  const { languageFilter, setLanguageFilter, uiCopy, amazonDomain, currency } = useLanguageFilter();
 
   const isMoreActive = MORE_WING_ITEMS.some((item) => isViewMatch(item.id, activeView));
 
@@ -405,7 +405,8 @@ export const TopNav: React.FC<TopNavProps> = ({
           {/* Compact 4-Way Language Selector (All | EN | ES | DE) */}
           <div
             role="group"
-            aria-label={uiCopy.langSelectorLabel}
+            aria-label={`${uiCopy.langSelectorLabel} (${amazonDomain} · ${currency})`}
+            title={`${uiCopy.langSelectorLabel} · ${amazonDomain} (${currency})`}
             className={`inline-flex h-9 items-center gap-0.5 rounded-md border p-0.5 text-[11px] font-semibold ${langGroupShellClass}`}
           >
             <Globe
@@ -579,7 +580,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                 }`}
               >
                 <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{uiCopy.langSelectorLabel}</span>
+                <span>
+                  {uiCopy.langSelectorLabel} · {amazonDomain} ({currency})
+                </span>
               </p>
               <div
                 role="group"

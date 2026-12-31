@@ -165,6 +165,8 @@ export interface ComicTitle {
   creators: string;
   status: string;
   isbn?: string;
+  asin?: string;
+  amazonUrl?: string;
   price?: number;
   formatSpec: string;
   imageUrl?: string;
@@ -1275,7 +1277,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Hardcover ASIN', value: 'B0HKN12QVX' },
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HKHR8ZQW',
-    ingramNote: 'Edición oficial en español · Libro Dos: Rompocadenas ya disponible · Próximamente: Libro Tres: La Marca Limpia',
+    ingramNote: 'Edición oficial en español · Libros 1–3 (Inquebrantable, Sin Corona; Rompocadenas y La Marca Limpia) ya disponibles en Amazon',
     imageUrl: '/src/assets/images/cover_inquebrantable_sin_corona.jpg',
     isFinishedCover: true,
     coverStyle: 'spanish',
@@ -1333,10 +1335,16 @@ export const FICTION_CATALOG: FictionTitle[] = [
     series: 'translations',
     seriesLabel: 'La Marca Firme (Español)',
     bookNumber: 'Libro 3',
-    status: 'Próximamente · Edición en Español',
-    releaseDate: 'Próximamente',
+    status: 'Available Now · Kindle+, Paperback & Hardcover',
+    releaseDate: 'Published 2026',
     formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover'],
-    ingramNote: 'Edición oficial en español de The Honest Mark · Libro Tres de La Marca Firme por CJ GREEN',
+    asin: 'B0HYD11Y3P',
+    isbns: [
+      { label: 'Paperback ASIN', value: 'B0HYD11Y3P' },
+      { label: 'Hardcover ASIN', value: 'B0HYBH4BJS' },
+    ],
+    amazonUrl: 'https://www.amazon.com/dp/B0HYD11Y3P',
+    ingramNote: 'Edición oficial en español de The Honest Mark · Libro Tres de La Marca Firme por CJ GREEN · Disponible ahora en Amazon (Paperback B0HYD11Y3P · Hardcover B0HYBH4BJS)',
     imageUrl: '/src/assets/images/cover_la_marca_limpia.jpg',
     coverAlt: 'La Marca Limpia (La Marca Firme, Libro Tres) portada oficial por CJ GREEN',
     isFinishedCover: true,
@@ -1349,7 +1357,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     excerptTitle: 'La Marca Firme · Libro Tres (Edición en Español)',
     excerpt: [
       '«La balanza está nivelada. Comienza el asedio. Ninguna carreta rueda sola.»',
-      'Edición oficial en español de The Honest Mark (Libro Tres de La Marca Firme) por CJ GREEN.',
+      'Edición oficial en español de The Honest Mark (Libro Tres de La Marca Firme) por CJ GREEN, ya disponible en Amazon (Paperback ASIN B0HYD11Y3P · Hardcover ASIN B0HYBH4BJS).',
     ],
   },
   {
@@ -2474,6 +2482,8 @@ export const COMICS_CATALOG: ComicTitle[] = [
     creators: 'Story & World by CJ Green · Unbroken Press LLC',
     status: 'New Release — Nov 2026',
     isbn: '979-8-953160-52-0',
+    asin: 'B0HTYNL5XG',
+    amazonUrl: 'https://www.amazon.com/dp/B0HTYNL5XG',
     price: 15.99,
     formatSpec: '8.5" × 11" Paperback · 126 Pages · $15.99 USD · Family & Single-Classroom Permission',
     imageUrl: '/src/assets/images/cover_heroes_living_arch_mockup_1795892254000.jpg',

@@ -36,6 +36,7 @@ import {
 } from '../data/portEylisiaData';
 import { useAudioPreview } from '../context/AudioPreviewContext';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
+import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import {
   formatVaultCloseDate,
   getActiveBookVaults,
@@ -300,8 +301,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es' | 'de'>('all');
-  const { languageFilter, setLanguageFilter, showEnglish, showSpanish, showGerman, uiCopy } =
-    useLanguageFilter();
+  const {
+    languageFilter,
+    setLanguageFilter,
+    showEnglish,
+    showSpanish,
+    showGerman,
+    uiCopy,
+    localizeAmazonUrl,
+  } = useLanguageFilter();
   const effectiveCatalogLang: 'all' | 'en' | 'es' | 'de' =
     languageFilter === 'all' ? catalogLang : languageFilter;
   const flagshipStripItems = useMemo(() => {
@@ -1021,7 +1029,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <a
-                    href="https://www.amazon.com/dp/B0HKHR8ZQW"
+                    href={localizeAmazonUrl('https://www.amazon.com/dp/B0HKHR8ZQW')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-amber-400/45 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200 whitespace-nowrap hover:bg-amber-500/20"
@@ -1030,12 +1038,21 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                   <a
-                    href="https://www.amazon.com/dp/B0HXX9986S"
+                    href={localizeAmazonUrl('https://www.amazon.com/dp/B0HXX9986S')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-amber-400/50 hover:text-white"
                   >
                     <span>Libro 2 (Amazon)</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={localizeAmazonUrl('https://www.amazon.com/dp/B0HYD11Y3P')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-emerald-400/45 bg-emerald-500/12 px-3 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22"
+                  >
+                    <span>Libro 3 (Amazon)</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -1177,10 +1194,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </p>
                   </div>
 
-                  {/* Direct Amazon Order Button + Full Trilogy Link */}
+                  {/* Direct Amazon Order Button + Barnes & Noble + Full Trilogy Link */}
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <a
-                      href={PORT_EYLISIA_BOOK1_AMAZON_URL}
+                      href={localizeAmazonUrl(PORT_EYLISIA_BOOK1_AMAZON_URL)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="forge-cta inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#E59A38] px-5 py-2 text-xs font-bold text-[#071019] whitespace-nowrap hover:bg-[#F5B759] transition-colors"
@@ -1188,6 +1205,22 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       <span>Read on Amazon</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
+
+                    {(() => {
+                      const pe1BnUrl = getBarnesAndNobleUrl(portEylisiaBook1);
+                      if (!pe1BnUrl) return null;
+                      return (
+                        <a
+                          href={pe1BnUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/12 px-4 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
+                        >
+                          <span>{uiCopy.actions.barnesAndNoble}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      );
+                    })()}
 
                     <button
                       type="button"
@@ -1251,7 +1284,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     className="pointer-events-none absolute inset-0 -m-4 rounded-full bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.16),transparent_66%)]"
                   />
                   <a
-                    href="https://www.amazon.com/dp/B0HSKPXZR6"
+                    href={localizeAmazonUrl('https://www.amazon.com/dp/B0HSKPXZR6')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="forge-cover-pedestal group relative block w-full max-w-[260px] overflow-hidden rounded-sm border border-yellow-300/40 bg-[#0C0D11] p-2 shadow-[0_16px_36px_rgba(0,0,0,0.7)]"
@@ -1295,7 +1328,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   {/* Primary Action Buttons (Direct Format Links for Kindle+, Paperback & Hardcover) */}
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <a
-                      href="https://www.amazon.com/dp/B0HSKPXZR6"
+                      href={localizeAmazonUrl('https://www.amazon.com/dp/B0HSKPXZR6')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="forge-cta inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200"
@@ -1305,7 +1338,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </a>
 
                     <a
-                      href="https://www.amazon.com/dp/B0HSKPXZR6"
+                      href={localizeAmazonUrl('https://www.amazon.com/dp/B0HSKPXZR6')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-yellow-300/45 bg-yellow-300/12 px-4 py-2 text-xs font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/22"
@@ -1315,12 +1348,22 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     </a>
 
                     <a
-                      href="https://www.amazon.com/dp/B0HSKVFZ8G"
+                      href={localizeAmazonUrl('https://www.amazon.com/dp/B0HSKVFZ8G')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-yellow-300/45 bg-yellow-300/12 px-4 py-2 text-xs font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/22"
                     >
                       <span>Hardcover</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+
+                    <a
+                      href="https://www.barnesandnoble.com/s/9798953160445"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22"
+                    >
+                      <span>{uiCopy.actions.barnesAndNoble}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
 
@@ -1444,7 +1487,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                         </button>
 
                         <a
-                          href={item.externalUrl}
+                          href={localizeAmazonUrl(item.externalUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-white whitespace-nowrap"

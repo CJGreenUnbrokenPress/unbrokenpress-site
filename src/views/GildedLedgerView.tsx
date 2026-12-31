@@ -32,6 +32,7 @@ import { SERIES_READER_MAGNETS } from '../data/prequelVaultData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
+import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 const CharacterPortraitFrame: React.FC<{
@@ -185,7 +186,8 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
   onNavigate,
   onInspectBook,
 }) => {
-  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
+  const { languageFilter, setLanguageFilter, showEnglish, uiCopy, localizeAmazonUrl } =
+    useLanguageFilter();
   const [pillarFilter, setPillarFilter] = useState<PillarFilter>('all');
   const [castTab, setCastTab] = useState<CastFactionGroup>('caelum-allies');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -666,17 +668,33 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
                   {/* Card Footer Actions */}
                   <div className="border-t border-[#2B3440] bg-[#0D1117]/60 p-5 sm:px-6 space-y-2.5">
-                    {book.releaseStatus === 'available' && book.liveUrl ? (
-                      <a
-                        href={book.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968]"
-                      >
-                        <span>Buy on Amazon — Available Now</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
+                    {book.releaseStatus === 'available' && book.liveUrl ? (() => {
+                      const bnUrl = getBarnesAndNobleUrl(book);
+                      return (
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={localizeAmazonUrl(book.liveUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm bg-[#C99E4C] px-3.5 py-3 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
+                          >
+                            <span>Buy on Amazon</span>
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          </a>
+                          {bnUrl && (
+                            <a
+                              href={bnUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-3 text-xs font-bold tracking-wide text-emerald-200 transition-colors hover:bg-emerald-500/22 whitespace-nowrap"
+                            >
+                              <span>{uiCopy.actions.barnesAndNoble}</span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      );
+                    })() : (
                       <button
                         type="button"
                         onClick={() => openAlertModal(book)}

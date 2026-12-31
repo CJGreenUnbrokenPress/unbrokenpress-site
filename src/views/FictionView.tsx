@@ -27,6 +27,7 @@ import { DisclosurePanel } from '../components/DisclosurePanel';
 import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
 
 export type GenreFilter =
@@ -109,8 +110,16 @@ export const FictionView: React.FC<FictionViewProps> = ({
   onClearInitialGenre,
 }) => {
   const savedFiction = getJsonCookie<SavedFictionPrefs>(COOKIE_NAMES.fictionPrefs, {});
-  const { languageFilter, setLanguageFilter, showEnglish, showSpanish, showGerman, uiCopy } =
-    useLanguageFilter();
+  const {
+    languageFilter,
+    setLanguageFilter,
+    showEnglish,
+    showSpanish,
+    showGerman,
+    uiCopy,
+    localizeAmazonUrl,
+    formatLocalPrice,
+  } = useLanguageFilter();
   const [genreFilter, setGenreFilter] = useState<GenreFilter>(() => {
     if (languageFilter === 'es') return 'es';
     if (languageFilter === 'de') return 'de';
@@ -479,7 +488,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
-                      href={PORT_EYLISIA_BOOK1_AMAZON_URL}
+                      href={localizeAmazonUrl(PORT_EYLISIA_BOOK1_AMAZON_URL)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[40px] items-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
@@ -487,6 +496,21 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <span>Read on Amazon</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
+                    {(() => {
+                      const pe1BnUrl = getBarnesAndNobleUrl(PORT_EYLISIA_BOOKS[0]);
+                      if (!pe1BnUrl) return null;
+                      return (
+                        <a
+                          href={pe1BnUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/22 whitespace-nowrap"
+                        >
+                          <span>{uiCopy.actions.barnesAndNoble}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      );
+                    })()}
                     <button
                       type="button"
                       onClick={() => onNavigate('port-eylisia')}
@@ -556,7 +580,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
-                      href="https://www.amazon.com/dp/B0HX19J3DY"
+                      href={localizeAmazonUrl('https://www.amazon.com/dp/B0HX19J3DY')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
@@ -564,6 +588,21 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <span>Book 1: Velvet and Iron on Amazon</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
+                    {(() => {
+                      const gl1BnUrl = getBarnesAndNobleUrl(GILDED_LEDGER_BOOKS[0]);
+                      if (!gl1BnUrl) return null;
+                      return (
+                        <a
+                          href={gl1BnUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/22 whitespace-nowrap"
+                        >
+                          <span>{uiCopy.actions.barnesAndNoble}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      );
+                    })()}
                     <button
                       type="button"
                       onClick={() => onNavigate('gilded-ledger')}
@@ -755,7 +794,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     )}
                     {book.directPreOrder && (
                       <span className="font-mono text-[11px] font-semibold text-emerald-300 tabular-nums">
-                        · ${book.directPreOrder.paperbackPrice.toFixed(2)}+
+                        · {formatLocalPrice(`${book.directPreOrder.paperbackPrice.toFixed(2)}+`)}
                       </span>
                     )}
                   </div>
@@ -822,7 +861,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
 
                   {book.amazonUrl ? (
                     <a
-                      href={book.amazonUrl}
+                      href={localizeAmazonUrl(book.amazonUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 whitespace-nowrap hover:bg-amber-400 transition-colors"
@@ -848,6 +887,22 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <span>Pre-Order</span>
                     </button>
                   ) : null}
+
+                  {(() => {
+                    const bnUrl = getBarnesAndNobleUrl(book);
+                    if (!bnUrl) return null;
+                    return (
+                      <a
+                        href={bnUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/45 bg-emerald-500/12 px-3 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
+                      >
+                        <span>{uiCopy.actions.barnesAndNoble}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    );
+                  })()}
 
                   {book.audibleUrl && (
                     <a
@@ -1016,13 +1071,22 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-3.5">
                     <a
-                      href="https://www.amazon.com/dp/B0HVZGKSJ1"
+                      href={localizeAmazonUrl('https://www.amazon.com/dp/B0HVZGKSJ1')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
                     >
-                      <span>Amazon ($15.99)</span>
+                      <span>Amazon ({formatLocalPrice('$15.99')})</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <a
+                      href="https://www.barnesandnoble.com/s/9798953160582"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 rounded-md border border-emerald-400/45 bg-emerald-500/12 px-2.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/22 transition-colors whitespace-nowrap"
+                    >
+                      <span>{uiCopy.actions.barnesAndNoble}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                     <button
                       type="button"
@@ -1159,7 +1223,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </p>
                 </div>
                 <a
-                  href="https://www.amazon.com/dp/B0HKHR8ZQW"
+                  href={localizeAmazonUrl('https://www.amazon.com/dp/B0HKHR8ZQW')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
@@ -1182,15 +1246,26 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     Wide Print ISBN 979-8-953160-41-4 · Kindle+, Paperback &amp; Hardcover.
                   </p>
                 </div>
-                <a
-                  href="https://www.amazon.com/dp/B0HQWKXH84"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200"
-                >
-                  <span>Order Omnibus on Amazon</span>
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <a
+                    href={localizeAmazonUrl('https://www.amazon.com/dp/B0HQWKXH84')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-sky-200"
+                  >
+                    <span>Order on Amazon</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://www.barnesandnoble.com/s/9798953160414"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+                  >
+                    <span>{uiCopy.actions.barnesAndNoble}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
 
               <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">
@@ -1205,15 +1280,35 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     Official Coloring &amp; Story Companion · ISBN 979-8-953160-52-0.
                   </p>
                 </div>
-                <a
-                  href="https://shop.ingramspark.com/b/084?params=uG0FDfaj96uHytptBEU3dWlo1z33WKE7re4NWE8wwpu"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
-                >
-                  <span>Order Print Edition Direct</span>
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <a
+                    href={localizeAmazonUrl('https://www.amazon.com/dp/B0HTYNL5XG')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
+                  >
+                    <span>Amazon Paperback</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://www.barnesandnoble.com/s/9798953160520"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+                  >
+                    <span>{uiCopy.actions.barnesAndNoble}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://shop.ingramspark.com/b/084?params=uG0FDfaj96uHytptBEU3dWlo1z33WKE7re4NWE8wwpu"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
+                  >
+                    <span>IngramSpark Direct</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>

@@ -25,6 +25,7 @@ import { SERIES_READER_MAGNETS } from '../data/prequelVaultData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
+import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 
 interface PortEylisiaViewProps {
@@ -45,7 +46,8 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
   onNavigate,
   onInspectBook,
 }) => {
-  const { languageFilter, setLanguageFilter, showEnglish, uiCopy } = useLanguageFilter();
+  const { languageFilter, setLanguageFilter, showEnglish, uiCopy, localizeAmazonUrl } =
+    useLanguageFilter();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [lightboxBook, setLightboxBook] = useState<PortEylisiaBook | null>(null);
 
@@ -424,17 +426,33 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
 
                   {/* Card Footer Actions */}
                   <div className="space-y-2.5 border-t border-[#22364A] bg-[#09131D]/70 p-5 sm:px-6">
-                    {book.releaseStatus === 'available' && book.amazonUrl ? (
-                      <a
-                        href={book.amazonUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-sm bg-[#E59A38] px-4 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
-                      >
-                        <span>{book.amazonCtaLabel || 'Read on Amazon'}</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
+                    {book.releaseStatus === 'available' && book.amazonUrl ? (() => {
+                      const bnUrl = getBarnesAndNobleUrl(book);
+                      return (
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={localizeAmazonUrl(book.amazonUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-sm bg-[#E59A38] px-3.5 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
+                          >
+                            <span>{book.amazonCtaLabel || 'Read on Amazon'}</span>
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          </a>
+                          {bnUrl && (
+                            <a
+                              href={bnUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2.5 text-xs font-bold text-emerald-200 transition-colors hover:bg-emerald-500/22 whitespace-nowrap"
+                            >
+                              <span>{uiCopy.actions.barnesAndNoble}</span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      );
+                    })() : (
                       <button
                         type="button"
                         onClick={() => openAlertModal(book)}
