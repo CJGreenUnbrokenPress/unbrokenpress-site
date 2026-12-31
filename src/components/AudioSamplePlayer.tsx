@@ -17,6 +17,7 @@ import {
   useAudioPreview,
 } from '../context/AudioPreviewContext';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+import { renderTextWithEcHartLinks } from './EcHartLink';
 
 export type { AudioSampleMeta };
 
@@ -25,6 +26,7 @@ interface AudioSamplePlayerProps {
   variant?: 'featured' | 'embedded';
   onInspectBook?: () => void;
   inspectLabel?: string;
+  linkNarrator?: boolean;
   className?: string;
 }
 
@@ -33,6 +35,7 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
   variant = 'embedded',
   onInspectBook,
   inspectLabel = 'Open Book Details',
+  linkNarrator = true,
   className = '',
 }) => {
   const {
@@ -102,7 +105,12 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
               {sample.narrator && (
                 <>
                   <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-xs text-zinc-300">Narrated by {sample.narrator}</span>
+                  <span className="text-xs text-zinc-300">
+                    Narrated by{' '}
+                    {linkNarrator
+                      ? renderTextWithEcHartLinks(sample.narrator)
+                      : sample.narrator}
+                  </span>
                 </>
               )}
               {isPlaying && (
@@ -128,7 +136,7 @@ export const AudioSamplePlayer: React.FC<AudioSamplePlayerProps> = ({
 
             {sample.note && (
               <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                {sample.note}
+                {linkNarrator ? renderTextWithEcHartLinks(sample.note) : sample.note}
               </p>
             )}
           </div>

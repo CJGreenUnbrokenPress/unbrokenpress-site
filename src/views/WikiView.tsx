@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import { SITE_ORIGIN } from '../data/routeMeta';
+import { EcHartLink } from '../components/EcHartLink';
 import {
   WIKI_CANON_ENTRIES,
   WIKI_CATEGORIES,
@@ -395,7 +396,8 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-zinc-300">
                   Start <strong className="text-white">Book One: Unbroken, Uncrowned</strong>{' '}
-                  (Kindle+, Paperback, Hardcover, or Unabridged Audible narrated by EC Hart) or
+                  (Kindle+, Paperback, Hardcover, or Unabridged Audible narrated by{' '}
+                  <EcHartLink onNavigate={onNavigate} />) or
                   claim two free standalone prequel novellas—<em>The Spill at the High Seam</em> and{' '}
                   <em>The Law of the Haul</em>—directly in the Free Reader Vault.
                 </p>

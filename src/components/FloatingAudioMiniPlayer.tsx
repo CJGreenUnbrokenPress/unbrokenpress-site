@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatAudioTime, useAudioPreview } from '../context/AudioPreviewContext';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+import { renderTextWithEcHartLinks } from './EcHartLink';
 
 interface FloatingAudioMiniPlayerProps {
   onOpenBook?: (bookId: string) => void;
@@ -98,7 +99,9 @@ export const FloatingAudioMiniPlayer: React.FC<FloatingAudioMiniPlayerProps> = (
                 {formatAudioTime(currentTime)} / {totalDisplay}
               </span>
               {activeSample.narrator && (
-                <span className="hidden truncate sm:inline">· Narrated by {activeSample.narrator}</span>
+                <span className="hidden truncate sm:inline">
+                  · Narrated by {renderTextWithEcHartLinks(activeSample.narrator)}
+                </span>
               )}
             </div>
           </div>

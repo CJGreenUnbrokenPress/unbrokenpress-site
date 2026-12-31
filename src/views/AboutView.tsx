@@ -7,6 +7,7 @@ import { BrandMark } from '../components/BrandMark';
 import { GuildLanternIcon } from '../components/ForgeIcons';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { PartnerInquiryModal, PartnerInquiryType } from '../components/PartnerInquiryModal';
+import { EcHartLink, renderTextWithEcHartLinks } from '../components/EcHartLink';
 
 interface AboutViewProps {
   onNavigate: (view: ViewId) => void;
@@ -393,10 +394,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             <div className="max-w-2xl">
               <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
                 <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Featured Narrator: EC Hart · Voice of The Unbroken Mark</span>
+                <span>
+                  Featured Narrator: <EcHartLink onNavigate={onNavigate} /> · Voice of The Unbroken Mark
+                </span>
               </p>
               <h3 className="mt-1.5 font-display text-2xl font-bold text-[#FAF6EE]">
-                Read Our Editorial Spotlight on EC Hart
+                Read Our Editorial Spotlight on <EcHartLink onNavigate={onNavigate} />
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
                 Discover the voice behind <em className="text-amber-100">The Unbroken Mark</em>—his path from karaoke &amp; audio drama to ACX audiobooks, spoiler-free booth highlights, craft advice, <em>Valmont</em> Season 3, and direct booking links.
@@ -444,13 +447,13 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                     )}
                     <div className="min-w-0 flex-1">
                       <h3 className="font-display text-xl font-bold text-white">
-                        {partner.title}
+                        {renderTextWithEcHartLinks(partner.title, { onNavigate })}
                       </h3>
                       <p className="mt-0.5 text-xs font-semibold text-amber-300">
-                        {partner.authorOrCreator}
+                        {renderTextWithEcHartLinks(partner.authorOrCreator, { onNavigate })}
                       </p>
                       <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm">
-                        {partner.description}
+                        {renderTextWithEcHartLinks(partner.description, { onNavigate })}
                       </p>
 
                       {partner.promoHighlights && partner.promoHighlights.length > 0 && (
@@ -461,7 +464,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                                 className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"
                                 aria-hidden="true"
                               />
-                              <span>{highlight}</span>
+                              <span>{renderTextWithEcHartLinks(highlight, { onNavigate })}</span>
                             </li>
                           ))}
                         </ul>
@@ -471,7 +474,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
-                  {partner.id === 'ec-hart-collaborator' && (
+                  {(partner.id === 'partner-ec-hart' || partner.id === 'ec-hart-collaborator') && (
                     <a
                       href="/narrator/ec-hart"
                       onClick={(e) => {
@@ -490,12 +493,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-colors ${
-                      partner.id === 'ec-hart-collaborator'
+                      partner.id === 'partner-ec-hart' || partner.id === 'ec-hart-collaborator'
                         ? 'border border-amber-400/45 bg-amber-500/12 text-amber-200 hover:bg-amber-500/22'
                         : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
                     }`}
                   >
-                    {partner.id === 'ec-hart-collaborator' ? (
+                    {partner.id === 'partner-ec-hart' || partner.id === 'ec-hart-collaborator' ? (
                       <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />

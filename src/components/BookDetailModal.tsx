@@ -5,6 +5,7 @@ import { FictionTitle, NonFictionTitle } from '../data/catalogData';
 import { SITE_ORIGIN } from '../data/routeMeta';
 import { BookCoverArt, CoverVariant } from './BookCoverArt';
 import { AudioSamplePlayer } from './AudioSamplePlayer';
+import { renderTextWithEcHartLinks } from './EcHartLink';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
 import { getBarnesAndNobleUrl } from '../utils/regionalStore';
@@ -354,7 +355,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   {narrator && (
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-zinc-500">Audiobook Narrator</dt>
-                      <dd className="text-right text-zinc-200">{narrator} (Unabridged)</dd>
+                      <dd className="text-right text-zinc-200">
+                        {renderTextWithEcHartLinks(narrator)} (Unabridged)
+                      </dd>
                     </div>
                   )}
                   {isbns && isbns.length > 0 ? (
@@ -363,7 +366,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         key={`${entry.label}-${entry.value}`}
                         className="flex items-baseline justify-between gap-4"
                       >
-                        <dt className="text-zinc-500">{entry.label}</dt>
+                        <dt className="text-zinc-500">
+                          {renderTextWithEcHartLinks(entry.label)}
+                        </dt>
                         <dd className="font-mono tabular-nums text-right text-zinc-200">
                           {entry.value}
                         </dd>

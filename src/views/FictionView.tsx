@@ -23,6 +23,7 @@ import {
 } from '../data/freeBookVaults';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { AudioSamplePlayer } from '../components/AudioSamplePlayer';
+import { EcHartLink, renderTextWithEcHartLinks } from '../components/EcHartLink';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
@@ -824,7 +825,13 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       <p className="text-zinc-400">
                         <strong className="text-zinc-200">Formats:</strong>{' '}
                         {book.formats.join(' · ')}
-                        {book.narrator ? ` (Narrated by ${book.narrator})` : ''}
+                        {book.narrator && (
+                          <>
+                            {' '}
+                            (Narrated by{' '}
+                            {renderTextWithEcHartLinks(book.narrator, { onNavigate })})
+                          </>
+                        )}
                       </p>
                       {book.isbn && (
                         <p className="font-mono text-[11px] tabular-nums text-amber-200/90">
@@ -1192,13 +1199,14 @@ export const FictionView: React.FC<FictionViewProps> = ({
             <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#C99E4C]/45 bg-gradient-to-r from-[#1A150E] via-[#13161E] to-[#10131B] p-5 sm:flex-row sm:items-center">
               <div className="max-w-2xl">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
-                  Featured Narrator: EC Hart · Voice of The Unbroken Mark
+                  Featured Narrator: <EcHartLink onNavigate={onNavigate} /> · Voice of The Unbroken Mark
                 </p>
                 <h3 className="mt-1 font-display text-xl font-bold text-[#FAF6EE]">
                   Meet the Voice Behind the Iron Ridge
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">
-                  Go behind the mic with audiobook narrator &amp; voice actor <strong className="text-white">EC Hart</strong>—his origin story, spoiler-free booth highlights from <em>Unbroken, Uncrowned</em> &amp; <em>Chainbreak</em>, two golden rules for voice actors, and booking links.
+                  Go behind the mic with audiobook narrator &amp; voice actor{' '}
+                  <EcHartLink onNavigate={onNavigate} />—his origin story, spoiler-free booth highlights from <em>Unbroken, Uncrowned</em> &amp; <em>Chainbreak</em>, two golden rules for voice actors, and booking links.
                 </p>
               </div>
               <a
@@ -1224,7 +1232,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     Unbroken, Uncrowned
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                    Narrated by EC Hart · Audiobook ISBN 979-8-953160-20-9.
+                    Narrated by <EcHartLink onNavigate={onNavigate} /> · Audiobook ISBN 979-8-953160-20-9.
                   </p>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">

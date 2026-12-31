@@ -641,6 +641,7 @@ export const NarratorEcHartView: React.FC<NarratorEcHartViewProps> = ({
             <div className="mt-8">
               <AudioSamplePlayer
                 variant="featured"
+                linkNarrator={false}
                 sample={{
                   ...bookOne.audioSample,
                   title: `${bookOne.title} — ${bookOne.audioSample.title}`,

@@ -17,6 +17,7 @@ import { ViewErrorBoundary } from './components/ViewErrorBoundary';
 import { AudioPreviewProvider } from './context/AudioPreviewContext';
 import { LanguageFilterProvider } from './context/LanguageFilterContext';
 import { FloatingAudioMiniPlayer } from './components/FloatingAudioMiniPlayer';
+import { EC_HART_NAVIGATE_EVENT } from './components/EcHartLink';
 import { BackToTopButton } from './components/BackToTopButton';
 import type { InspectableBook } from './components/BookDetailModal';
 import type { GenreFilter } from './views/FictionView';
@@ -1030,6 +1031,13 @@ export default function App() {
     setSanctumExpandSeer(false);
     document.body.removeAttribute('data-sanctum-active');
     document.body.removeAttribute('data-sanctum-open');
+    if (view === 'narrator-ec-hart') {
+      setInspectedBook(null);
+      setPreOrderBook(null);
+      setSearchOpen(false);
+      setActiveComic(null);
+      setActiveGameModal(null);
+    }
     setActiveView(view);
     if (view === 'gilded-ledger') {
       const anchor =
@@ -1151,6 +1159,17 @@ export default function App() {
       if (found) setActiveGameModal(found);
     }
   }, [resetScrollInstant]);
+
+  // Global SPA navigation event for inline EC Hart narrator links across modals & audio players
+  useEffect(() => {
+    const handleNavigateEcHart = () => {
+      navigateTo('narrator-ec-hart');
+    };
+    window.addEventListener(EC_HART_NAVIGATE_EVENT, handleNavigateEcHart);
+    return () => {
+      window.removeEventListener(EC_HART_NAVIGATE_EVENT, handleNavigateEcHart);
+    };
+  }, [navigateTo]);
 
   const rootShellClass = isStandaloneDuckHouse
     ? 'bg-[#FAF6EE] text-[#143036]'

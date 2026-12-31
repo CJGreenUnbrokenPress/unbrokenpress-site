@@ -44,6 +44,7 @@ import {
 } from '../data/freeBookVaults';
 import { ForgeEmberField } from '../components/ForgeEmberField';
 import { DisclosurePanel } from '../components/DisclosurePanel';
+import { renderTextWithEcHartLinks } from '../components/EcHartLink';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 import {
   ForgedSparkIcon,
@@ -873,7 +874,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   {activeStartPath.recommendationTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">
-                  {activeStartPath.recommendationBody}
+                  {renderTextWithEcHartLinks(activeStartPath.recommendationBody, { onNavigate })}
                 </p>
               </div>
 
