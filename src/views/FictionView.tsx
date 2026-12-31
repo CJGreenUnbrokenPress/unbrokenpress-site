@@ -80,8 +80,8 @@ const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
   { id: 'techno-thriller', label: 'Techno-Thriller', subLabel: 'The Port Eylisia Trilogy' },
   { id: 'dark-fantasy', label: 'Dark Fantasy & LitRPG', subLabel: 'Unbroken Mark + Gilded Ledger' },
   { id: 'nonfiction', label: 'Nonfiction', subLabel: 'Hey Clanker + Companions' },
-  { id: 'es', label: 'Español (18)', subLabel: 'Todas las 4 Series' },
-  { id: 'de', label: 'Deutsch (18)', subLabel: 'Alle 4 Reihen' },
+  { id: 'es', label: 'Español (22)', subLabel: 'Todas las 4 Series' },
+  { id: 'de', label: 'Deutsch (22)', subLabel: 'Alle 4 Reihen' },
 ];
 
 const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
@@ -353,9 +353,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
             {languageFilter === 'es'
-              ? 'Explora las 18 ediciones oficiales en español de CJ GREEN y Unbroken Press LLC: fantasía oscura, tecno-thriller marítimo, LitRPG industrial y divulgación de IA.'
+              ? 'Explora las 22 ediciones oficiales en español de CJ GREEN y Unbroken Press LLC: fantasía oscura, tecno-thriller marítimo, LitRPG industrial y divulgación de IA.'
               : languageFilter === 'de'
-                ? 'Entdecke alle 18 offiziellen deutschen Ausgaben von CJ GREEN & Unbroken Press LLC: Dark Fantasy, maritimer Techno-Thriller, Gaslamp-LitRPG und KI-Sachbuch.'
+                ? 'Entdecke alle 22 offiziellen deutschen Ausgaben von CJ GREEN & Unbroken Press LLC: Dark Fantasy, maritimer Techno-Thriller, Gaslamp-LitRPG und KI-Sachbuch.'
                 : 'Explore contemporary maritime techno-thrillers, working-class dark fantasy & LitRPG, pop-science nonfiction, and K–12 classroom companions from CJ GREEN & Unbroken Press LLC.'}
           </p>
 
@@ -661,18 +661,18 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 <div>
                   <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">
                     {genreFilter === 'es'
-                      ? 'Catálogo Oficial en Español · 18 Ediciones · Todas las 4 Series'
-                      : 'Offizieller Deutscher Katalog · 18 Ausgaben · Alle 4 Reihen'}
+                      ? 'Catálogo Oficial en Español · 22 Ediciones · Todas las 4 Series'
+                      : 'Offizieller Deutscher Katalog · 22 Ausgaben · Alle 4 Reihen'}
                   </p>
                   <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
                     {genreFilter === 'es'
-                      ? 'Unbroken Press en Español — Paridad Completa (18 Ediciones)'
-                      : 'Unbroken Press auf Deutsch — Volle Parität (18 Ausgaben)'}
+                      ? 'Unbroken Press en Español — Paridad Completa (22 Ediciones)'
+                      : 'Unbroken Press auf Deutsch — Volle Parität (22 Ausgaben)'}
                   </h2>
                   <p className="mt-1.5 max-w-3xl text-sm text-zinc-300">
                     {genreFilter === 'es'
-                      ? 'Explora las 18 ediciones oficiales en español: La Marca Firme (Libros 1–10 + El Arco Vivo + Piedras Angulares Vols. 1–2), La Trilogía de Port Eylisia completa (Trato de Primera Clase, Ascenso de Cortesía y Clase Soberana), El Libro Mayor Dorado (Terciopelo y Hierro) y ¡Hey Clanker! (No Culpes al Clanker por CJ GREEN & GEMINI).'
-                      : 'Entdecke alle 18 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–10 + Der Lebende Bogen + Grundsteine Bde. 1–2), die komplette Port-Eylisia-Trilogie (Erstklassige Behandlung, Kostenloses Upgrade und Souveräne Klasse), Das Vergoldete Hauptbuch (Samt und Eisen) und Hey Clanker! (Gib nicht dem Clanker die Schuld von CJ GREEN & GEMINI).'}
+                      ? 'Explora las 22 ediciones oficiales en español: La Marca Firme (Libros 1–10 + El Arco Vivo + Piedras Angulares Vols. 1–2), La Trilogía de Port Eylisia completa (Libros 1–3), El Libro Mayor Dorado completo (Terciopelo y Hierro, La Guerra del Sifón y El Libro Mayor Soberano) y la serie ¡Hey Clanker! completa (Libros 1–3 por CJ GREEN & GEMINI).'
+                      : 'Entdecke alle 22 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–10 + Der Lebende Bogen + Grundsteine Bde. 1–2), die komplette Port-Eylisia-Trilogie (Bände 1–3), Das Vergoldete Hauptbuch komplett (Samt und Eisen, Der Siphonkrieg und Das Souveräne Hauptbuch) sowie alle drei Bände von Hey Clanker! (von CJ GREEN & GEMINI).'}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2 text-[11px] font-mono">
@@ -738,13 +738,17 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       title={book.title}
                       subtitle={book.subtitle}
                       kicker={`${book.seriesLabel} · ${book.bookNumber}`}
-                      author="CJ GREEN"
+                      author={book.id.includes('-clanker-') ? 'CJ GREEN & GEMINI' : 'CJ GREEN'}
                       imageUrl={book.imageUrl}
                       webpUrl={isGildedLedgerBook ? book.coverWebpUrl : undefined}
                       altText={book.coverAlt}
                       isFinishedCover={book.isFinishedCover}
                       aspectClass={
-                        isGildedLedgerBook || isPortEylisiaBook || book.id === 'trans-es-2'
+                        isGildedLedgerBook ||
+                        isPortEylisiaBook ||
+                        book.id === 'trans-es-2' ||
+                        book.id.includes('-gl-') ||
+                        book.id.includes('-pe-')
                           ? 'aspect-[2/3]'
                           : undefined
                       }

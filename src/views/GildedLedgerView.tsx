@@ -429,14 +429,21 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
         <>
           <InternationalEditionsShelf
             variant="ledger"
-            bookIds={['trans-es-gl-1', 'trans-de-gl-1']}
+            bookIds={[
+              'trans-es-gl-1',
+              'trans-es-gl-2',
+              'trans-es-gl-3',
+              'trans-de-gl-1',
+              'trans-de-gl-2',
+              'trans-de-gl-3',
+            ]}
             eyebrow="International Editions · Español & Deutsch"
             heading="The Gilded Ledger Around the World"
-            description="Read Velvet and Iron in official Spanish (El Libro Mayor Dorado: Terciopelo y Hierro) and German (Das Vergoldete Hauptbuch: Samt und Eisen) editions by CJ GREEN."
-            esHeading="El Libro Mayor Dorado — Edición Oficial en Español"
-            esDescription="Descubre Terciopelo y Hierro (Libro Uno) de CJ GREEN — fantasía gaslamp industrial y LitRPG de auditoría con portada oficial e ISBN registrados."
-            deHeading="Das Vergoldete Hauptbuch — Offizielle Deutsche Ausgabe"
-            deDescription="Entdecke Samt und Eisen (Band Eins) von CJ GREEN — Gaslamp-Industrial-Fantasy und LitRPG mit offiziellem Cover und registrierten ISBNs."
+            description="Explore all three volumes of The Gilded Ledger in official Spanish (El Libro Mayor Dorado) and German (Das Vergoldete Hauptbuch) editions by CJ GREEN."
+            esHeading="El Libro Mayor Dorado — Trilogía Oficial en Español"
+            esDescription="Descubre los tres volúmenes en español de CJ GREEN: Terciopelo y Hierro (Libro 1), La Guerra del Sifón (Libro 2) y El Libro Mayor Soberano (Libro 3)."
+            deHeading="Das Vergoldete Hauptbuch — Offizielle Deutsche Trilogie"
+            deDescription="Entdecke alle drei deutschen Bände von CJ GREEN: Samt und Eisen (Band 1), Der Siphonkrieg (Band 2) und Das Souveräne Hauptbuch (Band 3)."
             onNavigate={onNavigate}
             onInspectBook={onInspectBook}
           />
@@ -810,10 +817,17 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
       {showEnglish && (
       <InternationalEditionsShelf
         variant="ledger"
-        bookIds={['trans-es-gl-1', 'trans-de-gl-1']}
+        bookIds={[
+          'trans-es-gl-1',
+          'trans-es-gl-2',
+          'trans-es-gl-3',
+          'trans-de-gl-1',
+          'trans-de-gl-2',
+          'trans-de-gl-3',
+        ]}
         eyebrow="International Editions · Español & Deutsch"
         heading="The Gilded Ledger Around the World"
-        description="Read Velvet and Iron in official Spanish (El Libro Mayor Dorado: Terciopelo y Hierro) and German (Das Vergoldete Hauptbuch: Samt und Eisen) editions by CJ GREEN."
+        description="Explore all three volumes of The Gilded Ledger in official Spanish (Terciopelo y Hierro, La Guerra del Sifón, El Libro Mayor Soberano) and German (Samt und Eisen, Der Siphonkrieg, Das Souveräne Hauptbuch) editions by CJ GREEN."
         onNavigate={onNavigate}
         onInspectBook={onInspectBook}
       />

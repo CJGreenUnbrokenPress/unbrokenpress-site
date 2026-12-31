@@ -927,8 +927,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 [
                   { id: 'all', label: 'All Languages' },
                   { id: 'en', label: 'English' },
-                  { id: 'es', label: 'Español (18)' },
-                  { id: 'de', label: 'Deutsch (18)' },
+                  { id: 'es', label: 'Español (22)' },
+                  { id: 'de', label: 'Deutsch (22)' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -957,7 +957,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             )}
           </div>
 
-          {/* Multilingual Spotlight Bar — Español (18 Editions Across All 4 Series) */}
+          {/* Multilingual Spotlight Bar — Español (22 Editions Across All 4 Series) */}
           {showSpanish && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'es') && (
             <div className="mt-5 rounded-lg border border-amber-400/35 bg-gradient-to-r from-[#1A120A] via-[#131218] to-[#0E1118] px-4 py-3.5 sm:px-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -997,23 +997,23 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-emerald-300">
-                        Catálogo en Español · 18 Ediciones
+                        Catálogo en Español · 22 Ediciones
                       </span>
                       <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
                         4 Series Oficiales
                       </span>
                       <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                        Trilogía Port Eylisia Completa
+                        Todas las Trilogías Completas
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-zinc-200">
                       {languageFilter === 'es' ? (
                         <>
-                          Explora las 18 ediciones oficiales en español: <strong className="text-amber-200">La Marca Firme</strong> (Libros 1–10, El Arco Vivo y Piedras Angulares), la trilogía completa <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">Terciopelo y Hierro</strong> y <strong className="text-amber-200">No Culpes al Clanker</strong>.
+                          Explora las 22 ediciones oficiales en español: <strong className="text-amber-200">La Marca Firme</strong> (Libros 1–10, El Arco Vivo y Piedras Angulares), <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">El Libro Mayor Dorado</strong> (Libros 1–3) y <strong className="text-amber-200">¡Hey Clanker!</strong> (Libros 1–3).
                         </>
                       ) : (
                         <>
-                          Explore all 18 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), the complete <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">Terciopelo y Hierro</strong>, and <strong className="text-amber-200">No Culpes al Clanker</strong>.
+                          Explore all 22 official Spanish editions: <strong className="text-amber-200">La Marca Firme</strong> (10 Books, Ómnibus &amp; Piedras Angulares), <strong className="text-amber-200">La Trilogía de Port Eylisia</strong> (Libros 1–3), <strong className="text-amber-200">El Libro Mayor Dorado</strong> (Libros 1–3), and <strong className="text-amber-200">¡Hey Clanker!</strong> (Libros 1–3).
                         </>
                       )}
                     </p>
@@ -1060,7 +1060,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </div>
           )}
 
-          {/* Multilingual Spotlight Bar — Deutsch (18 Editions Across All 4 Series) */}
+          {/* Multilingual Spotlight Bar — Deutsch (22 Editions Across All 4 Series) */}
           {showGerman && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'de') && (
             <div className="mt-4 rounded-lg border border-sky-400/35 bg-gradient-to-r from-[#0E1622] via-[#12141C] to-[#0D1017] px-4 py-3.5 sm:px-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -1100,23 +1100,23 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-sky-300">
-                        Deutscher Katalog · 18 Ausgaben
+                        Deutscher Katalog · 22 Ausgaben
                       </span>
                       <span className="rounded-full border border-sky-400/35 bg-sky-500/12 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
                         4 Offizielle Reihen
                       </span>
                       <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
-                        Port-Eylisia-Trilogie Komplett
+                        Alle Trilogien Komplett
                       </span>
                     </div>
                     <p className="mt-1.5 text-sm text-zinc-200">
                       {languageFilter === 'de' ? (
                         <>
-                          Entdecke alle 18 offiziellen deutschen Ausgaben: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), die komplette <strong className="text-sky-200">Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Samt und Eisen</strong> und <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                          Entdecke alle 22 offiziellen deutschen Ausgaben: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Die Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Das Vergoldete Hauptbuch</strong> (Bände 1–3) und <strong className="text-sky-200">Hey Clanker!</strong> (Bände 1–3).
                         </>
                       ) : (
                         <>
-                          Explore all 18 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), the complete <strong className="text-sky-200">Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Samt und Eisen</strong>, and <strong className="text-sky-200">Gib nicht dem Clanker die Schuld</strong>.
+                          Explore all 22 official German editions: <strong className="text-sky-200">Das Ungebrochene Mal</strong> (Bücher 1–10, Der Lebende Bogen &amp; Grundsteine 1–2), <strong className="text-sky-200">Die Port-Eylisia-Trilogie</strong> (Bände 1–3), <strong className="text-sky-200">Das Vergoldete Hauptbuch</strong> (Bände 1–3), and <strong className="text-sky-200">Hey Clanker!</strong> (Bände 1–3).
                         </>
                       )}
                     </p>

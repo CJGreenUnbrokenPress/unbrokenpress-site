@@ -91,14 +91,21 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
         <>
           <InternationalEditionsShelf
             variant="clanker"
-            bookIds={['trans-es-clanker-1', 'trans-de-clanker-1']}
+            bookIds={[
+              'trans-es-clanker-1',
+              'trans-es-clanker-2',
+              'trans-es-clanker-3',
+              'trans-de-clanker-1',
+              'trans-de-clanker-2',
+              'trans-de-clanker-3',
+            ]}
             eyebrow="International Editions · Español & Deutsch"
             heading="Hey Clanker! Around the World"
-            description="Official Spanish (No Culpes al Clanker) and German (Gib nicht dem Clanker die Schuld) editions of Book One by CJ GREEN & GEMINI."
-            esHeading="No Culpes al Clanker — Edición Oficial en Español"
-            esDescription="La edición oficial en español de Libro Uno de la serie ¡Hey Clanker! por CJ GREEN & GEMINI — biología real, IA sin filtros y cero jerga académica."
-            deHeading="Gib nicht dem Clanker die Schuld — Offizielle Deutsche Ausgabe"
-            deDescription="Die offizielle deutsche Ausgabe von Band Eins der Hey Clanker!-Reihe von CJ GREEN & GEMINI — klare Wissenschaft, echte Gespräche mit KI und null Hype."
+            description="Official Spanish and German editions of all three Hey Clanker! books by CJ GREEN & GEMINI."
+            esHeading="Serie ¡Hey Clanker! — Ediciones Oficiales en Español"
+            esDescription="Explora los tres libros de ¡Hey Clanker! en español por CJ GREEN & GEMINI: No Culpes al Clanker (Libro 1), ¿Oye, Clanker? (Libro 2) y Oye, Clanker, ¿Cuántas Bellotas Necesita una Sola Ardilla? (Libro 3)."
+            deHeading="Hey Clanker! Reihe — Offizielle Deutsche Ausgaben"
+            deDescription="Entdecke alle drei deutschen Bände von CJ GREEN & GEMINI: Gib nicht dem Clanker die Schuld (Band 1), Hey Clanker? (Band 2) und Hey Clanker, wie viele Eicheln braucht ein einzelnes Eichhörnchen? (Band 3)."
             onNavigate={onNavigate}
             onInspectBook={(book) =>
               onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
@@ -531,10 +538,17 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
       {showEnglish && (
       <InternationalEditionsShelf
         variant="clanker"
-        bookIds={['trans-es-clanker-1', 'trans-de-clanker-1']}
+        bookIds={[
+          'trans-es-clanker-1',
+          'trans-es-clanker-2',
+          'trans-es-clanker-3',
+          'trans-de-clanker-1',
+          'trans-de-clanker-2',
+          'trans-de-clanker-3',
+        ]}
         eyebrow="International Editions · Español & Deutsch"
         heading="Hey Clanker! Around the World"
-        description="Official Spanish (No Culpes al Clanker) and German (Gib nicht dem Clanker die Schuld) editions of Book One by CJ GREEN & GEMINI."
+        description="Explore all three Hey Clanker! books in official Spanish (No Culpes al Clanker, ¿Oye, Clanker?, ¿Cuántas Bellotas...?) and German (Gib nicht dem Clanker die Schuld, Hey Clanker?, Wie viele Eicheln...?) editions by CJ GREEN & GEMINI."
         onNavigate={onNavigate}
         onInspectBook={(book) =>
           onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)

@@ -130,8 +130,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       viewFullCatalog: 'View Full Catalog',
       backToCatalog: '← Back to Books Catalog',
       switchToAllLanguages: 'Switch to All Languages',
-      browseAllSpanish: 'All Español (18)',
-      browseAllGerman: 'All Deutsch (18)',
+      browseAllSpanish: 'All Español (22)',
+      browseAllGerman: 'All Deutsch (22)',
       barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
@@ -218,8 +218,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       viewFullCatalog: 'Ver Catálogo Completo',
       backToCatalog: '← Volver al Catálogo de Libros',
       switchToAllLanguages: 'Cambiar a Todos los Idiomas',
-      browseAllSpanish: 'Todo en Español (18)',
-      browseAllGerman: 'Todo en Deutsch (18)',
+      browseAllSpanish: 'Todo en Español (22)',
+      browseAllGerman: 'Todo en Deutsch (22)',
       barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
@@ -307,8 +307,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       viewFullCatalog: 'Gesamten Katalog ansehen',
       backToCatalog: '← Zurück zum Buchkatalog',
       switchToAllLanguages: 'Zu Alle Sprachen wechseln',
-      browseAllSpanish: 'Alle Español (18)',
-      browseAllGerman: 'Alle Deutsch (18)',
+      browseAllSpanish: 'Alle Español (22)',
+      browseAllGerman: 'Alle Deutsch (22)',
       barnesAndNoble: 'Barnes & Noble',
     },
     labels: {

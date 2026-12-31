@@ -566,10 +566,17 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
       {showEnglish && (
       <InternationalEditionsShelf
         variant="maritime"
-        bookIds={['trans-es-pe-1', 'trans-de-pe-1']}
+        bookIds={[
+          'trans-es-pe-1',
+          'trans-es-pe-2',
+          'trans-es-pe-3',
+          'trans-de-pe-1',
+          'trans-de-pe-2',
+          'trans-de-pe-3',
+        ]}
         eyebrow="International Editions · Español & Deutsch"
         heading="The Port Eylisia Trilogy Around the World"
-        description="Read First Class Treatment in official Spanish (Trato de Primera Clase) and German (Erstklassige Behandlung) editions with registered Bowker ISBNs."
+        description="Explore all three volumes in official Spanish (Trato de Primera Clase, Ascenso de Cortesía, Clase Soberana) and German (Erstklassige Behandlung, Kostenloses Upgrade, Souveräne Klasse) editions by CJ GREEN."
         onNavigate={onNavigate}
         onInspectBook={onInspectBook}
       />
