@@ -662,7 +662,7 @@ export const FICTION_CATALOG: FictionTitle[] = [
     bookNumber: 'Book 2',
     status: 'Available Now',
     releaseDate: 'Published 2026',
-    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover', 'Unabridged Audiobook'],
+    formats: ['Kindle / Kindle+', 'Paperback', 'Hardcover', 'Unabridged Audiobook (6h 25m)'],
     narrator: 'EC Hart',
     isbn: '979-8-953160-08-7',
     asin: 'B0HK31VLHQ',
@@ -673,9 +673,11 @@ export const FICTION_CATALOG: FictionTitle[] = [
       { label: 'Paperback ISBN-13', value: '979-8-953160-08-7' },
       { label: 'Hardcover ISBN-13', value: '979-8-953160-01-8' },
       { label: 'Audiobook ISBN-13 (EC Hart)', value: '979-8-953160-21-6' },
+      { label: 'Audible ASIN (EC Hart)', value: 'B0HYL54M27' },
+      { label: 'Audiobook Runtime (Unabridged)', value: '6h 25m' },
     ],
     amazonUrl: 'https://www.amazon.com/dp/B0HK31VLHQ',
-    audibleUrl: 'https://www.audible.com/search?keywords=Chainbreak+CJ+Green',
+    audibleUrl: 'https://www.audible.com/pd/B0HYL54M27',
     directPrintUrl: 'https://shop.ingramspark.com/b/084?params=iQkjNJgHiC9cmVuHHMUhxyvyqKc390lIYxhC0QYaUq3',
     directPrintLabel: "Order Collector's Hardcover Direct",
     ingramNote: 'Official Bowker ISBNs · Direct Collector’s Hardcover & global wholesale via IngramSpark',
@@ -2424,8 +2426,8 @@ export const FICTION_CATALOG: FictionTitle[] = [
 ];
 
 export const UNBROKEN_ROADMAP: RoadmapBook[] = [
-  { number: 1, title: 'Unbroken, Uncrowned', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Iron Ridge rigged scales, Crown Cut quarry rescue & the founding vow', isbns: 'PB 979-8-953160-02-5 · HC 979-8-953160-03-2 · Audio 979-8-953160-20-9', bookId: 'um-book-1' },
-  { number: 2, title: 'Chainbreak', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Trapped beneath the shattered mountain, Shaft Seven & the living Fourth Chain', isbns: 'PB 979-8-953160-08-7 · HC 979-8-953160-01-8 · Audio 979-8-953160-21-6', bookId: 'um-book-2' },
+  { number: 1, title: 'Unbroken, Uncrowned', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Iron Ridge rigged scales, Crown Cut quarry rescue & the founding vow', isbns: 'PB 979-8-953160-02-5 · HC 979-8-953160-03-2 · Audio 979-8-953160-20-9 · Audible B0HT4HZW13', bookId: 'um-book-1' },
+  { number: 2, title: 'Chainbreak', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Trapped beneath the shattered mountain, Shaft Seven & the living Fourth Chain', isbns: 'PB 979-8-953160-08-7 · HC 979-8-953160-01-8 · Audio 979-8-953160-21-6 · Audible B0HYL54M27 (6h 25m)', bookId: 'um-book-2' },
   { number: 3, title: 'The Honest Mark', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Forty-wagon grain convoy, Charter of Fifty Percent & four-gate siege', isbns: 'PB 979-8-953160-05-6 · HC 979-8-953160-06-3', bookId: 'um-book-3' },
   { number: 4, title: 'Cold Iron Road', releaseWindow: 'Available Now', status: 'Available Now', focus: 'Sun-Shorn Waste & Glass Spine expedition toward the runaway northern World Engine', isbns: 'HC 979-8-953160-00-1', bookId: 'um-book-4' },
   { number: 5, title: "Thunder's Anvil", releaseWindow: 'Pre-Order Live', status: 'Pre-Order Live', focus: 'Volcanic Dragonborn smith revolt & barricades of the Lazy Door', isbns: 'PB 979-8-953160-09-4 · HC 979-8-953160-10-0', bookId: 'um-book-5' },
@@ -3517,7 +3519,7 @@ export function getAllSearchableItems(): SearchableItem[] {
     view: 'narrator-ec-hart',
     meta: 'Editorial Profile · Audible · ACX · Linktree',
     keywords:
-      'ec hart eli narrator audiobook voice actor unbroken mark unbroken uncrowned chainbreak honest mark audible acx linktree valmont black raven chronicles leslie chuckles simon izzy grok gollum easter egg booking'.toLowerCase(),
+      'ec hart eli narrator audiobook voice actor unbroken mark unbroken uncrowned chainbreak honest mark audible acx linktree valmont black raven chronicles leslie chuckles simon izzy grok gollum easter egg booking b0ht4hzw13 b0hyl54m27'.toLowerCase(),
   };
 
   return [

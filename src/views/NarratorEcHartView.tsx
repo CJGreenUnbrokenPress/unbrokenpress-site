@@ -101,7 +101,7 @@ export const NarratorEcHartView: React.FC<NarratorEcHartViewProps> = ({
         statusBadge: 'Live Now',
         statusTone:
           'border-emerald-400/45 bg-emerald-500/15 text-emerald-200',
-        availability: 'Live on Audible · Amazon · Apple Books',
+        availability: 'Live on Audible (B0HT4HZW13) · Amazon · Apple Books',
         blurb:
           'Unabridged narration by EC Hart. Enter the Iron Ridge where magic obeys thermodynamics and four outcasts answer an eleven-year-old’s plea.',
         coverUrl:
@@ -109,7 +109,7 @@ export const NarratorEcHartView: React.FC<NarratorEcHartViewProps> = ({
         primaryUrl:
           bookOne?.audibleUrl ||
           'https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13',
-        primaryLabel: 'Listen on Audible',
+        primaryLabel: 'Listen on Audible (B0HT4HZW13)',
         amazonUrl: bookOne?.amazonUrl
           ? localizeAmazonUrl(bookOne.amazonUrl)
           : localizeAmazonUrl('https://www.amazon.com/dp/B0HKGK33L7'),
@@ -119,14 +119,17 @@ export const NarratorEcHartView: React.FC<NarratorEcHartViewProps> = ({
         book: bookTwo,
         bookNumber: 'Book 2 · The Unbroken Mark',
         title: 'Chainbreak',
-        statusBadge: 'In ACX Final QA · Coming Soon',
-        statusTone: 'border-amber-400/45 bg-amber-500/15 text-amber-200',
-        availability: 'Narrated by EC Hart · ACX Final QA Underway',
+        statusBadge: 'Live on Audible · 6h 25m',
+        statusTone:
+          'border-emerald-400/45 bg-emerald-500/15 text-emerald-200',
+        availability:
+          'Live to Order on Audible Now · 6 hrs 25 mins Unabridged · ASIN B0HYL54M27',
         blurb:
           'Trapped beneath a shattered mountain, the Founding Crew holds the drowned shafts—and listeners with sharp ears will catch EC Hart’s tweaked Gollum-inspired vocal cameo.',
         coverUrl: bookTwo?.imageUrl || '/src/assets/images/cover_chainbreak.jpg',
-        primaryUrl: null,
-        primaryLabel: null,
+        primaryUrl:
+          bookTwo?.audibleUrl || 'https://www.audible.com/pd/B0HYL54M27',
+        primaryLabel: 'Listen / Order on Audible (B0HYL54M27)',
         amazonUrl: bookTwo?.amazonUrl
           ? localizeAmazonUrl(bookTwo.amazonUrl)
           : localizeAmazonUrl('https://www.amazon.com/dp/B0HK31VLHQ'),
@@ -439,8 +442,20 @@ export const NarratorEcHartView: React.FC<NarratorEcHartViewProps> = ({
                   (<em>The Unbroken Mark</em>, Book 2) for a tweaked Gollum-inspired vocal cameo
                   tucked right into the performance!
                 </p>
-                <div className="mt-5 border-t border-white/10 pt-4 text-xs text-amber-200/85">
-                  Status: <strong>In ACX Final QA · Coming Soon to Audible</strong>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-emerald-200/95">
+                  <span>
+                    Status: <strong>Live on Audible · 6 hrs 25 mins Unabridged (B0HYL54M27)</strong>
+                  </span>
+                  <a
+                    href={bookTwo?.audibleUrl || 'https://www.audible.com/pd/B0HYL54M27'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#F5C451] px-3 py-1.5 text-[11px] font-bold text-[#090A0D] transition-colors hover:bg-[#FAD67A]"
+                  >
+                    <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Listen / Order on Audible (B0HYL54M27)</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
             </aside>
@@ -707,11 +722,11 @@ export const NarratorEcHartView: React.FC<NarratorEcHartViewProps> = ({
                       href={credit.primaryUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[#F5C451] px-3.5 py-2 text-xs font-bold text-[#090A0D] whitespace-nowrap transition-colors hover:bg-[#FAD67A]"
+                      className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[#F5C451] px-3.5 py-2 text-center text-xs font-bold text-[#090A0D] transition-colors hover:bg-[#FAD67A]"
                     >
-                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{credit.primaryLabel}</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                     </a>
                   ) : (
                     <a

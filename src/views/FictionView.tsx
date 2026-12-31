@@ -1229,10 +1229,10 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     Audible Unabridged Audio
                   </p>
                   <h3 className="mt-1 font-display text-base font-semibold text-white">
-                    Unbroken, Uncrowned
+                    Unbroken, Uncrowned &amp; Chainbreak
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                    Narrated by <EcHartLink onNavigate={onNavigate} /> · Audiobook ISBN 979-8-953160-20-9.
+                    Narrated by <EcHartLink onNavigate={onNavigate} /> · Book 1 (ISBN 979-8-953160-20-9 · B0HT4HZW13) &amp; Book 2 (ISBN 979-8-953160-21-6 · 6h 25m · B0HYL54M27).
                   </p>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -1243,7 +1243,17 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
                   >
                     <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Listen on Audible</span>
+                    <span>Book 1 on Audible</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://www.audible.com/pd/B0HYL54M27"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
+                  >
+                    <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Chainbreak on Audible</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                   <a

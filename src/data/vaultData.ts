@@ -276,6 +276,11 @@ export const partnerSpotlights: PartnerSpotlight[] = [
         url: 'https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13',
         kind: 'secondary',
       },
+      {
+        label: 'Listen / Order Chainbreak on Audible (B0HYL54M27)',
+        url: 'https://www.audible.com/pd/B0HYL54M27',
+        kind: 'secondary',
+      },
     ],
     active: true,
   },
