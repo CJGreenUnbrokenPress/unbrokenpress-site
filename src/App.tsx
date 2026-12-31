@@ -111,6 +111,11 @@ const PartnerPressView = lazyWithRetry(() =>
 const NarratorEcHartView = lazyWithRetry(() =>
   import('./views/NarratorEcHartView').then((m) => ({ default: m.NarratorEcHartView }))
 );
+const SpotlightScottEllisView = lazyWithRetry(() =>
+  import('./views/SpotlightScottEllisView').then((m) => ({
+    default: m.SpotlightScottEllisView,
+  }))
+);
 const SpeakingView = lazyWithRetry(() => import('./views/SpeakingView').then((m) => ({ default: m.SpeakingView })));
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
@@ -166,6 +171,7 @@ const VALID_VIEWS: ViewId[] = [
   'author-guidance',
   'partners',
   'narrator-ec-hart',
+  'spotlight-scott-ellis',
   'about',
   'ducks',
   'duck-pond',
@@ -196,6 +202,7 @@ function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): str
   if (view === 'home') return '/';
   if (view === 'duck-pond') return '/ducks/pond/';
   if (view === 'narrator-ec-hart') return '/narrator/ec-hart';
+  if (view === 'spotlight-scott-ellis') return '/spotlight/scott-ellis';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -354,6 +361,20 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/narrator/ec-hart',
+      fromLegacyHash,
+    };
+  }
+  if (
+    normalizedRoute === 'spotlight/scott-ellis' ||
+    normalizedRoute === 'spotlight-scott-ellis' ||
+    normalizedRoute === 'scott-ellis'
+  ) {
+    return {
+      view: 'spotlight-scott-ellis',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/spotlight/scott-ellis',
       fromLegacyHash,
     };
   }
@@ -1356,6 +1377,9 @@ export default function App() {
                 onNavigate={navigateTo}
                 onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
               />
+            )}
+            {activeView === 'spotlight-scott-ellis' && (
+              <SpotlightScottEllisView onNavigate={navigateTo} />
             )}
             {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
           </Suspense>

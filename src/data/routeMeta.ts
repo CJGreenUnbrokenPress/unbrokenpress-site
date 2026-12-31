@@ -150,6 +150,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
   },
+  'spotlight-scott-ellis': {
+    path: '/spotlight/scott-ellis',
+    title: 'Scott Ellis — Indie Author Spotlight · Shadows Over Earth | Unbroken Press',
+    description:
+      'Read our Friends of the Forge Indie Author Spotlight on Scott Ellis — family physician by day, Christian space opera author by night — featuring Shadows Over Earth, 10 free prequels (5 in cinematic audio), and 130+ hidden Easter eggs.',
+    indexable: true,
+    ogImage: '/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg',
+  },
   about: {
     path: '/about',
     title: 'About Unbroken Press · Wholesale, ISBNs & Media Kit',
@@ -196,4 +204,5 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/sovereign-class', targetKey: 'port-eylisia' },
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
+  { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
 ];

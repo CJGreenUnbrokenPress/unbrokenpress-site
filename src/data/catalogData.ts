@@ -20,6 +20,7 @@ export type ViewId =
   | 'author-guidance'
   | 'partners'
   | 'narrator-ec-hart'
+  | 'spotlight-scott-ellis'
   | 'about'
   | 'ducks'
   | 'duck-pond';
