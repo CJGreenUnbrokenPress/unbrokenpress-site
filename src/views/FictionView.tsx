@@ -1188,6 +1188,32 @@ export const FictionView: React.FC<FictionViewProps> = ({
               </div>
             )}
 
+            {/* Featured Narrator Editorial Spotlight Card (EC Hart) */}
+            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-[#C99E4C]/45 bg-gradient-to-r from-[#1A150E] via-[#13161E] to-[#10131B] p-5 sm:flex-row sm:items-center">
+              <div className="max-w-2xl">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
+                  Featured Narrator: EC Hart · Voice of The Unbroken Mark
+                </p>
+                <h3 className="mt-1 font-display text-xl font-bold text-[#FAF6EE]">
+                  Meet the Voice Behind the Iron Ridge
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                  Go behind the mic with audiobook narrator &amp; voice actor <strong className="text-white">EC Hart</strong>—his origin story, spoiler-free booth highlights from <em>Unbroken, Uncrowned</em> &amp; <em>Chainbreak</em>, two golden rules for voice actors, and booking links.
+                </p>
+              </div>
+              <a
+                href="/narrator/ec-hart"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigate('narrator-ec-hart');
+                }}
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-[#090A0D] whitespace-nowrap transition-colors hover:bg-[#FAD67A]"
+              >
+                <span>Read the Editorial Profile →</span>
+              </a>
+            </div>
+
             <div className={`mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 ${!showSpanish ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
               <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#0D1016] p-4">
                 <div>
@@ -1201,16 +1227,29 @@ export const FictionView: React.FC<FictionViewProps> = ({
                     Narrated by EC Hart · Audiobook ISBN 979-8-953160-20-9.
                   </p>
                 </div>
-                <a
-                  href="https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
-                >
-                  <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Listen on Audible</span>
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <a
+                    href="https://www.audible.com/pd/Unbroken-Uncrowned-Book-One-of-THE-UNBROKEN-MARK-Audiobook/B0HT4HZW13"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5C451] hover:text-[#F4B860]"
+                  >
+                    <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Listen on Audible</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="/narrator/ec-hart"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onNavigate('narrator-ec-hart');
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-200 hover:text-amber-300"
+                  >
+                    <span>Narrator Profile →</span>
+                  </a>
+                </div>
               </div>
 
               {showSpanish && (

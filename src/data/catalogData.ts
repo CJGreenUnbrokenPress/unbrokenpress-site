@@ -19,6 +19,7 @@ export type ViewId =
   | 'chamber-brain'
   | 'author-guidance'
   | 'partners'
+  | 'narrator-ec-hart'
   | 'about'
   | 'ducks'
   | 'duck-pond';
@@ -3506,8 +3507,22 @@ export function getAllSearchableItems(): SearchableItem[] {
     keywords: `free reader magnet prequel field guide epub ${m.orderLabel} ${m.title} ${m.subtitle} ${m.seriesLabel} ${m.pairing} ${m.blurb}`.toLowerCase(),
   }));
 
+  const narratorProfileSearchItem: SearchableItem = {
+    id: 'narrator-ec-hart',
+    title: 'EC Hart — Featured Narrator Editorial Profile',
+    subtitle: 'Audiobook Narrator & Voice Actor · Voice of The Unbroken Mark & Valmont Season 3',
+    imprint: 'Unbroken Press Audio · Featured Narrator',
+    language: 'en',
+    category: 'Epic Fantasy',
+    view: 'narrator-ec-hart',
+    meta: 'Editorial Profile · Audible · ACX · Linktree',
+    keywords:
+      'ec hart eli narrator audiobook voice actor unbroken mark unbroken uncrowned chainbreak honest mark audible acx linktree valmont black raven chronicles leslie chuckles simon izzy grok gollum easter egg booking'.toLowerCase(),
+  };
+
   return [
     ...fiction,
+    narratorProfileSearchItem,
     ...prequels,
     ...seriesMagnets,
     ...nonfiction,

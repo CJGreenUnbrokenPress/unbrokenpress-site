@@ -38,6 +38,7 @@ export interface UiCopyDictionary {
     moreWings: string;
     speaking: string;
     comics: string;
+    featuredNarrator: string;
     authorGuidance: string;
     about: string;
     sanctum: string;
@@ -85,6 +86,7 @@ export interface UiCopyDictionary {
     allRightsReserved: string;
     cookiePreferences: string;
     speakingKeynotes: string;
+    featuredNarrator: string;
     friendlyHandAuthors: string;
     universeWiki: string;
     bricks: Record<string, string>;
@@ -113,6 +115,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       moreWings: 'More Wings',
       speaking: 'Speaking & Keynotes',
       comics: 'Comics & Coloring',
+      featuredNarrator: 'Featured Narrator: EC Hart',
       authorGuidance: 'For Fellow Authors',
       about: 'About & Wholesale',
       sanctum: 'Three Engines Sanctum',
@@ -164,6 +167,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
         '© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.',
       cookiePreferences: 'Cookie Preferences',
       speakingKeynotes: 'Speaking & Keynotes',
+      featuredNarrator: 'Featured Narrator: EC Hart',
       friendlyHandAuthors: 'A Friendly Hand for New Authors',
       universeWiki: 'Universe Lore Wiki · Codex',
       bricks: {
@@ -201,6 +205,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       moreWings: 'Más Secciones',
       speaking: 'Conferencias y Charlas',
       comics: 'Cómics y Colorear',
+      featuredNarrator: 'Narrador Destacado: EC Hart',
       authorGuidance: 'Para Autores',
       about: 'Nosotros y Ventas',
       sanctum: 'Santuario de los Tres Motores',
@@ -253,6 +258,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
         '© 2026–2027 Unbroken Press LLC · Sello: Unbroken Press · Phoenix, Arizona · Todos los Derechos Reservados.',
       cookiePreferences: 'Preferencias de Cookies',
       speakingKeynotes: 'Conferencias y Charlas',
+      featuredNarrator: 'Narrador Destacado: EC Hart',
       friendlyHandAuthors: 'Una Mano Amiga para Nuevos Autores',
       universeWiki: 'Wiki del Universo · Códice',
       bricks: {
@@ -290,6 +296,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       moreWings: 'Mehr Bereiche',
       speaking: 'Vorträge & Keynotes',
       comics: 'Comics & Malbücher',
+      featuredNarrator: 'Sprecher-Porträt: EC Hart',
       authorGuidance: 'Für Autoren',
       about: 'Über Uns & Handel',
       sanctum: 'Sanktum der Drei Maschinen',
@@ -343,6 +350,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
         '© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · Alle Rechte vorbehalten.',
       cookiePreferences: 'Cookie-Einstellungen',
       speakingKeynotes: 'Vorträge & Keynotes',
+      featuredNarrator: 'Sprecher-Porträt: EC Hart',
       friendlyHandAuthors: 'Hilfreiche Hand für neue Autoren',
       universeWiki: 'Universums-Wiki · Kodex',
       bricks: {

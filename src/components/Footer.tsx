@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React from 'react';
-import { ArrowUpRight, Cookie } from 'lucide-react';
+import { ArrowUpRight, Cookie, Headphones } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
@@ -330,6 +330,58 @@ export const Footer: React.FC<FooterProps> = ({
                 ))}
               </ul>
             </div>
+
+            {/* Featured Narrator Editorial Spotlight Card */}
+            <a
+              href="/narrator/ec-hart"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('narrator-ec-hart');
+              }}
+              className={`group mt-3 flex flex-col justify-between gap-3 rounded-md border px-4 py-3 transition-all duration-150 sm:flex-row sm:items-center ${
+                isLightTheme
+                  ? 'border-amber-600/60 bg-gradient-to-r from-amber-50 via-white to-amber-50/70 text-slate-900 hover:border-amber-700'
+                  : 'border-[#C99E4C]/55 bg-gradient-to-r from-[#1A150E] via-[#12151C] to-[#17120C] text-[#FAF6EE] hover:border-[#F5C451]'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
+                    isLightTheme
+                      ? 'border-amber-600/40 bg-amber-100 text-amber-800'
+                      : 'border-[#F5C451]/45 bg-[#F5C451]/15 text-[#F5C451]'
+                  }`}
+                >
+                  <Headphones className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p
+                    className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] ${
+                      isLightTheme ? 'text-amber-800' : 'text-[#F5C451]'
+                    }`}
+                  >
+                    {uiCopy.footer.featuredNarrator}
+                  </p>
+                  <p
+                    className={`text-xs ${
+                      isLightTheme ? 'text-slate-600' : 'text-zinc-300'
+                    }`}
+                  >
+                    Voice of <em>The Unbroken Mark</em> · Audio Spotlight &amp; Booking
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 text-xs font-bold whitespace-nowrap ${
+                  isLightTheme
+                    ? 'text-amber-900 group-hover:text-amber-700'
+                    : 'text-[#F5C451] group-hover:text-[#FAD67A]'
+                }`}
+              >
+                <span>Read the Editorial Profile →</span>
+              </span>
+            </a>
           </div>
 
           {/* Direct Contact & Social */}
@@ -345,6 +397,19 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <a href={`mailto:${STUDIO_INFO.email}`} className={linkClass}>
                   {STUDIO_INFO.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/narrator/ec-hart"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('narrator-ec-hart');
+                  }}
+                  className={`${linkClass} inline-block text-left cursor-pointer`}
+                >
+                  {uiCopy.footer.featuredNarrator}
                 </a>
               </li>
               <li>

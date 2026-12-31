@@ -29,6 +29,7 @@ interface NavItem {
     | 'vault'
     | 'speaking'
     | 'comics'
+    | 'featuredNarrator'
     | 'authorGuidance'
     | 'about';
   hasVaultBadge?: boolean;
@@ -44,6 +45,7 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
 ];
 
 const MORE_WING_ITEMS: NavItem[] = [
+  { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
   { id: 'speaking', labelKey: 'speaking' },
   { id: 'comics', labelKey: 'comics' },
   { id: 'author-guidance', labelKey: 'authorGuidance' },
@@ -55,6 +57,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'fiction', labelKey: 'fiction' },
   { id: 'nonfiction', labelKey: 'nonfiction' },
   { id: 'learning', labelKey: 'learning' },
+  { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
   { id: 'speaking', labelKey: 'speaking' },
   { id: 'comics', labelKey: 'comics' },
   { id: 'games', labelKey: 'games' },
@@ -62,6 +65,12 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
   { id: 'about', labelKey: 'about' },
 ];
+
+function getNavHref(id: ViewId): string {
+  if (id === 'home') return '/';
+  if (id === 'narrator-ec-hart') return '/narrator/ec-hart';
+  return `/${id}`;
+}
 
 const LANGUAGE_OPTIONS: {
   id: LanguageFilterMode;
@@ -344,7 +353,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     <a
                       key={item.id}
                       role="menuitem"
-                      href={`/${item.id}`}
+                      href={getNavHref(item.id)}
                       onClick={(e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
                           return;
@@ -508,7 +517,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 return (
                   <li key={item.id}>
                     <a
-                      href={item.id === 'home' ? '/' : `/${item.id}`}
+                      href={getNavHref(item.id)}
                       onClick={(e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
                           return;

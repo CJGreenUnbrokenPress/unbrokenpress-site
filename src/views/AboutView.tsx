@@ -388,6 +388,33 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             </button>
           </div>
 
+          {/* Featured Narrator Editorial Spotlight Card (EC Hart) */}
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-[#C99E4C]/50 bg-gradient-to-r from-[#1A150E] via-[#13161E] to-[#10131B] p-5 sm:flex-row sm:items-center sm:p-6">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
+                <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Featured Narrator: EC Hart · Voice of The Unbroken Mark</span>
+              </p>
+              <h3 className="mt-1.5 font-display text-2xl font-bold text-[#FAF6EE]">
+                Read Our Editorial Spotlight on EC Hart
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+                Discover the voice behind <em className="text-amber-100">The Unbroken Mark</em>—his path from karaoke &amp; audio drama to ACX audiobooks, spoiler-free booth highlights, craft advice, <em>Valmont</em> Season 3, and direct booking links.
+              </p>
+            </div>
+            <a
+              href="/narrator/ec-hart"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('narrator-ec-hart');
+              }}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold text-[#090A0D] whitespace-nowrap transition-colors hover:bg-[#FAD67A]"
+            >
+              <span>Read the Editorial Profile →</span>
+            </a>
+          </div>
+
           <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
             {activePartnerSpotlights.map((partner) => (
               <article
@@ -444,11 +471,29 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
+                  {partner.id === 'ec-hart-collaborator' && (
+                    <a
+                      href="/narrator/ec-hart"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onNavigate('narrator-ec-hart');
+                      }}
+                      className="inline-flex items-center gap-2 rounded-md bg-[#F5C451] px-4 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-[#FAD67A]"
+                    >
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Read the Editorial Profile →</span>
+                    </a>
+                  )}
                   <a
                     href={partner.targetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-400"
+                    className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-colors ${
+                      partner.id === 'ec-hart-collaborator'
+                        ? 'border border-amber-400/45 bg-amber-500/12 text-amber-200 hover:bg-amber-500/22'
+                        : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
+                    }`}
                   >
                     {partner.id === 'ec-hart-collaborator' ? (
                       <Headphones className="h-3.5 w-3.5" aria-hidden="true" />

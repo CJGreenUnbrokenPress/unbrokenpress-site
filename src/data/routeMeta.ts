@@ -142,6 +142,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Cooperative Resident Independent Press showcases hosted on unbrokenpress.com where fellow indie authors keep 100% of their rights and royalties.',
     indexable: false,
   },
+  'narrator-ec-hart': {
+    path: '/narrator/ec-hart',
+    title: 'EC Hart — Featured Narrator Spotlight · Voice of The Unbroken Mark | Unbroken Press',
+    description:
+      'Read our magazine editorial profile of audiobook narrator and voice actor EC Hart — voice of The Unbroken Mark by CJ GREEN, featuring behind-the-mic moments, craft advice, Valmont Season 3, and Linktree/ACX booking links.',
+    indexable: true,
+    ogImage: DEFAULT_OG_IMAGE,
+  },
   about: {
     path: '/about',
     title: 'About Unbroken Press · Wholesale, ISBNs & Media Kit',
@@ -186,4 +194,6 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/first-class-treatment', targetKey: 'port-eylisia' },
   { path: '/complimentary-upgrade', targetKey: 'port-eylisia' },
   { path: '/sovereign-class', targetKey: 'port-eylisia' },
+  { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
+  { path: '/narrator', targetKey: 'narrator-ec-hart' },
 ];

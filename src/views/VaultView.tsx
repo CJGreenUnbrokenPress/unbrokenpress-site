@@ -275,202 +275,8 @@ export const VaultView: React.FC<VaultViewProps> = ({
               ? 'Canjea códigos de regalo de BookFunnel o cambia a Todos los idiomas para descargar las 25 precuelas y guías gratuitas en inglés ($0.00).'
               : languageFilter === 'de'
                 ? 'Löse BookFunnel-Geschenkcodes ein oder wechsle zu Alle Sprachen, um alle 25 kostenlosen Prequels und Begleit-Leitfäden auf Englisch ($0.00) herunterzuladen.'
-                : 'Download all 25 free Unbroken Press reader magnets & prequels instantly ($0.00)—plus live multi-author BookFunnel giveaways and gift code redemption below.'}
+                : 'Browse live multi-author BookFunnel giveaways and redeem gift codes right at the top—plus download all 25 free Unbroken Press prequels & companion field guides ($0.00) right below.'}
           </p>
-        </div>
-      </section>
-
-      <div className="kintsugi-divider" aria-hidden="true" />
-
-      {/* 0.5 COMPLETE 25-TITLE FREE READER MAGNET & PREQUEL LIBRARY ($0.00) */}
-      <section id="free-magnet-library" className="scroll-mt-24 py-10 sm:py-12">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          {!showEnglish ? (
-            <div className="rounded-xl border border-amber-400/35 bg-gradient-to-br from-[#191610] via-[#13161E] to-[#0E131D] p-6 sm:p-8">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
-                {languageFilter === 'es'
-                  ? 'Biblioteca Gratuita · $0.00'
-                  : 'Kostenlose Bibliothek · $0.00'}
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                {uiCopy.labels.englishOnlyMagnetsNoticeTitle}
-              </h2>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-300">
-                {uiCopy.labels.englishOnlyMagnetsNoticeBody}
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setLanguageFilter('all')}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-amber-300 transition-colors cursor-pointer"
-                >
-                  <span>{uiCopy.actions.switchToAllLanguages}</span>
-                </button>
-                {onNavigate && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onNavigate('fiction', languageFilter === 'es' ? 'tab:es' : 'tab:de')
-                    }
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-zinc-100 hover:border-amber-400/50 hover:text-amber-200 transition-colors cursor-pointer"
-                  >
-                    <span>
-                      {languageFilter === 'es'
-                        ? uiCopy.actions.browseAllSpanish
-                        : uiCopy.actions.browseAllGerman}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-amber-400">
-                Unbroken Press Free Library · All 4 Series · $0.00 Forever
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-                All 25 Free Prequels &amp; Companion Field Guides
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-zinc-300">
-                Every single standalone prequel chronicle and companion field guide by CJ GREEN—20{' '}
-                <em>Foundation Stones</em> prequels (Books 0.00–0.16), all 3 <em>Hey Clanker!</em>{' '}
-                Field Guides, <em>Iron on the Ditch Road</em>, and <em>Eight Legs on a Dead Volcano</em>.
-              </p>
-            </div>
-            <a
-              href="#bookfunnel-collections"
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 lg:self-end"
-            >
-              <span>Multi-Author BookFunnel Vaults ↓</span>
-            </a>
-          </div>
-
-          {/* Series Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter free reader magnets by series"
-            className="mt-6 flex flex-wrap gap-2"
-          >
-            {MAGNET_SERIES_TABS.map((tab) => {
-              const isActive = magnetFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setMagnetFilter(tab.id)}
-                  className={`inline-flex min-h-[42px] items-center rounded-md border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:text-sm ${
-                    isActive
-                      ? 'border-[#F5C451] bg-[#F5C451] text-[#060709] shadow-[0_6px_18px_-4px_rgba(245,196,81,0.45)]'
-                      : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-[#F5C451]/45 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 25-Magnet Responsive Cover Grid */}
-          <div className="mt-7 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredMagnets.map((magnet) => {
-              const seriesAccent =
-                magnet.seriesId === 'hey-clanker'
-                  ? 'text-yellow-300'
-                  : magnet.seriesId === 'port-eylisia'
-                    ? 'text-sky-300'
-                    : magnet.seriesId === 'gilded-ledger'
-                      ? 'text-[#E8C97E]'
-                      : 'text-amber-400';
-
-              return (
-                <article
-                  key={magnet.id}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#13161E] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/55"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMagnet(magnet)}
-                    aria-label={`Read blurb for ${magnet.title}`}
-                    className="relative block aspect-[2/3] w-full overflow-hidden border-b border-white/10 bg-[#0B0D12] text-left cursor-pointer"
-                  >
-                    <img
-                      src={resolveAssetUrl(magnet.coverImage)}
-                      alt={magnet.alt}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                    <span className="absolute right-2.5 top-2.5 rounded-full border border-emerald-300/70 bg-emerald-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E1013] shadow">
-                      FREE · $0.00
-                    </span>
-                  </button>
-
-                  <div className="flex flex-1 flex-col justify-between p-4">
-                    <div>
-                      <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${seriesAccent}`}>
-                        {magnet.seriesLabel} · {magnet.orderLabel}
-                      </p>
-                      <h3 className="mt-1 font-display text-base font-bold leading-snug text-white">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMagnet(magnet)}
-                          className="text-left transition-colors hover:text-amber-300 cursor-pointer"
-                        >
-                          {magnet.title}
-                        </button>
-                      </h3>
-                      <p className="mt-1 text-[11px] font-medium text-zinc-400 line-clamp-1">
-                        {magnet.subtitle}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-300 line-clamp-2">
-                        {magnet.blurb}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3">
-                      {magnet.isDirectEpub ? (
-                        <a
-                          href={resolveAssetUrl(magnet.downloadUrl)}
-                          download
-                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-300"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Free EPUB</span>
-                        </a>
-                      ) : (
-                        <a
-                          href={magnet.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-300"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>BookFunnel</span>
-                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setSelectedMagnet(magnet)}
-                        className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
-                      >
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Details</span>
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-            </>
-          )}
         </div>
       </section>
 
@@ -494,13 +300,22 @@ export const VaultView: React.FC<VaultViewProps> = ({
               </p>
             </div>
 
-            <a
-              href="#vault-downloads"
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20 lg:self-end"
-            >
-              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Redeem a BookFunnel Code ↓</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-end">
+              <a
+                href="#vault-downloads"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amber-400/35 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/20"
+              >
+                <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Redeem a BookFunnel Code ↓</span>
+              </a>
+              <a
+                href="#free-magnet-library"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>All 25 Free EPUBs ↓</span>
+              </a>
+            </div>
           </div>
 
           {/* Filter Pills + Dynamic Upcoming Auto-Unlock Micro-Label */}
@@ -942,6 +757,221 @@ export const VaultView: React.FC<VaultViewProps> = ({
               })}
             </div>
           </div>
+        </div>
+      </section>
+
+      <div className="kintsugi-divider" aria-hidden="true" />
+
+      {/* 3. COMPLETE 25-TITLE FREE READER MAGNET & PREQUEL LIBRARY ($0.00) */}
+      <section id="free-magnet-library" className="scroll-mt-24 py-10 sm:py-12">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          {!showEnglish ? (
+            <div className="rounded-xl border border-amber-400/35 bg-gradient-to-br from-[#191610] via-[#13161E] to-[#0E131D] p-6 sm:p-8">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
+                {languageFilter === 'es'
+                  ? 'Biblioteca Gratuita · $0.00'
+                  : 'Kostenlose Bibliothek · $0.00'}
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                {uiCopy.labels.englishOnlyMagnetsNoticeTitle}
+              </h2>
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-300">
+                {uiCopy.labels.englishOnlyMagnetsNoticeBody}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setLanguageFilter('all')}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-amber-300 transition-colors cursor-pointer"
+                >
+                  <span>{uiCopy.actions.switchToAllLanguages}</span>
+                </button>
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate('fiction', languageFilter === 'es' ? 'tab:es' : 'tab:de')
+                    }
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-zinc-100 hover:border-amber-400/50 hover:text-amber-200 transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {languageFilter === 'es'
+                        ? uiCopy.actions.browseAllSpanish
+                        : uiCopy.actions.browseAllGerman}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-amber-400">
+                Unbroken Press Free Library · All 4 Series · $0.00 Forever
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                All 25 Free Prequels &amp; Companion Field Guides
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-zinc-300">
+                Every single standalone prequel chronicle and companion field guide by CJ GREEN—20{' '}
+                <em>Foundation Stones</em> prequels (Books 0.00–0.16), all 3 <em>Hey Clanker!</em>{' '}
+                Field Guides, <em>Iron on the Ditch Road</em>, and <em>Eight Legs on a Dead Volcano</em>.
+              </p>
+            </div>
+            <a
+              href="#bookfunnel-collections"
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 lg:self-end"
+            >
+              <span>↑ Multi-Author BookFunnel Vaults</span>
+            </a>
+          </div>
+
+          {/* Series Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter free reader magnets by series"
+            className="mt-6 flex flex-wrap gap-2"
+          >
+            {MAGNET_SERIES_TABS.map((tab) => {
+              const isActive = magnetFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setMagnetFilter(tab.id)}
+                  className={`inline-flex min-h-[42px] items-center rounded-md border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer sm:text-sm ${
+                    isActive
+                      ? 'border-[#F5C451] bg-[#F5C451] text-[#060709] shadow-[0_6px_18px_-4px_rgba(245,196,81,0.45)]'
+                      : 'border-white/10 bg-[#13161E] text-zinc-300 hover:border-[#F5C451]/45 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Clean 1-Line EPUB Reader Tip Banner */}
+          <div
+            role="note"
+            className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-100 sm:items-center sm:text-[13px]"
+          >
+            <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300 sm:mt-0" aria-hidden="true" />
+            <p>
+              <strong className="font-semibold text-amber-300">Reading Tip:</strong> Download{' '}
+              <code className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] text-amber-200">
+                .epub
+              </code>{' '}
+              files and open them in Kindle, Apple Books, Kobo, Calibre, or the BookFunnel app
+              (Microsoft Word cannot open{' '}
+              <code className="rounded bg-black/35 px-1.5 py-0.5 font-mono text-[11px] text-amber-200">
+                .epub
+              </code>{' '}
+              files). If Windows warns on a new download, click &lsquo;Keep&rsquo;—all files are
+              clean, verified EPUB3 books.
+            </p>
+          </div>
+
+          {/* 25-Magnet Responsive Cover Grid */}
+          <div className="mt-7 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredMagnets.map((magnet) => {
+              const seriesAccent =
+                magnet.seriesId === 'hey-clanker'
+                  ? 'text-yellow-300'
+                  : magnet.seriesId === 'port-eylisia'
+                    ? 'text-sky-300'
+                    : magnet.seriesId === 'gilded-ledger'
+                      ? 'text-[#E8C97E]'
+                      : 'text-amber-400';
+
+              return (
+                <article
+                  key={magnet.id}
+                  className="group flex flex-col overflow-hidden rounded-lg border border-white/10 bg-[#13161E] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/55"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMagnet(magnet)}
+                    aria-label={`Read blurb for ${magnet.title}`}
+                    className="relative block aspect-[2/3] w-full overflow-hidden border-b border-white/10 bg-[#0B0D12] text-left cursor-pointer"
+                  >
+                    <img
+                      src={resolveAssetUrl(magnet.coverImage)}
+                      alt={magnet.alt}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute right-2.5 top-2.5 rounded-full border border-emerald-300/70 bg-emerald-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0E1013] shadow">
+                      FREE · $0.00
+                    </span>
+                  </button>
+
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <p className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${seriesAccent}`}>
+                        {magnet.seriesLabel} · {magnet.orderLabel}
+                      </p>
+                      <h3 className="mt-1 font-display text-base font-bold leading-snug text-white">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMagnet(magnet)}
+                          className="text-left transition-colors hover:text-amber-300 cursor-pointer"
+                        >
+                          {magnet.title}
+                        </button>
+                      </h3>
+                      <p className="mt-1 text-[11px] font-medium text-zinc-400 line-clamp-1">
+                        {magnet.subtitle}
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-zinc-300 line-clamp-2">
+                        {magnet.blurb}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3">
+                      {magnet.isDirectEpub ? (
+                        <a
+                          href={resolveAssetUrl(magnet.downloadUrl)}
+                          download
+                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-300"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Free EPUB</span>
+                        </a>
+                      ) : (
+                        <a
+                          href={magnet.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-400 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap transition-colors hover:bg-amber-300"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>BookFunnel</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMagnet(magnet)}
+                        className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap transition-colors hover:border-amber-400/50 hover:text-amber-200 cursor-pointer"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Details</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+            </>
+          )}
         </div>
       </section>
 

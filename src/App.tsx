@@ -107,6 +107,9 @@ const AuthorGuidanceView = lazyWithRetry(() =>
 const PartnerPressView = lazyWithRetry(() =>
   import('./views/PartnerPressView').then((m) => ({ default: m.PartnerPressView }))
 );
+const NarratorEcHartView = lazyWithRetry(() =>
+  import('./views/NarratorEcHartView').then((m) => ({ default: m.NarratorEcHartView }))
+);
 const SpeakingView = lazyWithRetry(() => import('./views/SpeakingView').then((m) => ({ default: m.SpeakingView })));
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
@@ -161,6 +164,7 @@ const VALID_VIEWS: ViewId[] = [
   'chamber-brain',
   'author-guidance',
   'partners',
+  'narrator-ec-hart',
   'about',
   'ducks',
   'duck-pond',
@@ -190,6 +194,7 @@ interface ParsedRouteState {
 function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): string {
   if (view === 'home') return '/';
   if (view === 'duck-pond') return '/ducks/pond/';
+  if (view === 'narrator-ec-hart') return '/narrator/ec-hart';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -333,6 +338,21 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/author-guidance',
+      fromLegacyHash,
+    };
+  }
+  if (
+    normalizedRoute === 'narrator/ec-hart' ||
+    normalizedRoute === 'narrator-ec-hart' ||
+    normalizedRoute === 'ec-hart' ||
+    normalizedRoute === 'narrator'
+  ) {
+    return {
+      view: 'narrator-ec-hart',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/narrator/ec-hart',
       fromLegacyHash,
     };
   }
@@ -1311,6 +1331,12 @@ export default function App() {
             )}
             {activeView === 'partners' && (
               <PartnerPressView slug={partnerSlug} onNavigate={navigateTo} />
+            )}
+            {activeView === 'narrator-ec-hart' && (
+              <NarratorEcHartView
+                onNavigate={navigateTo}
+                onInspectBook={(item) => setInspectedBook({ kind: 'fiction', item })}
+              />
             )}
             {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
           </Suspense>
