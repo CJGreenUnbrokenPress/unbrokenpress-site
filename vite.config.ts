@@ -86,6 +86,13 @@ function buildRouteHtml(
       );
     }
 
+    if (!ogImageUrl.endsWith('/og-unbroken-press-1200x630.png')) {
+      html = html
+        .replace(/\s*<meta\s+property="og:image:type"[\s\S]*?\/>/i, '')
+        .replace(/\s*<meta\s+property="og:image:width"[\s\S]*?\/>/i, '')
+        .replace(/\s*<meta\s+property="og:image:height"[\s\S]*?\/>/i, '');
+    }
+
     if (/<meta\s+name="twitter:image"[\s\S]*?\/>/i.test(html)) {
       html = html.replace(
         /<meta\s+name="twitter:image"[\s\S]*?\/>/i,

@@ -520,7 +520,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             Connect With Unbroken Press
           </h2>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <a
               href={`mailto:${STUDIO_INFO.email}`}
               className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
@@ -541,6 +541,48 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             </a>
 
             <a
+              href={STUDIO_INFO.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
+            >
+              <div>
+                <p className="text-xs text-amber-400">Facebook Page</p>
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
+                  {STUDIO_INFO.facebookHandle}
+                </h3>
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  Cover reveals, rapid-release countdowns, and educator updates.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
+                <span>Follow on Facebook</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </a>
+
+            <a
+              href={STUDIO_INFO.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
+            >
+              <div>
+                <p className="text-xs text-amber-400">Instagram</p>
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
+                  {STUDIO_INFO.instagramHandle}
+                </h3>
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  Behind-the-scenes book art, author reels, and studio milestones.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
+                <span>Follow on Instagram</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </a>
+
+            <a
               href={STUDIO_INFO.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -552,7 +594,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   {STUDIO_INFO.youtubeHandle}
                 </h3>
                 <p className="mt-1.5 text-xs text-zinc-400">
-                  The Clanker Files whiteboard breakdowns and science explainers.
+                  The Clanker Files whiteboard breakdowns, trailers, and science explainers.
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
@@ -562,22 +604,43 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             </a>
 
             <a
-              href={STUDIO_INFO.facebookUrl}
+              href={STUDIO_INFO.pinterestUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
             >
               <div>
-                <p className="text-xs text-amber-400">Facebook Community</p>
+                <p className="text-xs text-amber-400">Pinterest</p>
                 <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
-                  {STUDIO_INFO.facebookHandle}
+                  {STUDIO_INFO.pinterestHandle}
                 </h3>
                 <p className="mt-1.5 text-xs text-zinc-400">
-                  Cover reveals, rapid-release countdowns, and educator updates.
+                  Fantasy worldboards, science flip-book visuals, and book pins.
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
-                <span>Follow on Facebook</span>
+                <span>Browse Pinterest</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </a>
+
+            <a
+              href={STUDIO_INFO.tiktokUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
+            >
+              <div>
+                <p className="text-xs text-amber-400">TikTok</p>
+                <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
+                  {STUDIO_INFO.tiktokHandle}
+                </h3>
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  Quick-hit BookTok reels, Clanker AI humor, and dark fantasy lore clips.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
+                <span>Watch on TikTok</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </a>

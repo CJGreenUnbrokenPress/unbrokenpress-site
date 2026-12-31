@@ -1,52 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Unbroken Press">
   <defs>
-    <linearGradient id="up-gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F3CF7A" />
-      <stop offset="100%" stop-color="#D4AF37" />
+    <radialGradient id="up-bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#221E17" />
+      <stop offset="100%" stop-color="#0C0D10" />
+    </radialGradient>
+    <linearGradient id="up-gold" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DC93" />
+      <stop offset="48%" stop-color="#D9B15F" />
+      <stop offset="100%" stop-color="#A87E32" />
+    </linearGradient>
+    <linearGradient id="up-gold-hi" x1="32" y1="8" x2="32" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE7A8" />
+      <stop offset="100%" stop-color="#C99E4C" />
     </linearGradient>
   </defs>
 
-  <!-- Rounded obsidian square badge with burnished gold inner border -->
-  <rect
-    x="2.25"
-    y="2.25"
-    width="59.5"
-    height="59.5"
-    rx="14"
-    fill="#0F1115"
-    stroke="#D4AF37"
-    stroke-width="2.5"
-  />
+  <!-- Obsidian circular medallion with burnished gold ring -->
+  <circle cx="32" cy="32" r="30" fill="url(#up-bg)" stroke="url(#up-gold)" stroke-width="2.4" />
 
-  <!-- Left & right burnished gold arch shoulders -->
-  <path
-    d="M 13.5 39 L 13.5 31 A 18.5 18.5 0 0 1 25.5 13.8 L 27.4 21.8 A 10.5 10.5 0 0 0 21.5 31 L 21.5 39 Z"
-    fill="url(#up-gold)"
-  />
-  <path
-    d="M 50.5 39 L 50.5 31 A 18.5 18.5 0 0 0 38.5 13.8 L 36.6 21.8 A 10.5 10.5 0 0 1 42.5 31 L 42.5 39 Z"
-    fill="url(#up-gold)"
-  />
+  <!-- Top-left & top-right spandrel ashlar stones -->
+  <path d="M13 13.5H20V18.2H13V13.5Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M21.2 13.5H26.4L24.2 16.8H21.2V13.5Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M13 19.4H21.4L18.4 23.6H13V19.4Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
 
-  <!-- Crisp central keystone wedge at crown of arch -->
-  <polygon
-    points="27.2,11.5 36.8,11.5 35.1,23.5 28.9,23.5"
-    fill="#F3CF7A"
-    stroke="#0F1115"
-    stroke-width="1.2"
-    stroke-linejoin="round"
-  />
+  <path d="M44 13.5H51V18.2H44V13.5Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M37.6 13.5H42.8V16.8H39.8L37.6 13.5Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M42.6 19.4H51V23.6H45.6L42.6 19.4Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
 
-  <!-- Open stylized book silhouette in warm ivory -->
-  <path
-    d="M 14 39.5 C 21 38.2 27.5 39.8 31 43.2 L 31 53 C 27.2 50 20.8 48.6 14 49.8 Z"
-    fill="#F8F5EE"
-  />
-  <path
-    d="M 50 39.5 C 43 38.2 36.5 39.8 33 43.2 L 33 53 C 36.8 50 43.2 48.6 50 49.8 Z"
-    fill="#F8F5EE"
-  />
+  <!-- Voussoir arch blocks -->
+  <path d="M14.2 33.8L15.2 28L21.3 29.6L20.8 33.8H14.2Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M15.8 26.8L18.6 21.6L24 25L21.8 28.4L15.8 26.8Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M19.5 20.4L23.8 16.2L27.4 21.4L24.6 24L19.5 20.4Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M25 15.4L29.1 13.8L30.5 20.2L28.3 20.8L25 15.4Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
 
-  <!-- Subtle gold center spine accent -->
-  <rect x="31.25" y="42.5" width="1.5" height="10.5" rx="0.75" fill="#D4AF37" />
+  <path d="M34.9 13.8L39 15.4L35.7 20.8L33.5 20.2L34.9 13.8Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M40.2 16.2L44.5 20.4L39.4 24L36.6 21.4L40.2 16.2Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M45.4 21.6L48.2 26.8L42.2 28.4L40 25L45.4 21.6Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <path d="M48.8 28L49.8 33.8H43.2L42.7 29.6L48.8 28Z" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+
+  <!-- Central tapered keystone -->
+  <path d="M28.8 10.6H35.2L33.7 20.6H30.3L28.8 10.6Z" fill="url(#up-gold-hi)" stroke="#0C0D10" stroke-width="1" />
+
+  <!-- Springer impost blocks -->
+  <rect x="12.6" y="34.4" width="9.8" height="4.8" rx="0.8" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+  <rect x="41.6" y="34.4" width="9.8" height="4.8" rx="0.8" fill="url(#up-gold)" stroke="#0C0D10" stroke-width="0.9" />
+
+  <!-- Forged chain sweeping down into shield apex -->
+  <path d="M16.8 39.8C17.2 44.5 19 48.2 22.4 51.2C25.4 53.8 28.4 55.8 32 57.6C35.6 55.8 38.6 53.8 41.6 51.2C45 48.2 46.8 44.5 47.2 39.8" stroke="url(#up-gold)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M16.8 39.8C17.2 44.5 19 48.2 22.4 51.2C25.4 53.8 28.4 55.8 32 57.6C35.6 55.8 38.6 53.8 41.6 51.2C45 48.2 46.8 44.5 47.2 39.8" stroke="#0C0D10" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3.2 2.8" />
+  <circle cx="32" cy="57.6" r="1.9" fill="#F6DC93" stroke="#0C0D10" stroke-width="0.8" />
 </svg>

@@ -8,7 +8,7 @@ export interface RouteSeoEntry {
 }
 
 export const SITE_ORIGIN = 'https://unbrokenpress.com';
-export const DEFAULT_OG_IMAGE = '/src/assets/images/hero_living_arch_1795834648576.jpg';
+export const DEFAULT_OG_IMAGE = '/og-unbroken-press-1200x630.png';
 
 export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   home: {

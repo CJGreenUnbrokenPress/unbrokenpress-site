@@ -346,26 +346,6 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href={STUDIO_INFO.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  YouTube · {STUDIO_INFO.youtubeHandle}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={STUDIO_INFO.facebookUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  Facebook · {STUDIO_INFO.facebookHandle}
-                </a>
-              </li>
-              <li>
-                <a
                   href="/speaking"
                   onClick={(e) => {
                     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -402,6 +382,67 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   Universe Lore Wiki · Codex
                 </a>
+              </li>
+              <li className="pt-2">
+                <p
+                  className={`text-[11px] font-semibold uppercase tracking-wider ${
+                    isLightTheme ? 'text-slate-500' : 'text-zinc-500'
+                  }`}
+                >
+                  Official Social Channels
+                </p>
+                <ul className="mt-1.5 space-y-1.5">
+                  <li>
+                    <a
+                      href={STUDIO_INFO.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      Facebook · {STUDIO_INFO.facebookHandle}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={STUDIO_INFO.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      Instagram · {STUDIO_INFO.instagramHandle}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={STUDIO_INFO.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      YouTube · {STUDIO_INFO.youtubeHandle}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={STUDIO_INFO.pinterestUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      Pinterest · {STUDIO_INFO.pinterestHandle}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={STUDIO_INFO.tiktokUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      TikTok · {STUDIO_INFO.tiktokHandle}
+                    </a>
+                  </li>
+                </ul>
               </li>
               <li className="pt-2">
                 <p
@@ -451,7 +492,7 @@ export const Footer: React.FC<FooterProps> = ({
         >
           <p>© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-3">
-            <span>Founded by CJ Green &amp; Sandra Green · unbrokenpress.com</span>
+            <span>Founded by CJ GREEN &amp; Sandra Green · unbrokenpress.com</span>
             {onOpenCookiePrefs && (
               <>
                 <span aria-hidden="true" className="opacity-40">·</span>
