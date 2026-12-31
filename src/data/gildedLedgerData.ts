@@ -122,9 +122,9 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     authorLine: 'CJ Green • Unbroken Press LLC',
     releaseStatus: 'available',
     releaseDate: 'Live Now',
-    releaseMeta: 'Book One • Live Now on Amazon (Kindle, Paperback & Hardcover · ASIN: B0HX1Z1YF7)',
+    releaseMeta: 'Book One • Live Now on Amazon (Kindle, Paperback & Hardcover · ASIN: B0HX19J3DY)',
     releaseBadge: 'LIVE NOW ON AMAZON',
-    liveUrl: 'https://www.amazon.com/dp/B0HX1Z1YF7',
+    liveUrl: 'https://www.amazon.com/dp/B0HX19J3DY',
     wordCount: '128,620 Words',
     progressionTier: 'Levels 1 → 3 (Debt-Bound Weaver → Cadastral Architect)',
     levelRange: 'LVL 1 → 3',
@@ -152,13 +152,18 @@ export const GILDED_LEDGER_BOOKS: GildedLedgerBook[] = [
     ],
     formats: [
       {
-        format: 'Amazon Print (ASIN)',
-        detail: 'B0HX1Z1YF7',
+        format: 'Kindle eBook (ASIN)',
+        detail: 'B0HX19J3DY',
         isIsbn: true,
       },
       {
-        format: 'Kindle eBook (ASIN)',
-        detail: 'B0HX19J3DY',
+        format: 'Trade Paperback (ASIN)',
+        detail: 'B0HX2SVM3C',
+        isIsbn: true,
+      },
+      {
+        format: 'Deluxe Hardcover (ASIN)',
+        detail: 'B0HXXP8JB3',
         isIsbn: true,
       },
       {

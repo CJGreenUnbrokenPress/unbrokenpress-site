@@ -1,7 +1,7 @@
 // ============================================================================
 // CONFIGURABLE STORE & SAMPLE LINKS (1-LINE EDITING)
 // ============================================================================
-export const CLANKER_COLORING_BUY_URL: string = 'https://a.co/d/05mTeEYC';
+export const CLANKER_COLORING_BUY_URL: string = 'https://www.amazon.com/dp/B0HVZGKSJ1';
 export const CLANKER_COLORING_SAMPLE_PDF_URL =
   '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf';
 

@@ -1251,7 +1251,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     className="pointer-events-none absolute inset-0 -m-4 rounded-full bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.16),transparent_66%)]"
                   />
                   <a
-                    href="https://www.amazon.com/dp/B0HSKKKY4R"
+                    href="https://www.amazon.com/dp/B0HSKPXZR6"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="forge-cover-pedestal group relative block w-full max-w-[260px] overflow-hidden rounded-sm border border-yellow-300/40 bg-[#0C0D11] p-2 shadow-[0_16px_36px_rgba(0,0,0,0.7)]"
@@ -1295,7 +1295,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   {/* Primary Action Buttons (Direct Format Links for Kindle+, Paperback & Hardcover) */}
                   <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <a
-                      href="https://www.amazon.com/dp/B0HSKKKY4R"
+                      href="https://www.amazon.com/dp/B0HSKPXZR6"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="forge-cta inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200"
@@ -1346,7 +1346,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                           <strong className="text-zinc-100">Authors:</strong> CJ Green &amp; Gemini (following the Amazon Bestseller <em>Hey Clanker?</em>)
                         </p>
                         <p className="font-mono text-[11px] text-amber-200">
-                          Kindle ASIN: B0HSKKKY4R · Paperback ASIN: B0HSKPXZR6 (ISBN-13: 979-8-953160-44-5) · Hardcover ASIN: B0HSKVFZ8G
+                          Paperback ASIN: B0HSKPXZR6 (ISBN-13: 979-8-953160-44-5) · Hardcover ASIN: B0HSKVFZ8G (ISBN-13: 979-8-953160-45-2)
                         </p>
                         <p className="text-zinc-400">
                           Formats: Kindle eBook, Trade Paperback, Hardcover + YouTube Whiteboard companion series.

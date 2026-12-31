@@ -1070,7 +1070,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <a
-                    href="https://a.co/d/05mTeEYC"
+                    href="https://www.amazon.com/dp/B0HVZGKSJ1"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-sm bg-[#FCC224] px-5 py-2.5 text-xs font-bold text-[#0E224A] hover:bg-[#FDE047] transition-colors whitespace-nowrap"

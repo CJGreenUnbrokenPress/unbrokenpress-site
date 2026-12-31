@@ -45,8 +45,8 @@ export const PORT_EYLISIA_HERO = {
   hook: 'An 8-wing floating luxury casino, medical, and wellness mega-resort ringed by exterior cruise piers and a central Caribbean sand lagoon—where a silent crisis traps 45,000 souls at sea, and rising volcanic land ignites a battle for sovereignty.',
 };
 
-export const PORT_EYLISIA_BOOK1_ASIN = 'B0HY55K8SL';
-export const PORT_EYLISIA_BOOK1_AMAZON_URL = 'https://www.amazon.com/dp/B0HY55K8SL';
+export const PORT_EYLISIA_BOOK1_ASIN = 'B0HY64RJZW';
+export const PORT_EYLISIA_BOOK1_AMAZON_URL = 'https://www.amazon.com/dp/B0HY64RJZW';
 
 export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
   {
@@ -73,7 +73,8 @@ export const PORT_EYLISIA_BOOKS: PortEylisiaBook[] = [
     paperbackIsbn: '979-8-953160-66-7',
     hardbackIsbn: '979-8-953160-67-4',
     formats: [
-      { format: 'Amazon ASIN', detail: PORT_EYLISIA_BOOK1_ASIN, isIsbn: true },
+      { format: 'Paperback ASIN', detail: PORT_EYLISIA_BOOK1_ASIN, isIsbn: true },
+      { format: 'Hardback ASIN', detail: 'B0HY5HD9LN', isIsbn: true },
       { format: 'Paperback ISBN-13', detail: '979-8-953160-66-7', isIsbn: true },
       { format: 'Hardback ISBN-13', detail: '979-8-953160-67-4', isIsbn: true },
     ],

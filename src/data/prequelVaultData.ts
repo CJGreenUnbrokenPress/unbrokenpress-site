@@ -443,7 +443,7 @@ export const SERIES_READER_MAGNETS: FreeReaderMagnet[] = [
     isDirectEpub: true,
     wordCount: 3655,
     ctaLabel: 'Download Free EPUB ($0.00)',
-    companionAmazonUrl: 'https://www.amazon.com/dp/B0HX1Z1YF7',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HX19J3DY',
     companionAmazonLabel: 'Read Book 1: Velvet and Iron on Amazon',
   },
   {
@@ -462,7 +462,7 @@ export const SERIES_READER_MAGNETS: FreeReaderMagnet[] = [
     isDirectEpub: true,
     wordCount: 3201,
     ctaLabel: 'Download Free EPUB ($0.00)',
-    companionAmazonUrl: 'https://www.amazon.com/dp/B0HY55K8SL',
+    companionAmazonUrl: 'https://www.amazon.com/dp/B0HY64RJZW',
     companionAmazonLabel: 'Read Book 1: First Class Treatment on Amazon',
   },
 ];

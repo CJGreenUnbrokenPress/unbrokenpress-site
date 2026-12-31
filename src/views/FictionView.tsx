@@ -556,7 +556,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <a
-                      href="https://www.amazon.com/dp/B0HX1Z1YF7"
+                      href="https://www.amazon.com/dp/B0HX19J3DY"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-sm bg-[#C99E4C] px-4 py-2.5 text-xs font-bold text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
@@ -1016,7 +1016,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-3.5">
                     <a
-                      href="https://a.co/d/05mTeEYC"
+                      href="https://www.amazon.com/dp/B0HVZGKSJ1"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors whitespace-nowrap"
