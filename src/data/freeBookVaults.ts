@@ -15,116 +15,18 @@ export interface BookFunnelVault {
 }
 
 export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
-  // === LIVE NOW: 7 DECEMBER 2026 EPIC & DARK FANTASY VAULTS ===
+  // === LIVE NOW: ACTIVE NON-FICTION & BUSINESS VAULTS (CLANKER SERIES) ===
   {
-    id: 'fantastic-friendships-dec-2026',
-    title: 'Fantastic Friendships in Fantasy & Sci-Fi',
-    category: 'fantasy',
-    badge: 'Found Family & Loyalty',
-    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
-    description:
-      'Stories of bruised crews, unbreakable solidarity, and found-family alliances across speculative fiction ($0.00).',
-    url: 'https://books.bookfunnel.com/friendfantasy/j8bndhhj6e',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-  {
-    id: 'free-sff-reads-dec-2026',
-    title: 'Free Sci-Fi & Fantasy Reads — December 2026',
-    category: 'fantasy',
-    badge: 'Curated Indie SFF',
-    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
-    description:
-      'Fresh December collection of complete standalone fantasy and science fiction adventures ready for 1-click e-reader delivery.',
-    url: 'https://books.bookfunnel.com/free-scifi-fantasy-december-2026/k56rpi0iqo',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-  {
-    id: 'dark-fantasy-dec-2026',
-    title: 'Dark Fantasy Newsletter — December Showcase',
-    category: 'fantasy',
-    badge: 'Grimdark & Dark Fantasy',
-    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
-    description:
-      'Morally grey survivors, subterranean iron worlds, and gritty dark fantasy novels and novellas ($0.00).',
-    url: 'https://books.bookfunnel.com/darkfantdec/vjukl0xl4l',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-  {
-    id: 'sff-mania-dec-2026',
-    title: 'Fantasy & Sci-Fi Mania — December 2026',
-    category: 'fantasy',
-    badge: 'Multi-Subgenre SFF',
-    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
-    description:
-      'Dozens of action-driven fantasy and science fiction adventures from independent worldbuilders.',
-    url: 'https://books.bookfunnel.com/2026-december-fantasy-mania/wq2c71vzuv',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-  {
-    id: 'indie-fantasy-adventure-dec-2026',
-    title: 'Indie Fantasy Adventure — December Collection',
-    category: 'fantasy',
-    badge: 'Epic Quests & Secondary Worlds',
-    featuredUnbrokenTitle: 'Featuring The Spill at the High Seam',
-    description:
-      'Escape into secondary worlds, sword and sorcery, and high-stakes quests with zero cost and zero DRM.',
-    url: 'https://books.bookfunnel.com/fantasy-adventure/rhj4sz2l1d',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-  {
-    id: 'winter-nights-sff-dec-2026',
-    title: 'Free Fantasy & Sci-Fi for Winter Nights',
-    category: 'fantasy',
-    badge: 'Winter SFF Vault',
-    featuredUnbrokenTitle: 'Featuring The Spill at the High Seam',
-    description:
-      'Stock your Kindle, Kobo, tablet, or phone for long winter nights with free speculative fiction.',
-    url: 'https://books.bookfunnel.com/winter-nights-free-fantasy-scifi/4dzpgxobui',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-  {
-    id: 'ongoing-best-free-fantasy-2026',
-    title: 'Best Free Fantasy Reads — Year-End Mega Vault',
-    category: 'fantasy',
-    badge: '100+ Free Indie Reads',
-    featuredUnbrokenTitle: 'Featuring The Spill at the High Seam',
-    description:
-      'Our largest ongoing 2026 fantasy shelf featuring over a hundred free series starters, novellas, and epic adventures.',
-    url: 'https://books.bookfunnel.com/bestfreefantasyreads/1bp2xm1sk1',
-    liveFrom: '2026-10-01T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
-  },
-
-  // === LIVE NOW: 3 NON-FICTION, POP-SCIENCE & MEMOIR VAULTS (CLANKER SERIES) ===
-  {
-    id: 'gift-of-connection-dec-2026',
-    title: 'The Gift of Connection: Memoir, Self-Help & Growth',
+    id: 'business-book-showcase-jan-2027',
+    title: 'Business Book Showcase — January 2027',
     category: 'nonfiction',
-    badge: 'Memoir & Human Insight',
+    badge: 'Business & Practical Non-Fiction',
     featuredUnbrokenTitle: "Featuring Don't Blame the Clanker Field Guide",
     description:
-      'Real-world memoirs, practical perspective, and grounded personal-growth reads for thoughtful winter reading.',
-    url: 'https://books.bookfunnel.com/gift_of_connection/ei5pox2jwr',
-    liveFrom: '2026-12-01T00:01:00Z',
-    expiresAt: '2026-12-29T07:59:59Z',
-  },
-  {
-    id: 'front-porch-cozy-season-2026',
-    title: 'The Front Porch Book Fair — Cozy Season',
-    category: 'nonfiction',
-    badge: 'Holiday Showcase',
-    featuredUnbrokenTitle: "Featuring Don't Blame the Clanker Field Guide",
-    description:
-      'Pull up a chair and browse warm, sharp, human-centered stories and non-fiction field guides for the holiday season.',
-    url: 'https://books.bookfunnel.com/frontporch/2gp9z3ivfu',
-    liveFrom: '2026-11-16T00:01:00Z',
-    expiresAt: '2027-01-01T07:59:59Z',
+      'Actionable business, leadership, strategy, and real-world AI literacy reads for independent thinkers and builders ($0.00).',
+    url: 'https://books.bookfunnel.com/business-book-showcase/bid87iqmy1',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
   },
   {
     id: 'unique-reader-magnets-nf',
@@ -139,7 +41,7 @@ export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
     expiresAt: '2027-03-01T07:59:59Z',
   },
 
-  // === AUTO-UNLOCKS DECEMBER 15, 2026 (2 HOLIDAY BRIDGE VAULTS) ===
+  // === LIVE NOW: WINTER BRIDGE SFF VAULTS (OPEN THROUGH MID-JANUARY 2027) ===
   {
     id: 'gockel-sff-dec15-jan18',
     title: 'FREE Sci-Fi, Fantasy & Paranormal — Holiday Bridge',
@@ -165,7 +67,55 @@ export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
     expiresAt: '2027-01-16T07:59:59Z',
   },
 
-  // === AUTO-UNLOCKS JANUARY 1, 2027 (5 NEW YEAR SFF VAULTS) ===
+  // === LIVE NOW: JANUARY 2027 NEW YEAR SFF & DARK FANTASY VAULTS ===
+  {
+    id: 'free-fantasy-scifi-jan-2027',
+    title: 'Free Fantasy & Science Fiction for January 2027',
+    category: 'fantasy',
+    badge: 'January Indie SFF',
+    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
+    description:
+      'Fresh January showcase of free fantasy and science fiction novels, novellas, and series starters ready for 1-click e-reader delivery ($0.00).',
+    url: 'https://books.bookfunnel.com/januaryfantasy/a411fhj0u1',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
+  {
+    id: 'dragons-dangerous-creatures-jan-2027',
+    title: 'Dragons & Other Dangerous Creatures — January 2027',
+    category: 'fantasy',
+    badge: 'Dragons & Mythic Beasts',
+    featuredUnbrokenTitle: 'Featuring The Spill at the High Seam',
+    description:
+      'Fire-breathing legends, subterranean monsters, and perilous creatures prowling across independent fantasy worlds ($0.00).',
+    url: 'https://books.bookfunnel.com/dragonfantasy/5jpoi8yz4g',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
+  {
+    id: 'sff-newsletter-promo-jan-2027',
+    title: 'Fantasy & Science Fiction Newsletter Showcase — Jan 2027',
+    category: 'fantasy',
+    badge: 'Curated Indie SFF',
+    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
+    description:
+      'Handpicked independent fantasy and sci-fi adventures, origin novellas, and speculative series starters free for January readers.',
+    url: 'https://books.bookfunnel.com/fansci-finewsjan/gf3c8b9szi',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
+  {
+    id: 'not-so-cozy-jan-2027',
+    title: 'Not-So-Cozy January Reads',
+    category: 'fantasy',
+    badge: 'Dark & Gritty Reads',
+    featuredUnbrokenTitle: 'Featuring The Spill at the High Seam',
+    description:
+      'Sharp edges, high stakes, and darker speculative tales for readers who like their winter fantasy gritty instead of cozy ($0.00).',
+    url: 'https://books.bookfunnel.com/notsocozyreads/3n2mg4qohw',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
   {
     id: 'dark-fantasy-jan-2027',
     title: 'Dark Fantasy Newsletter — January Showcase',
@@ -216,7 +166,7 @@ export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
   },
   {
     id: 'ongoing-best-free-fantasy-2027',
-    title: 'Best Free Fantasy Reads — 2027 Guild Vault',
+    title: 'ONGOING Best Free Fantasy Reads — 2027 Guild Vault',
     category: 'fantasy',
     badge: '100+ Free Indie Reads',
     featuredUnbrokenTitle: 'Featuring The Spill at the High Seam & The Law of the Haul',
