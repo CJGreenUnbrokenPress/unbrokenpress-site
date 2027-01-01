@@ -20,6 +20,37 @@ interface AuthorCjGreenViewProps {
 
 const AUTHOR_PORTRAIT_PATH = '/src/assets/images/author_cj_green_desert.jpg';
 
+const LIFE_TIMELINE = [
+  {
+    stage: '01',
+    era: 'Early Grit & Showing Up',
+    summary:
+      'Growing up as a middle child, running a neighborhood newspaper route, working the school lunchroom to pay for his own lunch, bussing tables, pulling overnight shifts at Jack in the Box, and running a frozen yogurt shop.',
+    takeaway: 'Learned early what honest work feels like—and how much a little kindness means during a long shift.',
+  },
+  {
+    stage: '02',
+    era: 'Hospitality, Teams & Training',
+    summary:
+      'Food service trainer at SeaWorld, Pacific Christian College, Domino’s Pizza, and leading restaurant teams from coast to coast—General Manager at Boston Market, plus leadership across Romano’s Macaroni Grill, Cracker Barrel, The Melting Pot, Pepperoni Grill in Oklahoma City, and Old Chicago Pizza.',
+    takeaway: 'Learned that taking care of a team—listening, training, and having their backs—builds communities where everyone can breathe.',
+  },
+  {
+    stage: '03',
+    era: 'Field Work, Late Nights & 198 National Parks',
+    summary:
+      'Driving limousines and party buses, serving clients with Ecolab in San Diego, and exploring 198 National Park Service sites—seeing firsthand both the quiet challenges people carry and how remarkable everyday people can be.',
+    takeaway: 'Saw across back roads, late nights, and wide-open country just how deeply people need connection, nurturing, and support.',
+  },
+  {
+    stage: '04',
+    era: 'Certified Teacher, Giving Back & Unbroken Press',
+    summary:
+      'Navigating personal loss, becoming a certified teacher, finding writing as a meaningful form of escapism, and building stories and practical resources meant to help people and lift up communities—always taking care of family along the way.',
+    takeaway: 'Bringing every lesson from a life of serving people to the classroom, the page, and the neighbors right in front of him.',
+  },
+] as const;
+
 const PERSONAL_VIRTUES = [
   {
     numeral: '01',
@@ -306,13 +337,74 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
         </div>
       </section>
 
-      {/* 4. CHAPTER II: THREE PERSONAL VIRTUES FOR HAPPINESS */}
+      {/* 4. CHAPTER II: A LIFE SPENT SERVING PEOPLE — 4-STAGE VISUAL TIMELINE */}
       <section className="border-b border-white/10 bg-[#0F1117] py-14 sm:py-20">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C99E4C]">
+                Chapter II · A Life Spent Serving People
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#FAF6EE] sm:text-4xl">
+                The Road That Built the Voice
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-zinc-400">
+              Every chapter taught him something about the weight people carry, how wonderful
+              everyday people can be, and how much we all need connection, nurturing, and
+              support—while working to take care of family.
+            </p>
+          </div>
+
+          <div className="relative mt-10">
+            {/* Subtle horizontal connector line on desktop */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-6 right-6 top-5 hidden h-px bg-gradient-to-r from-[#C99E4C]/55 via-[#C99E4C]/30 to-[#C99E4C]/55 lg:block"
+            />
+
+            <ol className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {LIFE_TIMELINE.map((stop) => (
+                <li
+                  key={stop.stage}
+                  className="relative flex flex-col justify-between rounded-xl border border-white/10 bg-gradient-to-b from-[#151822] via-[#12141C] to-[#0E1016] p-6 transition-colors hover:border-[#C99E4C]/45"
+                >
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <span className="relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#C99E4C]/60 bg-[#18140E] font-mono text-xs font-bold text-[#F5C451] shadow-[0_0_0_4px_#0F1117]">
+                        {stop.stage}
+                      </span>
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C99E4C]">
+                        Chapter {stop.stage}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 font-display text-xl font-bold leading-snug text-[#FAF6EE]">
+                      {stop.era}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-[1.78] text-[#DDD5C7]">
+                      {stop.summary}
+                    </p>
+                  </div>
+
+                  <p className="mt-4 border-t border-white/10 pt-3.5 text-xs italic leading-relaxed text-[#E5C274]/90">
+                    {stop.takeaway}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. CHAPTER III: THREE PERSONAL VIRTUES FOR HAPPINESS */}
+      <section className="border-b border-white/10 py-14 sm:py-20">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C99E4C]">
-                Chapter II · A Simple Compass
+                Chapter III · A Simple Compass
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#FAF6EE] sm:text-4xl">
                 Three Personal Virtues for Happiness
@@ -363,13 +455,13 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
         </div>
       </section>
 
-      {/* 5. CHAPTER III: CORE THEMES ACROSS FICTION & NONFICTION */}
-      <section className="border-b border-white/10 py-14 sm:py-20">
+      {/* 6. CHAPTER IV: CORE THEMES ACROSS FICTION & NONFICTION */}
+      <section className="border-b border-white/10 bg-[#0F1117] py-14 sm:py-20">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5C451]">
               <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Chapter III · The Common Thread</span>
+              <span>Chapter IV · The Common Thread</span>
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#FAF6EE] sm:text-4xl">
               Community First &amp; the Win-Win-Win
