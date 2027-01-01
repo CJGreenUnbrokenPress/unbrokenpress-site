@@ -62,9 +62,9 @@ const PERSONAL_VIRTUES = [
   {
     numeral: '02',
     icon: Compass,
-    virtue: 'Do only that which you can do.',
+    virtue: 'Control only what you can control.',
     reflection:
-      'Focus your energy where your hands can truly help—showing up honestly, doing the very best you can with the resources you have, and letting go of what lies outside your reach.',
+      'Focus your energy on your own effort, choices, and kindness—showing up honestly with the resources you have, and letting go of what lies outside your hands.',
   },
   {
     numeral: '03',
