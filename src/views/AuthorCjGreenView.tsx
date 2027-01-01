@@ -46,7 +46,7 @@ const LIFE_TIMELINE = [
     stage: '04',
     era: 'Certified Teacher, Giving Back & Unbroken Press',
     summary:
-      'Navigating personal loss, becoming a certified teacher, finding writing as a meaningful form of escapism, and building stories and practical resources meant to help people and lift up communities—always taking care of family along the way.',
+      'Navigating personal loss, becoming a certified teacher, finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of being a middle school teacher, and building stories and practical resources meant to help people and lift up communities—always taking care of family along the way.',
     takeaway: 'Bringing every lesson from a life of serving people to the classroom, the page, and the neighbors right in front of him.',
   },
 ] as const;
@@ -299,7 +299,8 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
                 <p>
                   Along the way,{' '}
                   <strong className="font-semibold text-white">
-                    writing became a deeply meaningful form of escapism
+                    writing became a deeply meaningful form of escapism from the nonstop emotional
+                    and mental demands of being a middle school teacher
                   </strong>
                   . What began as a quiet creative outlet grew into the spark behind{' '}
                   <strong className="font-semibold text-white">Unbroken Press</strong>—and a joyful
