@@ -25,7 +25,7 @@ const LIFE_TIMELINE = [
     stage: '01',
     era: 'Early Grit & Showing Up',
     summary:
-      'Growing up as a middle child, running a neighborhood newspaper route, working the school lunchroom to pay for his own lunch, bussing tables, pulling overnight shifts at Jack in the Box, and running a frozen yogurt shop.',
+      'Growing up as a middle child in a large family where money was always tight and every dollar had to stretch—and all before the age of 16, running a neighborhood newspaper route, working the school lunchroom to pay for his own lunch, bussing tables, pulling overnight shifts at Jack in the Box, and running a frozen yogurt shop.',
     takeaway: 'Learned early what honest work feels like—and how much a little kindness means during a long shift.',
   },
   {
