@@ -16,6 +16,7 @@ export type ViewId =
   | 'chamber-heart'
   | 'chamber-hand'
   | 'chamber-brain'
+  | 'author'
   | 'narrator-ec-hart'
   | 'spotlight-scott-ellis'
   | 'about'
@@ -5186,6 +5187,19 @@ export function getAllSearchableItems(): SearchableItem[] {
     keywords: `free reader magnet prequel field guide epub ${m.orderLabel} ${m.title} ${m.subtitle} ${m.seriesLabel} ${m.pairing} ${m.blurb}`.toLowerCase(),
   }));
 
+  const authorProfileSearchItem: SearchableItem = {
+    id: 'author-cj-green',
+    title: 'CJ GREEN — Author Spotlight',
+    subtitle: 'Arizona Educator, Husband, Coach & Founder of Unbroken Press',
+    imprint: 'Unbroken Press · Author Spotlight',
+    language: 'en',
+    category: 'Epic Fantasy',
+    view: 'author',
+    meta: 'Author Spotlight · /author',
+    keywords:
+      'cj green cameron green author spotlight founder educator teacher coach arizona sonoran desert unbroken press virtues community win-win-win unbroken mark port eylisia gilded ledger hey clanker'.toLowerCase(),
+  };
+
   const narratorProfileSearchItem: SearchableItem = {
     id: 'narrator-ec-hart',
     title: 'EC Hart — Featured Narrator Editorial Profile',
@@ -5201,6 +5215,7 @@ export function getAllSearchableItems(): SearchableItem[] {
 
   return [
     ...fiction,
+    authorProfileSearchItem,
     narratorProfileSearchItem,
     ...prequels,
     ...seriesMagnets,

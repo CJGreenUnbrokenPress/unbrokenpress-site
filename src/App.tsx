@@ -100,6 +100,9 @@ const VaultView = lazyWithRetry(() => import('./views/VaultView').then((m) => ({
 const WikiView = lazyWithRetry(() => import('./views/WikiView').then((m) => ({ default: m.WikiView })));
 const ChamberView = lazyWithRetry(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
 const AboutView = lazyWithRetry(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
+const AuthorCjGreenView = lazyWithRetry(() =>
+  import('./views/AuthorCjGreenView').then((m) => ({ default: m.AuthorCjGreenView }))
+);
 const NarratorEcHartView = lazyWithRetry(() =>
   import('./views/NarratorEcHartView').then((m) => ({ default: m.NarratorEcHartView }))
 );
@@ -152,6 +155,7 @@ const VALID_VIEWS: ViewId[] = [
   'chamber-heart',
   'chamber-hand',
   'chamber-brain',
+  'author',
   'narrator-ec-hart',
   'spotlight-scott-ellis',
   'about',
@@ -338,6 +342,20 @@ function resolveRouteString(
       partnerSlug: '',
       canonicalPath: '/',
       fromLegacyHash: true,
+    };
+  }
+  if (
+    normalizedRoute === 'author' ||
+    normalizedRoute === 'author-spotlight' ||
+    normalizedRoute === 'cj-green'
+  ) {
+    return {
+      view: 'author',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/author',
+      fromLegacyHash,
     };
   }
   if (
@@ -1208,6 +1226,9 @@ export default function App() {
             )}
             {activeView === 'chamber-brain' && (
               <ChamberView engineId="brain" onNavigate={navigateTo} />
+            )}
+            {activeView === 'author' && (
+              <AuthorCjGreenView onNavigate={navigateTo} />
             )}
             {activeView === 'narrator-ec-hart' && (
               <NarratorEcHartView

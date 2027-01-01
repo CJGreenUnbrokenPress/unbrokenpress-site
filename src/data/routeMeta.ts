@@ -112,6 +112,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Chamber III of the Three Doors World Engine Hunt on unbrokenpress.com — Engine III • Brain.',
     indexable: false,
   },
+  author: {
+    path: '/author',
+    title: 'Author Spotlight: CJ GREEN · Educator, Storyteller & Founder | Unbroken Press',
+    description:
+      'Meet CJ GREEN — Arizona educator, husband, coach, and founder of Unbroken Press. Read his story, his three personal virtues for happiness, and the community-first heart behind The Unbroken Mark, Port Eylisia, The Gilded Ledger, and Hey Clanker!',
+    indexable: true,
+    ogImage: '/src/assets/images/author_cj_green_desert.jpg',
+  },
   'narrator-ec-hart': {
     path: '/narrator/ec-hart',
     title: 'EC Hart — Featured Narrator Spotlight · Voice of The Unbroken Mark | Unbroken Press',
@@ -183,6 +191,8 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/first-class-treatment', targetKey: 'port-eylisia' },
   { path: '/complimentary-upgrade', targetKey: 'port-eylisia' },
   { path: '/sovereign-class', targetKey: 'port-eylisia' },
+  { path: '/author-spotlight', targetKey: 'author' },
+  { path: '/cj-green', targetKey: 'author' },
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },

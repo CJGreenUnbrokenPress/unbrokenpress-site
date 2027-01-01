@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useState } from 'react';
-import { BookOpen, Check, Copy, ExternalLink, Handshake, Headphones, Mail } from 'lucide-react';
+import { BookOpen, Check, Copy, ExternalLink, Feather, Handshake, Headphones, Mail } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { PartnerBadgeType, partnerSpotlights } from '../data/vaultData';
 import { BrandMark } from '../components/BrandMark';
@@ -200,6 +200,20 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   <p className="text-zinc-400">
                     Drawing on 25+ years of real-world operational leadership and classroom science instruction—and academic training at Southern New Hampshire University (graduating with a <strong className="text-zinc-200">4.0 Perfect A GPA</strong>), the University of Arizona, and Pacific Christian College (now Hope International University)—he partners side-by-side with his wife and co-founder Sandra Green to build 56-jurisdiction science Flip-Books, Bilingual ELL curriculum, K–12 sub plans, browser learning games, and independent fiction &amp; nonfiction.
                   </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+                    <a
+                      href="/author"
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onNavigate('author');
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition-colors hover:border-amber-300 hover:bg-amber-500/25 hover:text-white"
+                    >
+                      <Feather className="h-3 w-3" aria-hidden="true" />
+                      <span>Read Author Spotlight: CJ GREEN →</span>
+                    </a>
+                  </div>
                 </div>
               </DisclosurePanel>
             </article>
@@ -432,33 +446,67 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          {/* Featured Narrator Editorial Spotlight Card (EC Hart) */}
-          <div className="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-[#C99E4C]/50 bg-gradient-to-r from-[#1A150E] via-[#13161E] to-[#10131B] p-5 sm:flex-row sm:items-center sm:p-6">
-            <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
-                <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  Featured Narrator: <EcHartLink onNavigate={onNavigate} /> · Voice of The Unbroken Mark
-                </span>
-              </p>
-              <h3 className="mt-1.5 font-display text-2xl font-bold text-[#FAF6EE]">
-                Read Our Editorial Spotlight on <EcHartLink onNavigate={onNavigate} />
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
-                Discover the voice behind <em className="text-amber-100">The Unbroken Mark</em>—his path from karaoke &amp; audio drama to ACX audiobooks, spoiler-free booth highlights, craft advice, <em>Valmont</em> Season 3, and direct booking links.
-              </p>
+          {/* Author Spotlight: CJ GREEN & Featured Narrator: EC Hart */}
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {/* Author Spotlight: CJ GREEN */}
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#C99E4C]/50 bg-gradient-to-r from-[#1A150E] via-[#13161E] to-[#10131B] p-5 sm:p-6">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
+                  <Feather className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Author Spotlight: CJ GREEN · Founder of Unbroken Press</span>
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-bold text-[#FAF6EE]">
+                  Meet CJ GREEN — Educator, Coach &amp; Storyteller
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+                  Read the personal story behind Unbroken Press—how loss and giving back led to the classroom, why writing became a meaningful creative outlet, his three virtues for happiness, and the community-first heart behind his books.
+                </p>
+              </div>
+              <div>
+                <a
+                  href="/author"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('author');
+                  }}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold text-[#090A0D] whitespace-nowrap transition-colors hover:bg-[#FAD67A]"
+                >
+                  <span>Read Author Spotlight →</span>
+                </a>
+              </div>
             </div>
-            <a
-              href="/narrator/ec-hart"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onNavigate('narrator-ec-hart');
-              }}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold text-[#090A0D] whitespace-nowrap transition-colors hover:bg-[#FAD67A]"
-            >
-              <span>Read the Editorial Profile →</span>
-            </a>
+
+            {/* Featured Narrator Editorial Spotlight Card (EC Hart) */}
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#C99E4C]/50 bg-gradient-to-r from-[#1A150E] via-[#13161E] to-[#10131B] p-5 sm:p-6">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5C451]">
+                  <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Featured Narrator: <EcHartLink onNavigate={onNavigate} /> · Voice of The Unbroken Mark
+                  </span>
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-bold text-[#FAF6EE]">
+                  Read Our Editorial Spotlight on <EcHartLink onNavigate={onNavigate} />
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
+                  Discover the voice behind <em className="text-amber-100">The Unbroken Mark</em>—his path from karaoke &amp; audio drama to ACX audiobooks, spoiler-free booth highlights, craft advice, <em>Valmont</em> Season 3, and direct booking links.
+                </p>
+              </div>
+              <div>
+                <a
+                  href="/narrator/ec-hart"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('narrator-ec-hart');
+                  }}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold text-[#090A0D] whitespace-nowrap transition-colors hover:bg-[#FAD67A]"
+                >
+                  <span>Read the Editorial Profile →</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">

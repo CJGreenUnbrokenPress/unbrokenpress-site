@@ -37,6 +37,7 @@ export interface UiCopyDictionary {
     vault: string;
     vaultBadge: string;
     moreWings: string;
+    authorSpotlight: string;
     featuredNarrator: string;
     about: string;
     search: string;
@@ -84,6 +85,7 @@ export interface UiCopyDictionary {
     zeroAdGames: string;
     allRightsReserved: string;
     cookiePreferences: string;
+    authorSpotlight: string;
     featuredNarrator: string;
     universeWiki: string;
     bricks: Record<string, string>;
@@ -111,6 +113,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Free Vault',
       vaultBadge: 'FREE',
       moreWings: 'More Wings',
+      authorSpotlight: 'Author Spotlight: CJ GREEN',
       featuredNarrator: 'Featured Narrator: EC Hart',
       about: 'About & Wholesale',
       search: 'Search',
@@ -162,6 +165,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.',
       cookiePreferences: 'Cookie Preferences',
+      authorSpotlight: 'Author Spotlight: CJ GREEN',
       featuredNarrator: 'Featured Narrator: EC Hart',
       universeWiki: 'Universe Lore Wiki · Codex',
       bricks: {
@@ -194,6 +198,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Bóveda Gratis',
       vaultBadge: 'GRATIS',
       moreWings: 'Más Secciones',
+      authorSpotlight: 'Autor Destacado: CJ GREEN',
       featuredNarrator: 'Narrador Destacado: EC Hart',
       about: 'Nosotros y Ventas',
       search: 'Buscar',
@@ -246,6 +251,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Sello: Unbroken Press · Phoenix, Arizona · Todos los Derechos Reservados.',
       cookiePreferences: 'Preferencias de Cookies',
+      authorSpotlight: 'Autor Destacado: CJ GREEN',
       featuredNarrator: 'Narrador Destacado: EC Hart',
       universeWiki: 'Wiki del Universo · Códice',
       bricks: {
@@ -278,6 +284,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Gratis-Tresor',
       vaultBadge: 'GRATIS',
       moreWings: 'Mehr Bereiche',
+      authorSpotlight: 'Autoren-Porträt: CJ GREEN',
       featuredNarrator: 'Sprecher-Porträt: EC Hart',
       about: 'Über Uns & Handel',
       search: 'Suche',
@@ -331,6 +338,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · Alle Rechte vorbehalten.',
       cookiePreferences: 'Cookie-Einstellungen',
+      authorSpotlight: 'Autoren-Porträt: CJ GREEN',
       featuredNarrator: 'Sprecher-Porträt: EC Hart',
       universeWiki: 'Universums-Wiki · Kodex',
       bricks: {
@@ -363,6 +371,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Coffre Gratuit',
       vaultBadge: 'GRATUIT',
       moreWings: 'Plus de Sections',
+      authorSpotlight: 'Portrait d’Auteur : CJ GREEN',
       featuredNarrator: 'Narrateur : EC Hart',
       about: 'À Propos & Librairies',
       search: 'Rechercher',
@@ -416,6 +425,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Maison d’édition : Unbroken Press · Phoenix, Arizona · Tous droits réservés.',
       cookiePreferences: 'Préférences Cookies',
+      authorSpotlight: 'Portrait d’Auteur : CJ GREEN',
       featuredNarrator: 'Narrateur : EC Hart',
       universeWiki: 'Wiki de l’Univers · Codex',
       bricks: {

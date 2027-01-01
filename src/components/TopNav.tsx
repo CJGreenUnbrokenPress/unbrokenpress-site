@@ -25,6 +25,7 @@ interface NavItem {
     | 'learning'
     | 'games'
     | 'vault'
+    | 'authorSpotlight'
     | 'featuredNarrator'
     | 'about';
   hasVaultBadge?: boolean;
@@ -40,6 +41,7 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
 ];
 
 const MORE_WING_ITEMS: NavItem[] = [
+  { id: 'author', labelKey: 'authorSpotlight' },
   { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
   { id: 'about', labelKey: 'about' },
 ];
@@ -51,6 +53,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'learning', labelKey: 'learning' },
   { id: 'games', labelKey: 'games' },
   { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
+  { id: 'author', labelKey: 'authorSpotlight' },
   { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
   { id: 'about', labelKey: 'about' },
 ];
