@@ -39,7 +39,7 @@ const LIFE_TIMELINE = [
     stage: '03',
     era: 'Field Work, Late Nights & 198 National Parks',
     summary:
-      'Driving limousines and party buses, serving clients with Ecolab in San Diego, and exploring 198 National Park Service sites—seeing firsthand both the quiet challenges people carry and how remarkable everyday people can be.',
+      'Driving limousines and party buses, serving clients with Ecolab in San Diego, traveling over 50,000 miles across the United States in an RV, and exploring 198 National Park Service sites—seeing firsthand both the quiet challenges people carry and how remarkable everyday people can be.',
     takeaway: 'Saw across back roads, late nights, and wide-open country just how deeply people need connection, nurturing, and support.',
   },
   {
