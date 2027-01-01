@@ -292,9 +292,11 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
                   Stepping into the classroom as a{' '}
                   <strong className="font-semibold text-white">certified teacher</strong> and taking
                   on coaching and mentoring roles supporting young people reshaped how he saw
-                  community and responsibility. Showing up for students every day—listening,
-                  encouraging, and helping them discover what they are capable of—became a steady
-                  anchor.
+                  community and responsibility. He intentionally chose to teach at a{' '}
+                  <strong className="font-semibold text-white">Title I middle school</strong>—serving
+                  students with the greatest need at an age widely considered the most challenging to
+                  teach. Showing up for those kids every day—listening, encouraging, and helping them
+                  discover what they are capable of—became a steady anchor.
                 </p>
                 <p>
                   Along the way,{' '}
