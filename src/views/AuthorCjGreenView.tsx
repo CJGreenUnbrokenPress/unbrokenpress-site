@@ -175,7 +175,8 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
               <p className="mt-6 max-w-2xl text-base leading-[1.85] text-[#DDD5C7] sm:text-lg">
                 Writing under the pen name <strong className="font-semibold text-white">CJ GREEN</strong>,
                 Cameron is an Arizona certified teacher, coach, husband, proud father and
-                grandfather, and the founder of Unbroken Press. Whether he is in a classroom, on
+                grandfather who loves visiting with his kids and enjoying the energy of his
+                grandkids, and the founder of Unbroken Press. Whether he is in a classroom, on
                 the sidelines, or at the keyboard late in the evening, his goal stays simple: to
                 give back, to build things that genuinely help people, and to do the very best he
                 can with the resources he has.
@@ -260,7 +261,7 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
             aria-hidden="true"
           />
           <blockquote className="font-display text-2xl italic leading-[1.45] text-[#FAF6EE] sm:text-3xl">
-            &ldquo;When we build to lift our neighbors, every stone stands stronger.&rdquo;
+            &ldquo;Kindness is contagious; when we give more than we take, the whole community wins.&rdquo;
           </blockquote>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#C99E4C]">
             CJ GREEN · On Community &amp; the Win-Win-Win
