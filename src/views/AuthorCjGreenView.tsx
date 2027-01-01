@@ -259,8 +259,7 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
             aria-hidden="true"
           />
           <blockquote className="font-display text-2xl italic leading-[1.45] text-[#FAF6EE] sm:text-3xl">
-            &ldquo;The more we build the capacity to give to others and lift up the people around
-            us, the better we all do together.&rdquo;
+            &ldquo;When we build to lift our neighbors, every stone stands stronger.&rdquo;
           </blockquote>
           <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#C99E4C]">
             CJ GREEN · On Community &amp; the Win-Win-Win
