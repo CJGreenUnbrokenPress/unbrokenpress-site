@@ -42,6 +42,95 @@ import {
 } from '../data/usJurisdictionsData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
+import pbisVol1Cover from '../assets/images/cover_pbis_vol1_elementary_k4.jpg';
+import pbisVol2Cover from '../assets/images/cover_pbis_vol2_middle_school_58.jpg';
+import pbisVol3Cover from '../assets/images/cover_pbis_vol3_unified_k8.jpg';
+
+interface PbisPlaybookVolume {
+  id: string;
+  volumeLabel: string;
+  badge: string;
+  title: string;
+  gradeBand: string;
+  pages: number;
+  trim: string;
+  price: string;
+  isbn: string;
+  editionNote: string;
+  coverUrl: string;
+  coverAlt: string;
+  summary: string;
+  highlights: string[];
+  featured?: boolean;
+}
+
+const PBIS_PLAYBOOK_VOLUMES: PbisPlaybookVolume[] = [
+  {
+    id: 'pbis-vol1-k4',
+    volumeLabel: 'Volume I',
+    badge: 'Grades K–4 · 200 Pages',
+    title: 'The Turnkey Elementary PBIS Playbook (Grades K–4)',
+    gradeBand: 'Grades K–4',
+    pages: 200,
+    trim: '8.5" × 11"',
+    price: '$29.99',
+    isbn: '979-8-94602-413-6',
+    editionNote: 'English US Edition with Reproducible Bilingual Spanish Student & Family Forms',
+    coverUrl: pbisVol1Cover,
+    coverAlt: 'The Turnkey Elementary PBIS Playbook (Grades K–4) Front Cover — UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN',
+    summary:
+      'A complete Tier 1 & Tier 2 elementary behavior toolkit designed for principals, K–4 teachers, and paraprofessionals—ready to photocopy and launch across your campus in 30 days.',
+    highlights: [
+      '10 Visual/Icon Tier 1 Matrices + 12 Short 5–10 Min Story & Role-Play Launch Lessons',
+      'Calm-Down Corner Posters, Feelings Thermometer, Breathing Cards & Star/Marble Rewards',
+      'Smiley/Star Tier 2 CICO Sheets, 30-Min Staff PD Scripts & Bilingual EN/ES Family Forms',
+    ],
+  },
+  {
+    id: 'pbis-vol2-58',
+    volumeLabel: 'Volume II',
+    badge: 'Grades 5–8 · 204 Pages',
+    title: 'The Turnkey Middle School PBIS Playbook (Grades 5–8)',
+    gradeBand: 'Grades 5–8',
+    pages: 204,
+    trim: '8.5" × 11"',
+    price: '$29.99',
+    isbn: '979-8-94602-412-9',
+    editionNote: 'English US Edition with Reproducible Bilingual Spanish Student & Family Forms',
+    coverUrl: pbisVol2Cover,
+    coverAlt: 'The Turnkey Middle School PBIS Playbook (Grades 5–8) Front Cover — UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN',
+    summary:
+      'Built for small-school principals, deans, counselors, and middle school teams who need field-tested 4Rs matrices, Minor/Major flowcharts, and teen-respected Tier 2 systems without district bloat.',
+    highlights: [
+      '9 Campus Behavior Matrices, 12 Ready-to-Teach Launch Lessons & Minor/Major Flowcharts',
+      'Zero-Budget Teen Privilege Menus, 55+ Shout-Outs & Complete 6- & 7-Period Tier 2 CICO',
+      'Restorative Think Sheets, 30-Min Staff PD Scripts & Bilingual EN/ES Student & Family Forms',
+    ],
+  },
+  {
+    id: 'pbis-vol3-k8',
+    volumeLabel: 'Volume III · Master Campus Edition',
+    badge: 'Complete K–8 · 408 Pages',
+    title: 'The Turnkey K–8 Small-School PBIS Campus Playbook — Complete Unified Edition',
+    gradeBand: 'Complete K–8 Campus',
+    pages: 408,
+    trim: '8.5" × 11"',
+    price: '$44.99',
+    isbn: '979-8-94602-414-3',
+    editionNote:
+      'Combines Vol. I + Vol. II + Vertical K–8 Alignment Bridge + Reproducible Bilingual Spanish Student & Family Forms',
+    coverUrl: pbisVol3Cover,
+    coverAlt: 'The Turnkey K–8 Small-School PBIS Campus Playbook Complete Unified Edition Front Cover — UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN',
+    summary:
+      'One campus, one shared language. Unites the entire Grades K–4 Elementary system, the entire Grades 5–8 Middle School system, and our Vertical K–8 Alignment Bridge in one 408-page reproducible master volume.',
+    highlights: [
+      'Full Vol. I (K–4) + Full Vol. II (5–8) + Vertical K–8 Alignment Bridge & Grade 4→5 Transition',
+      'Shared Core Values Crosswalk, 5-Person K–8 Team Charter & Cross-Age Buddy Leadership',
+      'All-Campus PD, Fidelity Walkthroughs & Complete Bilingual EN/ES K–8 Student & Family Forms',
+    ],
+    featured: true,
+  },
+];
 
 interface SavedLearningQuote {
   flipSide?: 'A' | 'B';
@@ -590,6 +679,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               { id: 'nationwide-science-map', label: '50-State & Territory Map (56)' },
               { id: 'student-editions', label: 'Student Flip-Books ($16.99)' },
               { id: 'teacher-guides', label: "Teacher's Editions ($39.99)" },
+              { id: 'pbis-playbooks', label: 'PBIS Playbooks (K–8)' },
               { id: 'educator-tpt-hub', label: 'TpT Stores (Science & 95 Math)' },
               { id: 'donorschoose-funding', label: 'DonorsChoose & ESA Funding', openWalkthrough: true },
               { id: 'classwallet-esa', label: 'ClassWallet / ESA Direct Pay' },
@@ -1130,6 +1220,220 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 3.25 Turnkey Small-School PBIS Playbook Series (Grades K–8) */}
+      <section
+        id="pbis-playbooks"
+        className="scroll-mt-24 border-t border-slate-200 bg-gradient-to-b from-[#F4F8F9] via-white to-[#F8FAFC] py-16"
+      >
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-[#0F766E]/30 bg-[#0F766E]/10 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                  3-Volume Print Series · Production-Ready
+                </span>
+                <span className="inline-flex items-center rounded-full border border-amber-500/35 bg-amber-50 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                  Bilingual EN/ES Forms Inside Every Volume
+                </span>
+              </div>
+              <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F1E3A] sm:text-3xl">
+                Turnkey Small-School PBIS Playbook Series (Grades K–8)
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Engineered for small schools, charter campuses, microschools, and K–8 leadership teams. Each 8.5&quot; × 11&quot; volume pairs a 30-day launch roadmap, ready-to-photocopy Tier 1 &amp; Tier 2 matrices, and 30-minute staff PD scripts with reproducible bilingual English &amp; Spanish student and family forms—backed by a single-campus photocopy license.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-start gap-1.5 lg:items-end">
+              <span className="font-mono text-xs font-bold text-[#0F1E3A]">
+                Verified Bowker ISBN-13s · Direct PO &amp; ESA Eligible
+              </span>
+              <a
+                href="/esa#invoice-generator"
+                onClick={handleGoToEsaGenerator}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F1E3A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F766E]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Generate School PO / ESA Invoice</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {PBIS_PLAYBOOK_VOLUMES.map((vol) => {
+              const poSubject = `School PO / Direct Invoice Request — ${vol.title} (ISBN ${vol.isbn})`;
+              const poBody = [
+                'Hello Unbroken Learning (CJ GREEN & SANDRA GREEN),',
+                '',
+                `I would like to request a School Purchase Order / Direct Invoice for:`,
+                `- Title: ${vol.title}`,
+                `- Edition: ${vol.editionNote}`,
+                `- Specs: ${vol.pages} pages · ${vol.trim} · ${vol.price}`,
+                `- ISBN-13: ${vol.isbn}`,
+                '- Quantity Needed: [Please enter quantity]',
+                '- Campus / Organization Name: [Please enter name]',
+                '',
+                'Thank you!',
+              ].join('\n');
+              const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(STUDIO_INFO.email)}&su=${encodeURIComponent(poSubject)}&body=${encodeURIComponent(poBody)}`;
+
+              return (
+                <article
+                  key={vol.id}
+                  className={`flex flex-col justify-between rounded-xl border p-5 shadow-xs transition-all hover:shadow-md ${
+                    vol.featured
+                      ? 'border-amber-500/70 bg-gradient-to-b from-amber-50/45 via-white to-white ring-1 ring-amber-400/40'
+                      : 'border-slate-200 bg-white hover:border-[#0F766E]/50'
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                          vol.featured
+                            ? 'bg-amber-100 text-amber-950 border border-amber-400/60'
+                            : 'bg-[#0F766E]/10 text-[#0F766E] border border-[#0F766E]/25'
+                        }`}
+                      >
+                        {vol.volumeLabel}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-slate-600 tabular-nums">
+                        {vol.badge}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-[#0F2933]/5 p-2">
+                      <div className="mx-auto aspect-[17/22] max-w-[240px] overflow-hidden rounded-sm shadow-sm">
+                        <img
+                          src={vol.coverUrl}
+                          alt={vol.coverAlt}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <h3 className="mt-4 font-display text-lg font-bold leading-snug text-[#0F1E3A]">
+                      {vol.title}
+                    </h3>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-slate-100 py-2 font-mono text-xs">
+                      <span className="text-base font-extrabold text-[#0F1E3A] tabular-nums">
+                        {vol.price}
+                      </span>
+                      <span className="text-slate-400">·</span>
+                      <span className="font-semibold text-slate-700 tabular-nums">
+                        {vol.pages} pp · {vol.trim}
+                      </span>
+                      <span className="w-full text-[11px] font-semibold text-[#0F766E] tabular-nums">
+                        ISBN-13: {vol.isbn}
+                      </span>
+                    </div>
+
+                    <p className="mt-2.5 text-[11px] font-semibold leading-snug text-slate-700">
+                      {vol.editionNote}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                      {vol.summary}
+                    </p>
+
+                    <ul className="mt-3 space-y-1.5 text-xs text-slate-700">
+                      {vol.highlights.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Check
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                              vol.featured ? 'text-amber-700' : 'text-[#0F766E]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="leading-snug">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-5 flex flex-col gap-2 border-t border-slate-200 pt-4">
+                    <a
+                      href="/esa#invoice-generator"
+                      onClick={handleGoToEsaGenerator}
+                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-md px-3.5 py-2.5 text-center text-xs font-bold text-white transition-colors ${
+                        vol.featured
+                          ? 'bg-[#B47B2B] hover:bg-[#96631E]'
+                          : 'bg-[#0F1E3A] hover:bg-[#0F766E]'
+                      }`}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Request School Purchase Order / Direct Invoice</span>
+                    </a>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <a
+                        href={gmailHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[11px] font-semibold text-[#0F1E3A] transition-colors hover:border-[#0F766E] hover:bg-emerald-50/60"
+                      >
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                        <span>Open in Gmail</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-[#0F1E3A] transition-colors hover:border-[#0F766E] hover:bg-white cursor-pointer"
+                      >
+                        {copiedEmail ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+                            <span className="text-emerald-800">Email Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                            <span>Copy PO Email</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-lg border border-slate-200 bg-[#0F2933] px-5 py-4 text-white sm:flex-row sm:items-center">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN
+              </p>
+              <p className="mt-0.5 text-xs text-slate-200">
+                Ordering multiple staff copies for a K–8 school, charter campus, or microschool? Use our instant ClassWallet / School PO Invoice Generator or email{' '}
+                <span className="font-mono font-semibold text-white">{STUDIO_INFO.email}</span> for campus volume quotes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer whitespace-nowrap"
+            >
+              {copiedEmail ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  <span>Copied {STUDIO_INFO.email}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copy {STUDIO_INFO.email}</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </section>

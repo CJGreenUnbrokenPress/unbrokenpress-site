@@ -26,7 +26,7 @@ interface EsaStorefrontViewProps {
 }
 
 type BundleCategory = 'print' | 'digital';
-type GradeChoice = '6' | '7' | '8' | '6-8';
+type GradeChoice = '6' | '7' | '8' | '6-8' | 'K-4' | '5-8' | 'K-8';
 
 interface EsaBundle {
   id: string;
@@ -41,6 +41,8 @@ interface EsaBundle {
   defaultGrade: GradeChoice;
   supportsStateIsbn: boolean;
   isbnRole?: 'student' | 'teacher' | 'both' | 'all6';
+  fixedIsbn?: string;
+  fixedJurisdictionLabel?: string;
 }
 
 const ACTIVE_ESA_STATES = ['AZ', 'CA', 'TX', 'FL', 'NY', 'GA', 'OH', 'PA', 'IL', 'NC'] as const;
@@ -178,7 +180,58 @@ const DIGITAL_BUNDLES: EsaBundle[] = [
   },
 ];
 
-const ALL_ESA_BUNDLES: EsaBundle[] = [...PRINT_BUNDLES, ...DIGITAL_BUNDLES];
+const PBIS_PLAYBOOK_BUNDLES: EsaBundle[] = [
+  {
+    id: 'pbis-vol1-k4',
+    category: 'print',
+    name: 'The Turnkey Elementary PBIS Playbook (Grades K–4) — Vol. I',
+    shortSpec: '200 Pages · 8.5" × 11" · English US + Reproducible Bilingual ES Forms',
+    secularDescription:
+      'Secular K–4 small-school & microschool PBIS implementation guide by UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN with 10 visual matrices, 12 story lessons, Calm-Down Corner kits, Tier 2 CICO, and bilingual EN/ES forms.',
+    unitPrice: 29.99,
+    shippingPerOrder: 4.0,
+    shippingLabel: '+ $4.00 Shipping',
+    badge: 'Vol. I · Grades K–4',
+    defaultGrade: 'K-4',
+    supportsStateIsbn: false,
+    fixedIsbn: 'Paperback ISBN-13: 979-8-94602-413-6',
+    fixedJurisdictionLabel: 'US English Edition + Bilingual EN/ES Forms',
+  },
+  {
+    id: 'pbis-vol2-58',
+    category: 'print',
+    name: 'The Turnkey Middle School PBIS Playbook (Grades 5–8) — Vol. II',
+    shortSpec: '204 Pages · 8.5" × 11" · English US + Reproducible Bilingual ES Forms',
+    secularDescription:
+      'Secular Grades 5–8 small-school & microschool PBIS implementation guide by UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN with 9 matrices, 12 launch lessons, Minor/Major flowcharts, Tier 2 CICO, restorative forms, and bilingual EN/ES forms.',
+    unitPrice: 29.99,
+    shippingPerOrder: 4.0,
+    shippingLabel: '+ $4.00 Shipping',
+    badge: 'Vol. II · Grades 5–8',
+    defaultGrade: '5-8',
+    supportsStateIsbn: false,
+    fixedIsbn: 'Paperback ISBN-13: 979-8-94602-412-9',
+    fixedJurisdictionLabel: 'US English Edition + Bilingual EN/ES Forms',
+  },
+  {
+    id: 'pbis-vol3-k8',
+    category: 'print',
+    name: 'The Turnkey K–8 Small-School PBIS Campus Playbook (Unified Edition) — Vol. III',
+    shortSpec: '408 Pages · 8.5" × 11" · Vol. I + Vol. II + Vertical K–8 Bridge + Bilingual ES Forms',
+    secularDescription:
+      'Complete 408-page Master Campus Edition by UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN combining Vol. I (K–4), Vol. II (5–8), Vertical K–8 Alignment Bridge, 30-min staff PD, and reproducible bilingual EN/ES forms.',
+    unitPrice: 44.99,
+    shippingPerOrder: 0,
+    shippingLabel: 'FREE Shipping',
+    badge: 'Master Campus Edition',
+    defaultGrade: 'K-8',
+    supportsStateIsbn: false,
+    fixedIsbn: 'Paperback ISBN-13: 979-8-94602-414-3',
+    fixedJurisdictionLabel: 'US English Edition + Bilingual EN/ES Forms',
+  },
+];
+
+const ALL_ESA_BUNDLES: EsaBundle[] = [...PRINT_BUNDLES, ...PBIS_PLAYBOOK_BUNDLES, ...DIGITAL_BUNDLES];
 
 interface InvoiceLineItem {
   rowId: string;
@@ -193,6 +246,7 @@ function resolveBundleIsbnSummary(
   stateCode: ActiveStateCode,
   grade: GradeChoice
 ): string {
+  if (bundle.fixedIsbn) return bundle.fixedIsbn;
   if (!bundle.supportsStateIsbn) return 'Digital Curriculum License (PDF)';
   const set = STATE_BOWKER_ISBNS[stateCode];
   if (!set) return 'Bowker ISBN-13 Verified';
@@ -350,10 +404,21 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
     setShowInvoicePreview(true);
     const rowsHtml = computedRows
       .map((r) => {
-        const gradeLabel = r.grade === '6-8' ? 'Grades 6–8' : `${r.grade}th Grade`;
-        const stateLabel = r.bundle.supportsStateIsbn
-          ? `${r.stInfo?.name || r.stateCode} (${r.stInfo?.examName || r.stateCode})`
-          : 'Arizona Standards (AzSS / AzSCI)';
+        const gradeLabel =
+          r.grade === '6-8'
+            ? 'Grades 6–8'
+            : r.grade === 'K-4'
+              ? 'Grades K–4'
+              : r.grade === '5-8'
+                ? 'Grades 5–8'
+                : r.grade === 'K-8'
+                  ? 'Grades K–8'
+                  : `${r.grade}th Grade`;
+        const stateLabel = r.bundle.fixedJurisdictionLabel
+          ? r.bundle.fixedJurisdictionLabel
+          : r.bundle.supportsStateIsbn
+            ? `${r.stInfo?.name || r.stateCode} (${r.stInfo?.examName || r.stateCode})`
+            : 'Arizona Standards (AzSS / AzSCI)';
         return `
           <tr>
             <td style="padding:10px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top;">
@@ -470,8 +535,20 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
 
   const orderEmailPayload = useMemo(() => {
     const lines = computedRows.map((r, i) => {
-      const gradeLabel = r.grade === '6-8' ? 'Grades 6–8' : `${r.grade}th Grade`;
-      return `${i + 1}. ${r.bundle.name} (${r.stateCode} · ${gradeLabel}) x${r.qty} — $${r.lineTotal.toFixed(2)}\n   ${r.isbnText}`;
+      const gradeLabel =
+        r.grade === '6-8'
+          ? 'Grades 6–8'
+          : r.grade === 'K-4'
+            ? 'Grades K–4'
+            : r.grade === '5-8'
+              ? 'Grades 5–8'
+              : r.grade === 'K-8'
+                ? 'Grades K–8'
+                : `${r.grade}th Grade`;
+      const editionLabel = r.bundle.fixedJurisdictionLabel
+        ? r.bundle.fixedJurisdictionLabel
+        : `${r.stateCode} · ${gradeLabel}`;
+      return `${i + 1}. ${r.bundle.name} (${editionLabel}) x${r.qty} — $${r.lineTotal.toFixed(2)}\n   ${r.isbnText}`;
     });
     const subject = `ClassWallet ESA Direct Pay Order — ${invoiceNumber} (${parentName.trim() || 'ESA Family'})`;
     const body = [
@@ -635,6 +712,64 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
               </article>
             ))}
           </div>
+          {/* Microschool & School PO Callout: Turnkey Small-School PBIS Playbook Series (Grades K–8) */}
+          <div className="mt-10 rounded-xl border border-[#0F766E]/30 bg-gradient-to-r from-[#F4F8F9] via-white to-amber-50/40 p-6 shadow-xs">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                  Microschool &amp; Small-School PO Ready · UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN
+                </p>
+                <h3 className="mt-1 font-display text-xl font-bold text-[#0F1E3A]">
+                  Turnkey Small-School PBIS Playbook Series (Grades K–8)
+                </h3>
+                <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-600">
+                  All 3 production-ready US English volumes include reproducible bilingual English &amp; Spanish student and family forms plus verified Bowker ISBN-13s for instant School PO or ClassWallet invoicing.
+                </p>
+              </div>
+              <a
+                href="/learning#pbis-playbooks"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('learning', 'pbis-playbooks');
+                  }
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#0F766E]/35 bg-white px-3.5 py-2 text-xs font-bold text-[#0F766E] transition-colors hover:bg-[#0F766E] hover:text-white whitespace-nowrap"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>View All 3 PBIS Covers &amp; Specs</span>
+              </a>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+              {PBIS_PLAYBOOK_BUNDLES.map((pbis) => (
+                <div
+                  key={pbis.id}
+                  className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
+                        {pbis.badge}
+                      </span>
+                      <span className="font-mono text-sm font-extrabold text-[#0F1E3A]">
+                        ${pbis.unitPrice.toFixed(2)}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs font-bold text-[#0F1E3A]">{pbis.name}</p>
+                    <p className="mt-1 font-mono text-[10px] text-slate-500">{pbis.fixedIsbn}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickSelectBundle(pbis)}
+                    className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#0F1E3A] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#0F766E] cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Add to PO / ESA Invoice</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -789,6 +924,13 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
                                 </option>
                               ))}
                             </optgroup>
+                            <optgroup label="Turnkey Small-School PBIS Playbooks (Grades K–8)">
+                              {PBIS_PLAYBOOK_BUNDLES.map((b) => (
+                                <option key={b.id} value={b.id}>
+                                  {b.name} — ${b.unitPrice.toFixed(2)} ({b.shippingLabel})
+                                </option>
+                              ))}
+                            </optgroup>
                             <optgroup label="Direct ESA Digital Curriculum Bundles">
                               {DIGITAL_BUNDLES.map((b) => (
                                 <option key={b.id} value={b.id}>
@@ -841,6 +983,9 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
                             <option value="7">7th Grade</option>
                             <option value="8">8th Grade</option>
                             <option value="6-8">All Grades 6–8</option>
+                            <option value="K-4">Grades K–4 (PBIS Vol. I)</option>
+                            <option value="5-8">Grades 5–8 (PBIS Vol. II)</option>
+                            <option value="K-8">Complete K–8 (PBIS Vol. III)</option>
                           </select>
                         </div>
 
