@@ -32,7 +32,7 @@ const LIFE_TIMELINE = [
     stage: '02',
     era: 'Hospitality, Teams & Training',
     summary:
-      'Food service trainer at SeaWorld, working at Domino’s Pizza while attending Pacific Christian College, and leading restaurant teams—General Manager at Boston Market, plus leadership across Romano’s Macaroni Grill, Cracker Barrel, The Melting Pot, Pepperoni Grill in Oklahoma City, and Old Chicago Pizza.',
+      'Food service trainer at SeaWorld, working at Domino’s Pizza while attending Pacific Christian College, and leading restaurant teams across several communities—General Manager at Boston Market, plus leadership across Romano’s Macaroni Grill, Cracker Barrel, The Melting Pot, Pepperoni Grill in Oklahoma City, and Old Chicago Pizza.',
     takeaway: 'Learned that taking care of a team—listening, training, and having their backs—builds communities where everyone can breathe.',
   },
   {
