@@ -110,7 +110,7 @@ const STORY_THREADS: {
     label: 'Non-Fiction · Human-First Guides',
     title: 'Hey Clanker!',
     description:
-      'Plainspoken, humorous, practical guides meant to demystify modern technology and help everyday people think clearly and use new tools wisely.',
+      'Honest, unscripted back-and-forth conversations with AI through the lived perspective of a real-life human being—pushing back, questioning, and working together to understand where modern tools genuinely serve everyday people and strengthen our communities.',
     targetView: 'nonfiction',
     ctaLabel: 'Explore Hey Clanker!',
   },
