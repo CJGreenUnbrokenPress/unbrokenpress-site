@@ -14,18 +14,14 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = ({ isLightTheme }
   useEffect(() => {
     const onScroll = () => {
       const scrolled = window.scrollY > 700;
-      const modalOpen =
-        document.body.dataset.modalOpen === 'true' ||
-        document.body.getAttribute('data-sanctum-open') === 'true';
+      const modalOpen = document.body.dataset.modalOpen === 'true';
       setVisible(scrolled && !modalOpen);
     };
 
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('unbroken:sanctumStateChange', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('unbroken:sanctumStateChange', onScroll);
     };
   }, []);
 

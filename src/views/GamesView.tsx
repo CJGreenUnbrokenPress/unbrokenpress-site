@@ -25,7 +25,7 @@ import { ViewId } from '../data/catalogData';
 import { GameCategory, UNBROKEN_GAMES, UnbrokenGame } from '../data/gamesData';
 import { getHuntEngineForGame, HuntEngineId } from '../data/unbrokenHuntConfig';
 import { ThreeDoorsHuntSection } from '../components/ThreeDoorsHuntSection';
-import { SanctumTripleKeyArchCrest } from '../components/ForgeIcons';
+import { TripleKeyArchCrest } from '../components/ForgeIcons';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import {
   COOKIE_CHANGE_EVENT,
@@ -283,9 +283,9 @@ export const GamesView: React.FC<GamesViewProps> = ({
                 setDoorsModalEngine('auto');
                 setDoorsModalOpen(true);
               }}
-              className="sanctum-trigger-btn inline-flex items-center gap-2 rounded-lg border border-amber-400/45 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-500 hover:text-zinc-950 cursor-pointer sm:text-sm"
+              className="hunt-trigger-btn inline-flex items-center gap-2 rounded-lg border border-amber-400/45 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-500 hover:text-zinc-950 cursor-pointer sm:text-sm"
             >
-              <SanctumTripleKeyArchCrest className="h-4 w-4" />
+              <TripleKeyArchCrest className="h-4 w-4" />
               <span>Three Doors Gate</span>
             </button>
           </div>

@@ -1,8 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  COMICS_CATALOG,
-  ComicTitle,
   FICTION_CATALOG,
   FictionTitle,
   NONFICTION_CATALOG,
@@ -95,7 +93,6 @@ const NonFictionView = lazyWithRetry(() =>
 const ClankerColoringView = lazyWithRetry(() =>
   import('./views/ClankerColoringView').then((m) => ({ default: m.ClankerColoringView }))
 );
-const ComicsView = lazyWithRetry(() => import('./views/ComicsView').then((m) => ({ default: m.ComicsView })));
 const GamesView = lazyWithRetry(() => import('./views/GamesView').then((m) => ({ default: m.GamesView })));
 const LearningView = lazyWithRetry(() => import('./views/LearningView').then((m) => ({ default: m.LearningView })));
 const EsaStorefrontView = lazyWithRetry(() => import('./views/EsaStorefrontView').then((m) => ({ default: m.EsaStorefrontView })));
@@ -103,12 +100,6 @@ const VaultView = lazyWithRetry(() => import('./views/VaultView').then((m) => ({
 const WikiView = lazyWithRetry(() => import('./views/WikiView').then((m) => ({ default: m.WikiView })));
 const ChamberView = lazyWithRetry(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
 const AboutView = lazyWithRetry(() => import('./views/AboutView').then((m) => ({ default: m.AboutView })));
-const AuthorGuidanceView = lazyWithRetry(() =>
-  import('./views/AuthorGuidanceView').then((m) => ({ default: m.AuthorGuidanceView }))
-);
-const PartnerPressView = lazyWithRetry(() =>
-  import('./views/PartnerPressView').then((m) => ({ default: m.PartnerPressView }))
-);
 const NarratorEcHartView = lazyWithRetry(() =>
   import('./views/NarratorEcHartView').then((m) => ({ default: m.NarratorEcHartView }))
 );
@@ -117,7 +108,6 @@ const SpotlightScottEllisView = lazyWithRetry(() =>
     default: m.SpotlightScottEllisView,
   }))
 );
-const SpeakingView = lazyWithRetry(() => import('./views/SpeakingView').then((m) => ({ default: m.SpeakingView })));
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
 
@@ -131,14 +121,8 @@ const BookDetailModal = lazyWithRetry(() =>
 const PreOrderModal = lazyWithRetry(() =>
   import('./components/PreOrderModal').then((m) => ({ default: m.PreOrderModal }))
 );
-const ComicReaderModal = lazyWithRetry(() =>
-  import('./components/ComicReaderModal').then((m) => ({ default: m.ComicReaderModal }))
-);
 const GameLaunchModal = lazyWithRetry(() =>
   import('./components/GameLaunchModal').then((m) => ({ default: m.GameLaunchModal }))
-);
-const SanctumModal = lazyWithRetry(() =>
-  import('./components/SanctumModal').then((m) => ({ default: m.SanctumModal }))
 );
 const SillyModeOverlay = lazyWithRetry(() =>
   import('./components/SillyModeOverlay').then((m) => ({ default: m.SillyModeOverlay }))
@@ -160,9 +144,7 @@ const VALID_VIEWS: ViewId[] = [
   'port-eylisia',
   'nonfiction',
   'clanker-coloring',
-  'comics',
   'games',
-  'speaking',
   'learning',
   'esa',
   'vault',
@@ -170,8 +152,6 @@ const VALID_VIEWS: ViewId[] = [
   'chamber-heart',
   'chamber-hand',
   'chamber-brain',
-  'author-guidance',
-  'partners',
   'narrator-ec-hart',
   'spotlight-scott-ellis',
   'about',
@@ -210,9 +190,6 @@ function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): str
   }
   if (view === 'port-eylisia' && sectionId && PORT_EYLISIA_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
-  }
-  if (view === 'partners' && partnerSlug) {
-    return `/partners/${encodeURIComponent(partnerSlug)}`;
   }
   return `/${view}`;
 }
@@ -321,14 +298,18 @@ function resolveRouteString(
       fromLegacyHash,
     };
   }
-  if (normalizedRoute === 'coloring' || normalizedRoute === 'coloring-books') {
+  if (
+    normalizedRoute === 'comics' ||
+    normalizedRoute === 'coloring' ||
+    normalizedRoute === 'coloring-books'
+  ) {
     return {
-      view: 'comics',
+      view: 'fiction',
       code,
       sectionId: '',
       partnerSlug: '',
-      canonicalPath: '/comics',
-      fromLegacyHash,
+      canonicalPath: '/fiction',
+      fromLegacyHash: true,
     };
   }
   if (normalizedRoute === 'clanker-coloring') {
@@ -341,24 +322,22 @@ function resolveRouteString(
       fromLegacyHash,
     };
   }
-  if (normalizedRoute === 'speaking' || normalizedRoute === 'keynotes') {
+  if (
+    normalizedRoute === 'speaking' ||
+    normalizedRoute === 'keynotes' ||
+    normalizedRoute === 'author-guidance' ||
+    normalizedRoute === 'for-fellow-authors' ||
+    normalizedRoute === 'new-authors' ||
+    normalizedRoute === 'partners' ||
+    normalizedRoute.startsWith('partners/')
+  ) {
     return {
-      view: 'speaking',
+      view: 'home',
       code,
       sectionId: '',
       partnerSlug: '',
-      canonicalPath: '/speaking',
-      fromLegacyHash,
-    };
-  }
-  if (normalizedRoute === 'author-guidance' || normalizedRoute === 'for-fellow-authors') {
-    return {
-      view: 'author-guidance',
-      code,
-      sectionId: '',
-      partnerSlug: '',
-      canonicalPath: '/author-guidance',
-      fromLegacyHash,
+      canonicalPath: '/',
+      fromLegacyHash: true,
     };
   }
   if (
@@ -410,18 +389,6 @@ function resolveRouteString(
       fromLegacyHash,
     };
   }
-  if (normalizedRoute === 'partners' || normalizedRoute.startsWith('partners/')) {
-    const slugPart = trimmedRoute.slice('partners'.length).replace(/^\/+/, '');
-    const decodedSlug = decodeURIComponent(slugPart || '');
-    return {
-      view: 'partners',
-      code,
-      sectionId: '',
-      partnerSlug: decodedSlug,
-      canonicalPath: buildCanonicalPath('partners', '', decodedSlug),
-      fromLegacyHash,
-    };
-  }
 
   const candidate = normalizedRoute as ViewId;
   if (VALID_VIEWS.includes(candidate)) {
@@ -443,25 +410,6 @@ function resolveRouteString(
     canonicalPath: '/',
     fromLegacyHash: false,
   };
-}
-
-function isSanctumHash(rawHash: string): boolean {
-  const normalized = rawHash.trim().toLowerCase().replace(/^#\/?/, '#').split('?')[0];
-  return (
-    normalized === '#sanctum' ||
-    normalized === '#three-engines' ||
-    normalized === '#waystation' ||
-    normalized === '#sanctum-waystation'
-  );
-}
-
-function isWaystationSeerLocation(): boolean {
-  if (typeof window === 'undefined') return false;
-  const params = new URLSearchParams(window.location.search);
-  return (
-    params.get('room') === 'waystation' ||
-    window.location.hash.trim().toLowerCase().split('?')[0] === '#waystation'
-  );
 }
 
 function parseLocationState(): ParsedRouteState {
@@ -502,18 +450,6 @@ function parseLocationState(): ParsedRouteState {
       }
     }
     return resolved;
-  }
-
-  // Zero-collision guardrail: #sanctum and #three-engines open only the Sanctum modal overlay
-  if (isSanctumHash(window.location.hash)) {
-    return {
-      view: 'home',
-      code,
-      sectionId: '',
-      partnerSlug: '',
-      canonicalPath: '/',
-      fromLegacyHash: false,
-    };
   }
 
   // Backward compatibility for existing QR codes, emails & bookmarks using /#learning, /#vault, /#spill, etc.
@@ -560,13 +496,10 @@ const DUCK_APPLE_TOUCH_ICON_DATA_URI =
       '</svg>'
   );
 
-function syncHeadSeoMeta(view: ViewId, partnerSlug: string): void {
+function syncHeadSeoMeta(view: ViewId): void {
   const entry = ROUTE_SEO_MAP[view] || ROUTE_SEO_MAP.home;
   const isDuckView = view === 'ducks' || view === 'duck-pond';
-  const canonicalPath =
-    view === 'partners' && partnerSlug
-      ? `/partners/${encodeURIComponent(partnerSlug)}`
-      : entry.path;
+  const canonicalPath = entry.path;
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
 
   document.title = isDuckView ? "Sandra's Duck Pond & Trading Post" : entry.title;
@@ -663,7 +596,6 @@ export default function App() {
   });
   const [fictionInitialGenre, setFictionInitialGenre] = useState<GenreFilter | ''>('');
   const [portalFeedback, setPortalFeedback] = useState<string>('');
-  const [partnerSlug, setPartnerSlug] = useState<string>(initialRoute.partnerSlug);
   const [searchOpen, setSearchOpen] = useState(false);
   const [inspectedBook, setInspectedBook] = useState<InspectableBook | null>(() => {
     if (typeof window === 'undefined') return null;
@@ -676,17 +608,8 @@ export default function App() {
     return null;
   });
   const [preOrderBook, setPreOrderBook] = useState<FictionTitle | null>(null);
-  const [activeComic, setActiveComic] = useState<ComicTitle | null>(null);
   const [activeGameModal, setActiveGameModal] = useState<UnbrokenGame | null>(null);
   const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
-  const [sanctumOpen, setSanctumOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? isSanctumHash(window.location.hash) || isWaystationSeerLocation()
-      : false
-  );
-  const [sanctumExpandSeer, setSanctumExpandSeer] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? isWaystationSeerLocation() : false
-  );
   const [colorMode, setColorMode] = useState<ColorMode>(() => {
     if (initialRoute.view === 'learning') {
       const saved = loadColorMode('dark');
@@ -694,70 +617,6 @@ export default function App() {
     }
     return loadColorMode(getDefaultColorMode());
   });
-
-  const openSanctum = useCallback(() => {
-    document.body.setAttribute('data-sanctum-active', 'true');
-    document.body.setAttribute('data-sanctum-open', 'true');
-    setSanctumOpen(true);
-    if (!isSanctumHash(window.location.hash)) {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}#sanctum`
-      );
-    }
-    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
-  }, []);
-
-  const openSanctumToSeer = useCallback(() => {
-    document.body.setAttribute('data-sanctum-active', 'true');
-    document.body.setAttribute('data-sanctum-open', 'true');
-    setSanctumOpen(true);
-    setSanctumExpandSeer(true);
-    if (!isSanctumHash(window.location.hash)) {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}#sanctum`
-      );
-    }
-    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
-  }, []);
-
-  const closeSanctum = useCallback(() => {
-    document.body.removeAttribute('data-sanctum-active');
-    document.body.removeAttribute('data-sanctum-open');
-    document.body.style.overflow = '';
-    setSanctumOpen(false);
-    setSanctumExpandSeer(false);
-
-    const params = new URLSearchParams(window.location.search);
-    const hadWaystationParam = params.get('room') === 'waystation';
-    if (hadWaystationParam) {
-      params.delete('room');
-    }
-    const nextSearch = params.toString() ? `?${params.toString()}` : '';
-    const hadSanctumHash = isSanctumHash(window.location.hash);
-    if (hadSanctumHash || hadWaystationParam) {
-      const nextUrl = `${window.location.pathname || '/'}${nextSearch}`;
-      window.history.replaceState(null, '', nextUrl);
-    }
-    try {
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    } catch {
-      window.dispatchEvent(new Event('hashchange'));
-    }
-    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener('unbroken:openSanctumSeer', openSanctumToSeer);
-    (window as unknown as { openSanctumFortuneSeer?: () => void }).openSanctumFortuneSeer =
-      openSanctumToSeer;
-    return () => {
-      window.removeEventListener('unbroken:openSanctumSeer', openSanctumToSeer);
-    };
-  }, [openSanctumToSeer]);
 
   const isStandaloneDuckHouse = activeView === 'ducks' || activeView === 'duck-pond';
   const isNativeLightView = activeView === 'learning' || activeView === 'esa' || isStandaloneDuckHouse;
@@ -824,13 +683,6 @@ export default function App() {
   // Keep browser history (Back/Forward) and legacy hash links synchronized with active view
   useEffect(() => {
     const handleLocationChange = () => {
-      if (isSanctumHash(window.location.hash) || isWaystationSeerLocation()) {
-        setSanctumOpen(true);
-        if (isWaystationSeerLocation()) setSanctumExpandSeer(true);
-        return;
-      }
-      setSanctumOpen(false);
-      setSanctumExpandSeer(false);
       if (handleDirectHuntKey()) return;
       const parsed = parseLocationState();
       if (parsed.fromLegacyHash) {
@@ -840,7 +692,6 @@ export default function App() {
       setActiveView(parsed.view);
       setGildedSection(parsed.sectionId);
       setGamesScrollToPortal(parsed.sectionId === 'unbroken-key-portal');
-      setPartnerSlug(parsed.partnerSlug);
       if (parsed.code) setVaultCode(parsed.code);
 
       // Sync ?book= and ?chronicle= deep links on browser Back/Forward
@@ -884,7 +735,7 @@ export default function App() {
   }, [handleDirectHuntKey]);
 
   useEffect(() => {
-    syncHeadSeoMeta(activeView, partnerSlug);
+    syncHeadSeoMeta(activeView);
     if (isStandaloneDuckHouse) {
       window.dispatchEvent(new CustomEvent('unbroken:pause-audio'));
       document.documentElement.dataset.colorMode = 'ducks';
@@ -922,9 +773,9 @@ export default function App() {
       document.body.style.backgroundColor = '#0C0D10';
       document.body.style.color = '#F4F4F5';
     }
-  }, [activeView, partnerSlug, colorMode, isLightTheme, isStandaloneDuckHouse]);
+  }, [activeView, colorMode, isLightTheme, isStandaloneDuckHouse]);
 
-  // Global instant scroll-to-top on route change (preserving explicit hash anchors like /about#sanctum or deep anchors)
+  // Global instant scroll-to-top on route change (preserving explicit hash anchors)
   const hasMountedRouteRef = useRef(false);
   const appShellRef = useRef<HTMLDivElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
@@ -947,7 +798,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     const rawHash = window.location.hash || '';
-    const hashTargetId = rawHash.length > 1 && !isSanctumHash(rawHash) ? rawHash.slice(1) : '';
+    const hashTargetId = rawHash.length > 1 ? rawHash.slice(1) : '';
 
     if (!hasMountedRouteRef.current) {
       hasMountedRouteRef.current = true;
@@ -997,7 +848,6 @@ export default function App() {
     resetScrollInstant();
   }, [
     activeView,
-    partnerSlug,
     gildedSection,
     gamesScrollToPortal,
     fictionScrollToPrequels,
@@ -1005,13 +855,12 @@ export default function App() {
     resetScrollInstant,
   ]);
 
-  // Sync modal/drawer, Sanctum, and standalone store states synchronously onto document.body so floating HUDs hide immediately
+  // Sync modal/drawer and standalone store states synchronously onto document.body so floating HUDs hide immediately
   useLayoutEffect(() => {
     const anyOverlayOpen =
       searchOpen ||
       Boolean(inspectedBook) ||
       Boolean(preOrderBook) ||
-      Boolean(activeComic) ||
       Boolean(activeGameModal) ||
       cookiePrefsOpen;
     if (anyOverlayOpen) {
@@ -1019,27 +868,17 @@ export default function App() {
     } else {
       delete document.body.dataset.modalOpen;
     }
-    if (sanctumOpen && !isStandaloneDuckHouse) {
-      document.body.setAttribute('data-sanctum-active', 'true');
-      document.body.setAttribute('data-sanctum-open', 'true');
-    } else {
-      document.body.removeAttribute('data-sanctum-active');
-      document.body.removeAttribute('data-sanctum-open');
-    }
     if (isStandaloneDuckHouse) {
       document.body.setAttribute('data-standalone-store', 'ducks');
     } else {
       document.body.removeAttribute('data-standalone-store');
     }
-    window.dispatchEvent(new CustomEvent('unbroken:sanctumStateChange'));
   }, [
     searchOpen,
     inspectedBook,
     preOrderBook,
-    activeComic,
     activeGameModal,
     cookiePrefsOpen,
-    sanctumOpen,
     isStandaloneDuckHouse,
   ]);
 
@@ -1057,15 +896,10 @@ export default function App() {
   }, [isStandaloneDuckHouse]);
 
   const navigateTo = useCallback((view: ViewId, itemId?: string) => {
-    setSanctumOpen(false);
-    setSanctumExpandSeer(false);
-    document.body.removeAttribute('data-sanctum-active');
-    document.body.removeAttribute('data-sanctum-open');
     if (view === 'narrator-ec-hart') {
       setInspectedBook(null);
       setPreOrderBook(null);
       setSearchOpen(false);
-      setActiveComic(null);
       setActiveGameModal(null);
     }
     setActiveView(view);
@@ -1075,7 +909,6 @@ export default function App() {
           ? itemId
           : '';
       setGildedSection(anchor);
-      setPartnerSlug('');
       const targetPath = buildCanonicalPath('gilded-ledger', anchor);
       if (window.location.pathname !== targetPath || window.location.hash) {
         window.history.pushState(null, '', targetPath);
@@ -1092,7 +925,6 @@ export default function App() {
           ? itemId
           : '';
       setGildedSection(anchor);
-      setPartnerSlug('');
       const targetPath = buildCanonicalPath('port-eylisia', anchor);
       if (window.location.pathname !== targetPath || window.location.hash) {
         window.history.pushState(null, '', targetPath);
@@ -1103,23 +935,10 @@ export default function App() {
       return;
     }
 
-    if (view === 'partners') {
-      const slug = (itemId || '').replace(/^\/+|\/+$/g, '');
-      setGildedSection('');
-      setPartnerSlug(slug);
-      const targetPath = buildCanonicalPath('partners', '', slug);
-      if (window.location.pathname !== targetPath || window.location.hash) {
-        window.history.pushState(null, '', targetPath);
-      }
-      resetScrollInstant();
-      return;
-    }
-
     if (view === 'ducks') {
       setGildedSection('');
       setGamesScrollToPortal(false);
       setPortalFeedback('');
-      setPartnerSlug('');
       const targetUrl = itemId === 'board' ? '/ducks?tab=board' : '/ducks';
       if (`${window.location.pathname}${window.location.search}` !== targetUrl || window.location.hash) {
         window.history.pushState(null, '', targetUrl);
@@ -1137,7 +956,6 @@ export default function App() {
       setGildedSection('');
       setGamesScrollToPortal(false);
       setPortalFeedback('');
-      setPartnerSlug('');
       setFictionScrollToPrequels(true);
       setFictionInitialPrequelId(chronicleId);
       const targetUrl = '/fiction#vault';
@@ -1153,7 +971,6 @@ export default function App() {
       setFictionScrollToPrequels(false);
       setFictionInitialPrequelId('');
       setPortalFeedback('');
-      setPartnerSlug('');
       const anchorId = itemId.replace(/^#/, '');
       const targetUrl = `/esa#${anchorId}`;
       if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
@@ -1180,7 +997,6 @@ export default function App() {
     setFictionScrollToPrequels(false);
     setFictionInitialPrequelId('');
     setPortalFeedback('');
-    setPartnerSlug('');
     const targetPath = buildCanonicalPath(view);
     if (window.location.pathname !== targetPath || window.location.search || window.location.hash) {
       window.history.pushState(null, '', targetPath);
@@ -1210,9 +1026,6 @@ export default function App() {
     } else if (view === 'nonfiction') {
       const found = NONFICTION_CATALOG.find((b) => b.id === itemId);
       if (found) setInspectedBook({ kind: 'nonfiction', item: found });
-    } else if (view === 'comics') {
-      const found = COMICS_CATALOG.find((c) => c.id === itemId);
-      if (found) setActiveComic(found);
     } else if (view === 'games') {
       const found = UNBROKEN_GAMES.find((g) => g.id === itemId);
       if (found) setActiveGameModal(found);
@@ -1304,7 +1117,6 @@ export default function App() {
           activeView={activeView}
           onNavigate={(view) => navigateTo(view)}
           onOpenSearch={() => setSearchOpen(true)}
-          onOpenSanctum={openSanctum}
           isLightTheme={isLightTheme}
           colorMode={colorMode}
           onChangeColorMode={handleChangeColorMode}
@@ -1318,12 +1130,11 @@ export default function App() {
         data-native-light={isNativeLightView ? 'true' : 'false'}
       >
         <ViewErrorBoundary
-          resetKey={`${activeView}:${partnerSlug}`}
+          resetKey={activeView}
           isLightTheme={isLightTheme}
           onReturnHome={() => {
             setInspectedBook(null);
             setPreOrderBook(null);
-            setActiveComic(null);
             setActiveGameModal(null);
             setSearchOpen(false);
             navigateTo('home');
@@ -1333,7 +1144,7 @@ export default function App() {
             {activeView === 'ducks' && <DuckHouseView onNavigate={navigateTo} />}
             {activeView === 'duck-pond' && <DuckPondView onNavigate={navigateTo} />}
             {activeView === 'home' && (
-              <HomeView onNavigate={navigateTo} onOpenSanctum={openSanctum} />
+              <HomeView onNavigate={navigateTo} />
             )}
             {activeView === 'fiction' && (
               <FictionView
@@ -1372,12 +1183,6 @@ export default function App() {
             {activeView === 'clanker-coloring' && (
               <ClankerColoringView onNavigate={navigateTo} />
             )}
-            {activeView === 'comics' && (
-              <ComicsView
-                onOpenReader={(comic) => setActiveComic(comic)}
-                onNavigate={navigateTo}
-              />
-            )}
             {activeView === 'games' && (
               <GamesView
                 onLaunchModal={(game) => setActiveGameModal(game)}
@@ -1386,7 +1191,6 @@ export default function App() {
                 initialPortalFeedback={portalFeedback}
               />
             )}
-            {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
             {activeView === 'learning' && <LearningView onNavigate={navigateTo} />}
             {activeView === 'esa' && <EsaStorefrontView onNavigate={navigateTo} />}
             {activeView === 'vault' && (
@@ -1404,12 +1208,6 @@ export default function App() {
             )}
             {activeView === 'chamber-brain' && (
               <ChamberView engineId="brain" onNavigate={navigateTo} />
-            )}
-            {activeView === 'author-guidance' && (
-              <AuthorGuidanceView onNavigate={navigateTo} />
-            )}
-            {activeView === 'partners' && (
-              <PartnerPressView slug={partnerSlug} onNavigate={navigateTo} />
             )}
             {activeView === 'narrator-ec-hart' && (
               <NarratorEcHartView
@@ -1430,7 +1228,6 @@ export default function App() {
           <Footer
             onNavigate={(v) => navigateTo(v)}
             onOpenCookiePrefs={() => setCookiePrefsOpen(true)}
-            onOpenSanctum={openSanctum}
             isLightTheme={isLightTheme}
             colorMode={colorMode}
           />
@@ -1466,12 +1263,6 @@ export default function App() {
                 onClose={() => setPreOrderBook(null)}
               />
             )}
-            {activeComic && (
-              <ComicReaderModal
-                comic={activeComic}
-                onClose={() => setActiveComic(null)}
-              />
-            )}
             {activeGameModal && (
               <GameLaunchModal
                 game={activeGameModal}
@@ -1505,13 +1296,6 @@ export default function App() {
               <ChristmasModeOverlay
                 active
                 onExitChristmas={() => handleChangeColorMode('dark')}
-              />
-            )}
-            {sanctumOpen && (
-              <SanctumModal
-                isOpen={sanctumOpen}
-                onClose={closeSanctum}
-                initialExpandSeer={sanctumExpandSeer}
               />
             )}
           </Suspense>

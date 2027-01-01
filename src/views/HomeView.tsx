@@ -13,12 +13,9 @@ import {
   Gamepad2,
   Gift,
   GraduationCap,
-  Handshake,
   Headphones,
   HelpCircle,
   Mail,
-  Mic,
-  Palette,
   Pause,
   Play,
 } from 'lucide-react';
@@ -51,12 +48,10 @@ import {
   ForgeStoneSigil,
   KintsugiDiamondIcon,
   KintsugiStoneSeamOverlay,
-  SanctumTripleKeyArchCrest,
 } from '../components/ForgeIcons';
 
 interface HomeViewProps {
   onNavigate: (view: ViewId, itemId?: string) => void;
-  onOpenSanctum?: () => void;
 }
 
 interface ForgedStoneMeta {
@@ -97,24 +92,6 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
     pillClass: 'border-sky-400/30 bg-sky-500/12 text-sky-200',
     iconBg: 'border-sky-400/30 bg-sky-500/12 text-sky-300',
   },
-  'gw-speaking': {
-    visitorTitle: 'Speaking & Keynotes',
-    imprintBadge: 'Speaking & Keynotes',
-    hook: 'Active Arizona educators delivering energizing 60-minute keynotes on human-first AI and culture.',
-    pills: ['CJ & Sandra', 'AZ ESA / ClassWallet', 'PO & W-9 Ready'],
-    accentText: 'text-[#E5C37C]',
-    pillClass: 'border-[#C99E4C]/35 bg-[#C99E4C]/12 text-[#F0D59B]',
-    iconBg: 'border-[#C99E4C]/35 bg-[#C99E4C]/12 text-[#E5C37C]',
-  },
-  'gw-comics': {
-    visitorTitle: 'Comics & Coloring',
-    imprintBadge: 'Sequential Art & Visuals',
-    hook: 'Sequential art and 126-page illustrated coloring companions with classroom photocopy rights.',
-    pills: ['60 Spreads', '16-Color Box', 'Sample PDF'],
-    accentText: 'text-orange-300',
-    pillClass: 'border-orange-400/30 bg-orange-500/12 text-orange-200',
-    iconBg: 'border-orange-400/30 bg-orange-500/12 text-orange-300',
-  },
   'gw-games': {
     visitorTitle: 'Browser Games',
     imprintBadge: 'Unbroken Interactive',
@@ -123,15 +100,6 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
     accentText: 'text-emerald-300',
     pillClass: 'border-emerald-400/30 bg-emerald-500/12 text-emerald-200',
     iconBg: 'border-emerald-400/30 bg-emerald-500/12 text-emerald-300',
-  },
-  'gw-author-guidance': {
-    visitorTitle: 'For Fellow Authors',
-    imprintBadge: 'Author Community',
-    hook: 'Neighborly self-publishing pointers, free 30-minute chats, and cooperative Resident Press pages.',
-    pills: ['Free Chat', '100% Ownership', 'Resident Press'],
-    accentText: 'text-[#E5C37C]',
-    pillClass: 'border-[#C99E4C]/35 bg-[#C99E4C]/12 text-[#F0D59B]',
-    iconBg: 'border-[#C99E4C]/35 bg-[#C99E4C]/12 text-[#E5C37C]',
   },
   'gw-vault': {
     visitorTitle: 'Free Book Vault',
@@ -151,15 +119,6 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
     pillClass: 'border-zinc-400/30 bg-zinc-400/12 text-zinc-200',
     iconBg: 'border-zinc-400/30 bg-zinc-400/12 text-zinc-200',
   },
-  'gw-sanctum': {
-    visitorTitle: 'Three Engines Sanctum',
-    imprintBadge: 'Hidden Vault & Candy Shop',
-    hook: 'Unlock Heart, Hand, and Brain keyholes to forge master keys and claim archival prizes.',
-    pills: ['3 Keyholes', '41 Prizes', 'EN | ES'],
-    accentText: 'text-amber-300',
-    pillClass: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
-    iconBg: 'border-amber-400/40 bg-amber-500/15 text-amber-300',
-  },
 };
 
 function renderStoneIcon(stoneId: string) {
@@ -170,20 +129,12 @@ function renderStoneIcon(stoneId: string) {
       return <Cpu className="h-5 w-5" aria-hidden="true" />;
     case 'gw-learning':
       return <GraduationCap className="h-5 w-5" aria-hidden="true" />;
-    case 'gw-speaking':
-      return <Mic className="h-5 w-5" aria-hidden="true" />;
-    case 'gw-comics':
-      return <Palette className="h-5 w-5" aria-hidden="true" />;
     case 'gw-games':
       return <Gamepad2 className="h-5 w-5" aria-hidden="true" />;
-    case 'gw-author-guidance':
-      return <Handshake className="h-5 w-5" aria-hidden="true" />;
     case 'gw-vault':
       return <Gift className="h-5 w-5" aria-hidden="true" />;
     case 'gw-about':
       return <Building2 className="h-5 w-5" aria-hidden="true" />;
-    case 'gw-sanctum':
-      return <SanctumTripleKeyArchCrest className="h-5 w-5" />;
     default:
       return <BookOpen className="h-5 w-5" aria-hidden="true" />;
   }
@@ -276,8 +227,8 @@ const START_HERE_PATHS: StartPathOption[] = [
       'Reversible 2-in-1 Arizona Science & Math flip-books with CER lab sheets, root-word flashcards, and 192-page Master Teacher’s Guides—ready for School POs, AZ ESA / ClassWallet, and DonorsChoose.',
     primaryCta: 'Visit Unbroken Learning',
     primaryView: 'learning',
-    secondaryCta: 'Keynotes & Educator Workshops',
-    secondaryView: 'speaking',
+    secondaryCta: 'ClassWallet ESA Storefront',
+    secondaryView: 'esa',
     accentBorder: 'border-sky-400/45',
     accentText: 'text-sky-300',
   },
@@ -298,7 +249,7 @@ const START_HERE_PATHS: StartPathOption[] = [
   },
 ];
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
+export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
   const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es' | 'de' | 'fr'>('all');
@@ -426,8 +377,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
         {
           title: 'Les Héros de l’Arche Vivante',
           tag: 'Coloriage Officiel · FR',
-          view: 'comics' as ViewId,
-          itemId: undefined,
+          view: 'fiction' as ViewId,
+          itemId: 'trans-fr-um-coloring',
           cover: '/src/assets/images/cover_fr_les_heros_de_larche_vivante.jpg',
         },
       ];
@@ -747,20 +698,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
             </p>
           </div>
 
-          {/* Recessed Dark Mortar Frame with 10 Carved Obsidian Kintsugi Stones */}
+          {/* Recessed Dark Mortar Frame with 6 Carved Obsidian Kintsugi Stones */}
           <div className="mt-6 rounded-xl border border-white/10 bg-[#060709] p-3 sm:p-4 shadow-inner">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-6">
               {IMPRINT_GATEWAYS.map((gw, index) => {
-                const spanClass =
-                  index >= 2 && index <= 7 ? 'md:col-span-2' : 'md:col-span-3';
+                const spanClass = 'md:col-span-2';
                 const meta = STONE_META_BY_ID[gw.id] || STONE_META_BY_ID['gw-fiction'];
                 const isTouchExpanded = Boolean(expandedStones[gw.id]);
                 const openWing = () => {
-                  if (gw.isSanctumModal && onOpenSanctum) {
-                    onOpenSanctum();
-                  } else {
-                    onNavigate(gw.view);
-                  }
+                  onNavigate(gw.view);
                 };
 
                 return (
@@ -1855,7 +1801,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                 Unbroken Press 4-Site Network
               </p>
               <p className="mt-0.5 text-sm font-medium text-zinc-200">
-                Carry your Three Engines Sanctum shards across our three live companion realms.
+                Play our three zero-ad browser game realms — instant play on desktop, tablet, and school Chromebooks.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">

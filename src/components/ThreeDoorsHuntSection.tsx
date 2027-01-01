@@ -11,10 +11,10 @@ import {
 } from 'lucide-react';
 import { ViewId } from '../data/catalogData';
 import {
-  SanctumArchKeystoneEmblem,
-  SanctumDoorVeins,
-  SanctumEngineIcon,
-  SanctumTripleKeyArchCrest,
+  ArchKeystoneEmblem,
+  DoorVeins,
+  EngineIcon,
+  TripleKeyArchCrest,
 } from './ForgeIcons';
 import {
   HUNT_STATE_EVENT,
@@ -44,21 +44,21 @@ const DOOR_STYLE_META: Record<
   }
 > = {
   heart: {
-    doorClass: 'engine-heart sanctum-door-heart',
+    doorClass: 'engine-heart hunt-door-heart',
     accentText: 'text-[#FB7185]',
     medallionRing:
       'border-[#FB7185]/75 bg-[radial-gradient(circle_at_center,rgba(225,29,72,0.32),rgba(17,8,12,0.96))] shadow-[0_0_20px_rgba(225,29,72,0.32)]',
     unlockedPill: 'border-[#FB7185]/60 bg-[#E11D48]/20 text-rose-100',
   },
   hand: {
-    doorClass: 'engine-hands sanctum-door-hand',
+    doorClass: 'engine-hands hunt-door-hand',
     accentText: 'text-[#FBBF24]',
     medallionRing:
       'border-[#FBBF24]/75 bg-[radial-gradient(circle_at_center,rgba(217,119,6,0.34),rgba(18,12,6,0.96))] shadow-[0_0_20px_rgba(217,119,6,0.34)]',
     unlockedPill: 'border-[#FBBF24]/65 bg-[#D97706]/22 text-amber-100',
   },
   brain: {
-    doorClass: 'engine-brain sanctum-door-brain',
+    doorClass: 'engine-brain hunt-door-brain',
     accentText: 'text-[#22D3EE]',
     medallionRing:
       'border-[#22D3EE]/75 bg-[radial-gradient(circle_at_center,rgba(2,132,199,0.34),rgba(6,16,28,0.96))] shadow-[0_0_20px_rgba(2,132,199,0.36)]',
@@ -161,7 +161,7 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="inline-flex items-center gap-2 rounded-md border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-300">
-                <SanctumTripleKeyArchCrest className="h-4 w-4" />
+                <TripleKeyArchCrest className="h-4 w-4" />
                 <span>The Unbroken Hunt · Three World Engines</span>
               </div>
               <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
@@ -197,16 +197,16 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
               return (
                 <article
                   key={engine.id}
-                  className={`sanctum-engine-door sanctum-vault-door group/door relative flex flex-col justify-between overflow-hidden ${
+                  className={`hunt-engine-door hunt-vault-door group/door relative flex flex-col justify-between overflow-hidden ${
                     styleMeta.doorClass
-                  } ${unlocked ? 'sanctum-door-unlocked' : ''}`}
+                  } ${unlocked ? 'hunt-door-unlocked' : ''}`}
                 >
-                  <SanctumDoorVeins engine={engine.id} unlocked={unlocked} />
+                  <DoorVeins engine={engine.id} unlocked={unlocked} />
 
                   <div className="relative z-10 w-full flex-1">
                     <div className="flex flex-col items-center text-center">
                       <div className="mt-1">
-                        <SanctumArchKeystoneEmblem engine={engine.id} unlocked={unlocked} />
+                        <ArchKeystoneEmblem engine={engine.id} unlocked={unlocked} />
                       </div>
 
                       <span
@@ -219,7 +219,7 @@ export const ThreeDoorsHuntSection: React.FC<ThreeDoorsHuntSectionProps> = ({
                         className={`mt-3 flex h-24 w-24 items-center justify-center rounded-full border-2 transition-transform duration-200 group-hover/door:scale-[1.04] ${styleMeta.medallionRing}`}
                         aria-hidden="true"
                       >
-                        <SanctumEngineIcon engine={engine.id} className={styleMeta.accentText} />
+                        <EngineIcon engine={engine.id} className={styleMeta.accentText} />
                       </div>
 
                       <span

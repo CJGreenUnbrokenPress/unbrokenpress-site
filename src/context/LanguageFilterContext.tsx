@@ -37,12 +37,8 @@ export interface UiCopyDictionary {
     vault: string;
     vaultBadge: string;
     moreWings: string;
-    speaking: string;
-    comics: string;
     featuredNarrator: string;
-    authorGuidance: string;
     about: string;
-    sanctum: string;
     search: string;
     active: string;
     current: string;
@@ -88,9 +84,7 @@ export interface UiCopyDictionary {
     zeroAdGames: string;
     allRightsReserved: string;
     cookiePreferences: string;
-    speakingKeynotes: string;
     featuredNarrator: string;
-    friendlyHandAuthors: string;
     universeWiki: string;
     bricks: Record<string, string>;
   };
@@ -117,12 +111,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Free Vault',
       vaultBadge: 'FREE',
       moreWings: 'More Wings',
-      speaking: 'Speaking & Keynotes',
-      comics: 'Comics & Coloring',
       featuredNarrator: 'Featured Narrator: EC Hart',
-      authorGuidance: 'For Fellow Authors',
       about: 'About & Wholesale',
-      sanctum: 'Three Engines Sanctum',
       search: 'Search',
       active: 'Active',
       current: 'Current',
@@ -159,7 +149,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       chooseYourWing: 'Choose Your Wing',
       houseOfImprints: 'House of Imprints',
       searchPlaceholder:
-        'Search books, 25 free prequels & guides (0.00–0.16), ISBNs, AzSCI grades, comics, or games...',
+        'Search books, 25 free prequels & guides (0.00–0.16), ISBNs, AzSCI grades, coloring companions, or games...',
       searchNoMatchesPrefix: 'No titles match',
       showingResults: 'Showing',
     },
@@ -172,21 +162,15 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · All Rights Reserved.',
       cookiePreferences: 'Cookie Preferences',
-      speakingKeynotes: 'Speaking & Keynotes',
       featuredNarrator: 'Featured Narrator: EC Hart',
-      friendlyHandAuthors: 'A Friendly Hand for New Authors',
       universeWiki: 'Universe Lore Wiki · Codex',
       bricks: {
         'brick-fiction': 'Fiction & Worlds',
         'brick-nonfiction': 'The Clanker Series',
         'brick-learning': 'Unbroken Learning',
-        'brick-speaking': 'Speaking & Keynotes',
-        'brick-comics': 'Comics & Visuals',
         'brick-games': 'Unbroken Interactive',
-        'brick-author-guidance': 'For Fellow Authors',
         'brick-vault': 'Free Vault & Friends',
         'brick-about': 'About & Wholesale',
-        'brick-sanctum': 'The Three Engines Sanctum',
       },
     },
   },
@@ -210,12 +194,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Bóveda Gratis',
       vaultBadge: 'GRATIS',
       moreWings: 'Más Secciones',
-      speaking: 'Conferencias y Charlas',
-      comics: 'Cómics y Colorear',
       featuredNarrator: 'Narrador Destacado: EC Hart',
-      authorGuidance: 'Para Autores',
       about: 'Nosotros y Ventas',
-      sanctum: 'Santuario de los Tres Motores',
       search: 'Buscar',
       active: 'Activo',
       current: 'Actual',
@@ -266,21 +246,15 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Sello: Unbroken Press · Phoenix, Arizona · Todos los Derechos Reservados.',
       cookiePreferences: 'Preferencias de Cookies',
-      speakingKeynotes: 'Conferencias y Charlas',
       featuredNarrator: 'Narrador Destacado: EC Hart',
-      friendlyHandAuthors: 'Una Mano Amiga para Nuevos Autores',
       universeWiki: 'Wiki del Universo · Códice',
       bricks: {
         'brick-fiction': 'Ficción y Mundos',
         'brick-nonfiction': 'Serie ¡Hey Clanker!',
         'brick-learning': 'Unbroken Learning',
-        'brick-speaking': 'Conferencias y Charlas',
-        'brick-comics': 'Cómics y Arte Visual',
         'brick-games': 'Unbroken Interactive',
-        'brick-author-guidance': 'Para Autores',
         'brick-vault': 'Bóveda Gratuita',
         'brick-about': 'Nosotros y Mayoreo',
-        'brick-sanctum': 'Santuario de los Tres Motores',
       },
     },
   },
@@ -304,12 +278,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Gratis-Tresor',
       vaultBadge: 'GRATIS',
       moreWings: 'Mehr Bereiche',
-      speaking: 'Vorträge & Keynotes',
-      comics: 'Comics & Malbücher',
       featuredNarrator: 'Sprecher-Porträt: EC Hart',
-      authorGuidance: 'Für Autoren',
       about: 'Über Uns & Handel',
-      sanctum: 'Sanktum der Drei Maschinen',
       search: 'Suche',
       active: 'Aktiv',
       current: 'Aktuell',
@@ -361,21 +331,15 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Imprint: Unbroken Press · Phoenix, Arizona · Alle Rechte vorbehalten.',
       cookiePreferences: 'Cookie-Einstellungen',
-      speakingKeynotes: 'Vorträge & Keynotes',
       featuredNarrator: 'Sprecher-Porträt: EC Hart',
-      friendlyHandAuthors: 'Hilfreiche Hand für neue Autoren',
       universeWiki: 'Universums-Wiki · Kodex',
       bricks: {
         'brick-fiction': 'Belletristik & Welten',
         'brick-nonfiction': 'Hey Clanker! Reihe',
         'brick-learning': 'Unbroken Learning',
-        'brick-speaking': 'Vorträge & Keynotes',
-        'brick-comics': 'Comics & Illustration',
         'brick-games': 'Unbroken Interactive',
-        'brick-author-guidance': 'Für Autoren',
         'brick-vault': 'Gratis-Tresor & Freunde',
         'brick-about': 'Über Uns & Großhandel',
-        'brick-sanctum': 'Sanktum der Drei Maschinen',
       },
     },
   },
@@ -399,12 +363,8 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       vault: 'Coffre Gratuit',
       vaultBadge: 'GRATUIT',
       moreWings: 'Plus de Sections',
-      speaking: 'Conférences',
-      comics: 'BD & Coloriage',
       featuredNarrator: 'Narrateur : EC Hart',
-      authorGuidance: 'Pour les Auteurs',
       about: 'À Propos & Librairies',
-      sanctum: 'Sanctuaire des Trois Moteurs',
       search: 'Rechercher',
       active: 'Actif',
       current: 'Actuel',
@@ -456,21 +416,15 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       allRightsReserved:
         '© 2026–2027 Unbroken Press LLC · Maison d’édition : Unbroken Press · Phoenix, Arizona · Tous droits réservés.',
       cookiePreferences: 'Préférences Cookies',
-      speakingKeynotes: 'Conférences & Interventions',
       featuredNarrator: 'Narrateur : EC Hart',
-      friendlyHandAuthors: 'Conseils aux Nouveaux Auteurs',
       universeWiki: 'Wiki de l’Univers · Codex',
       bricks: {
         'brick-fiction': 'Fiction & Univers',
         'brick-nonfiction': 'La Série Clanker',
         'brick-learning': 'Unbroken Learning',
-        'brick-speaking': 'Conférences',
-        'brick-comics': 'BD & Coloriage',
         'brick-games': 'Unbroken Interactive',
-        'brick-author-guidance': 'Pour les Auteurs',
         'brick-vault': 'Coffre Gratuit',
         'brick-about': 'À Propos & Librairies',
-        'brick-sanctum': 'Sanctuaire des Trois Moteurs',
       },
     },
   },

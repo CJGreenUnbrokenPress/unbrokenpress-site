@@ -15,7 +15,7 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     path: '/',
     title: 'Unbroken Press | Stories That Hold the Ceiling & Tools That Sharpen the Mind',
     description:
-      'Unbroken Press LLC — Independent Phoenix publishing house by educators and authors CJ & Sandra Green. Epic fantasy & LitRPG, the Hey Clanker pop-science series, K–12 Arizona Science Flip-Books, keynotes, browser games, and friendly guidance for new indie authors.',
+      'Unbroken Press LLC — Independent Phoenix publishing house by educators and authors CJ & Sandra Green. Epic fantasy & LitRPG, maritime techno-thrillers, the Hey Clanker pop-science series, K–12 Science Flip-Books, ClassWallet ESA storefront, Free Vault, and browser games.',
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
   },
@@ -59,14 +59,6 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
   },
-  comics: {
-    path: '/comics',
-    title: 'Coloring Books, Comics & Illustrated Companions (EN · ES · DE · FR) | Unbroken Press',
-    description:
-      'Browse all 4 official 8.5" × 11" single-sided Coloring Book series across English, Español, Deutsch, and Français — with real interior Look Inside sample coloring plates, verified Bowker ISBNs, and graphic novel previews from Unbroken Press LLC.',
-    indexable: true,
-    ogImage: '/src/assets/images/cover_heroes_living_arch_mockup_1795892254000.jpg',
-  },
   games: {
     path: '/games',
     title: 'Unbroken Interactive · Free Browser Video Games | Unbroken Press',
@@ -74,14 +66,6 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Play free browser arcade and strategy games built by Unbroken Press Interactive, inspired by The Unbroken Mark and the Hey Clanker universe.',
     indexable: true,
     ogImage: '/src/assets/images/game_living_arch_keyart_1795834651897.jpg',
-  },
-  speaking: {
-    path: '/speaking',
-    title: 'Speaking & Keynotes · CJ & Sandra Green | Unbroken Press',
-    description:
-      'Book 60-minute keynotes, school convocations, and educator workshops with CJ & Sandra Green on practical AI literacy, classroom science, and resilient storytelling.',
-    indexable: true,
-    ogImage: DEFAULT_OG_IMAGE,
   },
   learning: {
     path: '/learning',
@@ -126,20 +110,6 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     title: 'Engine III • Brain Chamber | Unbroken Press',
     description:
       'Chamber III of the Three Doors World Engine Hunt on unbrokenpress.com — Engine III • Brain.',
-    indexable: false,
-  },
-  'author-guidance': {
-    path: '/author-guidance',
-    title: 'A Friendly Hand for New Authors · Indie Publishing Guidance | Unbroken Press',
-    description:
-      'Honest, human-first guidance, formatting collaboration, and cooperative Resident Press webpages for new independent authors from Unbroken Press.',
-    indexable: true,
-  },
-  partners: {
-    path: '/partners',
-    title: 'Resident Independent Partner Press | Unbroken Press',
-    description:
-      'Cooperative Resident Independent Press showcases hosted on unbrokenpress.com where fellow indie authors keep 100% of their rights and royalties.',
     indexable: false,
   },
   'narrator-ec-hart': {
@@ -198,10 +168,14 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/codex', targetKey: 'wiki' },
   { path: '/three-doors', targetKey: 'games' },
   { path: '/books', targetKey: 'fiction' },
-  { path: '/keynotes', targetKey: 'speaking' },
+  { path: '/speaking', targetKey: 'home' },
+  { path: '/keynotes', targetKey: 'home' },
   { path: '/the-unbroken-mark', targetKey: 'fiction' },
   { path: '/the-gilded-ledger', targetKey: 'gilded-ledger' },
-  { path: '/for-fellow-authors', targetKey: 'author-guidance' },
+  { path: '/author-guidance', targetKey: 'home' },
+  { path: '/for-fellow-authors', targetKey: 'home' },
+  { path: '/new-authors', targetKey: 'home' },
+  { path: '/partners', targetKey: 'home' },
   { path: '/velvet-and-iron', targetKey: 'gilded-ledger' },
   { path: '/the-siphon-war', targetKey: 'gilded-ledger' },
   { path: '/the-sovereign-ledger', targetKey: 'gilded-ledger' },
@@ -212,6 +186,7 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
-  { path: '/coloring', targetKey: 'comics' },
-  { path: '/coloring-books', targetKey: 'comics' },
+  { path: '/comics', targetKey: 'fiction' },
+  { path: '/coloring', targetKey: 'fiction' },
+  { path: '/coloring-books', targetKey: 'fiction' },
 ];

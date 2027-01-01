@@ -329,7 +329,7 @@ export const ForgeStoneSigil: React.FC<{ stoneId: string }> = ({ stoneId }) => {
         </svg>
       );
 
-    case 'gw-sanctum':
+    case 'gw-Hunt':
     default:
       // Ornate Three-Engine Master Key (Heart, Hand, Brain tri-seals + Kintsugi ward teeth)
       return (
@@ -349,15 +349,15 @@ export const ForgeStoneSigil: React.FC<{ stoneId: string }> = ({ stoneId }) => {
 };
 
 /**
- * Forged-Gold & Obsidian Triple-Key & Arch Mini-Crest SVG for global Sanctum triggers.
- * Softly glints on parent hover via `.sanctum-crest-glint`.
+ * Forged-Gold & Obsidian Triple-Key & Arch Mini-Crest SVG for global Hunt triggers.
+ * Softly glints on parent hover via `.hunt-crest-glint`.
  */
-export const SanctumTripleKeyArchCrest: React.FC<IconProps> = ({ className = 'h-4 w-4' }) => (
+export const TripleKeyArchCrest: React.FC<IconProps> = ({ className = 'h-4 w-4' }) => (
   <svg
     viewBox="0 0 28 28"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={`sanctum-crest-svg shrink-0 ${className}`}
+    className={`hunt-crest-svg shrink-0 ${className}`}
     aria-hidden="true"
   >
     {/* Obsidian arched stone shield with forged-gold bevel */}
@@ -396,7 +396,7 @@ export const SanctumTripleKeyArchCrest: React.FC<IconProps> = ({ className = 'h-
       strokeOpacity="0.65"
       strokeWidth="2.2"
       strokeLinecap="round"
-      className="sanctum-crest-glint"
+      className="hunt-crest-glint"
     />
   </svg>
 );
@@ -441,9 +441,9 @@ export const KintsugiStoneSeamOverlay: React.FC<{ variant?: number }> = ({ varia
 };
 
 /**
- * Carved Stone Arch Apex Keystone Emblem matching the 3 Sanctum Doorway reference images.
+ * Carved Stone Arch Apex Keystone Emblem matching the 3 Hunt Doorway reference images.
  */
-export const SanctumArchKeystoneEmblem: React.FC<{
+export const ArchKeystoneEmblem: React.FC<{
   engine: 'heart' | 'hand' | 'brain';
   unlocked?: boolean;
 }> = ({ engine, unlocked = false }) => {
@@ -559,10 +559,10 @@ export const SanctumArchKeystoneEmblem: React.FC<{
 };
 
 /**
- * Radiating arcane stone panel veins behind the central Sanctum Doorway Medallion,
- * inspired by the carved glowing fissures in the 3 Sanctum Doorway reference images.
+ * Radiating arcane stone panel veins behind the central Hunt Doorway Medallion,
+ * inspired by the carved glowing fissures in the 3 Hunt Doorway reference images.
  */
-export const SanctumDoorVeins: React.FC<{
+export const DoorVeins: React.FC<{
   engine: 'heart' | 'hand' | 'brain';
   unlocked?: boolean;
 }> = ({ engine, unlocked = false }) => {
@@ -615,11 +615,11 @@ export const SanctumDoorVeins: React.FC<{
 
 /**
  * Canonical Main Engine I — HEART Emblem SVG (.engine-heart)
- * Inherits --portal-glow (#FB7185) via currentColor inside .sanctum-engine-door.
+ * Inherits --portal-glow (#FB7185) via currentColor inside .hunt-engine-door.
  */
-export const SanctumHeartIcon: React.FC<IconProps> = ({ className = '' }) => (
+export const HuntHeartIcon: React.FC<IconProps> = ({ className = '' }) => (
   <svg
-    className={`sanctum-icon sanctum-icon-heart ${className}`.trim()}
+    className={`hunt-icon hunt-icon-heart ${className}`.trim()}
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
@@ -632,7 +632,7 @@ export const SanctumHeartIcon: React.FC<IconProps> = ({ className = '' }) => (
       strokeWidth="1.5"
       strokeDasharray="4 3"
       opacity="0.55"
-      className="sanctum-icon-orbit"
+      className="hunt-icon-orbit"
     />
     <circle cx="32" cy="32" r="23.5" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
     <polygon points="32,7 34.5,11.5 32,16 29.5,11.5" fill="currentColor" />
@@ -656,11 +656,11 @@ export const SanctumHeartIcon: React.FC<IconProps> = ({ className = '' }) => (
 
 /**
  * Canonical Main Engine II — HANDS Emblem SVG (.engine-hands)
- * Inherits --portal-glow (#FBBF24) via currentColor inside .sanctum-engine-door.
+ * Inherits --portal-glow (#FBBF24) via currentColor inside .hunt-engine-door.
  */
-export const SanctumHandsIcon: React.FC<IconProps> = ({ className = '' }) => (
+export const HuntHandsIcon: React.FC<IconProps> = ({ className = '' }) => (
   <svg
-    className={`sanctum-icon sanctum-icon-hands ${className}`.trim()}
+    className={`hunt-icon hunt-icon-hands ${className}`.trim()}
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
@@ -673,7 +673,7 @@ export const SanctumHandsIcon: React.FC<IconProps> = ({ className = '' }) => (
       strokeWidth="2.4"
       strokeDasharray="6 4"
       opacity="0.7"
-      className="sanctum-icon-orbit"
+      className="hunt-icon-orbit"
     />
     <circle cx="32" cy="32" r="23" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
     <path
@@ -691,11 +691,11 @@ export const SanctumHandsIcon: React.FC<IconProps> = ({ className = '' }) => (
 
 /**
  * Canonical Main Engine III — BRAIN Emblem SVG (.engine-brain)
- * Inherits --portal-glow (#22D3EE) via currentColor inside .sanctum-engine-door.
+ * Inherits --portal-glow (#22D3EE) via currentColor inside .hunt-engine-door.
  */
-export const SanctumBrainIcon: React.FC<IconProps> = ({ className = '' }) => (
+export const HuntBrainIcon: React.FC<IconProps> = ({ className = '' }) => (
   <svg
-    className={`sanctum-icon sanctum-icon-brain ${className}`.trim()}
+    className={`hunt-icon hunt-icon-brain ${className}`.trim()}
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
@@ -708,7 +708,7 @@ export const SanctumBrainIcon: React.FC<IconProps> = ({ className = '' }) => (
       strokeWidth="1.5"
       strokeDasharray="3 4"
       opacity="0.6"
-      className="sanctum-icon-orbit"
+      className="hunt-icon-orbit"
     />
     <circle cx="32" cy="32" r="23.5" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
     <circle cx="32" cy="10.5" r="2.2" fill="#CFFAFE" />
@@ -740,21 +740,21 @@ export const SanctumBrainIcon: React.FC<IconProps> = ({ className = '' }) => (
   </svg>
 );
 
-export const SanctumEngineIcon: React.FC<{
+export const EngineIcon: React.FC<{
   engine: 'heart' | 'hand' | 'brain';
   className?: string;
 }> = ({ engine, className = '' }) => {
-  if (engine === 'heart') return <SanctumHeartIcon className={className} />;
-  if (engine === 'hand') return <SanctumHandsIcon className={className} />;
-  return <SanctumBrainIcon className={className} />;
+  if (engine === 'heart') return <HuntHeartIcon className={className} />;
+  if (engine === 'hand') return <HuntHandsIcon className={className} />;
+  return <HuntBrainIcon className={className} />;
 };
 
 /**
- * Canonical Decoy Route A — DRIFT PASSAGE Emblem SVG (.sanctum-decoy-rift)
+ * Canonical Decoy Route A — DRIFT PASSAGE Emblem SVG (.hunt-decoy-rift)
  */
-export const SanctumDecoyRiftIcon: React.FC<IconProps> = ({ className = '' }) => (
+export const HuntDecoyRiftIcon: React.FC<IconProps> = ({ className = '' }) => (
   <svg
-    className={`sanctum-decoy-icon ${className}`.trim()}
+    className={`hunt-decoy-icon ${className}`.trim()}
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
@@ -801,11 +801,11 @@ export const SanctumDecoyRiftIcon: React.FC<IconProps> = ({ className = '' }) =>
 );
 
 /**
- * Canonical Decoy Route B — SERVICE SHAFT Emblem SVG (.sanctum-decoy-shaft)
+ * Canonical Decoy Route B — SERVICE SHAFT Emblem SVG (.hunt-decoy-shaft)
  */
-export const SanctumDecoyShaftIcon: React.FC<IconProps> = ({ className = '' }) => (
+export const HuntDecoyShaftIcon: React.FC<IconProps> = ({ className = '' }) => (
   <svg
-    className={`sanctum-decoy-icon ${className}`.trim()}
+    className={`hunt-decoy-icon ${className}`.trim()}
     viewBox="0 0 64 64"
     fill="none"
     aria-hidden="true"
@@ -836,10 +836,10 @@ export const SanctumDecoyShaftIcon: React.FC<IconProps> = ({ className = '' }) =
 );
 
 /**
- * Compact inline Sanctum Engine badge SVGs (14px-24px) for drawer kickers, chamber headers,
- * and unlock banners—replaces raw ❤️ / 🛠️ / 🧠 emojis without triggering .sanctum-icon 72px sizing.
+ * Compact inline Hunt Engine badge SVGs (14px-24px) for drawer kickers, chamber headers,
+ * and unlock banners—replaces raw ❤️ / 🛠️ / 🧠 emojis without triggering .hunt-icon 72px sizing.
  */
-export const SanctumMiniEngineBadgeIcon: React.FC<{
+export const MiniEngineBadgeIcon: React.FC<{
   engine: 'heart' | 'hand' | 'brain';
   className?: string;
 }> = ({ engine, className = 'h-4 w-4' }) => {
@@ -909,7 +909,7 @@ export const SanctumMiniEngineBadgeIcon: React.FC<{
  * Crisp inline Realm Trail SVGs replacing raw 🚀 / 🧬 / 🏛️ emojis for
  * BrainsBlaster (bb/brain), Evo Crush (ec/hand), and The Living Arch (la/heart).
  */
-export const SanctumRealmTrailIcon: React.FC<{
+export const HuntRealmTrailIcon: React.FC<{
   realm: 'bb' | 'ec' | 'la' | 'brain' | 'hand' | 'heart';
   className?: string;
 }> = ({ realm, className = 'h-4 w-4' }) => {
@@ -968,7 +968,7 @@ export const SanctumRealmTrailIcon: React.FC<{
 /**
  * Forged-Gold Crown Mini SVG replacing raw 👑 emojis on Mythic filters & SKU badges.
  */
-export const SanctumCrownMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w-3.5' }) => (
+export const HuntCrownMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w-3.5' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
     <path
       d="M3.5 18L5 8.5L9.5 12.2L12 6.2L14.5 12.2L19 8.5L20.5 18H3.5Z"
@@ -986,7 +986,7 @@ export const SanctumCrownMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w
 /**
  * Forged-Gold Chalice/Trophy Mini SVG replacing raw 🏆 emojis on Prestige Pack badges.
  */
-export const SanctumTrophyMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w-3.5' }) => (
+export const HuntTrophyMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w-3.5' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
     <path
       d="M7 4.5H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4.5Z"
@@ -1004,7 +1004,7 @@ export const SanctumTrophyMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 
 /**
  * Vault Treasure Chest Mini SVG replacing raw 🎁 emojis on Claim buttons.
  */
-export const SanctumGiftChestMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w-3.5' }) => (
+export const HuntGiftChestMiniIcon: React.FC<IconProps> = ({ className = 'h-3.5 w-3.5' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={`shrink-0 ${className}`} aria-hidden="true">
     <rect
       x="3.5"

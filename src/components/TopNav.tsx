@@ -5,14 +5,12 @@ import { ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
 import { ThemeSwitcher } from './ThemeSwitcher';
-import { SanctumTripleKeyArchCrest } from './ForgeIcons';
 import { LanguageFilterMode, useLanguageFilter } from '../context/LanguageFilterContext';
 
 interface TopNavProps {
   activeView: ViewId;
   onNavigate: (view: ViewId) => void;
   onOpenSearch: () => void;
-  onOpenSanctum?: () => void;
   isLightTheme: boolean;
   colorMode: ColorMode;
   onChangeColorMode: (mode: ColorMode) => void;
@@ -27,10 +25,7 @@ interface NavItem {
     | 'learning'
     | 'games'
     | 'vault'
-    | 'speaking'
-    | 'comics'
     | 'featuredNarrator'
-    | 'authorGuidance'
     | 'about';
   hasVaultBadge?: boolean;
 }
@@ -46,9 +41,6 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
 
 const MORE_WING_ITEMS: NavItem[] = [
   { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
-  { id: 'speaking', labelKey: 'speaking' },
-  { id: 'comics', labelKey: 'comics' },
-  { id: 'author-guidance', labelKey: 'authorGuidance' },
   { id: 'about', labelKey: 'about' },
 ];
 
@@ -57,12 +49,9 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'fiction', labelKey: 'fiction' },
   { id: 'nonfiction', labelKey: 'nonfiction' },
   { id: 'learning', labelKey: 'learning' },
-  { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
-  { id: 'speaking', labelKey: 'speaking' },
-  { id: 'comics', labelKey: 'comics' },
   { id: 'games', labelKey: 'games' },
-  { id: 'author-guidance', labelKey: 'authorGuidance' },
   { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
+  { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },
   { id: 'about', labelKey: 'about' },
 ];
 
@@ -89,8 +78,8 @@ function isViewMatch(itemId: ViewId, activeView: ViewId): boolean {
   return (
     activeView === itemId ||
     (itemId === 'fiction' && (activeView === 'gilded-ledger' || activeView === 'port-eylisia')) ||
-    (itemId === 'comics' && activeView === 'clanker-coloring') ||
-    (itemId === 'author-guidance' && activeView === 'partners') ||
+    (itemId === 'nonfiction' && activeView === 'clanker-coloring') ||
+    (itemId === 'learning' && activeView === 'esa') ||
     (itemId === 'vault' &&
       (activeView === 'chamber-heart' ||
         activeView === 'chamber-hand' ||
@@ -102,7 +91,6 @@ export const TopNav: React.FC<TopNavProps> = ({
   activeView,
   onNavigate,
   onOpenSearch,
-  onOpenSanctum,
   isLightTheme,
   colorMode,
   onChangeColorMode,
@@ -145,12 +133,6 @@ export const TopNav: React.FC<TopNavProps> = ({
     onNavigate(view);
     setMobileOpen(false);
     setMoreOpen(false);
-  };
-
-  const handleOpenSanctum = () => {
-    setMobileOpen(false);
-    setMoreOpen(false);
-    onOpenSanctum?.();
   };
 
   const headerThemeClass =
@@ -380,35 +362,6 @@ export const TopNav: React.FC<TopNavProps> = ({
                     </a>
                   );
                 })}
-
-                {onOpenSanctum && (
-                  <>
-                    <div
-                      className={`my-1.5 border-t ${
-                        isLightTheme ? 'border-slate-200' : 'border-white/10'
-                      }`}
-                    />
-                    <a
-                      role="menuitem"
-                      href="#sanctum"
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
-                          return;
-                        e.preventDefault();
-                        handleOpenSanctum();
-                      }}
-                      title={uiCopy.nav.sanctum}
-                      className={`sanctum-trigger-btn flex items-center gap-2 rounded-md px-3 py-2.5 text-xs font-semibold transition-colors ${
-                        isLightTheme
-                          ? 'text-amber-800 hover:bg-amber-50'
-                          : 'text-amber-300 hover:bg-amber-500/15'
-                      }`}
-                    >
-                      <SanctumTripleKeyArchCrest className="h-4 w-4 shrink-0" />
-                      <span>{uiCopy.nav.sanctum}</span>
-                    </a>
-                  </>
-                )}
               </div>
             )}
           </div>
@@ -505,7 +458,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Menu (All 11 Wings Preserved) */}
+      {/* Mobile Drawer Menu */}
       {mobileOpen && (
         <div
           className={`border-t lg:hidden ${
@@ -558,29 +511,6 @@ export const TopNav: React.FC<TopNavProps> = ({
                   </li>
                 );
               })}
-              {onOpenSanctum && (
-                <li>
-                  <a
-                    href="#sanctum"
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
-                        return;
-                      e.preventDefault();
-                      handleOpenSanctum();
-                    }}
-                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                      isLightTheme
-                        ? 'text-amber-900 hover:bg-amber-50'
-                        : 'text-amber-300 hover:bg-amber-500/10'
-                    }`}
-                  >
-                    <span className="sanctum-trigger-btn inline-flex items-center gap-2">
-                      <SanctumTripleKeyArchCrest className="h-4 w-4" />
-                      <span>{uiCopy.nav.sanctum}</span>
-                    </span>
-                  </a>
-                </li>
-              )}
             </ul>
 
             <div

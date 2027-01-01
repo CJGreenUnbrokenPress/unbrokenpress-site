@@ -18,7 +18,7 @@ import {
   UnlockedDoorsState,
 } from '../data/unbrokenHuntConfig';
 import { ThreeDoorsHuntSection } from '../components/ThreeDoorsHuntSection';
-import { SanctumMiniEngineBadgeIcon } from '../components/ForgeIcons';
+import { MiniEngineBadgeIcon } from '../components/ForgeIcons';
 
 interface ChamberViewProps {
   engineId: HuntEngineId;
@@ -26,9 +26,9 @@ interface ChamberViewProps {
 }
 
 const ENGINE_HERO_ICONS: Record<HuntEngineId, React.ReactNode> = {
-  heart: <SanctumMiniEngineBadgeIcon engine="heart" className="h-6 w-6" />,
-  hand: <SanctumMiniEngineBadgeIcon engine="hand" className="h-6 w-6" />,
-  brain: <SanctumMiniEngineBadgeIcon engine="brain" className="h-6 w-6" />,
+  heart: <MiniEngineBadgeIcon engine="heart" className="h-6 w-6" />,
+  hand: <MiniEngineBadgeIcon engine="hand" className="h-6 w-6" />,
+  brain: <MiniEngineBadgeIcon engine="brain" className="h-6 w-6" />,
 };
 
 export const ChamberView: React.FC<ChamberViewProps> = ({ engineId, onNavigate }) => {

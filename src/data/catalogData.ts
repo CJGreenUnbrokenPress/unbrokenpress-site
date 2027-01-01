@@ -8,9 +8,7 @@ export type ViewId =
   | 'port-eylisia'
   | 'nonfiction'
   | 'clanker-coloring'
-  | 'comics'
   | 'games'
-  | 'speaking'
   | 'learning'
   | 'esa'
   | 'vault'
@@ -18,8 +16,6 @@ export type ViewId =
   | 'chamber-heart'
   | 'chamber-hand'
   | 'chamber-brain'
-  | 'author-guidance'
-  | 'partners'
   | 'narrator-ec-hart'
   | 'spotlight-scott-ellis'
   | 'about'
@@ -58,7 +54,6 @@ export interface AudioSample {
 export interface ImprintGateway {
   id: string;
   view: ViewId;
-  isSanctumModal?: boolean;
   index: string;
   imprintName: string;
   title: string;
@@ -322,32 +317,9 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
     accentClass: 'text-sky-400',
   },
   {
-    id: 'gw-speaking',
-    view: 'speaking',
-    index: '04',
-    imprintName: 'Speaking & Keynotes',
-    title: '60-Minute Keynotes & Convocations',
-    description:
-      'Active public-school science and math educators delivering energizing co-presented keynotes on human-first AI, high-trust culture, and real tools for districts and companies.',
-    metaLine:
-      'School District PO & W-9 Ready • Arizona ESA / ClassWallet Educational Materials Vendor (Itemized Invoice & DirectPay Ready)',
-    accentClass: 'text-[#C99E4C]',
-  },
-  {
-    id: 'gw-comics',
-    view: 'comics',
-    index: '05',
-    imprintName: 'Sequential Art & Visual Editions',
-    title: 'Comics & Coloring Story Companions',
-    description:
-      'Sequential art alongside 126-page, 60-spread illustrated coloring & story companions featuring official 16-color guides and classroom photocopy rights.',
-    metaLine: '60 Story Spreads · 16-Color Guides · New Releases Nov 2026',
-    accentClass: 'text-orange-400',
-  },
-  {
     id: 'gw-games',
     view: 'games',
-    index: '06',
+    index: '04',
     imprintName: 'Unbroken Interactive',
     title: 'Browser Video Games',
     description:
@@ -356,20 +328,9 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
     accentClass: 'text-emerald-400',
   },
   {
-    id: 'gw-author-guidance',
-    view: 'author-guidance',
-    index: '07',
-    imprintName: 'For Fellow Authors',
-    title: 'A Friendly Hand for New Authors',
-    description:
-      'An open neighborly door for independent writers looking for a friendly ear, practical self-publishing pointers, or a cooperative Resident Press webpage.',
-    metaLine: 'Free 30-Min Chat · 100% Author Ownership · Resident Press Pages',
-    accentClass: 'text-[#C99E4C]',
-  },
-  {
     id: 'gw-vault',
     view: 'vault',
-    index: '08',
+    index: '05',
     imprintName: 'Free Vault & Friends',
     title: 'Free Prequels & Indie Guild Hall',
     description:
@@ -380,25 +341,13 @@ export const IMPRINT_GATEWAYS: ImprintGateway[] = [
   {
     id: 'gw-about',
     view: 'about',
-    index: '09',
+    index: '06',
     imprintName: 'About & Wholesale',
     title: 'Founders, Trade Orders & Media Kit',
     description:
       'Meet CJ & Sandra Green, explore our Kintsugi press philosophy, and access Bowker ISBN prefixes and IngramSpark wholesale details.',
     metaLine: 'Phoenix, AZ · Bowker ISBN 979-8-953160 · IngramSpark Trade',
     accentClass: 'text-zinc-300',
-  },
-  {
-    id: 'gw-sanctum',
-    view: 'home',
-    isSanctumModal: true,
-    index: '10',
-    imprintName: 'The Three Engines Sanctum',
-    title: 'Three-Engine Vault & Candy Shop',
-    description:
-      'Unlock the Heart, Hand, and Brain keyholes—forge 3-shard master keys to claim 1-of-1 omnibus editions, digital gift cards, and printable archival seals.',
-    metaLine: 'Heart · Hand · Brain Keyholes · 41 Live Prize Claims · EN | ES',
-    accentClass: 'text-amber-300',
   },
 ];
 
@@ -5147,17 +5096,27 @@ export function getAllSearchableItems(): SearchableItem[] {
     };
   });
 
-  const comics: SearchableItem[] = COMICS_CATALOG.filter((c) => !c.linkedFictionId).map((c) => ({
-    id: c.id,
-    title: c.title,
-    subtitle: c.subtitle,
-    imprint: 'Coloring & Story Companions',
-    language: c.language || 'en',
-    category: 'Coloring & Companions',
-    view: 'comics',
-    meta: `${c.status}${c.isbn ? ` · ISBN ${c.isbn}` : ''}`,
-    keywords: `${c.title} ${c.subtitle} ${c.synopsis} ${c.isbn || ''} comic graphic novel coloring companion 16-color port eylisia gilded ledger`.toLowerCase(),
-  }));
+  const companions: SearchableItem[] = COMICS_CATALOG.filter(
+    (c) => !c.linkedFictionId && c.id !== 'comp-clanker'
+  ).map((c) => {
+    const targetView: ViewId =
+      c.id.includes('eylisia')
+        ? 'port-eylisia'
+        : c.id.includes('ledger')
+          ? 'gilded-ledger'
+          : 'fiction';
+    return {
+      id: c.id,
+      title: c.title,
+      subtitle: c.subtitle,
+      imprint: 'Coloring & Story Companions',
+      language: c.language || 'en',
+      category: 'Coloring & Companions',
+      view: targetView,
+      meta: `${c.status}${c.isbn ? ` · ISBN ${c.isbn}` : ''}`,
+      keywords: `${c.title} ${c.subtitle} ${c.synopsis} ${c.isbn || ''} coloring companion 16-color port eylisia gilded ledger`.toLowerCase(),
+    };
+  });
 
   const games: SearchableItem[] = UNBROKEN_GAMES.map((g) => ({
     id: g.id,
@@ -5247,7 +5206,7 @@ export function getAllSearchableItems(): SearchableItem[] {
     ...seriesMagnets,
     ...nonfiction,
     clankerColoringSearchItem,
-    ...comics,
+    ...companions,
     ...games,
     ...learning,
   ];
