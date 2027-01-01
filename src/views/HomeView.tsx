@@ -82,8 +82,8 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
   'gw-nonfiction': {
     visitorTitle: 'The Clanker Series (Non-Fiction)',
     imprintBadge: 'The Clanker Series',
-    hook: 'Unvarnished Socratic dialogues pairing 25 years of kitchens with Google’s Gemini AI.',
-    pills: ['3-Book Series', 'Nov 2026', 'Whiteboard'],
+    hook: 'Unvarnished Socratic dialogues pairing 25 years of real-world ops with Google’s Gemini AI.',
+    pills: ['4-Book Series', 'EN · ES · DE · FR', 'Whiteboard'],
     accentText: 'text-yellow-300',
     pillClass: 'border-yellow-300/30 bg-yellow-400/12 text-yellow-200',
     iconBg: 'border-yellow-300/30 bg-yellow-400/12 text-yellow-300',
@@ -91,8 +91,8 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
   'gw-learning': {
     visitorTitle: 'K–12 Science & School POs',
     imprintBadge: 'Unbroken Learning',
-    hook: 'Reversible 2-in-1 Arizona Science & Math flip-books with 192-page Master Teacher’s Guides.',
-    pills: ['School POs', 'AZ ESA', 'DonorsChoose'],
+    hook: 'Reversible 2-in-1 Science & Math flip-books across 10 active IngramSpark states + 3-Volume Bilingual PBIS Playbooks.',
+    pills: ['10 States Live', 'PBIS K–8', 'ESA / ClassWallet'],
     accentText: 'text-sky-300',
     pillClass: 'border-sky-400/30 bg-sky-500/12 text-sky-200',
     iconBg: 'border-sky-400/30 bg-sky-500/12 text-sky-300',
@@ -145,8 +145,8 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
   'gw-about': {
     visitorTitle: 'About & Wholesale',
     imprintBadge: 'Unbroken Press LLC',
-    hook: 'Meet founders CJ & Sandra Green, our Kintsugi ethos, Bowker ISBNs, and IngramSpark trade.',
-    pills: ['Phoenix AZ', 'Bowker ISBN', 'IngramSpark'],
+    hook: 'Meet founders CJ & Sandra Green, our 120+ live IngramSpark print catalog (EN/ES/DE/FR), and wholesale trade.',
+    pills: ['120+ Print Live', 'Bowker ISBN', 'IngramSpark'],
     accentText: 'text-zinc-200',
     pillClass: 'border-zinc-400/30 bg-zinc-400/12 text-zinc-200',
     iconBg: 'border-zinc-400/30 bg-zinc-400/12 text-zinc-200',
@@ -258,11 +258,11 @@ const START_HERE_PATHS: StartPathOption[] = [
     shortDesc: 'Practical, funny human-first guides',
     recommendationTitle: 'Start with Hey Clanker! (Book 1) or Acorns (Book 3)',
     recommendationBody:
-      'Unvarnished Socratic conversations from Phoenix’s Room C105 science bench pairing 25 years of working kitchens with Google’s Gemini AI—no hype, no jargon, and live two-voice audiobooks.',
+      'Unvarnished Socratic conversations from a Phoenix science workbench pairing 25 years of working kitchens with Google’s Gemini AI—no hype, no jargon, and live two-voice audiobooks.',
     primaryCta: 'Look Inside Hey Clanker!',
     primaryView: 'nonfiction',
     primaryItemId: 'clanker-1',
-    secondaryCta: 'Explore All 3 Clanker Books',
+    secondaryCta: 'Explore All 4 Clanker Books',
     secondaryView: 'nonfiction',
     accentBorder: 'border-yellow-300/45',
     accentText: 'text-yellow-300',
@@ -407,21 +407,21 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           tag: 'Grand Livre Doré · FR',
           view: 'gilded-ledger' as ViewId,
           itemId: undefined,
-          cover: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
+          cover: '/src/assets/images/cover_fr_velours_et_fer.jpg',
         },
         {
           title: 'Traitement de Première Classe',
           tag: 'Port-Eylisia · FR',
           view: 'port-eylisia' as ViewId,
           itemId: undefined,
-          cover: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
+          cover: '/src/assets/images/cover_fr_traitement_de_premiere_classe.jpg',
         },
         {
           title: 'Ne blâmez pas le Clanker',
           tag: 'Essai & IA · FR',
           view: 'nonfiction' as ViewId,
           itemId: undefined,
-          cover: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
+          cover: '/src/assets/images/cover_fr_ne_blamez_pas_le_clanker.jpg',
         },
         {
           title: 'Les Héros de l’Arche Vivante',
@@ -561,7 +561,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/95">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]" />
-              <span>Unbroken Press LLC · Phoenix, Arizona</span>
+              <span>Unbroken Press LLC · 120+ Live Print Titles (EN · ES · DE · FR)</span>
             </p>
 
             <h1 className="mt-4 font-display text-[clamp(2.25rem,5.1vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]">
@@ -1232,8 +1232,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-indigo-300">
                         Catalogue Français · 22 Éditions
                       </span>
+                      <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                        1ère Édition Live (IngramSpark)
+                      </span>
                       <span className="rounded-full border border-indigo-400/35 bg-indigo-500/12 px-2 py-0.5 text-[10px] font-semibold text-indigo-200">
-                        4 Séries Officielles
+                        22 Couvertures Françaises Localisées
                       </span>
                       <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
                         58 ISBN Bowker Vérifiés

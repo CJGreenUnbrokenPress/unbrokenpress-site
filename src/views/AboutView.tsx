@@ -68,7 +68,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             <span className="block text-amber-400">Forged by Craftspeople.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-            An independent Phoenix publishing house, sequential art studio, browser game developer, and K–12 educational publisher built on clarity, rigor, and dignity.
+            An independent Phoenix publishing house, sequential art studio, browser game developer, and K–12 educational publisher with <strong className="text-white">120+ live IngramSpark print titles</strong> across EN, ES, DE &amp; FR—including our first live French edition (<em>Les Héros de l’Arche Vivante</em>), 10 active K–12 state science editions, and the 3-Volume Bilingual PBIS Playbook Series.
           </p>
         </div>
       </section>
@@ -85,7 +85,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
               “Unbroken” Does Not Mean Never Broken—It Means Repaired.
             </h2>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="rounded border border-white/10 bg-[#0E1015] p-3.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
                   Flagship Creed (English)
@@ -100,6 +100,14 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                 </p>
                 <p className="mt-1 font-display text-sm italic text-amber-100">
                   {STUDIO_INFO.creedEs}
+                </p>
+              </div>
+              <div className="rounded border border-white/10 bg-[#0E1015] p-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-300">
+                  Credo Officiel (Français · La Marque Indélébile)
+                </p>
+                <p className="mt-1 font-display text-sm italic text-amber-100">
+                  « Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n’est un gravat pour un autre. »
                 </p>
               </div>
             </div>
