@@ -46,7 +46,7 @@ const LIFE_TIMELINE = [
     stage: '04',
     era: 'Certified Teacher, Giving Back & Unbroken Press',
     summary:
-      'Navigating personal loss, returning to school after earlier studies at the University of Arizona to earn his teaching certification and a second bachelor’s degree—graduating summa cum laude with a 4.0 GPA—finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of being a middle school teacher, and building stories and practical resources meant to help people and lift up communities—always taking care of family along the way.',
+      'Navigating personal loss, driven by a lifelong thirst for knowledge—attending Pacific Christian College and the University of Arizona, working professionally for many years, and later returning to school to graduate summa cum laude with a 4.0 GPA from Southern New Hampshire University for his fully certified teaching position—while finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of middle school teaching.',
     takeaway: 'Bringing every lesson from a life of serving people to the classroom, the page, and the neighbors right in front of him.',
   },
 ] as const;
@@ -289,13 +289,15 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
                   <strong className="font-semibold text-white">give back</strong>.
                 </p>
                 <p>
-                  Having attended the University of Arizona earlier in life, he later went back to
-                  school to earn his{' '}
+                  Driven by a lifelong thirst for knowledge, he attended Pacific Christian College
+                  after high school, then the University of Arizona, worked professionally for many
+                  years, and later returned to school to earn a second bachelor&rsquo;s
+                  degree—graduating{' '}
                   <strong className="font-semibold text-white">
-                    teaching certification and a second bachelor&rsquo;s degree—graduating{' '}
-                    <em>summa cum laude</em> with a 4.0 GPA
+                    <em>summa cum laude</em> with a 4.0 GPA from Southern New Hampshire University
                   </strong>
-                  . Stepping into the classroom and taking on coaching and mentoring roles supporting
+                  —leading to his fully certified teaching position. Stepping into the classroom and
+                  taking on coaching and mentoring roles supporting
                   young people reshaped how he saw community and responsibility. He intentionally
                   chose to teach at a{' '}
                   <strong className="font-semibold text-white">Title I middle school</strong>—serving
