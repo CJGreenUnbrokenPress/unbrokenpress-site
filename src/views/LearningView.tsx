@@ -37,6 +37,7 @@ import { getRealStateCoverUrl } from '../data/stateCoverAssets';
 import { UsScienceMap } from '../components/UsScienceMap';
 import {
   getJurisdictionRolloutTier,
+  STATE_BOWKER_ISBNS,
   US_SCIENCE_JURISDICTIONS,
 } from '../data/usJurisdictionsData';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
@@ -209,6 +210,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         'student',
         gradeNum
       );
+      const stateIsbn = STATE_BOWKER_ISBNS[selectedJurisdiction.code]?.student[gradeNum];
       return {
         ...base,
         id: `${base.id}-${selectedJurisdiction.code.toLowerCase()}`,
@@ -218,8 +220,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         status: statusLabel,
         amazonUrl: undefined,
         asin: undefined,
-        isbn: undefined,
-        isbns: undefined,
+        isbn: stateIsbn,
+        isbns: stateIsbn ? [{ label: 'Paperback ISBN-13', value: stateIsbn }] : undefined,
         imageUrl: realCoverUrl ?? base.imageUrl,
         isFinishedCover: Boolean(realCoverUrl),
         authors: 'UNBROKEN LEARNING ▪ CJ GREEN & SANDRA GREEN',
@@ -261,6 +263,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         'teacher',
         gradeNum
       );
+      const stateIsbn = STATE_BOWKER_ISBNS[selectedJurisdiction.code]?.teacher[gradeNum];
       return {
         ...base,
         id: `${base.id}-${selectedJurisdiction.code.toLowerCase()}`,
@@ -270,8 +273,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         status: statusLabel,
         amazonUrl: undefined,
         asin: undefined,
-        isbn: undefined,
-        isbns: undefined,
+        isbn: stateIsbn,
+        isbns: stateIsbn ? [{ label: 'Teacher Edition ISBN-13', value: stateIsbn }] : undefined,
         imageUrl: realCoverUrl ?? base.imageUrl,
         isFinishedCover: Boolean(realCoverUrl),
         authors: 'UNBROKEN LEARNING ▪ CJ GREEN & SANDRA GREEN',

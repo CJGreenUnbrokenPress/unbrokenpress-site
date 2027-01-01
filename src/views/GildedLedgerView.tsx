@@ -438,14 +438,18 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
               'trans-de-gl-2',
               'trans-de-gl-3',
               'trans-de-gl-coloring',
+              'trans-fr-gl-1',
+              'trans-fr-gl-coloring',
             ]}
-            eyebrow="International Editions · Español & Deutsch"
+            eyebrow="International Editions · Español, Deutsch & Français"
             heading="The Gilded Ledger Around the World"
-            description="Explore all three volumes of The Gilded Ledger and the Official Coloring Companion in Spanish (El Libro Mayor Dorado) and German (Das Vergoldete Hauptbuch) by CJ GREEN."
+            description="Explore The Gilded Ledger and its Official Coloring Companion in Spanish (El Libro Mayor Dorado), German (Das Vergoldete Hauptbuch), and French (Le Grand Livre Doré) by CJ GREEN."
             esHeading="El Libro Mayor Dorado — Trilogía y Cuaderno de Colorear en Español"
             esDescription="Descubre los tres volúmenes y el Cuaderno Oficial de Colorear en español de CJ GREEN: Terciopelo y Hierro (Libro 1), La Guerra del Sifón (Libro 2), El Libro Mayor Soberano (Libro 3) y Bóvedas del Libro Mayor Dorado."
             deHeading="Das Vergoldete Hauptbuch — Deutsche Trilogie & Offizielles Malbuch"
             deDescription="Entdecke alle drei deutschen Bände und das Offizielle Malbuch von CJ GREEN: Samt und Eisen (Band 1), Der Siphonkrieg (Band 2), Das Souveräne Hauptbuch (Band 3) und Gewölbe des Vergoldeten Hauptbuchs."
+            frHeading="Le Grand Livre Doré — Éditions Françaises Officielles"
+            frDescription="Découvrez Velours et Fer (Livre 1) et Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel en français par CJ GREEN."
             onNavigate={onNavigate}
             onInspectBook={onInspectBook}
           />

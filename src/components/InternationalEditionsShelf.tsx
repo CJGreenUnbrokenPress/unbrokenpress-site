@@ -21,6 +21,8 @@ interface InternationalEditionsShelfProps {
   esDescription?: string;
   deHeading?: string;
   deDescription?: string;
+  frHeading?: string;
+  frDescription?: string;
   onNavigate: (view: ViewId, itemId?: string) => void;
   onInspectBook: (book: FictionTitle) => void;
 }
@@ -87,10 +89,12 @@ export const InternationalEditionsShelf: React.FC<InternationalEditionsShelfProp
   esDescription,
   deHeading,
   deDescription,
+  frHeading,
+  frDescription,
   onNavigate,
   onInspectBook,
 }) => {
-  const { languageFilter, setLanguageFilter, showSpanish, showGerman, uiCopy } =
+  const { languageFilter, setLanguageFilter, showSpanish, showGerman, showFrench, uiCopy } =
     useLanguageFilter();
 
   if (languageFilter === 'en') return null;
@@ -108,19 +112,25 @@ export const InternationalEditionsShelf: React.FC<InternationalEditionsShelfProp
       ? uiCopy.labels.spanishEdition
       : languageFilter === 'de'
         ? uiCopy.labels.germanEdition
-        : eyebrow;
+        : languageFilter === 'fr'
+          ? uiCopy.labels.frenchEdition
+          : eyebrow;
   const activeHeading =
     languageFilter === 'es'
       ? esHeading || heading
       : languageFilter === 'de'
         ? deHeading || heading
-        : heading;
+        : languageFilter === 'fr'
+          ? frHeading || heading
+          : heading;
   const activeDescription =
     languageFilter === 'es'
       ? esDescription || description
       : languageFilter === 'de'
         ? deDescription || description
-        : description;
+        : languageFilter === 'fr'
+          ? frDescription || description
+          : description;
 
   return (
     <section
@@ -165,7 +175,17 @@ export const InternationalEditionsShelf: React.FC<InternationalEditionsShelfProp
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
-            {(languageFilter === 'es' || languageFilter === 'de') && (
+            {showFrench && (
+              <button
+                type="button"
+                onClick={() => onNavigate('fiction', 'tab:fr')}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-indigo-400/40 bg-indigo-500/12 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition-colors hover:bg-indigo-500/20 cursor-pointer whitespace-nowrap"
+              >
+                <span>{uiCopy.actions.browseAllFrench}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+            {(languageFilter === 'es' || languageFilter === 'de' || languageFilter === 'fr') && (
               <button
                 type="button"
                 onClick={() => setLanguageFilter('all')}
@@ -184,11 +204,14 @@ export const InternationalEditionsShelf: React.FC<InternationalEditionsShelfProp
         >
           {editions.map((book) => {
             const isSpanish = book.id.startsWith('trans-es-');
-            const langLabel = isSpanish ? 'ESPAÑOL' : 'DEUTSCH';
+            const isFrench = book.id.startsWith('trans-fr-');
+            const langLabel = isSpanish ? 'ESPAÑOL' : isFrench ? 'FRANÇAIS' : 'DEUTSCH';
             const langBadgeClass = isSpanish
               ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-              : 'border-sky-400/40 bg-sky-500/15 text-sky-200';
-            const targetTab = isSpanish ? 'tab:es' : 'tab:de';
+              : isFrench
+                ? 'border-indigo-400/40 bg-indigo-500/15 text-indigo-200'
+                : 'border-sky-400/40 bg-sky-500/15 text-sky-200';
+            const targetTab = isSpanish ? 'tab:es' : isFrench ? 'tab:fr' : 'tab:de';
 
             return (
               <article
@@ -274,7 +297,13 @@ export const InternationalEditionsShelf: React.FC<InternationalEditionsShelfProp
                       onClick={() => onNavigate('fiction', targetTab)}
                       className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${styles.secondaryButton}`}
                     >
-                      <span>{isSpanish ? 'Catálogo Español' : 'Deutscher Katalog'}</span>
+                      <span>
+                        {isSpanish
+                          ? 'Catálogo Español'
+                          : isFrench
+                            ? 'Catalogue Français'
+                            : 'Deutscher Katalog'}
+                      </span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>

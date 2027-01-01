@@ -58,7 +58,9 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
               ? 'Serie ¡Hey Clanker! · Divulgación Científica e IA en Español'
               : languageFilter === 'de'
                 ? 'Hey Clanker! Reihe · KI-Sachbuch & Wissenschaft auf Deutsch'
-                : 'The Clanker Series · Pop-Science & Cultural Commentary'}
+                : languageFilter === 'fr'
+                  ? 'La Série Clanker · Essais, Sciences & IA en Français'
+                  : 'The Clanker Series · Pop-Science & Cultural Commentary'}
           </p>
           <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
             <span className="block">
@@ -66,14 +68,18 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                 ? 'Neurociencia y Realidad de Cocina.'
                 : languageFilter === 'de'
                   ? 'Hirnforschung & Küchenrealität.'
-                  : 'Brain Science & Kitchen Reality.'}
+                  : languageFilter === 'fr'
+                    ? 'Science Claire et Bon Sens.'
+                    : 'Brain Science & Kitchen Reality.'}
             </span>
             <span className="block text-yellow-300">
               {languageFilter === 'es'
                 ? 'Cero Esnobismo Académico.'
                 : languageFilter === 'de'
                   ? 'Null akademischer Dünkel.'
-                  : 'Zero Academic Snobbery.'}
+                  : languageFilter === 'fr'
+                    ? 'Zéro Jargon Creux.'
+                    : 'Zero Academic Snobbery.'}
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
@@ -81,7 +87,9 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
               ? 'Biología clara, 25 años de experiencia en cocinas y diálogos socráticos sin filtros con Gemini AI desde Phoenix.'
               : languageFilter === 'de'
                 ? 'Klare Biologie, 25 Jahre Küchenerfahrung und ungefilterte sokratische KI-Gespräche mit Gemini AI aus Phoenix.'
-                : 'Plain-English biology, restaurant-line perspective, and unfiltered AI cross-examinations from Phoenix’s Room C105 science bench.'}
+                : languageFilter === 'fr'
+                  ? 'Vingt-cinq ans d’expérience de terrain et des dialogues socratiques sans filtre sur l’IA, le travail et l’esprit critique par CJ GREEN & GEMINI.'
+                  : 'Plain-English biology, restaurant-line perspective, and unfiltered AI cross-examinations from Phoenix’s science bench.'}
           </p>
         </div>
       </section>
@@ -102,14 +110,21 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
               'trans-de-clanker-3',
               'trans-de-clanker-4',
               'trans-de-clanker-coloring',
+              'trans-fr-clanker-1',
+              'trans-fr-clanker-2',
+              'trans-fr-clanker-3',
+              'trans-fr-clanker-4',
+              'trans-fr-clanker-coloring',
             ]}
-            eyebrow="International Editions · Español & Deutsch"
+            eyebrow="International Editions · Español, Deutsch & Français"
             heading="Hey Clanker! Around the World"
-            description="Official Spanish and German editions of Hey Clanker! Books 1–4 and the Official Workshop & Science Coloring Companion by CJ GREEN & GEMINI."
+            description="Official Spanish, German, and French editions of Hey Clanker! Books 1–4 and the Official Workshop & Science Coloring Companion by CJ GREEN & GEMINI."
             esHeading="Serie ¡Hey Clanker! — Ediciones Oficiales en Español"
             esDescription="Explora los cuatro libros de ¡Hey Clanker! y el Cuaderno Oficial de Colorear en español por CJ GREEN & GEMINI: No Culpes al Clanker (Libro 1), ¿Oye, Clanker? (Libro 2), ¿Cuántas Bellotas...? (Libro 3), ¿Qué Pasa Cuando el Marcador Deja de Llevar la Cuenta? (Libro 4) y el Cuaderno del Taller y la Ciencia."
             deHeading="Hey Clanker! Reihe — Offizielle Deutsche Ausgaben"
             deDescription="Entdecke alle vier deutschen Bände und das Offizielle Werkstatt- & Wissenschafts-Malbuch von CJ GREEN & GEMINI: Gib nicht dem Clanker die Schuld (Band 1), Hey Clanker? (Band 2), Wie viele Eicheln...? (Band 3) und Wenn die Anzeigetafel nicht mehr zählt? (Band 4)."
+            frHeading="La Série Clanker — Éditions Françaises Officielles"
+            frDescription="Découvrez les quatre livres de La Série Clanker et le Cahier de Coloriage Officiel de l’Atelier et des Sciences par CJ GREEN & GEMINI : Ne blâmez pas le Clanker (Livre 1), Hé, Clanker ? (Livre 2), De combien de glands... (Livre 3) et Quand le tableau d’affichage cesse de compter ? (Livre 4)."
             onNavigate={onNavigate}
             onInspectBook={(book) =>
               onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)

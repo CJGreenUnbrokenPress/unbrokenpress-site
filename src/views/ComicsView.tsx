@@ -41,7 +41,9 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
               ? 'Cuadernos Oficiales de Colorear en Español'
               : languageFilter === 'de'
                 ? 'Offizielle Deutsche Malbücher & Begleitbände'
-                : 'Sequential Art & Visual Editions'}
+                : languageFilter === 'fr'
+                  ? 'Cahiers de Coloriage Officiels en Français'
+                  : 'Sequential Art & Visual Editions'}
           </p>
           <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
             <span className="block">
@@ -49,14 +51,18 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
                 ? 'Cuadernos de Colorear.'
                 : languageFilter === 'de'
                   ? 'Offizielle Malbücher.'
-                  : 'Comics & Graphic Novels.'}
+                  : languageFilter === 'fr'
+                    ? 'Cahiers de Coloriage.'
+                    : 'Comics & Graphic Novels.'}
             </span>
             <span className="block text-orange-400">
               {languageFilter === 'es'
                 ? 'Todas las 4 Series de Unbroken Press.'
                 : languageFilter === 'de'
                   ? 'Alle 4 Welten von Unbroken Press.'
-                  : 'Story & STEM Companions.'}
+                  : languageFilter === 'fr'
+                    ? 'Les 4 Univers d’Unbroken Press.'
+                    : 'Story & STEM Companions.'}
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
@@ -64,7 +70,9 @@ export const ComicsView: React.FC<ComicsViewProps> = ({ onOpenReader, onNavigate
               ? 'Ediciones oficiales en español de 8.5" × 11" a una sola cara para La Marca Firme, ¡Hey Clanker!, Puerto Eylisia y El Libro Mayor Dorado.'
               : languageFilter === 'de'
                 ? 'Offizielle deutsche 8,5" × 11" Großformat-Malbücher zu Das Ungebrochene Mal, Hey Clanker!, Port Eylisia und Das Vergoldete Hauptbuch.'
-                : 'Crisp ink linework, interactive 4-page panel previews, and official illustrated coloring companions across English, Español, and Deutsch.'}
+                : languageFilter === 'fr'
+                  ? 'Cahiers de coloriage officiels en français grand format 8,5" × 11" en recto seul pour La Marque Indélébile, La Série Clanker, Port-Eylisia et Le Grand Livre Doré.'
+                  : 'Crisp ink linework, interactive 4-page panel previews, and official illustrated coloring companions across English, Español, Deutsch, and Français.'}
           </p>
         </div>
       </section>

@@ -165,6 +165,13 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Meet Phoenix founders CJ & Sandra Green, explore Unbroken Press wholesale and library ordering details via IngramSpark, and contact our direct desk.',
     indexable: true,
   },
+  esa: {
+    path: '/esa',
+    title: 'ClassWallet ESA & Homeschool Storefront · Unbroken Press LLC',
+    description:
+      'ClassWallet Verified Direct Pay Vendor storefront for 100% secular, state-standards-aligned K–8 science & math Flip-Books, digital curriculum bundles, and instant 10-second ESA invoices.',
+    indexable: true,
+  },
   ducks: {
     path: '/ducks',
     title: "Sandra's Duck Pond & Trading Post",

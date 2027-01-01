@@ -261,14 +261,20 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
               'trans-de-pe-2',
               'trans-de-pe-3',
               'trans-de-pe-coloring',
+              'trans-fr-pe-1',
+              'trans-fr-pe-2',
+              'trans-fr-pe-3',
+              'trans-fr-pe-coloring',
             ]}
-            eyebrow="International Editions · Español & Deutsch"
+            eyebrow="International Editions · Español, Deutsch & Français"
             heading="The Port Eylisia Trilogy Around the World"
-            description="Read The Port Eylisia Trilogy and its Official Coloring Companion in Spanish and German editions with registered Bowker ISBNs."
+            description="Read The Port Eylisia Trilogy and its Official Coloring Companion in Spanish, German, and French editions with registered Bowker ISBNs."
             esHeading="La Trilogía de Port Eylisia — Ediciones Oficiales en Español"
             esDescription="Explora los tres volúmenes y el Cuaderno Oficial de Colorear en español de CJ GREEN: Trato de Primera Clase (Libro 1), Ascenso de Cortesía (Libro 2), Clase Soberana (Libro 3) y Travesías de Puerto Eylisia."
             deHeading="Die Port-Eylisia-Trilogie — Offizielle Deutsche Ausgaben"
             deDescription="Entdecke alle drei deutschen Bände und das Offizielle Malbuch von CJ GREEN: Erstklassige Behandlung (Band 1), Kostenloses Upgrade (Band 2), Souveräne Klasse (Band 3) und Fahrten von Port Eylisia."
+            frHeading="La Trilogie de Port-Eylisia — Éditions Françaises Officielles"
+            frDescription="Découvrez les trois romans et le Cahier de Coloriage Officiel en français par CJ GREEN : Traitement de Première Classe (Livre 1), Surclassement Offert (Livre 2), Classe Souveraine (Livre 3) et Les Traversées de Port-Eylisia."
             onNavigate={onNavigate}
             onInspectBook={onInspectBook}
           />

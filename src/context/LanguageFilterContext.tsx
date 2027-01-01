@@ -12,8 +12,8 @@ import {
 export { formatRegionalPrice as formatLocalPrice, localizeRegionalAmazonUrl as localizeAmazonUrl };
 export type { AmazonDomain, CurrencyCode };
 
-export type LanguageFilterMode = 'all' | 'en' | 'es' | 'de';
-export type UiLocale = 'en' | 'es' | 'de';
+export type LanguageFilterMode = 'all' | 'en' | 'es' | 'de' | 'fr';
+export type UiLocale = 'en' | 'es' | 'de' | 'fr';
 
 const LANGUAGE_FILTER_STORAGE_KEY = 'unbroken_language_filter';
 
@@ -25,6 +25,7 @@ export interface UiCopyDictionary {
   langEnFull: string;
   langEsFull: string;
   langDeFull: string;
+  langFrFull: string;
   nav: {
     home: string;
     fiction: string;
@@ -58,12 +59,14 @@ export interface UiCopyDictionary {
     switchToAllLanguages: string;
     browseAllSpanish: string;
     browseAllGerman: string;
+    browseAllFrench: string;
     barnesAndNoble: string;
   };
   labels: {
     internationalEditions: string;
     spanishEdition: string;
     germanEdition: string;
+    frenchEdition: string;
     noEditionsInLanguage: string;
     englishOnlyMagnetsNoticeTitle: string;
     englishOnlyMagnetsNoticeBody: string;
@@ -102,6 +105,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
     langEnFull: 'English Only',
     langEsFull: 'Español',
     langDeFull: 'Deutsch',
+    langFrFull: 'Français',
     nav: {
       home: 'Home',
       fiction: 'Fiction',
@@ -135,12 +139,14 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       switchToAllLanguages: 'Switch to All Languages',
       browseAllSpanish: 'All Español (27)',
       browseAllGerman: 'All Deutsch (27)',
+      browseAllFrench: 'All Français (22)',
       barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
       internationalEditions: 'International Editions',
       spanishEdition: 'Spanish Edition',
       germanEdition: 'German Edition',
+      frenchEdition: 'French Edition',
       noEditionsInLanguage: 'No editions in this language yet — switch to All Languages',
       englishOnlyMagnetsNoticeTitle: 'Free Reader Magnets & Prequels Available in English',
       englishOnlyMagnetsNoticeBody:
@@ -192,6 +198,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
     langEnFull: 'Solo inglés',
     langEsFull: 'Español',
     langDeFull: 'Deutsch',
+    langFrFull: 'Français',
     nav: {
       home: 'Inicio',
       fiction: 'Ficción',
@@ -225,12 +232,14 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       switchToAllLanguages: 'Cambiar a Todos los Idiomas',
       browseAllSpanish: 'Todo en Español (27)',
       browseAllGerman: 'Todo en Deutsch (27)',
+      browseAllFrench: 'Todo en Français (22)',
       barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
       internationalEditions: 'Ediciones en Español',
       spanishEdition: 'Edición en Español',
       germanEdition: 'Edición en Alemán',
+      frenchEdition: 'Edición en Francés',
       noEditionsInLanguage:
         'Aún no hay ediciones en este idioma — cambia a Todos los idiomas',
       englishOnlyMagnetsNoticeTitle: 'Precuelas y Guías Gratuitas Disponibles en Inglés',
@@ -283,6 +292,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
     langEnFull: 'Nur Englisch',
     langEsFull: 'Español',
     langDeFull: 'Deutsch',
+    langFrFull: 'Français',
     nav: {
       home: 'Startseite',
       fiction: 'Belletristik',
@@ -316,12 +326,14 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       switchToAllLanguages: 'Zu Alle Sprachen wechseln',
       browseAllSpanish: 'Alle Español (27)',
       browseAllGerman: 'Alle Deutsch (27)',
+      browseAllFrench: 'Alle Français (22)',
       barnesAndNoble: 'Barnes & Noble',
     },
     labels: {
       internationalEditions: 'Deutsche Ausgaben',
       spanishEdition: 'Spanische Ausgabe',
       germanEdition: 'Deutsche Ausgabe',
+      frenchEdition: 'Französische Ausgabe',
       noEditionsInLanguage:
         'Noch keine Ausgaben in dieser Sprache — zu Alle Sprachen wechseln',
       englishOnlyMagnetsNoticeTitle: 'Kostenlose Prequels & Leitfäden derzeit auf Englisch',
@@ -367,6 +379,101 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       },
     },
   },
+  fr: {
+    locale: 'fr',
+    langSelectorLabel: 'Langue du catalogue',
+    langAllShort: 'Tous',
+    langAllFull: 'Toutes les langues',
+    langEnFull: 'Anglais uniquement',
+    langEsFull: 'Español',
+    langDeFull: 'Deutsch',
+    langFrFull: 'Français',
+    nav: {
+      home: 'Accueil',
+      fiction: 'Fiction',
+      gildedLedger: 'Le Grand Livre Doré',
+      portEylisia: 'Port-Eylisia',
+      nonfiction: 'Essais & IA',
+      learning: 'Éducation',
+      games: 'Jeux',
+      vault: 'Coffre Gratuit',
+      vaultBadge: 'GRATUIT',
+      moreWings: 'Plus de Sections',
+      speaking: 'Conférences',
+      comics: 'BD & Coloriage',
+      featuredNarrator: 'Narrateur : EC Hart',
+      authorGuidance: 'Pour les Auteurs',
+      about: 'À Propos & Librairies',
+      sanctum: 'Sanctuaire des Trois Moteurs',
+      search: 'Rechercher',
+      active: 'Actif',
+      current: 'Actuel',
+    },
+    actions: {
+      viewDetails: 'Voir les Détails',
+      lookInside: 'Feuilleter',
+      downloadFreeEpub: 'Télécharger l’EPUB Gratuit',
+      exploreSeries: 'Explorer la Série',
+      exploreFiction: 'Explorer le Catalogue Français',
+      openFreeVault: 'Coffre Lecteurs Gratuit',
+      viewFullCatalog: 'Voir le Catalogue Complet',
+      backToCatalog: '← Retour au Catalogue',
+      switchToAllLanguages: 'Afficher Toutes les Langues',
+      browseAllSpanish: 'Tout en Español (27)',
+      browseAllGerman: 'Tout en Deutsch (27)',
+      browseAllFrench: 'Tout en Français (22)',
+      barnesAndNoble: 'Barnes & Noble',
+    },
+    labels: {
+      internationalEditions: 'Éditions Françaises',
+      spanishEdition: 'Édition Espagnole',
+      germanEdition: 'Édition Allemande',
+      frenchEdition: 'Édition Française',
+      noEditionsInLanguage:
+        'Aucune édition dans cette langue pour l’instant — afficher toutes les langues',
+      englishOnlyMagnetsNoticeTitle: 'Préquelles et Guides Gratuits Disponibles en Anglais',
+      englishOnlyMagnetsNoticeBody:
+        'Les 25 préquelles gratuites et guides compagnons sont actuellement disponibles en anglais (0,00 $). Passez à Toutes les langues en un clic pour parcourir et télécharger les 25 EPUB gratuits.',
+      englishSeriesNoticeBody:
+        'Affichage exclusif des éditions françaises officielles. Passez à Toutes les langues à tout moment pour découvrir la série complète en anglais et les préquelles gratuites.',
+      featuredReleases: 'Éditions Françaises',
+      launchSpotlight: 'Catalogue Officiel en Français',
+      flagshipImprints: 'Séries Officielles en Français',
+      chooseYourWing: 'Choisissez Votre Rayon',
+      houseOfImprints: 'Maison d’Édition Indépendante',
+      searchPlaceholder:
+        'Rechercher livres en français, ISBN, séries (La Marque Indélébile, Port-Eylisia)...',
+      searchNoMatchesPrefix: 'Aucun titre en français ne correspond à',
+      showingResults: 'Affichage',
+    },
+    footer: {
+      creed:
+        '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n’est un gravat pour un autre. »',
+      houseOfImprints: 'Maison d’Édition',
+      directDesk: 'Contact Direct & Librairies',
+      officialSocialChannels: 'Réseaux Officiels',
+      zeroAdGames: 'Jeux sans Publicité',
+      allRightsReserved:
+        '© 2026–2027 Unbroken Press LLC · Maison d’édition : Unbroken Press · Phoenix, Arizona · Tous droits réservés.',
+      cookiePreferences: 'Préférences Cookies',
+      speakingKeynotes: 'Conférences & Interventions',
+      featuredNarrator: 'Narrateur : EC Hart',
+      friendlyHandAuthors: 'Conseils aux Nouveaux Auteurs',
+      universeWiki: 'Wiki de l’Univers · Codex',
+      bricks: {
+        'brick-fiction': 'Fiction & Univers',
+        'brick-nonfiction': 'La Série Clanker',
+        'brick-learning': 'Unbroken Learning',
+        'brick-speaking': 'Conférences',
+        'brick-comics': 'BD & Coloriage',
+        'brick-games': 'Unbroken Interactive',
+        'brick-author-guidance': 'Pour les Auteurs',
+        'brick-vault': 'Coffre Gratuit',
+        'brick-about': 'À Propos & Librairies',
+        'brick-sanctum': 'Sanctuaire des Trois Moteurs',
+      },
+    },
+  },
 };
 
 interface LanguageFilterContextValue {
@@ -382,6 +489,7 @@ interface LanguageFilterContextValue {
   showEnglish: boolean;
   showSpanish: boolean;
   showGerman: boolean;
+  showFrench: boolean;
   englishOnly: boolean;
   isFiltered: boolean;
   setLanguageFilter: (mode: LanguageFilterMode) => void;
@@ -401,6 +509,7 @@ const LanguageFilterContext = createContext<LanguageFilterContextValue>({
   showEnglish: true,
   showSpanish: true,
   showGerman: true,
+  showFrench: true,
   englishOnly: false,
   isFiltered: false,
   setLanguageFilter: () => {},
@@ -408,7 +517,7 @@ const LanguageFilterContext = createContext<LanguageFilterContextValue>({
 });
 
 function isValidMode(val: string | null): val is LanguageFilterMode {
-  return val === 'all' || val === 'en' || val === 'es' || val === 'de';
+  return val === 'all' || val === 'en' || val === 'es' || val === 'de' || val === 'fr';
 }
 
 function readStoredLanguageFilter(): LanguageFilterMode | null {
@@ -422,14 +531,15 @@ function readStoredLanguageFilter(): LanguageFilterMode | null {
   return null;
 }
 
-export function getBookLanguage(book: { id: string; series?: string }): 'en' | 'es' | 'de' {
+export function getBookLanguage(book: { id: string; series?: string }): 'en' | 'es' | 'de' | 'fr' {
   if (book.id.startsWith('trans-es-')) return 'es';
   if (book.id.startsWith('trans-de-')) return 'de';
+  if (book.id.startsWith('trans-fr-')) return 'fr';
   return 'en';
 }
 
 export function matchesLanguageFilter(
-  lang: 'en' | 'es' | 'de',
+  lang: 'en' | 'es' | 'de' | 'fr',
   filter: LanguageFilterMode
 ): boolean {
   if (filter === 'all') return true;
@@ -437,7 +547,7 @@ export function matchesLanguageFilter(
 }
 
 export function isNonEnglishBookId(id: string): boolean {
-  return id.startsWith('trans-es-') || id.startsWith('trans-de-');
+  return id.startsWith('trans-es-') || id.startsWith('trans-de-') || id.startsWith('trans-fr-');
 }
 
 export function isNonEnglishTitle(book: { id: string; series?: string }): boolean {
@@ -492,7 +602,13 @@ export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = (
 
   const value = useMemo<LanguageFilterContextValue>(() => {
     const uiLocale: UiLocale =
-      languageFilter === 'es' ? 'es' : languageFilter === 'de' ? 'de' : 'en';
+      languageFilter === 'es'
+        ? 'es'
+        : languageFilter === 'de'
+          ? 'de'
+          : languageFilter === 'fr'
+            ? 'fr'
+            : 'en';
     const regionalStore = resolveRegionalStoreForMode(languageFilter, detectedRegion);
     return {
       languageFilter,
@@ -509,6 +625,7 @@ export const LanguageFilterProvider: React.FC<{ children: React.ReactNode }> = (
       showEnglish: languageFilter === 'all' || languageFilter === 'en',
       showSpanish: languageFilter === 'all' || languageFilter === 'es',
       showGerman: languageFilter === 'all' || languageFilter === 'de',
+      showFrench: languageFilter === 'all' || languageFilter === 'fr',
       englishOnly: languageFilter === 'en',
       isFiltered: languageFilter !== 'all',
       setLanguageFilter,

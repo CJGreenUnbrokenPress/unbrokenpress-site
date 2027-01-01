@@ -20,6 +20,7 @@ const CATEGORY_FILTERS = [
   'K–12 Science & POs',
   'Edición en Español',
   'Deutsche Ausgabe',
+  'Édition Française',
   'Interactive Games',
 ] as const;
 
@@ -47,9 +48,17 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         (cat) => cat === 'All Products' || cat === 'Deutsche Ausgabe'
       );
     }
+    if (languageFilter === 'fr') {
+      return CATEGORY_FILTERS.filter(
+        (cat) => cat === 'All Products' || cat === 'Édition Française'
+      );
+    }
     if (languageFilter === 'en') {
       return CATEGORY_FILTERS.filter(
-        (cat) => cat !== 'Edición en Español' && cat !== 'Deutsche Ausgabe'
+        (cat) =>
+          cat !== 'Edición en Español' &&
+          cat !== 'Deutsche Ausgabe' &&
+          cat !== 'Édition Française'
       );
     }
     return CATEGORY_FILTERS;
@@ -66,7 +75,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     if (languageFilter === 'all') return base;
     if (languageFilter === 'es') return base.filter((item) => item.language === 'es');
     if (languageFilter === 'de') return base.filter((item) => item.language === 'de');
-    return base.filter((item) => item.language !== 'es' && item.language !== 'de');
+    if (languageFilter === 'fr') return base.filter((item) => item.language === 'fr');
+    return base.filter(
+      (item) => item.language !== 'es' && item.language !== 'de' && item.language !== 'fr'
+    );
   }, [languageFilter]);
 
   useEffect(() => {
@@ -256,7 +268,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   ? 'Prueba con La Marca Firme, Port Eylisia, Terciopelo y Hierro, Clanker o prefijo ISBN 979-8.'
                   : languageFilter === 'de'
                     ? 'Versuche Das Ungebrochene Mal, Port Eylisia, Samt und Eisen, Clanker oder ISBN 979-8.'
-                    : 'Try searching by series name, prequel number (0.00–0.16), grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.'}
+                    : languageFilter === 'fr'
+                      ? 'Essayez La Marque Indélébile, Port-Eylisia, Velours et Fer, Clanker ou ISBN 979-8.'
+                      : 'Try searching by series name, prequel number (0.00–0.16), grade level (6th, 7th, 8th), ISBN prefix 979-8, or game title.'}
               </p>
               {isFiltered && (
                 <button

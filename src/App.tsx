@@ -98,6 +98,7 @@ const ClankerColoringView = lazyWithRetry(() =>
 const ComicsView = lazyWithRetry(() => import('./views/ComicsView').then((m) => ({ default: m.ComicsView })));
 const GamesView = lazyWithRetry(() => import('./views/GamesView').then((m) => ({ default: m.GamesView })));
 const LearningView = lazyWithRetry(() => import('./views/LearningView').then((m) => ({ default: m.LearningView })));
+const EsaStorefrontView = lazyWithRetry(() => import('./views/EsaStorefrontView').then((m) => ({ default: m.EsaStorefrontView })));
 const VaultView = lazyWithRetry(() => import('./views/VaultView').then((m) => ({ default: m.VaultView })));
 const WikiView = lazyWithRetry(() => import('./views/WikiView').then((m) => ({ default: m.WikiView })));
 const ChamberView = lazyWithRetry(() => import('./views/ChamberView').then((m) => ({ default: m.ChamberView })));
@@ -163,6 +164,7 @@ const VALID_VIEWS: ViewId[] = [
   'games',
   'speaking',
   'learning',
+  'esa',
   'vault',
   'wiki',
   'chamber-heart',
@@ -748,7 +750,7 @@ export default function App() {
   }, [openSanctumToSeer]);
 
   const isStandaloneDuckHouse = activeView === 'ducks' || activeView === 'duck-pond';
-  const isNativeLightView = activeView === 'learning' || isStandaloneDuckHouse;
+  const isNativeLightView = activeView === 'learning' || activeView === 'esa' || isStandaloneDuckHouse;
   const isLightTheme =
     isStandaloneDuckHouse ||
     colorMode === 'light' ||
@@ -1161,7 +1163,8 @@ export default function App() {
           requestedTab === 'dark-fantasy' ||
           requestedTab === 'nonfiction' ||
           requestedTab === 'es' ||
-          requestedTab === 'de'
+          requestedTab === 'de' ||
+          requestedTab === 'fr'
         ) {
           setFictionInitialGenre(requestedTab);
         }
@@ -1350,6 +1353,7 @@ export default function App() {
             )}
             {activeView === 'speaking' && <SpeakingView onNavigate={navigateTo} />}
             {activeView === 'learning' && <LearningView onNavigate={navigateTo} />}
+            {activeView === 'esa' && <EsaStorefrontView onNavigate={navigateTo} />}
             {activeView === 'vault' && (
               <VaultView
                 initialCode={vaultCode}

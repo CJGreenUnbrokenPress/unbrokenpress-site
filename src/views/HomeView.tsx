@@ -301,17 +301,18 @@ const START_HERE_PATHS: StartPathOption[] = [
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum }) => {
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState<'both' | 'fiction' | 'educator'>('both');
-  const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es' | 'de'>('all');
+  const [catalogLang, setCatalogLang] = useState<'all' | 'en' | 'es' | 'de' | 'fr'>('all');
   const {
     languageFilter,
     setLanguageFilter,
     showEnglish,
     showSpanish,
     showGerman,
+    showFrench,
     uiCopy,
     localizeAmazonUrl,
   } = useLanguageFilter();
-  const effectiveCatalogLang: 'all' | 'en' | 'es' | 'de' =
+  const effectiveCatalogLang: 'all' | 'en' | 'es' | 'de' | 'fr' =
     languageFilter === 'all' ? catalogLang : languageFilter;
   const flagshipStripItems = useMemo(() => {
     if (languageFilter === 'es') {
@@ -389,6 +390,45 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
           view: 'learning' as ViewId,
           itemId: 'ul-sci-8',
           cover: '/src/assets/images/cover_8th_grade_science_flipbook.jpg',
+        },
+      ];
+    }
+    if (languageFilter === 'fr') {
+      return [
+        {
+          title: 'La Marque Indélébile',
+          tag: 'Dark Fantasy · FR',
+          view: 'fiction' as ViewId,
+          itemId: 'trans-fr-1',
+          cover: '/src/assets/images/cover_fr_inebranlable_sans_couronne.jpg',
+        },
+        {
+          title: 'Velours et Fer',
+          tag: 'Grand Livre Doré · FR',
+          view: 'gilded-ledger' as ViewId,
+          itemId: undefined,
+          cover: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
+        },
+        {
+          title: 'Traitement de Première Classe',
+          tag: 'Port-Eylisia · FR',
+          view: 'port-eylisia' as ViewId,
+          itemId: undefined,
+          cover: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
+        },
+        {
+          title: 'Ne blâmez pas le Clanker',
+          tag: 'Essai & IA · FR',
+          view: 'nonfiction' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
+        },
+        {
+          title: 'Les Héros de l’Arche Vivante',
+          tag: 'Coloriage Officiel · FR',
+          view: 'comics' as ViewId,
+          itemId: undefined,
+          cover: '/src/assets/images/cover_fr_les_heros_de_larche_vivante.jpg',
         },
       ];
     }
@@ -530,14 +570,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   ? 'Historias Que Sostienen el Techo.'
                   : languageFilter === 'de'
                     ? 'Geschichten, die die Decke halten.'
-                    : 'Stories That Hold the Ceiling.'}
+                    : languageFilter === 'fr'
+                      ? 'Des Histoires Qui Soutiennent le Plafond.'
+                      : 'Stories That Hold the Ceiling.'}
               </span>
               <span className="block text-gold-foil">
                 {languageFilter === 'es'
                   ? 'Herramientas Que Afilan la Mente.'
                   : languageFilter === 'de'
                     ? 'Werkzeuge, die den Geist schärfen.'
-                    : 'Tools That Sharpen the Mind.'}
+                    : languageFilter === 'fr'
+                      ? 'Des Outils Qui Aiguisent l’Esprit.'
+                      : 'Tools That Sharpen the Mind.'}
               </span>
             </h1>
 
@@ -549,6 +593,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
               ) : languageFilter === 'de' ? (
                 <>
                   Unabhängiger Verlag von <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — Dark Fantasy, maritime Techno-Thriller, sokratische KI-Sachbücher und K–12-Arbeitsbücher im Geist des Kintsugi.
+                </>
+              ) : languageFilter === 'fr' ? (
+                <>
+                  Maison d’édition indépendante de <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> — dark fantasy ouvrière, techno-thrillers maritimes, essais socratiques sur l’IA et cahiers de coloriage officiels réparés à l’or dans l’esprit du Kintsugi.
                 </>
               ) : (
                 <>
@@ -568,7 +616,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       ? 'tab:es'
                       : languageFilter === 'de'
                         ? 'tab:de'
-                        : 'tab:all'
+                        : languageFilter === 'fr'
+                          ? 'tab:fr'
+                          : 'tab:all'
                   )
                 }
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-amber-400 px-5 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_rgba(245,158,11,0.28)] transition-colors hover:bg-amber-300 cursor-pointer whitespace-nowrap"
@@ -634,7 +684,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                       ? 'tab:es'
                       : languageFilter === 'de'
                         ? 'tab:de'
-                        : 'tab:all'
+                        : languageFilter === 'fr'
+                          ? 'tab:fr'
+                          : 'tab:all'
                   )
                 }
                 className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer"
@@ -930,6 +982,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                   { id: 'en', label: 'English' },
                   { id: 'es', label: 'Español (27)' },
                   { id: 'de', label: 'Deutsch (27)' },
+                  { id: 'fr', label: 'Français (22)' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -1130,6 +1183,82 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenSanctum })
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-sky-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-sky-300 cursor-pointer"
                   >
                     <span>{uiCopy.actions.browseAllGerman}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Multilingual Spotlight Bar — Français (22 Commercial Editions Across All 4 Series) */}
+          {showFrench && (effectiveCatalogLang === 'all' || effectiveCatalogLang === 'fr') && (
+            <div className="mt-4 rounded-lg border border-indigo-400/35 bg-gradient-to-r from-[#111226] via-[#131420] to-[#0D1017] px-4 py-3.5 sm:px-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex shrink-0 items-center -space-x-2">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('fiction', 'trans-fr-1')}
+                      aria-label="Inébranlable, Sans Couronne (La Marque Indélébile, Livre 1)"
+                      className="h-16 w-11 overflow-hidden rounded-[2px] border border-indigo-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <img
+                        src={resolveAssetUrl('/src/assets/images/cover_fr_inebranlable_sans_couronne.jpg')}
+                        alt="Inébranlable, Sans Couronne — couverture française officielle par CJ GREEN"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('fiction', 'trans-fr-um-coloring')}
+                      aria-label="Les Héros de l’Arche Vivante : Le Cahier de Coloriage Officiel"
+                      className="hidden h-16 w-11 overflow-hidden rounded-[2px] border border-indigo-400/45 bg-[#0C0D11] transition-transform hover:-translate-y-0.5 sm:block cursor-pointer"
+                    >
+                      <img
+                        src={resolveAssetUrl('/src/assets/images/cover_fr_les_heros_de_larche_vivante.jpg')}
+                        alt="Les Héros de l’Arche Vivante — cahier de coloriage officiel en français par CJ GREEN"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    </button>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-indigo-300">
+                        Catalogue Français · 22 Éditions
+                      </span>
+                      <span className="rounded-full border border-indigo-400/35 bg-indigo-500/12 px-2 py-0.5 text-[10px] font-semibold text-indigo-200">
+                        4 Séries Officielles
+                      </span>
+                      <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-200">
+                        58 ISBN Bowker Vérifiés
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-zinc-200">
+                      {languageFilter === 'fr' ? (
+                        <>
+                          Découvrez les 22 éditions françaises officielles : <strong className="text-indigo-200">La Marque Indélébile</strong> (Livres 1–6, Intégrales 1 &amp; 2, Les Pierres d’Assise 1–2), <strong className="text-indigo-200">La Trilogie de Port-Eylisia</strong> (Livres 1–3), <strong className="text-indigo-200">Le Grand Livre Doré</strong> (Velours et Fer), <strong className="text-indigo-200">La Série Clanker</strong> (Livres 1–4) et 4 Cahiers de Coloriage Officiels.
+                        </>
+                      ) : (
+                        <>
+                          Explore all 22 official French editions: <strong className="text-indigo-200">La Marque Indélébile</strong> (Livres 1–6, Intégrales 1 &amp; 2, Les Pierres d’Assise 1–2), <strong className="text-indigo-200">La Trilogie de Port-Eylisia</strong> (Livres 1–3), <strong className="text-indigo-200">Le Grand Livre Doré</strong> (Velours et Fer), <strong className="text-indigo-200">La Série Clanker</strong> (Livres 1–4), and 4 Official Coloring Companions.
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('fiction', 'tab:fr')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-indigo-400 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-indigo-300 cursor-pointer"
+                  >
+                    <span>{uiCopy.actions.browseAllFrench}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>

@@ -259,7 +259,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 ? 'Descargas y Colecciones 100% Gratuitas ($0.00)'
                 : languageFilter === 'de'
                   ? '100% Kostenlose Downloads & Sammlungen ($0.00)'
-                  : '100% Free BookFunnel Collections & Downloads'}
+                  : languageFilter === 'fr'
+                    ? 'Téléchargements et Collections 100 % Gratuits (0,00 $)'
+                    : '100% Free BookFunnel Collections & Downloads'}
             </span>
           </div>
 
@@ -271,6 +273,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
             ) : languageFilter === 'de' ? (
               <>
                 Der <span className="text-gold-foil">Gratis-Lesertresor</span>
+              </>
+            ) : languageFilter === 'fr' ? (
+              <>
+                Le <span className="text-gold-foil">Coffre Gratuit</span>
               </>
             ) : (
               <>
@@ -284,7 +290,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
               ? 'Explora colecciones gratuitas de BookFunnel, descubre autores independientes destacados, canjea códigos de regalo y consigue las 25 precuelas y guías gratuitas en inglés ($0.00) vía BookFunnel.'
               : languageFilter === 'de'
                 ? 'Entdecke kostenlose BookFunnel-Sammlungen, ausgewählte Indie-Autoren, löse Geschenkcodes ein und hol dir alle 25 kostenlosen Prequels & Begleit-Leitfäden auf Englisch ($0.00) über BookFunnel.'
-                : 'Browse live multi-author BookFunnel giveaways, discover fellow independent authors we love, redeem gift codes, and claim free Unbroken Press prequels & companion field guides ($0.00) delivered cleanly via BookFunnel.'}
+                : languageFilter === 'fr'
+                  ? 'Parcourez les collections gratuites BookFunnel, découvrez des auteurs indépendants et accédez aux 25 préquelles et guides gratuits en anglais (0,00 $) via BookFunnel.'
+                  : 'Browse live multi-author BookFunnel giveaways, discover fellow independent authors we love, redeem gift codes, and claim free Unbroken Press prequels & companion field guides ($0.00) delivered cleanly via BookFunnel.'}
           </p>
         </div>
       </section>
@@ -942,7 +950,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
                 {languageFilter === 'es'
                   ? 'Biblioteca Gratuita · $0.00'
-                  : 'Kostenlose Bibliothek · $0.00'}
+                  : languageFilter === 'fr'
+                    ? 'Bibliothèque Gratuite · 0,00 $'
+                    : 'Kostenlose Bibliothek · $0.00'}
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
                 {uiCopy.labels.englishOnlyMagnetsNoticeTitle}
@@ -962,14 +972,23 @@ export const VaultView: React.FC<VaultViewProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      onNavigate('fiction', languageFilter === 'es' ? 'tab:es' : 'tab:de')
+                      onNavigate(
+                        'fiction',
+                        languageFilter === 'es'
+                          ? 'tab:es'
+                          : languageFilter === 'fr'
+                            ? 'tab:fr'
+                            : 'tab:de'
+                      )
                     }
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-zinc-100 hover:border-amber-400/50 hover:text-amber-200 transition-colors cursor-pointer"
                   >
                     <span>
                       {languageFilter === 'es'
                         ? uiCopy.actions.browseAllSpanish
-                        : uiCopy.actions.browseAllGerman}
+                        : languageFilter === 'fr'
+                          ? uiCopy.actions.browseAllFrench
+                          : uiCopy.actions.browseAllGerman}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

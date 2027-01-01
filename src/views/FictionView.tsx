@@ -37,12 +37,14 @@ export type GenreFilter =
   | 'dark-fantasy'
   | 'nonfiction'
   | 'es'
-  | 'de';
+  | 'de'
+  | 'fr';
 type FantasySubFilter =
   | 'all'
   | 'unbroken-mark'
   | 'translations-es'
   | 'translations-de'
+  | 'translations-fr'
   | 'sister-sagas';
 type AvailabilityFilter = 'all' | 'available' | 'upcoming';
 
@@ -83,6 +85,7 @@ const GENRE_TABS: { id: GenreFilter; label: string; subLabel: string }[] = [
   { id: 'nonfiction', label: 'Nonfiction', subLabel: 'Hey Clanker + Companions' },
   { id: 'es', label: 'Español (27)', subLabel: '4 Series + Colorear' },
   { id: 'de', label: 'Deutsch (27)', subLabel: '4 Reihen + Malbücher' },
+  { id: 'fr', label: 'Français (22)', subLabel: '4 Séries + Coloriage' },
 ];
 
 const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
@@ -90,6 +93,7 @@ const FANTASY_SUB_TABS: { id: FantasySubFilter; label: string }[] = [
   { id: 'unbroken-mark', label: 'The Unbroken Mark (EN)' },
   { id: 'translations-es', label: 'La Marca Firme (Español)' },
   { id: 'translations-de', label: 'Das Ungebrochene Mal (Deutsch)' },
+  { id: 'translations-fr', label: 'La Marque Indélébile (Français)' },
   { id: 'sister-sagas', label: 'The Gilded Ledger' },
 ];
 
@@ -117,6 +121,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
     showEnglish,
     showSpanish,
     showGerman,
+    showFrench,
     uiCopy,
     localizeAmazonUrl,
     formatLocalPrice,
@@ -124,8 +129,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
   const [genreFilter, setGenreFilter] = useState<GenreFilter>(() => {
     if (languageFilter === 'es') return 'es';
     if (languageFilter === 'de') return 'de';
+    if (languageFilter === 'fr') return 'fr';
     if (initialGenreFilter) {
-      if (languageFilter === 'en' && (initialGenreFilter === 'es' || initialGenreFilter === 'de')) {
+      if (
+        languageFilter === 'en' &&
+        (initialGenreFilter === 'es' || initialGenreFilter === 'de' || initialGenreFilter === 'fr')
+      ) {
         return 'all';
       }
       return initialGenreFilter;
@@ -135,7 +144,8 @@ export const FictionView: React.FC<FictionViewProps> = ({
       savedFiction.genreFilter === 'dark-fantasy' ||
       savedFiction.genreFilter === 'nonfiction' ||
       (savedFiction.genreFilter === 'es' && languageFilter !== 'en') ||
-      (savedFiction.genreFilter === 'de' && languageFilter !== 'en')
+      (savedFiction.genreFilter === 'de' && languageFilter !== 'en') ||
+      (savedFiction.genreFilter === 'fr' && languageFilter !== 'en')
     ) {
       return savedFiction.genreFilter;
     }
@@ -145,6 +155,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
     savedFiction.seriesFilter === 'unbroken-mark' ||
       savedFiction.seriesFilter === 'translations-es' ||
       savedFiction.seriesFilter === 'translations-de' ||
+      savedFiction.seriesFilter === 'translations-fr' ||
       savedFiction.seriesFilter === 'sister-sagas'
       ? savedFiction.seriesFilter
       : 'all'
@@ -189,11 +200,20 @@ export const FictionView: React.FC<FictionViewProps> = ({
       if (seriesFilter !== 'all') setSeriesFilter('all');
       return;
     }
+    if (languageFilter === 'fr') {
+      if (genreFilter !== 'fr') setGenreFilter('fr');
+      if (seriesFilter !== 'all') setSeriesFilter('all');
+      return;
+    }
     if (languageFilter === 'en') {
-      if (genreFilter === 'es' || genreFilter === 'de') {
+      if (genreFilter === 'es' || genreFilter === 'de' || genreFilter === 'fr') {
         setGenreFilter('all');
       }
-      if (seriesFilter === 'translations-es' || seriesFilter === 'translations-de') {
+      if (
+        seriesFilter === 'translations-es' ||
+        seriesFilter === 'translations-de' ||
+        seriesFilter === 'translations-fr'
+      ) {
         setSeriesFilter('all');
       }
     }
@@ -205,7 +225,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
       setGenreFilter('es');
     } else if (languageFilter === 'de') {
       setGenreFilter('de');
-    } else if (languageFilter === 'en' && (initialGenreFilter === 'es' || initialGenreFilter === 'de')) {
+    } else if (languageFilter === 'fr') {
+      setGenreFilter('fr');
+    } else if (
+      languageFilter === 'en' &&
+      (initialGenreFilter === 'es' || initialGenreFilter === 'de' || initialGenreFilter === 'fr')
+    ) {
       setGenreFilter('all');
     } else {
       setGenreFilter(initialGenreFilter);
@@ -235,8 +260,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
   const visibleGenreTabs = useMemo(() => {
     if (languageFilter === 'es') return GENRE_TABS.filter((tab) => tab.id === 'es');
     if (languageFilter === 'de') return GENRE_TABS.filter((tab) => tab.id === 'de');
+    if (languageFilter === 'fr') return GENRE_TABS.filter((tab) => tab.id === 'fr');
     if (languageFilter === 'en') {
-      return GENRE_TABS.filter((tab) => tab.id !== 'es' && tab.id !== 'de');
+      return GENRE_TABS.filter((tab) => tab.id !== 'es' && tab.id !== 'de' && tab.id !== 'fr');
     }
     return GENRE_TABS;
   }, [languageFilter]);
@@ -246,10 +272,11 @@ export const FictionView: React.FC<FictionViewProps> = ({
       FANTASY_SUB_TABS.filter((tab) => {
         if (tab.id === 'translations-es') return showSpanish;
         if (tab.id === 'translations-de') return showGerman;
+        if (tab.id === 'translations-fr') return showFrench;
         if (tab.id === 'unbroken-mark' || tab.id === 'sister-sagas') return showEnglish;
         return true;
       }),
-    [showEnglish, showSpanish, showGerman]
+    [showEnglish, showSpanish, showGerman, showFrench]
   );
 
   const seriesScopedBooks = useMemo(() => {
@@ -260,7 +287,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
           ? FICTION_CATALOG.filter((b) => b.series === 'translations' && b.id.startsWith('trans-es-'))
           : languageFilter === 'de'
             ? FICTION_CATALOG.filter((b) => b.series === 'translations' && b.id.startsWith('trans-de-'))
-            : FICTION_CATALOG;
+            : languageFilter === 'fr'
+              ? FICTION_CATALOG.filter((b) => b.series === 'translations' && b.id.startsWith('trans-fr-'))
+              : FICTION_CATALOG;
 
     if (genreFilter === 'nonfiction') return [];
     if (genreFilter === 'es') {
@@ -268,6 +297,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
     }
     if (genreFilter === 'de') {
       return baseCatalog.filter((b) => b.series === 'translations' && b.id.startsWith('trans-de-'));
+    }
+    if (genreFilter === 'fr') {
+      return baseCatalog.filter((b) => b.series === 'translations' && b.id.startsWith('trans-fr-'));
     }
     if (genreFilter === 'techno-thriller') {
       return baseCatalog.filter((b) => b.series === 'port-eylisia');
@@ -280,6 +312,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
       }
       if (seriesFilter === 'translations-de') {
         return fantasyBooks.filter((b) => b.series === 'translations' && b.id.startsWith('trans-de-'));
+      }
+      if (seriesFilter === 'translations-fr') {
+        return fantasyBooks.filter((b) => b.series === 'translations' && b.id.startsWith('trans-fr-'));
       }
       return fantasyBooks.filter((b) => b.series === seriesFilter);
     }
@@ -334,7 +369,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
               ? 'Catálogo Oficial de Libros · Unbroken Press'
               : languageFilter === 'de'
                 ? 'Offizieller Buchkatalog · Unbroken Press'
-                : 'Unbroken Press Books Catalog'}
+                : languageFilter === 'fr'
+                  ? 'Catalogue Officiel de Livres · Unbroken Press'
+                  : 'Unbroken Press Books Catalog'}
           </p>
           <h1 className="mt-3 w-full text-center font-display text-[clamp(2.1rem,5vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white">
             <span className="block">
@@ -342,14 +379,18 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 ? 'Historias Bajo Presión.'
                 : languageFilter === 'de'
                   ? 'Geschichten unter Druck.'
-                  : 'Stories Under Pressure.'}
+                  : languageFilter === 'fr'
+                    ? 'Des Histoires Sous Pression.'
+                    : 'Stories Under Pressure.'}
             </span>
             <span className="block text-amber-400">
               {languageFilter === 'es'
                 ? 'Ediciones Oficiales en Español.'
                 : languageFilter === 'de'
                   ? 'Offizielle Deutsche Ausgaben.'
-                  : 'Built Across Every Genre.'}
+                  : languageFilter === 'fr'
+                    ? 'Éditions Françaises Officielles.'
+                    : 'Built Across Every Genre.'}
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
@@ -357,7 +398,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
               ? 'Explora las 27 ediciones oficiales en español de CJ GREEN y Unbroken Press LLC: fantasía oscura, tecno-thriller marítimo, LitRPG industrial, divulgación de IA y cuadernos de colorear.'
               : languageFilter === 'de'
                 ? 'Entdecke alle 27 offiziellen deutschen Ausgaben von CJ GREEN & Unbroken Press LLC: Dark Fantasy, maritimer Techno-Thriller, Gaslamp-LitRPG, KI-Sachbuch und offizielle Malbücher.'
-                : 'Explore contemporary maritime techno-thrillers, working-class dark fantasy & LitRPG, pop-science nonfiction, and K–12 classroom companions from CJ GREEN & Unbroken Press LLC.'}
+                : languageFilter === 'fr'
+                  ? 'Découvrez les 22 éditions françaises officielles de CJ GREEN et Unbroken Press LLC : dark fantasy ouvrière, techno-thriller maritime, dark fantasy industrielle, essais sur l’IA et cahiers de coloriage officiels.'
+                  : 'Explore contemporary maritime techno-thrillers, working-class dark fantasy & LitRPG, pop-science nonfiction, and K–12 classroom companions from CJ GREEN & Unbroken Press LLC.'}
           </p>
 
           {/* Primary Genre Filter Tabs */}
@@ -655,32 +698,40 @@ export const FictionView: React.FC<FictionViewProps> = ({
             </div>
           )}
 
-          {/* Multilingual Parity Spotlight Header (Shown on Español / Deutsch tabs) */}
-          {((showSpanish && genreFilter === 'es') || (showGerman && genreFilter === 'de')) && (
+          {/* Multilingual Parity Spotlight Header (Shown on Español / Deutsch / Français tabs) */}
+          {((showSpanish && genreFilter === 'es') ||
+            (showGerman && genreFilter === 'de') ||
+            (showFrench && genreFilter === 'fr')) && (
             <div className="mb-8 rounded-lg border border-amber-400/35 bg-gradient-to-r from-[#17130C] via-[#12141B] to-[#0D131D] p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">
                     {genreFilter === 'es'
                       ? 'Catálogo Oficial en Español · 27 Ediciones · 4 Series + Colorear'
-                      : 'Offizieller Deutscher Katalog · 27 Ausgaben · 4 Reihen + Malbücher'}
+                      : genreFilter === 'de'
+                        ? 'Offizieller Deutscher Katalog · 27 Ausgaben · 4 Reihen + Malbücher'
+                        : 'Catalogue Officiel en Français · 22 Éditions · 4 Séries + Coloriage'}
                   </p>
                   <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
                     {genreFilter === 'es'
                       ? 'Unbroken Press en Español — Paridad Completa (27 Ediciones)'
-                      : 'Unbroken Press auf Deutsch — Volle Parität (27 Ausgaben)'}
+                      : genreFilter === 'de'
+                        ? 'Unbroken Press auf Deutsch — Volle Parität (27 Ausgaben)'
+                        : 'Unbroken Press en Français — Catalogue Officiel (22 Éditions)'}
                   </h2>
                   <p className="mt-1.5 max-w-3xl text-sm text-zinc-300">
                     {genreFilter === 'es'
                       ? 'Explora las 27 ediciones oficiales en español: La Marca Firme (Libros 1–10 + El Arco Vivo + Piedras Angulares Vols. 1–2), La Trilogía de Port Eylisia completa (Libros 1–3), El Libro Mayor Dorado completo (Libros 1–3), ¡Hey Clanker! (Libros 1–4 por CJ GREEN & GEMINI) y los 4 Cuadernos Oficiales de Colorear.'
-                      : 'Entdecke alle 27 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–10 + Der Lebende Bogen + Grundsteine Bde. 1–2), die komplette Port-Eylisia-Trilogie (Bände 1–3), Das Vergoldete Hauptbuch (Bände 1–3), Hey Clanker! (Bände 1–4 von CJ GREEN & GEMINI) sowie alle 4 offiziellen Malbücher.'}
+                      : genreFilter === 'de'
+                        ? 'Entdecke alle 27 offiziellen deutschen Ausgaben: Das Ungebrochene Mal (Bücher 1–10 + Der Lebende Bogen + Grundsteine Bde. 1–2), die komplette Port-Eylisia-Trilogie (Bände 1–3), Das Vergoldete Hauptbuch (Bände 1–3), Hey Clanker! (Bände 1–4 von CJ GREEN & GEMINI) sowie alle 4 offiziellen Malbücher.'
+                        : 'Découvrez les 22 éditions françaises officielles : La Marque Indélébile (Livres 1–6, Intégrales 1 & 2, Les Pierres d’Assise Tomes 1–2), La Trilogie de Port-Eylisia (Livres 1–3), Le Grand Livre Doré (Velours et Fer), La Série Clanker (Livres 1–4 par CJ GREEN & GEMINI) et les 4 Cahiers de Coloriage Officiels.'}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2 text-[11px] font-mono">
                   <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 font-semibold text-emerald-200">
                     Bowker ISBNs Verified
                   </span>
-                  {(languageFilter === 'es' || languageFilter === 'de') && (
+                  {(languageFilter === 'es' || languageFilter === 'de' || languageFilter === 'fr') && (
                     <button
                       type="button"
                       onClick={() => setLanguageFilter('all')}
@@ -700,24 +751,25 @@ export const FictionView: React.FC<FictionViewProps> = ({
             {filteredBooks.map((book, index) => {
               const isGildedLedgerBook = book.series === 'sister-sagas';
               const isPortEylisiaBook = book.series === 'port-eylisia';
+              const langSuffix = book.id.startsWith('trans-de-')
+                ? 'Deutsch'
+                : book.id.startsWith('trans-fr-')
+                  ? 'Français'
+                  : 'Español';
               const genreLabel = isPortEylisiaBook
                 ? 'Techno-Thriller'
                 : book.series === 'translations'
                   ? book.id.includes('-pe-')
-                    ? book.id.startsWith('trans-de-')
-                      ? 'Techno-Thriller · Deutsch'
-                      : 'Techno-Thriller · Español'
+                    ? `Techno-Thriller · ${langSuffix}`
                     : book.id.includes('-gl-')
-                      ? book.id.startsWith('trans-de-')
-                        ? 'Gaslamp LitRPG · Deutsch'
-                        : 'Gaslamp LitRPG · Español'
+                      ? `Dark Fantasy · ${langSuffix}`
                       : book.id.includes('-clanker-')
                         ? book.id.startsWith('trans-de-')
                           ? 'Sachbuch · Deutsch'
-                          : 'Pop-Science · Español'
-                        : book.id.startsWith('trans-de-')
-                          ? 'Dark Fantasy · Deutsch'
-                          : 'Dark Fantasy · Español'
+                          : book.id.startsWith('trans-fr-')
+                            ? 'Essai & IA · Français'
+                            : 'Pop-Science · Español'
+                        : `Dark Fantasy · ${langSuffix}`
                   : 'Dark Fantasy & LitRPG';
               return (
               <article
@@ -1168,9 +1220,9 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
-                {!showSpanish && !showGerman
+                {!showSpanish && !showGerman && !showFrench
                   ? 'Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo) & Direct Print.'
-                  : 'Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo), Español, Deutsch & Direct Print.'}
+                  : 'Available in Kindle+, Audible Unabridged Audio, EasyReader (Hi-Lo), Español, Deutsch, Français & Direct Print.'}
               </p>
             </div>
 

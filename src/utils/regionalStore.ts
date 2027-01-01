@@ -1,8 +1,8 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 
 export type CurrencyCode = 'USD' | 'EUR' | 'MXN';
-export type AmazonDomain = 'amazon.com' | 'amazon.de' | 'amazon.es' | 'amazon.com.mx';
-export type RegionalLanguageMode = 'all' | 'en' | 'es' | 'de';
+export type AmazonDomain = 'amazon.com' | 'amazon.de' | 'amazon.es' | 'amazon.com.mx' | 'amazon.fr';
+export type RegionalLanguageMode = 'all' | 'en' | 'es' | 'de' | 'fr';
 
 export interface RegionalStoreConfig {
   defaultLanguage: RegionalLanguageMode;
@@ -50,11 +50,19 @@ const OTHER_SPANISH_TIMEZONES = new Set<string>([
   'America/Puerto_Rico',
 ]);
 
+const FRENCH_TIMEZONES = new Set<string>([
+  'Europe/Paris',
+  'Europe/Brussels',
+  'Europe/Luxembourg',
+  'Europe/Monaco',
+]);
+
 const SUPPORTED_AMAZON_DOMAINS = new Set<string>([
   'amazon.com',
   'amazon.de',
   'amazon.es',
   'amazon.com.mx',
+  'amazon.fr',
 ]);
 
 const DEFAULT_US_REGION: RegionalStoreConfig = {
@@ -71,6 +79,14 @@ const GERMAN_REGION: RegionalStoreConfig = {
   currencySymbol: '€',
   amazonDomain: 'amazon.de',
   regionLabel: 'DE',
+};
+
+const FRENCH_REGION: RegionalStoreConfig = {
+  defaultLanguage: 'fr',
+  currency: 'EUR',
+  currencySymbol: '€',
+  amazonDomain: 'amazon.fr',
+  regionLabel: 'FR',
 };
 
 const MEXICO_REGION: RegionalStoreConfig = {
@@ -139,6 +155,10 @@ function isSpanishLocale(locale: string): boolean {
   return locale === 'es' || locale.startsWith('es-');
 }
 
+function isFrenchLocale(locale: string): boolean {
+  return locale === 'fr' || locale.startsWith('fr-');
+}
+
 /**
  * Inspects browser locales (`navigator.languages` / `navigator.language`) and
  * `Intl.DateTimeFormat().resolvedOptions().timeZone` to determine the visitor's
@@ -153,6 +173,10 @@ export function detectVisitorRegion(): RegionalStoreConfig {
 
   if (isGermanLocale(primaryLocale) || GERMAN_TIMEZONES.has(timeZone)) {
     return GERMAN_REGION;
+  }
+
+  if (isFrenchLocale(primaryLocale) || FRENCH_TIMEZONES.has(timeZone)) {
+    return FRENCH_REGION;
   }
 
   const isSpanishByLocale = isSpanishLocale(primaryLocale);
@@ -185,6 +209,9 @@ export function resolveRegionalStoreForMode(
 ): RegionalStoreConfig {
   if (mode === 'de') {
     return GERMAN_REGION;
+  }
+  if (mode === 'fr') {
+    return FRENCH_REGION;
   }
   if (mode === 'es') {
     if (detected?.amazonDomain === 'amazon.com.mx') {
@@ -256,7 +283,7 @@ export function formatLocalPrice(
 }
 
 const UNRELEASED_STATUS_PATTERN =
-  /coming\s*soon|pr[oó]ximamente|pr[oó]ximo\s*lanzamiento|demn[aä]chst|in\s*vorbereitung|upcoming|direct\s*pre-order\s*open/i;
+  /coming\s*soon|pr[oó]ximamente|pr[oó]ximo\s*lanzamiento|demn[aä]chst|in\s*vorbereitung|bient[oô]t\s*disponible|upcoming|direct\s*pre-order\s*open/i;
 
 export interface BarnesAndNobleLookupInput {
   status?: string;

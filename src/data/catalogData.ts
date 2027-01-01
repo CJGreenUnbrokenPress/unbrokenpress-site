@@ -12,6 +12,7 @@ export type ViewId =
   | 'games'
   | 'speaking'
   | 'learning'
+  | 'esa'
   | 'vault'
   | 'wiki'
   | 'chamber-heart'
@@ -161,7 +162,7 @@ export interface ComicPagePlate {
 export interface ComicTitle {
   id: string;
   category: 'comic' | 'companion';
-  language?: 'en' | 'es' | 'de';
+  language?: 'en' | 'es' | 'de' | 'fr';
   linkedFictionId?: string;
   issueLabel: string;
   title: string;
@@ -2718,6 +2719,702 @@ export const FICTION_CATALOG: FictionTitle[] = [
       'ISBN-13 Taschenbuch: 979-8-94602-351-1 · 56 Seiten · 8,5" × 11" · $11.99 USD · Unbroken Press LLC.',
     ],
   },
+  {
+    id: 'trans-fr-1',
+    title: 'Inébranlable, Sans Couronne',
+    subtitle: 'La Marque Indélébile, Livre 1 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Livre 1 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-355-9',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-354-2' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-355-9' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-356-6' },
+    ],
+    ingramNote: 'Édition française officielle de Unbroken, Uncrowned par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_fr_inebranlable_sans_couronne.jpg',
+    coverAlt: 'Inébranlable, Sans Couronne (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Premier tome de la saga de dark fantasy ouvrière La Marque Indélébile par CJ GREEN. Sous les montagnes de la Crête de Fer, où la magie obéit aux lois de la thermodynamique, le prêtre-bâtisseur Grimslam Goldvain et ses compagnons refusent de plier devant les seigneurs. « Les seigneurs bâtissent des trônes. Nous soutenons le plafond. » Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Inébranlable, Sans Couronne · Édition Française',
+    excerpt: [
+      'Premier tome de la saga de dark fantasy ouvrière La Marque Indélébile par CJ GREEN. Sous les montagnes de la Crête de Fer, où la magie obéit aux lois de la thermodynamique, le prêtre-bâtisseur Grimslam Goldvain et ses compagnons refusent de plier devant les seigneurs. « Les seigneurs bâtissent des trônes. Nous soutenons le plafond. » Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-355-9.',
+    ],
+  },
+  {
+    id: 'trans-fr-2',
+    title: 'Brise-Chaînes',
+    subtitle: 'La Marque Indélébile, Livre 2 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Livre 2 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-367-2',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-366-5' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-367-2' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-368-9' },
+    ],
+    ingramNote: 'Édition française officielle de Chainbreak par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_chainbreak.jpg',
+    coverAlt: 'Brise-Chaînes (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'iron',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Deuxième tome de La Marque Indélébile par CJ GREEN. La chaîne lie dans les deux sens : alors que la forteresse de Brise-Chaînes se dresse contre les trônes, les bâtisseurs paient le prix réel de leur liberté. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Brise-Chaînes · Édition Française',
+    excerpt: [
+      'Deuxième tome de La Marque Indélébile par CJ GREEN. La chaîne lie dans les deux sens : alors que la forteresse de Brise-Chaînes se dresse contre les trônes, les bâtisseurs paient le prix réel de leur liberté. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-367-2.',
+    ],
+  },
+  {
+    id: 'trans-fr-3',
+    title: 'La Marque Franche',
+    subtitle: 'La Marque Indélébile, Livre 3 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Livre 3 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-370-2',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-369-6' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-370-2' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-371-9' },
+    ],
+    ingramNote: 'Édition française officielle de The Honest Mark par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_the_honest_mark.jpg',
+    coverAlt: 'La Marque Franche (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'ember',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Troisième tome de La Marque Indélébile par CJ GREEN. Quand la monnaie est truquée et que les balances mentent, une seule marque franche peut faire basculer tout un royaume. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'La Marque Franche · Édition Française',
+    excerpt: [
+      'Troisième tome de La Marque Indélébile par CJ GREEN. Quand la monnaie est truquée et que les balances mentent, une seule marque franche peut faire basculer tout un royaume. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-370-2.',
+    ],
+  },
+  {
+    id: 'trans-fr-omnibus-1',
+    title: 'L\'Arche Vivante',
+    subtitle: 'La Marque Indélébile — Intégrale Tome 1 (Livres 1 à 3) (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Intégrale 1 (Livres 1 à 3) · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-373-3',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-372-6' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-373-3' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-374-0' },
+    ],
+    ingramNote: 'Édition française officielle de The Living Arch par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_living_arch_omnibus.jpg',
+    coverAlt: 'L\'Arche Vivante (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Première intégrale officielle de La Marque Indélébile par CJ GREEN, réunissant les trois premiers romans : Inébranlable, Sans Couronne ; Brise-Chaînes ; et La Marque Franche. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'L\'Arche Vivante · Édition Française',
+    excerpt: [
+      'Première intégrale officielle de La Marque Indélébile par CJ GREEN, réunissant les trois premiers romans : Inébranlable, Sans Couronne ; Brise-Chaînes ; et La Marque Franche. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-373-3.',
+    ],
+  },
+  {
+    id: 'trans-fr-4',
+    title: 'La Route du Fer Froid',
+    subtitle: 'La Marque Indélébile, Livre 4 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Livre 4 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-376-4',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-375-7' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-376-4' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-377-1' },
+    ],
+    ingramNote: 'Édition française officielle de Cold Iron Road par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_cold_iron_road_official.jpg',
+    coverAlt: 'La Route du Fer Froid (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'frost',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Quatrième tome de La Marque Indélébile par CJ GREEN. Sur la route gelée du Fer Froid, la compagnie de l\'Arche Vivante affronte les lignes d\'acier de l\'empire. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'La Route du Fer Froid · Édition Française',
+    excerpt: [
+      'Quatrième tome de La Marque Indélébile par CJ GREEN. Sur la route gelée du Fer Froid, la compagnie de l\'Arche Vivante affronte les lignes d\'acier de l\'empire. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-376-4.',
+    ],
+  },
+  {
+    id: 'trans-fr-5',
+    title: 'L\'Enclume du Tonnerre',
+    subtitle: 'La Marque Indélébile, Livre 5 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Livre 5 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-379-5',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-378-8' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-379-5' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-380-1' },
+    ],
+    ingramNote: 'Édition française officielle de Thunder\'s Anvil par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_thunders_anvil.jpg',
+    coverAlt: 'L\'Enclume du Tonnerre (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Cinquième tome de La Marque Indélébile par CJ GREEN. Forgé sous l\'orage et le marteau, le destin de la Crête de Fer se joue sur l\'Enclume du Tonnerre. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'L\'Enclume du Tonnerre · Édition Française',
+    excerpt: [
+      'Cinquième tome de La Marque Indélébile par CJ GREEN. Forgé sous l\'orage et le marteau, le destin de la Crête de Fer se joue sur l\'Enclume du Tonnerre. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-379-5.',
+    ],
+  },
+  {
+    id: 'trans-fr-6',
+    title: 'Le Câble de Fer-Étoile',
+    subtitle: 'La Marque Indélébile, Livre 6 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Livre 6 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-382-5',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-381-8' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-382-5' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-383-2' },
+    ],
+    ingramNote: 'Édition française officielle de The Star-Iron Cable par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_star_iron_cable.jpg',
+    coverAlt: 'Le Câble de Fer-Étoile (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'iron',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Sixième tome de La Marque Indélébile par CJ GREEN. Tendu au-dessus de l\'abîme, le Câble de Fer-Étoile relie les derniers bastions libres sous une menace implacable. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Le Câble de Fer-Étoile · Édition Française',
+    excerpt: [
+      'Sixième tome de La Marque Indélébile par CJ GREEN. Tendu au-dessus de l\'abîme, le Câble de Fer-Étoile relie les derniers bastions libres sous une menace implacable. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-382-5.',
+    ],
+  },
+  {
+    id: 'trans-fr-omnibus-2',
+    title: 'La Travée de Fer-Étoile',
+    subtitle: 'La Marque Indélébile — Intégrale Tome 2 (Livres 4 à 6) (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile (Français)',
+    bookNumber: 'Intégrale 2 (Livres 4 à 6) · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-385-6',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-384-9' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-385-6' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-386-3' },
+    ],
+    ingramNote: 'Édition française officielle de The Star-Iron Span par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_the_star_iron_span.jpg',
+    coverAlt: 'La Travée de Fer-Étoile (La Marque Indélébile) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'omnibus',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Deuxième intégrale officielle de La Marque Indélébile par CJ GREEN, réunissant les livres 4 à 6 : La Route du Fer Froid, L\'Enclume du Tonnerre et Le Câble de Fer-Étoile. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'La Travée de Fer-Étoile · Édition Française',
+    excerpt: [
+      'Deuxième intégrale officielle de La Marque Indélébile par CJ GREEN, réunissant les livres 4 à 6 : La Route du Fer Froid, L\'Enclume du Tonnerre et Le Câble de Fer-Étoile. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-385-6.',
+    ],
+  },
+  {
+    id: 'trans-fr-fs-1',
+    title: 'Les Pierres d\'Assise, Tome 1 : Le Porche et le Socle',
+    subtitle: 'Chroniques Préquelles de La Marque Indélébile (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'Les Pierres d\'Assise (Français)',
+    bookNumber: 'Tome 1 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-388-7',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-387-0' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-388-7' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-389-4' },
+    ],
+    ingramNote: 'Édition française officielle de Foundation Stones, Vol. 1: The Porch & The Bedrock par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_foundation_stones_vol1.jpg',
+    coverAlt: 'Les Pierres d\'Assise, Tome 1 : Le Porche et le Socle (Les Pierres d\'Assise) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Premier recueil officiel des chroniques préquelles de La Marque Indélébile par CJ GREEN : découvrez les origines de l\'équipe fondatrice, de la Pierre Zéro jusqu\'au Socle. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · Les Pierres d\'Assise · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Les Pierres d\'Assise, Tome 1 : Le Porche et le Socle · Édition Française',
+    excerpt: [
+      'Premier recueil officiel des chroniques préquelles de La Marque Indélébile par CJ GREEN : découvrez les origines de l\'équipe fondatrice, de la Pierre Zéro jusqu\'au Socle. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-388-7.',
+    ],
+  },
+  {
+    id: 'trans-fr-fs-2',
+    title: 'Les Pierres d\'Assise, Tome 2 : Le Fil et l\'Éveil',
+    subtitle: 'Chroniques Préquelles de La Marque Indélébile (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'Les Pierres d\'Assise (Français)',
+    bookNumber: 'Tome 2 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-391-7',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-390-0' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-391-7' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-392-4' },
+    ],
+    ingramNote: 'Édition française officielle de Foundation Stones, Vol. 2: The Wire & The Waking par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_foundation_stones_vol2.jpg',
+    coverAlt: 'Les Pierres d\'Assise, Tome 2 : Le Fil et l\'Éveil (Les Pierres d\'Assise) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'iron',
+    tagline: '« Les seigneurs bâtissent des trônes. Nous soutenons le plafond. Aucun être vivant n\'est un gravat pour un autre. »',
+    synopsis:
+      'Second recueil officiel des chroniques préquelles de La Marque Indélébile par CJ GREEN : les récits cachés qui relient la Haute Veine à l\'éveil de la Crête de Fer. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · Les Pierres d\'Assise · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Les Pierres d\'Assise, Tome 2 : Le Fil et l\'Éveil · Édition Française',
+    excerpt: [
+      'Second recueil officiel des chroniques préquelles de La Marque Indélébile par CJ GREEN : les récits cachés qui relient la Haute Veine à l\'éveil de la Crête de Fer. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-391-7.',
+    ],
+  },
+  {
+    id: 'trans-fr-pe-1',
+    title: 'Traitement de Première Classe',
+    subtitle: 'La Trilogie de Port-Eylisia, Livre 1 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Trilogie de Port-Eylisia (Français)',
+    bookNumber: 'Livre 1 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-358-0',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-357-3' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-358-0' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-359-7' },
+    ],
+    ingramNote: 'Édition française officielle de First Class Treatment par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/assets/covers/port-eylisia-01-first-class-treatment.jpg',
+    coverAlt: 'Traitement de Première Classe (La Trilogie de Port-Eylisia) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline: 'La Trilogie de Port-Eylisia, Livre 1',
+    synopsis:
+      'Premier volet du techno-thriller maritime contemporain La Trilogie de Port-Eylisia par CJ GREEN. À bord d\'un paquebot ultra-luxueux aux eaux troubles, une promesse de traitement de première classe dissimule une machination mortelle. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Trilogie de Port-Eylisia · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Traitement de Première Classe · Édition Française',
+    excerpt: [
+      'Premier volet du techno-thriller maritime contemporain La Trilogie de Port-Eylisia par CJ GREEN. À bord d\'un paquebot ultra-luxueux aux eaux troubles, une promesse de traitement de première classe dissimule une machination mortelle. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-358-0.',
+    ],
+  },
+  {
+    id: 'trans-fr-pe-2',
+    title: 'Surclassement Offert',
+    subtitle: 'La Trilogie de Port-Eylisia, Livre 2 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Trilogie de Port-Eylisia (Français)',
+    bookNumber: 'Livre 2 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-394-8',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-393-1' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-394-8' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-395-5' },
+    ],
+    ingramNote: 'Édition française officielle de Complimentary Upgrade par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/assets/covers/port-eylisia-02-complimentary-upgrade.jpg',
+    coverAlt: 'Surclassement Offert (La Trilogie de Port-Eylisia) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline: 'La Trilogie de Port-Eylisia, Livre 2',
+    synopsis:
+      'Deuxième tome de La Trilogie de Port-Eylisia par CJ GREEN. En haute mer, rien n\'est jamais vraiment gratuit : ce surclassement offert ouvre la porte d\'un piège technologique sans issue. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Trilogie de Port-Eylisia · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Surclassement Offert · Édition Française',
+    excerpt: [
+      'Deuxième tome de La Trilogie de Port-Eylisia par CJ GREEN. En haute mer, rien n\'est jamais vraiment gratuit : ce surclassement offert ouvre la porte d\'un piège technologique sans issue. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-394-8.',
+    ],
+  },
+  {
+    id: 'trans-fr-pe-3',
+    title: 'Classe Souveraine',
+    subtitle: 'La Trilogie de Port-Eylisia, Livre 3 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Trilogie de Port-Eylisia (Français)',
+    bookNumber: 'Livre 3 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-397-9',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-396-2' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-397-9' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-398-6' },
+    ],
+    ingramNote: 'Édition française officielle de Sovereign Class par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/assets/covers/port-eylisia-03-sovereign-class.jpg',
+    coverAlt: 'Classe Souveraine (La Trilogie de Port-Eylisia) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline: 'La Trilogie de Port-Eylisia, Livre 3',
+    synopsis:
+      'Conclusion explosive de La Trilogie de Port-Eylisia par CJ GREEN. Face au fleuron de la Classe Souveraine, la vérité éclate en plein océan. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Trilogie de Port-Eylisia · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Classe Souveraine · Édition Française',
+    excerpt: [
+      'Conclusion explosive de La Trilogie de Port-Eylisia par CJ GREEN. Face au fleuron de la Classe Souveraine, la vérité éclate en plein océan. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-397-9.',
+    ],
+  },
+  {
+    id: 'trans-fr-gl-1',
+    title: 'Velours et Fer',
+    subtitle: 'Le Grand Livre Doré, Livre 1 (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'Le Grand Livre Doré (Français)',
+    bookNumber: 'Livre 1 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-361-0',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-360-3' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-361-0' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-362-7' },
+    ],
+    ingramNote: 'Édition française officielle de Velvet and Iron par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/assets/covers/gilded-ledger-01-velvet-and-iron.jpg',
+    coverAlt: 'Velours et Fer (Le Grand Livre Doré) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'velvet',
+    tagline: 'Le Grand Livre Doré, Livre 1',
+    synopsis:
+      'Premier tome de la saga de dark fantasy industrielle Le Grand Livre Doré par CJ GREEN. Dans une métropole où chaque dette se paie en sang et en acier, le velours des salons dorés cache la morsure du fer. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · Le Grand Livre Doré · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Velours et Fer · Édition Française',
+    excerpt: [
+      'Premier tome de la saga de dark fantasy industrielle Le Grand Livre Doré par CJ GREEN. Dans une métropole où chaque dette se paie en sang et en acier, le velours des salons dorés cache la morsure du fer. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-361-0.',
+    ],
+  },
+  {
+    id: 'trans-fr-clanker-1',
+    title: 'Ne blâmez pas le Clanker',
+    subtitle: 'La Série Clanker, Livre 1 : Un dialogue socratique sans filtre sur l\'IA, le travail et le bon sens humain (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Série Clanker (Français)',
+    bookNumber: 'Livre 1 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-364-1',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-363-4' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-364-1' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-365-8' },
+    ],
+    ingramNote: 'Édition française officielle de Don\'t Blame the Clanker par CJ GREEN & GEMINI (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_dont_blame_the_clanker.jpg',
+    coverAlt: 'Ne blâmez pas le Clanker (La Série Clanker) — édition française officielle par CJ GREEN & GEMINI',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: 'La Série Clanker, Livre 1 : Un dialogue socratique sans filtre sur l\'IA, le travail et le bon sens humain',
+    synopsis:
+      'Premier livre de La Série Clanker par CJ GREEN & GEMINI. Une conversation directe, drôle et rigoureuse qui démystifie l\'intelligence artificielle avec vingt-cinq ans d\'expérience de terrain et zéro jargon creux. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Série Clanker · CJ GREEN & GEMINI · Unbroken Press LLC.',
+    excerptTitle: 'Ne blâmez pas le Clanker · Édition Française',
+    excerpt: [
+      'Premier livre de La Série Clanker par CJ GREEN & GEMINI. Une conversation directe, drôle et rigoureuse qui démystifie l\'intelligence artificielle avec vingt-cinq ans d\'expérience de terrain et zéro jargon creux. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN & GEMINI · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-364-1.',
+    ],
+  },
+  {
+    id: 'trans-fr-clanker-2',
+    title: 'Hé, Clanker ?',
+    subtitle: 'La Série Clanker, Livre 2 : Questions franches, réponses lucides et collaboration humain-IA (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Série Clanker (Français)',
+    bookNumber: 'Livre 2 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-400-6',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-399-3' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-400-6' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-401-3' },
+    ],
+    ingramNote: 'Édition française officielle de Hey Clanker? par CJ GREEN & GEMINI (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_hey_clanker.jpg',
+    coverAlt: 'Hé, Clanker ? (La Série Clanker) — édition française officielle par CJ GREEN & GEMINI',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: 'La Série Clanker, Livre 2 : Questions franches, réponses lucides et collaboration humain-IA',
+    synopsis:
+      'Deuxième volume de La Série Clanker par CJ GREEN & GEMINI. Une exploration vive et concrète de l\'art de poser de meilleures questions à l\'intelligence artificielle pour garder l\'humain aux commandes. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Série Clanker · CJ GREEN & GEMINI · Unbroken Press LLC.',
+    excerptTitle: 'Hé, Clanker ? · Édition Française',
+    excerpt: [
+      'Deuxième volume de La Série Clanker par CJ GREEN & GEMINI. Une exploration vive et concrète de l\'art de poser de meilleures questions à l\'intelligence artificielle pour garder l\'humain aux commandes. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN & GEMINI · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-400-6.',
+    ],
+  },
+  {
+    id: 'trans-fr-clanker-3',
+    title: 'Hé, Clanker, de combien de glands un seul écureuil a-t-il besoin ?',
+    subtitle: 'La Série Clanker, Livre 3 : Ordres de grandeur, curiosité scientifique et logique de l\'IA (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Série Clanker (Français)',
+    bookNumber: 'Livre 3 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-403-7',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-402-0' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-403-7' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-404-4' },
+    ],
+    ingramNote: 'Édition française officielle de Hey Clanker, How Many Acorns Does One Squirrel Need? par CJ GREEN & GEMINI (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_clanker_acorns_official.jpg',
+    coverAlt: 'Hé, Clanker, de combien de glands un seul écureuil a-t-il besoin ? (La Série Clanker) — édition française officielle par CJ GREEN & GEMINI',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: 'La Série Clanker, Livre 3 : Ordres de grandeur, curiosité scientifique et logique de l\'IA',
+    synopsis:
+      'Troisième volume de La Série Clanker par CJ GREEN & GEMINI. Des questions improbables aux calculs rigoureux, un voyage plein d\'esprit au cœur de la pensée critique et des algorithmes. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Série Clanker · CJ GREEN & GEMINI · Unbroken Press LLC.',
+    excerptTitle: 'Hé, Clanker, de combien de glands un seul écureuil a-t-il besoin ? · Édition Française',
+    excerpt: [
+      'Troisième volume de La Série Clanker par CJ GREEN & GEMINI. Des questions improbables aux calculs rigoureux, un voyage plein d\'esprit au cœur de la pensée critique et des algorithmes. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN & GEMINI · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-403-7.',
+    ],
+  },
+  {
+    id: 'trans-fr-clanker-4',
+    title: 'Hé, Clanker, que se passe-t-il quand le tableau d\'affichage cesse de compter ?',
+    subtitle: 'La Série Clanker, Livre 4 : Vérité des résultats, responsabilité et réveil des institutions (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Série Clanker (Français)',
+    bookNumber: 'Livre 4 · Français',
+    status: 'Bientôt disponible · Édition Française',
+    releaseDate: 'Bientôt disponible',
+    formats: ['eBook (EPUB3)', 'Broché', 'Relié'],
+    isbn: '979-8-94602-406-8',
+    isbns: [
+      { label: 'eBook ISBN-13', value: '979-8-94602-405-1' },
+      { label: 'Broché ISBN-13', value: '979-8-94602-406-8' },
+      { label: 'Relié ISBN-13', value: '979-8-94602-407-5' },
+    ],
+    ingramNote: 'Édition française officielle de Hey Clanker, What Happens When the Scoreboard Stops Keeping Score? par CJ GREEN & GEMINI (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_clanker_acorns_official.jpg',
+    coverAlt: 'Hé, Clanker, que se passe-t-il quand le tableau d\'affichage cesse de compter ? (La Série Clanker) — édition française officielle par CJ GREEN & GEMINI',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: 'La Série Clanker, Livre 4 : Vérité des résultats, responsabilité et réveil des institutions',
+    synopsis:
+      'Quatrième volume de La Série Clanker par CJ GREEN & GEMINI. Une analyse percutante de ce qui survient lorsque les systèmes remplacent les résultats réels par des compliments flatteurs — et comment rallumer le vrai tableau d\'affichage. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Série Clanker · CJ GREEN & GEMINI · Unbroken Press LLC.',
+    excerptTitle: 'Hé, Clanker, que se passe-t-il quand le tableau d\'affichage cesse de compter ? · Édition Française',
+    excerpt: [
+      'Quatrième volume de La Série Clanker par CJ GREEN & GEMINI. Une analyse percutante de ce qui survient lorsque les systèmes remplacent les résultats réels par des compliments flatteurs — et comment rallumer le vrai tableau d\'affichage. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN & GEMINI · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-406-8.',
+    ],
+  },
+  {
+    id: 'trans-fr-um-coloring',
+    title: 'Les Héros de l\'Arche Vivante : Le Cahier de Coloriage Officiel',
+    subtitle: '60 Scènes d\'Histoire & Guides de 16 Couleurs de La Marque Indélébile (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Marque Indélébile — Cahiers de Coloriage Officiels (Français · Coloriage)',
+    bookNumber: 'Cahier de Coloriage #1 · Français',
+    status: 'Bientôt disponible · Édition Française · 126 pages · $12.99 USD',
+    releaseDate: 'Bientôt disponible',
+    formats: ['Broché 8,5" × 11" (126 pages · ISBN 979-8-94602-408-2)'],
+    isbn: '979-8-94602-408-2',
+    isbns: [
+      { label: 'Broché ISBN-13', value: '979-8-94602-408-2' },
+    ],
+    ingramNote: 'Édition française officielle de Heroes of the Living Arch: The Official Coloring Companion par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_fr_les_heros_de_larche_vivante.jpg',
+    coverAlt: 'Les Héros de l\'Arche Vivante : Le Cahier de Coloriage Officiel (La Marque Indélébile — Cahiers de Coloriage Officiels) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '60 Scènes d\'Histoire & Guides de 16 Couleurs de La Marque Indélébile',
+    synopsis:
+      'Le cahier de coloriage officiel de 126 pages (60 grandes planches illustrées en recto seul avec récits et guides de 16 couleurs) de la saga La Marque Indélébile par CJ GREEN. Retrouvez Frère Grimslam, Grok, le petit Chop, Milicent, Brom et Izzy au cœur de la Crête de Fer. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Marque Indélébile — Cahiers de Coloriage Officiels · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Les Héros de l\'Arche Vivante : Le Cahier de Coloriage Officiel · Édition Française',
+    excerpt: [
+      'Le cahier de coloriage officiel de 126 pages (60 grandes planches illustrées en recto seul avec récits et guides de 16 couleurs) de la saga La Marque Indélébile par CJ GREEN. Retrouvez Frère Grimslam, Grok, le petit Chop, Milicent, Brom et Izzy au cœur de la Crête de Fer. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-408-2.',
+    ],
+  },
+  {
+    id: 'trans-fr-clanker-coloring',
+    title: 'Hé, Clanker ! Le Cahier de Coloriage Officiel de l\'Atelier et des Sciences',
+    subtitle: '60 Scènes Pratiques, Inventions, Canards en Caoutchouc & Guides de 16 Couleurs (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Série Clanker — Cahiers de Coloriage Officiels (Français · Coloriage)',
+    bookNumber: 'Cahier de Coloriage #2 · Français',
+    status: 'Bientôt disponible · Édition Française · 126 pages · $12.99 USD',
+    releaseDate: 'Bientôt disponible',
+    formats: ['Broché 8,5" × 11" (126 pages · ISBN 979-8-94602-409-9)'],
+    isbn: '979-8-94602-409-9',
+    isbns: [
+      { label: 'Broché ISBN-13', value: '979-8-94602-409-9' },
+    ],
+    ingramNote: 'Édition française officielle de Hey Clanker! The Official Workshop & Science Coloring Companion par CJ GREEN & GEMINI (Unbroken Press LLC)',
+    imageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
+    coverAlt: 'Hé, Clanker ! Le Cahier de Coloriage Officiel de l\'Atelier et des Sciences (La Série Clanker — Cahiers de Coloriage Officiels) — édition française officielle par CJ GREEN & GEMINI',
+    isFinishedCover: true,
+    coverStyle: 'forge',
+    tagline: '60 Scènes Pratiques, Inventions, Canards en Caoutchouc & Guides de 16 Couleurs',
+    synopsis:
+      'Le cahier de coloriage officiel de 126 pages de La Série Clanker par CJ GREEN & GEMINI : 60 scènes d\'atelier, inventions ludiques, canards en caoutchouc et guides de 16 couleurs. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Série Clanker — Cahiers de Coloriage Officiels · CJ GREEN & GEMINI · Unbroken Press LLC.',
+    excerptTitle: 'Hé, Clanker ! Le Cahier de Coloriage Officiel de l\'Atelier et des Sciences · Édition Française',
+    excerpt: [
+      'Le cahier de coloriage officiel de 126 pages de La Série Clanker par CJ GREEN & GEMINI : 60 scènes d\'atelier, inventions ludiques, canards en caoutchouc et guides de 16 couleurs. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN & GEMINI · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-409-9.',
+    ],
+  },
+  {
+    id: 'trans-fr-pe-coloring',
+    title: 'Les Traversées de Port-Eylisia : Le Cahier de Coloriage Officiel',
+    subtitle: 'Planches Maritimes Illustrées & Guides de Couleurs de La Trilogie de Port-Eylisia (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'La Trilogie de Port-Eylisia — Cahiers de Coloriage Officiels (Français · Coloriage)',
+    bookNumber: 'Cahier de Coloriage #3 · Français',
+    status: 'Bientôt disponible · Édition Française · 56 pages · $11.99 USD',
+    releaseDate: 'Bientôt disponible',
+    formats: ['Broché 8,5" × 11" (56 pages · ISBN 979-8-94602-410-5)'],
+    isbn: '979-8-94602-410-5',
+    isbns: [
+      { label: 'Broché ISBN-13', value: '979-8-94602-410-5' },
+    ],
+    ingramNote: 'Édition française officielle de Voyages of Port Eylisia: The Official Coloring Companion par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_en_voyages_of_port_eylisia.jpg',
+    coverAlt: 'Les Traversées de Port-Eylisia : Le Cahier de Coloriage Officiel (La Trilogie de Port-Eylisia — Cahiers de Coloriage Officiels) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'maritime',
+    tagline: 'Planches Maritimes Illustrées & Guides de Couleurs de La Trilogie de Port-Eylisia',
+    synopsis:
+      'Le cahier de coloriage officiel de 56 pages inspiré de La Trilogie de Port-Eylisia par CJ GREEN : navires d\'exception, ponts maritimes et scènes d\'aventure en haute mer avec guides de couleurs. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · La Trilogie de Port-Eylisia — Cahiers de Coloriage Officiels · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Les Traversées de Port-Eylisia : Le Cahier de Coloriage Officiel · Édition Française',
+    excerpt: [
+      'Le cahier de coloriage officiel de 56 pages inspiré de La Trilogie de Port-Eylisia par CJ GREEN : navires d\'exception, ponts maritimes et scènes d\'aventure en haute mer avec guides de couleurs. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-410-5.',
+    ],
+  },
+  {
+    id: 'trans-fr-gl-coloring',
+    title: 'Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel',
+    subtitle: 'Planches de Dark Fantasy Industrielle & Guides de Couleurs de Velours et Fer (Édition Française)',
+    series: 'translations',
+    seriesLabel: 'Le Grand Livre Doré — Cahiers de Coloriage Officiels (Français · Coloriage)',
+    bookNumber: 'Cahier de Coloriage #4 · Français',
+    status: 'Bientôt disponible · Édition Française · 56 pages · $11.99 USD',
+    releaseDate: 'Bientôt disponible',
+    formats: ['Broché 8,5" × 11" (56 pages · ISBN 979-8-94602-411-2)'],
+    isbn: '979-8-94602-411-2',
+    isbns: [
+      { label: 'Broché ISBN-13', value: '979-8-94602-411-2' },
+    ],
+    ingramNote: 'Édition française officielle de Vaults of the Gilded Ledger: The Official Coloring Companion par CJ GREEN (Unbroken Press LLC)',
+    imageUrl: '/src/assets/images/cover_en_vaults_of_the_gilded_ledger.jpg',
+    coverAlt: 'Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel (Le Grand Livre Doré — Cahiers de Coloriage Officiels) — édition française officielle par CJ GREEN',
+    isFinishedCover: true,
+    coverStyle: 'velvet',
+    tagline: 'Planches de Dark Fantasy Industrielle & Guides de Couleurs de Velours et Fer',
+    synopsis:
+      'Le cahier de coloriage officiel de 56 pages de l\'univers Le Grand Livre Doré (Velours et Fer) par CJ GREEN : voûtes dorées, engrenages d\'acier et scènes de dark fantasy industrielle. Édition française officielle par Unbroken Press LLC.',
+    worldEngineNote:
+      'Édition française officielle · Le Grand Livre Doré — Cahiers de Coloriage Officiels · CJ GREEN · Unbroken Press LLC.',
+    excerptTitle: 'Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel · Édition Française',
+    excerpt: [
+      'Le cahier de coloriage officiel de 56 pages de l\'univers Le Grand Livre Doré (Velours et Fer) par CJ GREEN : voûtes dorées, engrenages d\'acier et scènes de dark fantasy industrielle. Édition française officielle par Unbroken Press LLC.',
+      'Auteur : CJ GREEN · Maison d’édition : Unbroken Press LLC · ISBN-13 : 979-8-94602-411-2.',
+    ],
+  },
 ];
 
 export const UNBROKEN_ROADMAP: RoadmapBook[] = [
@@ -3481,6 +4178,130 @@ export const COMICS_CATALOG: ComicTitle[] = [
     ],
   },
   {
+    id: 'comp-living-arch-fr',
+    category: 'companion',
+    language: 'fr',
+    linkedFictionId: 'trans-fr-um-coloring',
+    issueLabel: 'Cahier de Coloriage Officiel · 60 Planches (FR)',
+    title: 'Les Héros de l\'Arche Vivante : Le Cahier de Coloriage Officiel',
+    subtitle: '60 Scènes d\'Histoire & Guides de 16 Couleurs de La Marque Indélébile',
+    creators: 'Auteurs : CJ GREEN · Unbroken Press LLC',
+    status: 'Bientôt disponible · Édition FR · 8,5" × 11" · 126 Pages',
+    isbn: '979-8-94602-408-2',
+    price: 12.99,
+    formatSpec: '8,5" × 11" Broché · 126 Pages · $12.99 USD · Français',
+    imageUrl: '/src/assets/images/cover_fr_les_heros_de_larche_vivante.jpg',
+    isFinishedCover: true,
+    accent: 'gold',
+    synopsis:
+      'Le cahier de coloriage officiel de 126 pages (60 grandes planches illustrées en recto seul avec récits et guides de 16 couleurs) de la saga La Marque Indélébile par CJ GREEN. Retrouvez Frère Grimslam, Grok, le petit Chop, Milicent, Brom et Izzy au cœur de la Crête de Fer. Édition française officielle par Unbroken Press LLC.',
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Couverture Officielle — Les Héros de l\'Arche Vivante : Le Cahier de Coloriage Officiel (Français)',
+        sceneLabel: 'ÉDITION FRANÇAISE · ISBN 979-8-94602-408-2',
+        whereItHappens: 'La Marque Indélébile — Cahiers de Coloriage Officiels',
+        caption: 'Édition française officielle (126 pages, 8,5" × 11") par CJ GREEN.',
+        dialogue: [],
+        artMotif: 'grok-chop',
+        pageImageUrl: '/src/assets/images/cover_fr_les_heros_de_larche_vivante.jpg',
+      },
+    ],
+  },
+  {
+    id: 'comp-clanker-fr',
+    category: 'companion',
+    language: 'fr',
+    linkedFictionId: 'trans-fr-clanker-coloring',
+    issueLabel: 'Cahier Atelier & Sciences · 60 Planches (FR)',
+    title: 'Hé, Clanker ! Le Cahier de Coloriage Officiel de l\'Atelier et des Sciences',
+    subtitle: '60 Scènes Pratiques, Inventions, Canards en Caoutchouc & Guides de 16 Couleurs',
+    creators: 'Auteurs : CJ GREEN & GEMINI · Unbroken Press LLC',
+    status: 'Bientôt disponible · Édition FR · 8,5" × 11" · 126 Pages',
+    isbn: '979-8-94602-409-9',
+    price: 12.99,
+    formatSpec: '8,5" × 11" Broché · 126 Pages · $12.99 USD · Français',
+    imageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
+    isFinishedCover: true,
+    accent: 'cyan',
+    synopsis:
+      'Le cahier de coloriage officiel de 126 pages de La Série Clanker par CJ GREEN & GEMINI : 60 scènes d\'atelier, inventions ludiques, canards en caoutchouc et guides de 16 couleurs. Édition française officielle par Unbroken Press LLC.',
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Couverture Officielle — Hé, Clanker ! Le Cahier de Coloriage Officiel de l\'Atelier et des Sciences (Français)',
+        sceneLabel: 'ÉDITION FRANÇAISE · ISBN 979-8-94602-409-9',
+        whereItHappens: 'La Série Clanker — Cahiers de Coloriage Officiels',
+        caption: 'Édition française officielle (126 pages, 8,5" × 11") par CJ GREEN & GEMINI.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg',
+      },
+    ],
+  },
+  {
+    id: 'comp-port-eylisia-fr',
+    category: 'companion',
+    language: 'fr',
+    linkedFictionId: 'trans-fr-pe-coloring',
+    issueLabel: 'Cahier Maritime Officiel · 56 Pages (FR)',
+    title: 'Les Traversées de Port-Eylisia : Le Cahier de Coloriage Officiel',
+    subtitle: 'Planches Maritimes Illustrées & Guides de Couleurs de La Trilogie de Port-Eylisia',
+    creators: 'Auteurs : CJ GREEN · Unbroken Press LLC',
+    status: 'Bientôt disponible · Édition FR · 8,5" × 11" · 56 Pages',
+    isbn: '979-8-94602-410-5',
+    price: 11.99,
+    formatSpec: '8,5" × 11" Broché · 56 Pages · $11.99 USD · Français',
+    imageUrl: '/src/assets/images/cover_en_voyages_of_port_eylisia.jpg',
+    isFinishedCover: true,
+    accent: 'cyan',
+    synopsis:
+      'Le cahier de coloriage officiel de 56 pages inspiré de La Trilogie de Port-Eylisia par CJ GREEN : navires d\'exception, ponts maritimes et scènes d\'aventure en haute mer avec guides de couleurs. Édition française officielle par Unbroken Press LLC.',
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Couverture Officielle — Les Traversées de Port-Eylisia : Le Cahier de Coloriage Officiel (Français)',
+        sceneLabel: 'ÉDITION FRANÇAISE · ISBN 979-8-94602-410-5',
+        whereItHappens: 'La Trilogie de Port-Eylisia — Cahiers de Coloriage Officiels',
+        caption: 'Édition française officielle (56 pages, 8,5" × 11") par CJ GREEN.',
+        dialogue: [],
+        artMotif: 'clanker-lab',
+        pageImageUrl: '/src/assets/images/cover_en_voyages_of_port_eylisia.jpg',
+      },
+    ],
+  },
+  {
+    id: 'comp-gilded-ledger-fr',
+    category: 'companion',
+    language: 'fr',
+    linkedFictionId: 'trans-fr-gl-coloring',
+    issueLabel: 'Cahier Dark Fantasy · 56 Pages (FR)',
+    title: 'Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel',
+    subtitle: 'Planches de Dark Fantasy Industrielle & Guides de Couleurs de Velours et Fer',
+    creators: 'Auteurs : CJ GREEN · Unbroken Press LLC',
+    status: 'Bientôt disponible · Édition FR · 8,5" × 11" · 56 Pages',
+    isbn: '979-8-94602-411-2',
+    price: 11.99,
+    formatSpec: '8,5" × 11" Broché · 56 Pages · $11.99 USD · Français',
+    imageUrl: '/src/assets/images/cover_en_vaults_of_the_gilded_ledger.jpg',
+    isFinishedCover: true,
+    accent: 'gold',
+    synopsis:
+      'Le cahier de coloriage officiel de 56 pages de l\'univers Le Grand Livre Doré (Velours et Fer) par CJ GREEN : voûtes dorées, engrenages d\'acier et scènes de dark fantasy industrielle. Édition française officielle par Unbroken Press LLC.',
+    previewPages: [
+      {
+        pageNumber: 1,
+        title: 'Couverture Officielle — Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel (Français)',
+        sceneLabel: 'ÉDITION FRANÇAISE · ISBN 979-8-94602-411-2',
+        whereItHappens: 'Le Grand Livre Doré — Cahiers de Coloriage Officiels',
+        caption: 'Édition française officielle (56 pages, 8,5" × 11") par CJ GREEN.',
+        dialogue: [],
+        artMotif: 'grok-chop',
+        pageImageUrl: '/src/assets/images/cover_en_vaults_of_the_gilded_ledger.jpg',
+      },
+    ],
+  },
+  {
     id: 'comic-arch-1',
     category: 'comic',
     issueLabel: 'Graphic Novel · Issue #1',
@@ -3973,7 +4794,7 @@ export interface SearchableItem {
   title: string;
   subtitle: string;
   imprint: string;
-  language?: 'en' | 'es' | 'de';
+  language?: 'en' | 'es' | 'de' | 'fr';
   category:
     | 'Techno-Thriller'
     | 'Epic Fantasy'
@@ -3983,6 +4804,7 @@ export interface SearchableItem {
     | 'K–12 Science & POs'
     | 'Edición en Español'
     | 'Deutsche Ausgabe'
+    | 'Édition Française'
     | 'Interactive Games';
   view: ViewId;
   meta: string;
@@ -4000,6 +4822,7 @@ export function getAllSearchableItems(): SearchableItem[] {
     const allIsbnText = b.isbns ? b.isbns.map((i) => i.value).join(' ') : '';
     const isSpanish = b.series === 'translations' && b.id.startsWith('trans-es-');
     const isGerman = b.series === 'translations' && b.id.startsWith('trans-de-');
+    const isFrench = b.series === 'translations' && b.id.startsWith('trans-fr-');
     const isPortEylisia = b.series === 'port-eylisia';
     return {
       id: isPortEylisia ? portEylisiaAnchorById[b.id] || b.id : b.id,
@@ -4009,15 +4832,19 @@ export function getAllSearchableItems(): SearchableItem[] {
         ? 'Edición en Español'
         : isGerman
           ? 'Deutsche Ausgabe'
-          : b.seriesLabel,
-      language: isSpanish ? 'es' : isGerman ? 'de' : 'en',
+          : isFrench
+            ? 'Édition Française'
+            : b.seriesLabel,
+      language: isSpanish ? 'es' : isGerman ? 'de' : isFrench ? 'fr' : 'en',
       category: isPortEylisia
         ? 'Techno-Thriller'
         : isSpanish
           ? 'Edición en Español'
           : isGerman
             ? 'Deutsche Ausgabe'
-            : 'Epic Fantasy',
+            : isFrench
+              ? 'Édition Française'
+              : 'Epic Fantasy',
       view: isPortEylisia ? 'port-eylisia' : 'fiction',
       meta: `${b.bookNumber} · ${b.status}${b.isbn ? ` · ISBN ${b.isbn}` : ''}`,
       keywords: `${b.title} ${b.subtitle || ''} ${b.seriesLabel} ${b.synopsis} ${b.isbn || ''} ${allIsbnText} ${b.asin || ''} ${isPortEylisia ? 'port eylisia techno-thriller cj green maritime floating port cole mercer callum reid law of salvage' : ''}`.toLowerCase(),

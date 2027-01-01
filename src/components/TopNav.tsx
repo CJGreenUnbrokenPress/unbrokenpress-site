@@ -78,10 +78,11 @@ const LANGUAGE_OPTIONS: {
   fullLabel: string;
   title: string;
 }[] = [
-  { id: 'all', shortLabel: 'All', fullLabel: 'All Languages', title: 'All Languages (EN · ES · DE)' },
+  { id: 'all', shortLabel: 'All', fullLabel: 'All Languages', title: 'All Languages (EN · ES · DE · FR)' },
   { id: 'en', shortLabel: 'EN', fullLabel: 'English', title: 'English Only' },
   { id: 'es', shortLabel: 'ES', fullLabel: 'Español', title: 'Solo Español' },
   { id: 'de', shortLabel: 'DE', fullLabel: 'Deutsch', title: 'Nur Deutsch' },
+  { id: 'fr', shortLabel: 'FR', fullLabel: 'Français', title: 'Français uniquement' },
 ];
 
 function isViewMatch(itemId: ViewId, activeView: ViewId): boolean {
@@ -214,13 +215,17 @@ export const TopNav: React.FC<TopNavProps> = ({
         ? 'bg-emerald-700 text-white shadow-xs'
         : mode === 'de'
           ? 'bg-sky-700 text-white shadow-xs'
-          : 'bg-[#0F1E3A] text-white shadow-xs';
+          : mode === 'fr'
+            ? 'bg-indigo-700 text-white shadow-xs'
+            : 'bg-[#0F1E3A] text-white shadow-xs';
     }
     return mode === 'es'
       ? 'bg-emerald-400 text-zinc-950 font-bold shadow-xs'
       : mode === 'de'
         ? 'bg-sky-400 text-zinc-950 font-bold shadow-xs'
-        : 'bg-amber-400 text-zinc-950 font-bold shadow-xs';
+        : mode === 'fr'
+          ? 'bg-indigo-400 text-zinc-950 font-bold shadow-xs'
+          : 'bg-amber-400 text-zinc-950 font-bold shadow-xs';
   };
 
   return (
@@ -596,7 +601,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               <div
                 role="group"
                 aria-label={uiCopy.langSelectorLabel}
-                className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-5"
               >
                 {LANGUAGE_OPTIONS.map((opt) => {
                   const isActive = languageFilter === opt.id;
@@ -615,9 +620,11 @@ export const TopNav: React.FC<TopNavProps> = ({
                             ? 'border-emerald-400 bg-emerald-400 text-zinc-950'
                             : opt.id === 'de'
                               ? 'border-sky-400 bg-sky-400 text-zinc-950'
-                              : isLightTheme
-                                ? 'border-[#0F1E3A] bg-[#0F1E3A] text-white'
-                                : 'border-amber-400 bg-amber-400 text-zinc-950'
+                              : opt.id === 'fr'
+                                ? 'border-indigo-400 bg-indigo-400 text-zinc-950'
+                                : isLightTheme
+                                  ? 'border-[#0F1E3A] bg-[#0F1E3A] text-white'
+                                  : 'border-amber-400 bg-amber-400 text-zinc-950'
                           : isLightTheme
                             ? 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
                             : 'border-white/15 bg-white/5 text-zinc-200 hover:border-amber-400/50'

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
   getJurisdictionRolloutTier,
+  STATE_BOWKER_ISBNS,
   US_SCIENCE_JURISDICTIONS,
   UsScienceJurisdiction,
 } from '../data/usJurisdictionsData';
@@ -52,8 +53,11 @@ const WAVE1_EXAM_BADGE: Record<string, string> = {
   TX: 'STAAR',
   FL: 'SSA',
   NY: 'NYSSLS',
+  GA: 'GMAS',
+  OH: 'OST',
   PA: 'PSSA',
   IL: 'ISA',
+  NC: 'NC EOG',
 };
 
 interface UsScienceMapProps {
@@ -230,7 +234,7 @@ export const UsScienceMap: React.FC<UsScienceMapProps> = ({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
-                  <span>Wave 1 ISBNs (CA·TX·FL·NY·PA·IL)</span>
+                  <span>IngramSpark Submitted (CA·TX·FL·NY·GA·OH·PA·IL·NC)</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#F5C451]" />
@@ -437,20 +441,30 @@ export const UsScienceMap: React.FC<UsScienceMapProps> = ({
                 </div>
               ) : (
                 <div className="mt-3.5 grid grid-cols-3 gap-2 text-center">
-                  {[
-                    { grade: '6th Grade', tone: 'border-[#2C6B74]/60 bg-[#2C6B74]/20 text-teal-200', color: 'Emerald Teal' },
-                    { grade: '7th Grade', tone: 'border-[#3D528C]/60 bg-[#3D528C]/20 text-sky-200', color: 'Cobalt Blue' },
-                    { grade: '8th Grade', tone: 'border-[#D9822B]/60 bg-[#D9822B]/20 text-amber-200', color: 'Amber-Gold' },
-                  ].map((g) => (
-                    <div
-                      key={g.grade}
-                      className={`rounded-md border px-2 py-2.5 ${g.tone}`}
-                    >
-                      <p className="text-xs font-bold text-white">{g.grade}</p>
-                      <p className="mt-0.5 text-[10px] opacity-90">{g.color}</p>
-                      <p className="mt-1 font-mono text-[10px] font-bold text-[#F5C451]">$16.99</p>
-                    </div>
-                  ))}
+                  {(
+                    [
+                      { num: 6 as const, grade: '6th Grade', tone: 'border-[#2C6B74]/60 bg-[#2C6B74]/20 text-teal-200', color: 'Emerald Teal' },
+                      { num: 7 as const, grade: '7th Grade', tone: 'border-[#3D528C]/60 bg-[#3D528C]/20 text-sky-200', color: 'Cobalt Blue' },
+                      { num: 8 as const, grade: '8th Grade', tone: 'border-[#D9822B]/60 bg-[#D9822B]/20 text-amber-200', color: 'Amber-Gold' },
+                    ]
+                  ).map((g) => {
+                    const studentIsbn = STATE_BOWKER_ISBNS[selected.code]?.student[g.num];
+                    return (
+                      <div
+                        key={g.grade}
+                        className={`rounded-md border px-2 py-2.5 ${g.tone}`}
+                      >
+                        <p className="text-xs font-bold text-white">{g.grade}</p>
+                        <p className="mt-0.5 text-[10px] opacity-90">{g.color}</p>
+                        <p className="mt-1 font-mono text-[10px] font-bold text-[#F5C451]">$16.99</p>
+                        {studentIsbn && (
+                          <p className="mt-1 font-mono text-[9px] text-slate-200/90 break-all">
+                            {studentIsbn}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -470,7 +484,16 @@ export const UsScienceMap: React.FC<UsScienceMapProps> = ({
                 </p>
               ) : selectedTier === 'wave1' ? (
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                  Bowker ISBNs assigned &amp; entering global distribution for {selected.name} ({selected.examName}) — Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide. <strong className="text-emerald-200">1 free per 25+ class set PO.</strong>
+                  Bowker ISBNs assigned &amp; submitted on IngramSpark for {selected.name} ({selected.examName})
+                  {STATE_BOWKER_ISBNS[selected.code] && (
+                    <>
+                      {' '}
+                      (<span className="font-mono text-emerald-200">G6: {STATE_BOWKER_ISBNS[selected.code].teacher[6]}</span> ·{' '}
+                      <span className="font-mono text-emerald-200">G7: {STATE_BOWKER_ISBNS[selected.code].teacher[7]}</span> ·{' '}
+                      <span className="font-mono text-emerald-200">G8: {STATE_BOWKER_ISBNS[selected.code].teacher[8]}</span>)
+                    </>
+                  )}
+                  {' '}— Complete CER Answer Keys, Exemplar Rubrics &amp; 4-Language ELL Teaching Guide. <strong className="text-emerald-200">1 free per 25+ class set PO.</strong>
                 </p>
               ) : (
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
