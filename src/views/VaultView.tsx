@@ -7,9 +7,11 @@ import {
   Clock,
   Download,
   ExternalLink,
+  FileText,
   HelpCircle,
   KeyRound,
   Mail,
+  ShieldCheck,
   Sparkles,
   Tag,
   X,
@@ -302,6 +304,19 @@ export const VaultView: React.FC<VaultViewProps> = ({
                   ? 'Parcourez les collections gratuites BookFunnel, découvrez des auteurs indépendants et accédez aux 25 préquelles et guides gratuits en anglais (0,00 $) via BookFunnel.'
                   : 'Browse live multi-author BookFunnel giveaways, discover fellow independent authors we love, redeem gift codes, and claim free Unbroken Press prequels & companion field guides ($0.00) delivered cleanly via BookFunnel.'}
           </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href="/downloads/Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
+              download="Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-teal-400/50 bg-teal-500/15 px-4 py-1.5 text-xs font-bold text-teal-200 transition-colors hover:border-[#F5C451] hover:bg-teal-500/25 hover:text-white"
+            >
+              <Download className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+              <span>NEW FREE PDF: IEP &amp; 504 Meeting Prep &amp; Email Scripts (4 Pages)</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -769,16 +784,83 @@ export const VaultView: React.FC<VaultViewProps> = ({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold tracking-wide uppercase text-amber-400">
-                Direct BookFunnel Freebies &amp; Gift Codes
+                Direct BookFunnel Freebies, Gift Codes &amp; 1-Click PDFs
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Direct Free BookFunnel Download Code Redeemer
+                Direct Free Downloads &amp; BookFunnel Code Redeemer
               </h2>
             </div>
             <p className="text-sm text-zinc-400">
-              Instant Kindle, Apple Books, Kobo, Nook &amp; browser delivery via BookFunnel.
+              Instant 1-click PDFs plus Kindle, Apple Books, Kobo, Nook &amp; browser delivery via BookFunnel.
             </p>
           </div>
+
+          {/* BRAND-NEW FEATURED 1-CLICK PDF LEAD MAGNET: IEP & 504 MEETING PREP & EMAIL SCRIPTS */}
+          <article
+            id="free-iep-504-guide"
+            className="mt-8 rounded-xl border-2 border-teal-400/50 bg-gradient-to-br from-[#0F242B] via-[#121926] to-[#1A150E] p-6 shadow-[0_18px_46px_rgba(0,0,0,0.5)] sm:p-7"
+          >
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-400 px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>NEW · FREE 4-PAGE PDF ($0.00)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C451]/45 bg-[#F5C451]/12 px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-[#F5C451]">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN</span>
+                  </span>
+                </div>
+
+                <h3 className="mt-3.5 font-display text-2xl font-bold leading-snug text-white sm:text-3xl">
+                  IEP &amp; 504 Meeting Prep &amp; Email Scripts{' '}
+                  <span className="text-teal-300">(4-Page Parent Toolkit)</span>
+                </h3>
+
+                <p className="mt-2.5 text-sm leading-relaxed text-zinc-200">
+                  Walk into your next IEP or 504 table calm, documented, and ready. Download this{' '}
+                  <strong className="font-semibold text-white">free 4-page printable PDF</strong> with copy-ready parent email scripts, a pre-meeting binder checklist, and accommodation questions — an early companion preview of{' '}
+                  <strong className="font-semibold text-[#F5C451]">CJ GREEN</strong>&rsquo;s upcoming bedside parent-advocacy guide,{' '}
+                  <em className="font-semibold text-white">You Are Not Failing</em>.
+                </p>
+
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-teal-200/90">
+                  <span className="inline-flex items-center gap-1.5">
+                    <FileText className="h-3.5 w-3.5 text-teal-400 shrink-0" aria-hidden="true" />
+                    4 Print-Ready Pages · Instant 1-Click Download
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-amber-200/90">
+                    <BookOpen className="h-3.5 w-3.5 text-[#F5C451] shrink-0" aria-hidden="true" />
+                    Preview of <em>You Are Not Failing</em> by CJ GREEN
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+                <a
+                  href="/downloads/Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
+                  download="Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="forge-cta inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#F5C451] px-6 py-3 text-sm font-extrabold text-slate-950 shadow-[0_10px_28px_rgba(245,196,81,0.3)] transition-colors hover:bg-amber-300 whitespace-nowrap"
+                >
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Download Free 4-Page PDF</span>
+                </a>
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('learning')}
+                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-teal-400/50 bg-teal-500/15 px-4 py-2 text-xs font-bold text-teal-200 transition-colors hover:bg-teal-500/25 whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Explore IEP/504 ESA Toolkits</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </article>
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Interactive BookFunnel Download Code Redeemer Card */}

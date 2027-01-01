@@ -7,9 +7,11 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileText,
   Mail,
   RotateCw,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import {
   STUDIO_INFO,
@@ -132,6 +134,169 @@ const PBIS_PLAYBOOK_VOLUMES: PbisPlaybookVolume[] = [
   },
 ];
 
+interface EsaTurnkeyBundle {
+  sku: string;
+  tier: 'homeschool' | 'school' | 'iep504';
+  tag: string;
+  title: string;
+  price: string;
+  audience: string;
+  components: string[];
+  highlight?: boolean;
+}
+
+const ESA_TURNKEY_BUNDLES: EsaTurnkeyBundle[] = [
+  // Tier A — ESA Homeschool Family Kits ($79–$249)
+  {
+    sku: 'UL-ESA-1',
+    tier: 'homeschool',
+    tag: 'TIER A · STARTER KIT',
+    title: 'Math Mastery Starter Kit',
+    price: '$79',
+    audience: 'Grades K–12 Homeschool · Digital + Print Supplies',
+    components: [
+      'K–12 Math Brain Break & Exit Ticket Mega Pack (Digital PDF License)',
+      '1 Branded Unbroken Learning Spiral Graph Journal',
+      '1 Branded Zippered Student Pencil Case',
+    ],
+  },
+  {
+    sku: 'UL-ESA-2',
+    tier: 'homeschool',
+    tag: 'TIER A · SCIENCE LAB',
+    title: 'State Science 2-in-1 Lab Bundle',
+    price: '$129',
+    audience: 'Grades 6–8 · State-Aligned Secular Science',
+    components: [
+      'State Science 2-in-1 Flip-Book (Printed Edition + Digital Companion)',
+      'Unbroken Learning Science Lab Spiral Journal',
+      'Scientific Method 18" × 24" Instructional Reference Chart',
+      'Science Vocabulary & Concept Flashcard Deck',
+    ],
+    highlight: true,
+  },
+  {
+    sku: 'UL-ESA-3',
+    tier: 'homeschool',
+    tag: 'TIER A · BILINGUAL EN/ES',
+    title: 'Bilingual PBIS & SEL Home-Academy Kit',
+    price: '$149',
+    audience: 'Grades K–8 · Positive Behavior & Self-Regulation',
+    components: [
+      'Turnkey K–8 Bilingual PBIS Playbook (Printed + Digital Printables)',
+      '2 Bilingual Visual Instructional Reference Charts (EN/ES)',
+      'Student Reflection Spiral Journal',
+      'Quiet Focus Pencil-Grip & Branded Supply Pouch',
+    ],
+  },
+  {
+    sku: 'UL-ESA-4',
+    tier: 'homeschool',
+    tag: 'MOST POPULAR · ALL-SUBJECT',
+    title: 'Complete All-Subject Annual Homeschool Box',
+    price: '$249',
+    audience: 'Full-Year Multi-Subject ESA Curriculum + Supplies',
+    components: [
+      'State Science 2-in-1 Flip-Book + K–12 Math Brain Break & Exit Ticket Mega Pack',
+      'Turnkey K–8 Bilingual PBIS Playbook (Print + Digital)',
+      '2 Branded Spiral Notebooks + 2 Instructional Reference Charts',
+      'Branded Zippered Pencil Case + Concept Flashcard Deck',
+    ],
+    highlight: true,
+  },
+
+  // Tier B — Small / Charter / Religious School & Microschool Suites ($299–$799)
+  {
+    sku: 'UL-SCH-1',
+    tier: 'school',
+    tag: 'TIER B · 5–10 STUDENTS',
+    title: 'Microschool / Co-op Classroom Pack',
+    price: '$299',
+    audience: 'Microschools, Pods & Homeschool Co-ops (5–10 Students)',
+    components: [
+      'Multi-Student Site License (Math Brain Breaks & Exit Tickets + State Science 2-in-1 Flip-Books)',
+      '5 Printed State Science 2-in-1 Flip-Books',
+      '5 Branded Unbroken Learning Spiral Journals',
+      '2 Classroom 18" × 24" Instructional Reference Charts',
+    ],
+  },
+  {
+    sku: 'UL-SCH-2',
+    tier: 'school',
+    tag: 'TIER B · UP TO 15 TEACHERS',
+    title: 'Turnkey K–8 Bilingual PBIS Campus Launch Pack',
+    price: '$499',
+    audience: 'Small, Charter & Religious Schools (K–8 Campus)',
+    components: [
+      'Full K–8 Bilingual PBIS Playbook Campus License (up to 15 teachers)',
+      '3 Printed Administrator & Lead-Team PBIS Playbooks',
+      '6 Bilingual Classroom Instructional Reference Charts',
+      '5 Staff PBIS Planning Spiral Journals',
+    ],
+    highlight: true,
+  },
+  {
+    sku: 'UL-SCH-3',
+    tier: 'school',
+    tag: 'TIER B · FULL CAMPUS SUITE',
+    title: 'Full-School Multi-Chain Curriculum & Supply Suite',
+    price: '$799',
+    audience: 'Campus-Wide License Across All 3 Unbroken Learning Pillars',
+    components: [
+      'Campus-Wide License: Bilingual PBIS + State Science 2-in-1 Flip-Books + K–12 Math Mega Packs',
+      '10 Printed Lab & Math Spiral Journals + 10 Instructional Reference Charts',
+      '5 Printed State Science 2-in-1 Flip-Books + 5 Branded Supply Pouches',
+    ],
+    highlight: true,
+  },
+
+  // Tier C — IEP / 504 Assistive & Executive-Function Toolkits ($139–$229)
+  {
+    sku: 'UL-504-1',
+    tier: 'iep504',
+    tag: 'IEP / 504 · ADHD & EF',
+    title: 'Focus & Executive-Function 504/IEP Toolkit',
+    price: '$139',
+    audience: 'ADHD, Executive Function & 504/IEP Support (Grades K–12)',
+    components: [
+      'K–12 Math Brain Break & Exit Ticket Mega Pack (Digital) + Bilingual PBIS Self-Regulation Tracker (Print)',
+      'Silent Non-Ticking Visual Countdown Study Timer',
+      'Silent Desk Sensory Strips & Tactile Pencil Grips + Branded Zippered Accommodation Pouch',
+      '18" × 24" "Focus & Brain Break" Matte Instructional Reference Chart',
+    ],
+  },
+  {
+    sku: 'UL-IEP-2',
+    tier: 'iep504',
+    tag: 'IEP / 504 · DYSLEXIA & SLD',
+    title: 'Dyslexia & Guided-Reading Assistive Toolkit',
+    price: '$159',
+    audience: 'Dyslexia, SLD & Visual-Tracking IEP Support (Grades K–8)',
+    components: [
+      'Guided-Reading Color Overlay Strips & Line-Tracking Magnifier Set',
+      'State Science 2-in-1 Visual Flip-Book (Chunked, Dyslexia-Friendly Layout)',
+      'High-Contrast Spiral Reading & Vocabulary Journal',
+      'Silent Visual Countdown Study Timer + Branded Zippered Storage Pouch',
+    ],
+    highlight: true,
+  },
+  {
+    sku: 'UL-IEP-3',
+    tier: 'iep504',
+    tag: 'COMPLETE SENSORY & PBIS SUITE',
+    title: 'Complete Sensory, Auditory & PBIS Accommodation Suite',
+    price: '$229',
+    audience: 'Autism, SPD, ADHD & Full IEP / FL FES-UA Aligned',
+    components: [
+      'Everything in UL-504-1 + Guided-Reading Dyslexia Overlay & Magnifier Set',
+      'Portable Auditory-Masking White Noise Study Device (IEP/504 Aligned)',
+      'Turnkey K–8 Bilingual PBIS Playbook (Print + Digital)',
+      '2 Matte Low-Glare Visual Schedule & Self-Regulation Instructional Reference Charts',
+    ],
+    highlight: true,
+  },
+];
+
 interface SavedLearningQuote {
   flipSide?: 'A' | 'B';
   counts?: Partial<QuoteGradeSelection>;
@@ -187,6 +352,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   );
   const [copiedQuote, setCopiedQuote] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [esaBundleTier, setEsaBundleTier] = useState<'all' | 'homeschool' | 'school' | 'iep504'>('all');
 
   const handleCopyEmail = async () => {
     try {
@@ -562,6 +728,40 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
   const classwalletGmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
     STUDIO_INFO.email
   )}&su=${encodeURIComponent('ClassWallet Direct Pay Invoice Request')}`;
+
+  const buildEsaBundleMailto = (bundle?: EsaTurnkeyBundle) => {
+    const subject = bundle
+      ? `ClassWallet Direct Pay Invoice Request — ${bundle.sku}: ${bundle.title} (${bundle.price})`
+      : 'ClassWallet Direct Pay Itemized Invoice Request — Unbroken Learning ESA Bundles';
+    const body = bundle
+      ? [
+          'Hello Unbroken Press LLC / Unbroken Learning Team,',
+          '',
+          `Please send a pre-formatted, line-by-line ClassWallet-ready itemized PDF invoice for:`,
+          `- Bundle SKU: ${bundle.sku} — ${bundle.title} (${bundle.price})`,
+          '',
+          'Student Full Name (as listed in ClassWallet / ESA portal): ',
+          'Parent / Guardian or School Contact Name: ',
+          'State ESA Program (e.g., AZ ESA Q3, AL CHOOSE Act, FL SUFS, NC ESA+, AR LEARNS): ',
+          'Shipping Address: ',
+          'Grade Level / State Edition (if applicable): ',
+          '',
+          'Thank you!',
+        ].join('\n')
+      : [
+          'Hello Unbroken Press LLC / Unbroken Learning Team,',
+          '',
+          'Please send a pre-formatted, line-by-line ClassWallet-ready itemized PDF invoice for the following Unbroken Learning ESA bundle(s):',
+          '- Bundle SKU(s) & Quantity: ',
+          '- Student Full Name (as listed in ClassWallet / ESA portal): ',
+          '- Parent / Guardian or School Contact Name: ',
+          '- State ESA Program (e.g., AZ ESA Q3, AL CHOOSE Act, FL SUFS, NC ESA+, AR LEARNS): ',
+          '- Shipping Address: ',
+          '',
+          'Thank you!',
+        ].join('\n');
+    return `mailto:cjgreen@unbrokenpress.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
 
   const handleCopySummary = async () => {
     try {
@@ -1177,7 +1377,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     </div>
                     <div>
                       <span className="block font-mono font-bold text-[#FCC224]">
-                        REAL ROOM C105 SCIENCE
+                        REAL CLASSROOM SCIENCE
                       </span>
                       <span className="mt-1 block leading-relaxed">
                         Covers exponential growth, sidewalk water meters, strawberry token counting, and hands-on engineering blueprints.
@@ -1975,46 +2175,64 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
         }}
       />
 
-      {/* 4.5 Obsidian-and-Gold ClassWallet / ESA Direct Pay Approved Vendor Storefront */}
+      {/* 4.5 Obsidian, Teal & Gold ClassWallet / ESA Direct Pay Approved Vendor Storefront */}
       <section
         id="classwallet-esa"
-        className="scroll-mt-28 border-t border-b border-[#F5C451]/25 bg-[#0B1220] py-16 text-white"
+        className="scroll-mt-28 border-t border-b border-[#F5C451]/30 bg-[#0B1220] py-16 text-white"
       >
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-xl border border-[#F5C451]/35 bg-gradient-to-br from-[#0F172A] via-[#0B1220] to-[#111827] p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] sm:p-8 lg:p-10">
+          <div className="rounded-xl border border-[#F5C451]/35 bg-gradient-to-br from-[#0F172A] via-[#0B1220] to-[#0D1B24] p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] sm:p-8 lg:p-10">
             {/* Header & Verified Vendor Badge */}
             <div className="flex flex-col gap-5 border-b border-white/10 pb-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#F5C451]/50 bg-[#F5C451]/12 px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider text-[#F5C451]">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
-                  <span>ClassWallet Verified Direct Pay Vendor • Unbroken Press LLC</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#F5C451]/50 bg-[#F5C451]/12 px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider text-[#F5C451]">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                    <span>ClassWallet Verified Direct Pay Vendor • UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/40 bg-teal-500/15 px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-teal-300 uppercase">
+                    <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>AZ ESA Q3 &amp; AL CHOOSE Act (Jan 4) Ready</span>
+                  </span>
                 </div>
                 <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  Turnkey ESA &amp; Homeschool Science Bundles
+                  Turnkey ESA &amp; ClassWallet Direct Pay Bundles
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  100% secular, standards-aligned Middle School Science 2-in-1 Flip-Books and Teacher&rsquo;s Guides by{' '}
-                  <strong className="font-semibold text-white">CJ GREEN &amp; SANDRA GREEN</strong> (Unbroken Learning • Unbroken Press LLC). Every bundle ships with verified Bowker ISBN-13s and clean single-category invoicing for fast ClassWallet Direct Pay approval across ESA states.
+                  Zero-audit-friction curriculum, branded student supplies, and IEP/504 assistive toolkits by{' '}
+                  <strong className="font-semibold text-white">UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN</strong>{' '}
+                  (Unbroken Press LLC).{' '}
+                  <strong className="font-semibold text-[#F5C451]">
+                    Every bundle includes a pre-formatted, line-by-line ClassWallet-ready itemized PDF invoice
+                  </strong>{' '}
+                  — timed for Arizona ESA Q3 disbursements, the Alabama CHOOSE Act universal launch (Jan 4), Florida SUFS / FES-UA, NC ESA+, and AR LEARNS.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
                 <a
-                  href="/downloads/Unbroken_Learning_ClassWallet_ESA_Catalog_2027.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={buildEsaBundleMailto()}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold text-slate-950 shadow-[0_8px_24px_rgba(245,196,81,0.28)] transition-colors hover:bg-amber-300 whitespace-nowrap"
                 >
-                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Download 2027 ESA &amp; Homeschool Catalog (PDF)</span>
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Request ClassWallet Invoice (Email)</span>
                 </a>
                 <a
                   href="/esa#invoice-generator"
                   onClick={handleGoToEsaGenerator}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#F5C451]/75 bg-emerald-600/20 px-5 py-2.5 text-xs font-bold text-[#F5C451] transition-colors hover:border-[#F5C451] hover:bg-[#F5C451]/20 whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-teal-400/60 bg-teal-500/15 px-5 py-2.5 text-xs font-bold text-teal-200 transition-colors hover:border-teal-300 hover:bg-teal-500/25 whitespace-nowrap"
                 >
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Request ClassWallet Invoice (10-Sec PDF)</span>
+                  <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>10-Sec Self-Serve PDF Invoice</span>
+                </a>
+                <a
+                  href="/downloads/Unbroken_Learning_ClassWallet_ESA_Catalog_2027.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#F5C451]/50 bg-[#F5C451]/10 px-4 py-2.5 text-xs font-semibold text-[#F5C451] transition-colors hover:bg-[#F5C451]/20 whitespace-nowrap"
+                >
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>2027 ESA Catalog (PDF)</span>
                 </a>
                 <button
                   type="button"
@@ -2023,8 +2241,8 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 >
                   {copiedEmail ? (
                     <>
-                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
-                      <span className="text-emerald-300">Copied {STUDIO_INFO.email}!</span>
+                      <Check className="h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                      <span className="text-teal-300">Copied {STUDIO_INFO.email}!</span>
                     </>
                   ) : (
                     <>
@@ -2036,94 +2254,357 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* Turnkey ESA Bundles Pricing Grid */}
-            <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                {
-                  tag: 'INDIVIDUAL VOLUME',
-                  title: 'Single Student 2-in-1 Flip-Book',
-                  price: '$16.99',
-                  perk: 'Grade 6, 7, or 8 · State-Aligned',
-                  desc: '8.5" × 11" reversible secular student workbook with 50 CER inquiry labs, vocabulary flashcards, 4-language ELL glossary, and 130 daily "I Can" logs.',
-                  highlight: false,
-                },
-                {
-                  tag: 'INSTRUCTIONAL GUIDE',
-                  title: "Single Teacher's Guide",
-                  price: '$39.99',
-                  perk: 'Complete Keys & Scored Rubrics',
-                  desc: 'Full 1-for-1 instructional mirror with complete answer keys, scored 0–4 CER exemplars, pacing calendars, and 4-language ELL teaching supports.',
-                  highlight: false,
-                },
-                {
-                  tag: 'MOST POPULAR · FREE SHIPPING',
-                  title: 'Complete Grade-Level Homeschool Kit',
-                  price: '$54.99',
-                  perk: 'Free Shipping Included',
-                  desc: "Includes 1 Student 2-in-1 Flip-Book + 1 matching Teacher's Guide for your chosen grade level (Grade 6, 7, or 8) in your state's standards edition.",
-                  highlight: true,
-                },
-                {
-                  tag: 'FULL MIDDLE SCHOOL · FREE SHIPPING',
-                  title: 'Complete 3-Year Middle School Bundle',
-                  price: '$149.99',
-                  perk: 'Free Shipping · 6 Print Volumes',
-                  desc: "All 3 Student 2-in-1 Flip-Books (Grades 6, 7 & 8) + all 3 matching Teacher's Guides — a complete multi-year secular science sequence.",
-                  highlight: true,
-                },
-                {
-                  tag: 'MICROSCHOOL & CO-OP',
-                  title: 'Microschool / Co-op 10-Pack',
-                  price: '$159.99',
-                  perk: "+ FREE Teacher's Guide ($39.99 Value)",
-                  desc: "10 Student 2-in-1 Flip-Books (mix or match grades) plus 1 complimentary Teacher's Guide on one clean itemized ESA invoice.",
-                  highlight: false,
-                },
-                {
-                  tag: 'MICROSCHOOL & CO-OP',
-                  title: 'Microschool / Co-op 25-Pack',
-                  price: '$374.99',
-                  perk: "+ FREE Teacher's Guide ($39.99 Value)",
-                  desc: "25 Student 2-in-1 Flip-Books (mix or match grades) plus 1 complimentary Teacher's Guide with tracked U.S. ground fulfillment.",
-                  highlight: false,
-                },
-              ].map((bundle) => (
-                <article
-                  key={bundle.title}
-                  className={`flex flex-col justify-between rounded-lg border p-5 transition-colors ${
-                    bundle.highlight
-                      ? 'border-[#F5C451]/60 bg-[#131F36] shadow-[0_0_24px_rgba(245,196,81,0.08)]'
-                      : 'border-white/12 bg-slate-950/60 hover:border-[#F5C451]/35'
-                  }`}
-                >
+            {/* Line-by-Line Invoice Assurance Strip */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-teal-400/30 bg-teal-950/35 px-4 py-3 text-xs text-teal-100">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-teal-200">
+                  <Check className="h-3.5 w-3.5 text-teal-400 shrink-0" aria-hidden="true" />
+                  Pre-Formatted Line-by-Line ClassWallet Itemized PDF Invoice
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <Check className="h-3.5 w-3.5 text-[#F5C451] shrink-0" aria-hidden="true" />
+                  Verified Bowker ISBN-13s &amp; Compliant Educational Supply Descriptions
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <Check className="h-3.5 w-3.5 text-[#F5C451] shrink-0" aria-hidden="true" />
+                  100% Secular · Ships Direct After Direct Pay Approval
+                </span>
+              </div>
+              <a
+                href={buildEsaBundleMailto()}
+                className="font-mono text-[11px] font-bold text-[#F5C451] underline underline-offset-2 hover:text-amber-200"
+              >
+                cjgreen@unbrokenpress.com
+              </a>
+            </div>
+
+            {/* Tier Filter Tabs */}
+            <div className="mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="ESA bundle tiers">
+              {(
+                [
+                  { id: 'all', label: 'All 10 Turnkey Bundles' },
+                  { id: 'homeschool', label: 'Tier A · ESA Homeschool Kits ($79–$249)' },
+                  { id: 'school', label: 'Tier B · School & Co-op Suites ($299–$799)' },
+                  { id: 'iep504', label: 'IEP / 504 Assistive Toolkits ($139–$229)' },
+                ] as const
+              ).map((tab) => {
+                const active = esaBundleTier === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setEsaBundleTier(tab.id)}
+                    className={`min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#F5C451] bg-[#F5C451] text-slate-950 shadow-[0_0_16px_rgba(245,196,81,0.25)]'
+                        : 'border-white/15 bg-slate-900/80 text-slate-300 hover:border-teal-400/50 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tier A — ESA Homeschool Family Kits ($79–$249) */}
+            {(esaBundleTier === 'all' || esaBundleTier === 'homeschool') && (
+              <div className="mt-7">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-2">
                   <div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-teal-300">
+                      Tier A · ESA Homeschool Family Kits ($79–$249)
+                    </p>
+                    <h3 className="mt-0.5 font-display text-xl font-bold text-white">
+                      Turnkey Student Curriculum &amp; Branded Supply Bundles
+                    </h3>
+                  </div>
+                  <span className="font-mono text-xs text-slate-400">
+                    4 Family Kits · Instant Digital + Branded Print Fulfillment
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {ESA_TURNKEY_BUNDLES.filter((b) => b.tier === 'homeschool').map((bundle) => (
+                    <article
+                      key={bundle.sku}
+                      className={`flex flex-col justify-between rounded-lg border p-5 transition-colors ${
+                        bundle.highlight
+                          ? 'border-[#F5C451]/60 bg-[#131F36] shadow-[0_0_24px_rgba(245,196,81,0.08)]'
+                          : 'border-white/12 bg-slate-950/65 hover:border-teal-400/45'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                              bundle.highlight
+                                ? 'bg-[#F5C451] text-slate-950'
+                                : 'border border-teal-400/40 bg-teal-500/15 text-teal-200'
+                            }`}
+                          >
+                            {bundle.sku}
+                          </span>
+                          <span className="font-mono text-xl font-extrabold tabular-nums text-[#F5C451] shrink-0">
+                            {bundle.price}
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          {bundle.tag}
+                        </p>
+                        <h4 className="mt-1 font-display text-lg font-bold leading-snug text-white">
+                          {bundle.title}
+                        </h4>
+                        <p className="mt-1 text-[11px] font-semibold text-teal-300">
+                          {bundle.audience}
+                        </p>
+                        <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-slate-300">
+                          {bundle.components.map((item) => (
+                            <li key={item} className="flex items-start gap-1.5">
+                              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="mt-4 border-t border-white/10 pt-3.5">
+                        <a
+                          href={buildEsaBundleMailto(bundle)}
+                          className={`inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition-colors ${
+                            bundle.highlight
+                              ? 'bg-[#F5C451] text-slate-950 hover:bg-amber-300'
+                              : 'border border-teal-400/50 bg-teal-500/15 text-teal-100 hover:bg-teal-500/25'
+                          }`}
+                        >
+                          <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Request {bundle.sku} Invoice</span>
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tier B — Small / Charter / Religious School & Microschool Suites ($299–$799) */}
+            {(esaBundleTier === 'all' || esaBundleTier === 'school') && (
+              <div className="mt-8">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-2">
+                  <div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#F5C451]">
+                      Tier B · Small / Charter / Religious School &amp; Microschool Suites ($299–$799)
+                    </p>
+                    <h3 className="mt-0.5 font-display text-xl font-bold text-white">
+                      Campus-Wide Licenses, Printed Playbooks &amp; Co-op Classroom Packs
+                    </h3>
+                  </div>
+                  <span className="font-mono text-xs text-slate-400">
+                    3 Campus Suites · Clean Single-Invoice School PO &amp; ESA Ready
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {ESA_TURNKEY_BUNDLES.filter((b) => b.tier === 'school').map((bundle) => (
+                    <article
+                      key={bundle.sku}
+                      className={`flex flex-col justify-between rounded-lg border p-5 transition-colors ${
+                        bundle.highlight
+                          ? 'border-[#F5C451]/60 bg-[#131F36] shadow-[0_0_24px_rgba(245,196,81,0.08)]'
+                          : 'border-white/12 bg-slate-950/65 hover:border-[#F5C451]/45'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                              bundle.highlight
+                                ? 'bg-[#F5C451] text-slate-950'
+                                : 'border border-[#F5C451]/40 bg-[#F5C451]/12 text-[#F5C451]'
+                            }`}
+                          >
+                            {bundle.sku}
+                          </span>
+                          <span className="font-mono text-xl font-extrabold tabular-nums text-[#F5C451] shrink-0">
+                            {bundle.price}
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          {bundle.tag}
+                        </p>
+                        <h4 className="mt-1 font-display text-lg font-bold leading-snug text-white">
+                          {bundle.title}
+                        </h4>
+                        <p className="mt-1 text-[11px] font-semibold text-teal-300">
+                          {bundle.audience}
+                        </p>
+                        <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-slate-300">
+                          {bundle.components.map((item) => (
+                            <li key={item} className="flex items-start gap-1.5">
+                              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="mt-4 border-t border-white/10 pt-3.5">
+                        <a
+                          href={buildEsaBundleMailto(bundle)}
+                          className={`inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition-colors ${
+                            bundle.highlight
+                              ? 'bg-[#F5C451] text-slate-950 hover:bg-amber-300'
+                              : 'border border-[#F5C451]/50 bg-[#F5C451]/12 text-[#F5C451] hover:bg-[#F5C451]/22'
+                          }`}
+                        >
+                          <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Request {bundle.sku} Invoice</span>
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tier C — IEP / 504 Assistive & Executive-Function Toolkits ($139–$229) */}
+            {(esaBundleTier === 'all' || esaBundleTier === 'iep504') && (
+              <div className="mt-8">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-teal-400/25 pb-2">
+                  <div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-teal-300">
+                      IEP / 504 Assistive &amp; Executive-Function Toolkits ($139–$229)
+                    </p>
+                    <h3 className="mt-0.5 font-display text-xl font-bold text-white">
+                      Audit-Proof Sensory, Dyslexia &amp; Executive-Function Accommodation Kits
+                    </h3>
+                  </div>
+                  <span className="font-mono text-xs text-teal-200/80">
+                    3 Neurodivergent Toolkits · AZ ESA Disability &amp; FL FES-UA Aligned
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {ESA_TURNKEY_BUNDLES.filter((b) => b.tier === 'iep504').map((bundle) => (
+                    <article
+                      key={bundle.sku}
+                      className={`flex flex-col justify-between rounded-lg border p-5 transition-colors ${
+                        bundle.highlight
+                          ? 'border-teal-400/55 bg-gradient-to-br from-[#0F242B] via-[#101C2C] to-[#0B1220] shadow-[0_0_24px_rgba(45,212,191,0.10)]'
+                          : 'border-teal-400/25 bg-slate-950/70 hover:border-teal-400/55'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="rounded-full bg-teal-400 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-950">
+                            {bundle.sku}
+                          </span>
+                          <span className="font-mono text-xl font-extrabold tabular-nums text-[#F5C451] shrink-0">
+                            {bundle.price}
+                          </span>
+                        </div>
+                        <p className="mt-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-teal-300/85">
+                          {bundle.tag}
+                        </p>
+                        <h4 className="mt-1 font-display text-lg font-bold leading-snug text-white">
+                          {bundle.title}
+                        </h4>
+                        <p className="mt-1 text-[11px] font-semibold text-amber-200/90">
+                          {bundle.audience}
+                        </p>
+                        <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-slate-200">
+                          {bundle.components.map((item) => (
+                            <li key={item} className="flex items-start gap-1.5">
+                              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="mt-4 border-t border-white/10 pt-3.5">
+                        <a
+                          href={buildEsaBundleMailto(bundle)}
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md bg-teal-400 px-3 py-2 text-xs font-bold text-slate-950 transition-colors hover:bg-teal-300"
+                        >
+                          <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Request {bundle.sku} Invoice</span>
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Individual Science Flip-Books & Multi-Pack Reference Drawer */}
+            <DisclosurePanel
+              label="Individual Science Flip-Books & Co-op Print Packs ($16.99–$374.99)"
+              variant="dark"
+              className="mt-7"
+              triggerClassName="w-full justify-between rounded-lg border border-white/15 bg-slate-950/60 px-4 py-3 text-xs font-semibold text-slate-200 hover:border-[#F5C451]/45"
+            >
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  {
+                    tag: 'INDIVIDUAL VOLUME',
+                    title: 'Single Student 2-in-1 Flip-Book',
+                    price: '$16.99',
+                    perk: 'Grade 6, 7, or 8 · State-Aligned',
+                    desc: '8.5" × 11" reversible secular student workbook with 50 CER inquiry labs, vocabulary flashcards, 4-language ELL glossary, and 130 daily "I Can" logs.',
+                  },
+                  {
+                    tag: 'INSTRUCTIONAL GUIDE',
+                    title: "Single Teacher's Guide",
+                    price: '$39.99',
+                    perk: 'Complete Keys & Scored Rubrics',
+                    desc: 'Full 1-for-1 instructional mirror with complete answer keys, scored 0–4 CER exemplars, pacing calendars, and 4-language ELL teaching supports.',
+                  },
+                  {
+                    tag: 'FREE SHIPPING',
+                    title: 'Complete Grade-Level Science Kit',
+                    price: '$54.99',
+                    perk: '1 Student Flip-Book + 1 Teacher Guide',
+                    desc: "Includes 1 Student 2-in-1 Flip-Book + 1 matching Teacher's Guide for Grade 6, 7, or 8 in your state's standards edition.",
+                  },
+                  {
+                    tag: 'FULL MIDDLE SCHOOL',
+                    title: 'Complete 3-Year Middle School Bundle',
+                    price: '$149.99',
+                    perk: 'Free Shipping · 6 Print Volumes',
+                    desc: "All 3 Student 2-in-1 Flip-Books (Grades 6, 7 & 8) + all 3 matching Teacher's Guides — a complete multi-year secular science sequence.",
+                  },
+                  {
+                    tag: 'MICROSCHOOL & CO-OP',
+                    title: 'Science Flip-Book 10-Pack',
+                    price: '$159.99',
+                    perk: "+ FREE Teacher's Guide ($39.99 Value)",
+                    desc: "10 Student 2-in-1 Flip-Books (mix or match grades) plus 1 complimentary Teacher's Guide on one clean itemized ESA invoice.",
+                  },
+                  {
+                    tag: 'MICROSCHOOL & CO-OP',
+                    title: 'Science Flip-Book 25-Pack',
+                    price: '$374.99',
+                    perk: "+ FREE Teacher's Guide ($39.99 Value)",
+                    desc: "25 Student 2-in-1 Flip-Books (mix or match grades) plus 1 complimentary Teacher's Guide with tracked U.S. ground fulfillment.",
+                  },
+                ].map((bundle) => (
+                  <article
+                    key={bundle.title}
+                    className="rounded-lg border border-white/10 bg-slate-950/75 p-4"
+                  >
                     <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
-                          bundle.highlight
-                            ? 'bg-[#F5C451] text-slate-950'
-                            : 'border border-[#F5C451]/35 bg-[#F5C451]/10 text-[#F5C451]'
-                        }`}
-                      >
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-300">
                         {bundle.tag}
                       </span>
-                      <span className="font-mono text-lg font-extrabold tabular-nums text-[#F5C451] shrink-0">
+                      <span className="font-mono text-base font-extrabold text-[#F5C451]">
                         {bundle.price}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-display text-lg font-bold text-white">
+                    <h4 className="mt-1.5 font-display text-sm font-bold text-white">
                       {bundle.title}
-                    </h3>
-                    <p className="mt-1 font-mono text-[11px] font-semibold text-emerald-300">
-                      {bundle.perk}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                      {bundle.desc}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    </h4>
+                    <p className="mt-0.5 font-mono text-[11px] text-emerald-300">{bundle.perk}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{bundle.desc}</p>
+                  </article>
+                ))}
+              </div>
+            </DisclosurePanel>
 
             {/* 3-Step ClassWallet Direct Pay Instructions */}
             <div className="mt-7 rounded-lg border border-[#F5C451]/25 bg-slate-950/75 p-5 sm:p-6">
@@ -2137,7 +2618,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </span>
                   <h3 className="mt-2.5 text-sm font-bold text-white">Choose Your Bundle</h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    Select any single volume, Grade-Level Homeschool Kit, 3-Year Middle School Bundle, or Microschool / Co-op Pack from the catalog above.
+                    Select any Tier A Homeschool Kit, Tier B School / Co-op Suite, or IEP/504 Assistive Toolkit above — all pre-built for fast ESA approval.
                   </p>
                 </div>
 
@@ -2146,18 +2627,25 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     2
                   </span>
                   <h3 className="mt-2.5 text-sm font-bold text-white">
-                    Generate Instant ESA Invoice (10 Seconds)
+                    Receive Your Line-by-Line ClassWallet PDF Invoice
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    Use our{' '}
+                    Click any{' '}
                     <a
-                      href="/esa#invoice-generator"
-                      onClick={handleGoToEsaGenerator}
+                      href={buildEsaBundleMailto()}
                       className="font-semibold text-[#F5C451] underline underline-offset-2 hover:text-amber-200"
                     >
-                      self-serve ClassWallet Invoice Generator
+                      Request Invoice
                     </a>{' '}
-                    for an instant itemized PDF with verified Bowker ISBN-13s, or message us via{' '}
+                    button to email{' '}
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="font-semibold text-teal-300 underline underline-offset-2 hover:text-teal-200 cursor-pointer"
+                    >
+                      {copiedEmail ? 'Copied!' : 'cjgreen@unbrokenpress.com'}
+                    </button>{' '}
+                    (or open{' '}
                     <a
                       href={classwalletGmailHref}
                       target="_blank"
@@ -2167,14 +2655,14 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                       Gmail
                     </a>{' '}
                     /{' '}
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="font-semibold text-[#F5C451] underline underline-offset-2 hover:text-amber-200 cursor-pointer"
+                    <a
+                      href="/esa#invoice-generator"
+                      onClick={handleGoToEsaGenerator}
+                      className="font-semibold text-[#F5C451] underline underline-offset-2 hover:text-amber-200"
                     >
-                      {copiedEmail ? 'Copied!' : STUDIO_INFO.email}
-                    </button>
-                    .
+                      10-Sec Generator
+                    </a>
+                    ).
                   </p>
                 </div>
 
@@ -2187,7 +2675,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-300">
                     Log in to ClassWallet, select <strong className="text-white">Direct Pay</strong>, search{' '}
-                    <strong className="text-[#F5C451]">Unbroken Press LLC</strong>, upload your invoice under{' '}
+                    <strong className="text-[#F5C451]">Unbroken Press LLC</strong>, upload your itemized PDF invoice under{' '}
                     <em>Curriculum / Educational Materials</em>, and submit.
                   </p>
                 </div>
