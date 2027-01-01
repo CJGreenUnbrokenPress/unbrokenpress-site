@@ -2,7 +2,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   FileText,
   Globe2,
@@ -113,11 +115,28 @@ export const UsScienceMap: React.FC<UsScienceMapProps> = ({
     ).slice(0, 6);
   }, [searchText]);
 
+  const [copiedMapEmail, setCopiedMapEmail] = useState(false);
+
+  const bulkInquirySubject = `${selected.name} (${selected.examName}) — 2-in-1 Science Flip-Books Quote / Pre-Order`;
+  const bulkInquiryBody = `Hello Unbroken Learning / Unbroken Press LLC,\n\nI would like a school PO quote, ESA invoice info, or release alert for your Grades 6–8 Science 2-in-1 Flip-Books ($16.99 Student / $39.99 Teacher's Edition) aligned to ${selected.name} (${selected.examName} · ${selected.standardsName}).\n\nName & Role:\nSchool / District / Family:\nGrade Levels & Estimated Copies:\n`;
+
   const bulkInquiryHref = `mailto:cjgreen@unbrokenpress.com?subject=${encodeURIComponent(
-    `${selected.name} (${selected.examName}) — 2-in-1 Science Flip-Books Quote / Pre-Order`
-  )}&body=${encodeURIComponent(
-    `Hello Unbroken Learning / Unbroken Press LLC,\n\nI would like a school PO quote, ESA invoice info, or release alert for your Grades 6–8 Science 2-in-1 Flip-Books ($16.99 Student / $39.99 Teacher's Edition) aligned to ${selected.name} (${selected.examName} · ${selected.standardsName}).\n\nName & Role:\nSchool / District / Family:\nGrade Levels & Estimated Copies:\n`
-  )}`;
+    bulkInquirySubject
+  )}&body=${encodeURIComponent(bulkInquiryBody)}`;
+
+  const bulkInquiryGmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    'cjgreen@unbrokenpress.com'
+  )}&su=${encodeURIComponent(bulkInquirySubject)}&body=${encodeURIComponent(bulkInquiryBody)}`;
+
+  const handleCopyMapEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('cjgreen@unbrokenpress.com');
+      setCopiedMapEmail(true);
+      window.setTimeout(() => setCopiedMapEmail(false), 2200);
+    } catch {
+      setCopiedMapEmail(false);
+    }
+  };
 
   const scrollToQuoteDesk = () => {
     document.getElementById('quote-generator')?.scrollIntoView({ behavior: 'smooth' });
@@ -535,12 +554,40 @@ export const UsScienceMap: React.FC<UsScienceMapProps> = ({
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Request {selected.name} School PO / ESA Quote</span>
                   </button>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <a
+                      href={bulkInquiryGmailHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-teal-400/40 bg-teal-500/15 px-3 py-2 text-xs font-semibold text-teal-100 hover:border-teal-300 hover:bg-teal-500/25 transition-colors"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Open in Gmail</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyMapEmail}
+                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-xs font-semibold text-white hover:border-teal-400 hover:text-teal-200 transition-colors cursor-pointer"
+                    >
+                      {copiedMapEmail ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                          <span className="text-emerald-300">Copied Email!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy Email</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <a
                     href={bulkInquiryHref}
-                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:border-teal-400 hover:text-teal-200 transition-colors"
+                    className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-slate-300 hover:border-white/30 hover:text-white transition-colors"
                   >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Email Direct Desk (cjgreen@unbrokenpress.com)</span>
+                    <Mail className="h-3 w-3" aria-hidden="true" />
+                    <span>Default Mail App (cjgreen@unbrokenpress.com)</span>
                   </a>
                 </>
               )}

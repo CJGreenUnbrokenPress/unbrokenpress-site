@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, BookOpen, ExternalLink, Mail } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, BookOpen, Check, Copy, ExternalLink, Mail } from 'lucide-react';
 import {
   AUTHOR_INTAKE_EMAIL,
   RESIDENT_PARTNER_PRESSES,
@@ -26,6 +26,17 @@ export const PartnerPressView: React.FC<PartnerPressViewProps> = ({
   slug,
   onNavigate,
 }) => {
+  const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  const handleCopyPartnerEmail = async (email: string) => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(email);
+      window.setTimeout(() => setCopiedEmail(null), 2200);
+    } catch {
+      setCopiedEmail(null);
+    }
+  };
+
   const normalizedSlug = slug.trim().toLowerCase();
   const matchedPartner: ResidentPartnerPress | undefined = RESIDENT_PARTNER_PRESSES.find(
     (partner) => partner.slug.toLowerCase() === normalizedSlug
@@ -71,13 +82,34 @@ export const PartnerPressView: React.FC<PartnerPressViewProps> = ({
               {(matchedPartner.contactEmail || matchedPartner.externalWebsiteUrl) && (
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   {matchedPartner.contactEmail && (
-                    <a
-                      href={`mailto:${matchedPartner.contactEmail}`}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#334155] bg-[#162033] px-4 py-2.5 text-sm font-medium text-[#F8FAFC] hover:border-[#C99E4C] transition-colors whitespace-nowrap"
-                    >
-                      <Mail className="h-4 w-4 text-[#C99E4C]" aria-hidden="true" />
-                      <span>{matchedPartner.contactEmail}</span>
-                    </a>
+                    <>
+                      <a
+                        href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(matchedPartner.contactEmail)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#334155] bg-[#162033] px-4 py-2.5 text-sm font-medium text-[#F8FAFC] hover:border-[#C99E4C] transition-colors whitespace-nowrap"
+                      >
+                        <Mail className="h-4 w-4 text-[#C99E4C]" aria-hidden="true" />
+                        <span>Email {matchedPartner.contactEmail} (Gmail)</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyPartnerEmail(matchedPartner.contactEmail!)}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#334155] bg-[#0F172A] px-3.5 py-2.5 text-xs font-medium text-slate-200 hover:border-[#C99E4C] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {copiedEmail === matchedPartner.contactEmail ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                            <span className="text-emerald-300">Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5 text-[#C99E4C]" aria-hidden="true" />
+                            <span>Copy Email</span>
+                          </>
+                        )}
+                      </button>
+                    </>
                   )}
                   {matchedPartner.externalWebsiteUrl && (
                     <a
@@ -258,14 +290,33 @@ export const PartnerPressView: React.FC<PartnerPressViewProps> = ({
               </button>
 
               <a
-                href={`mailto:${AUTHOR_INTAKE_EMAIL}?subject=${encodeURIComponent(
-                  'Resident Independent Press Webpage Question'
-                )}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                  AUTHOR_INTAKE_EMAIL
+                )}&su=${encodeURIComponent('Resident Independent Press Webpage Question')}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#334155] bg-[#0F172A] px-4 py-2.5 text-sm font-medium text-[#F8FAFC] hover:border-[#C99E4C] transition-colors whitespace-nowrap"
               >
                 <Mail className="h-4 w-4 text-[#C99E4C]" aria-hidden="true" />
-                <span>{AUTHOR_INTAKE_EMAIL}</span>
+                <span>{AUTHOR_INTAKE_EMAIL} (Gmail)</span>
               </a>
+              <button
+                type="button"
+                onClick={() => handleCopyPartnerEmail(AUTHOR_INTAKE_EMAIL)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#334155] bg-[#0F172A] px-3.5 py-2.5 text-xs font-medium text-slate-200 hover:border-[#C99E4C] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {copiedEmail === AUTHOR_INTAKE_EMAIL ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                    <span className="text-emerald-300">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-[#C99E4C]" aria-hidden="true" />
+                    <span>Copy Email</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
 

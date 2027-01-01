@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import React, { useState } from 'react';
-import { BookOpen, ExternalLink, Handshake, Headphones, Mail } from 'lucide-react';
+import { BookOpen, Check, Copy, ExternalLink, Handshake, Headphones, Mail } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { PartnerBadgeType, partnerSpotlights } from '../data/vaultData';
 import { BrandMark } from '../components/BrandMark';
@@ -31,6 +31,22 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
   const [partnerModalType, setPartnerModalType] = useState<PartnerInquiryType>(
     'Newsletter / Website Swap'
   );
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(STUDIO_INFO.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
+  const gmailDirectUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(STUDIO_INFO.email)}`;
+  const gmailTradeSheetUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    STUDIO_INFO.email
+  )}&su=${encodeURIComponent('Bookstore / Library Wholesale Inquiry')}`;
 
   const activePartnerSpotlights = partnerSpotlights.filter((item) => item.active);
 
@@ -288,12 +304,31 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   Open School PO Calculator
                 </button>
                 <a
-                  href={`mailto:${STUDIO_INFO.email}?subject=Bookstore%20%2F%20Library%20Wholesale%20Inquiry`}
+                  href={gmailTradeSheetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-zinc-100 whitespace-nowrap hover:border-amber-400/50 transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Request Trade Sheet</span>
+                  <span>Request Trade Sheet (Gmail)</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-zinc-200 whitespace-nowrap hover:border-amber-400/50 transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                      <span className="text-emerald-300">Copied Email!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -569,10 +604,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
           </h2>
 
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <a
-              href={`mailto:${STUDIO_INFO.email}`}
-              className="group flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50"
-            >
+            <div className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#14161B] p-5 transition-colors hover:border-amber-400/50">
               <div>
                 <p className="text-xs text-amber-400">Direct Studio Email</p>
                 <h3 className="mt-1.5 font-display text-lg font-semibold text-white">
@@ -582,11 +614,42 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                   School POs, W-9 requests, wholesale orders, and media inquiries.
                 </p>
               </div>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 group-hover:text-amber-300">
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Send Email</span>
-              </span>
-            </a>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={gmailDirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/15 border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 transition-colors"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Open in Gmail</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-amber-400/50 transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                      <span className="text-emerald-300">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={`mailto:${STUDIO_INFO.email}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors"
+                >
+                  <Mail className="h-3 w-3" aria-hidden="true" />
+                  <span>Mail App</span>
+                </a>
+              </div>
+            </div>
 
             <a
               href={STUDIO_INFO.facebookUrl}

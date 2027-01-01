@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
-import React from 'react';
-import { ArrowUpRight, Cookie, Headphones } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowUpRight, Check, Cookie, Copy, Headphones } from 'lucide-react';
 import { STUDIO_INFO, ViewId } from '../data/catalogData';
 import { ColorMode } from '../utils/cookies';
 import { BrandMark } from './BrandMark';
@@ -161,6 +161,17 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const { isMiniPlayerVisible } = useAudioPreview();
   const { uiCopy } = useLanguageFilter();
+  const [copiedFooterEmail, setCopiedFooterEmail] = useState(false);
+
+  const handleCopyFooterEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(STUDIO_INFO.email);
+      setCopiedFooterEmail(true);
+      window.setTimeout(() => setCopiedFooterEmail(false), 2200);
+    } catch {
+      setCopiedFooterEmail(false);
+    }
+  };
 
   const linkClass = isLightTheme
     ? 'text-sm text-slate-600 hover:text-[#0F1E3A] transition-colors'
@@ -395,9 +406,38 @@ export const Footer: React.FC<FooterProps> = ({
             </h3>
             <ul className="mt-3.5 space-y-2.5">
               <li>
-                <a href={`mailto:${STUDIO_INFO.email}`} className={linkClass}>
-                  {STUDIO_INFO.email}
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(STUDIO_INFO.email)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                    title="Compose email in Gmail"
+                  >
+                    {STUDIO_INFO.email}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyFooterEmail}
+                    className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                      isLightTheme
+                        ? 'border-slate-300 bg-white text-slate-700 hover:border-emerald-600 hover:text-emerald-800'
+                        : 'border-white/15 bg-white/5 text-zinc-300 hover:border-amber-400/50 hover:text-amber-200'
+                    }`}
+                  >
+                    {copiedFooterEmail ? (
+                      <>
+                        <Check className="h-2.5 w-2.5 text-emerald-400" aria-hidden="true" />
+                        <span>Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-2.5 w-2.5" aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </li>
               <li>
                 <a

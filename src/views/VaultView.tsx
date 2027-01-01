@@ -82,11 +82,19 @@ const MAGNET_SERIES_TABS: { id: MagnetFilterTab; label: string }[] = [
   { id: 'port-eylisia', label: 'Port Eylisia (1)' },
 ];
 
-const FEATURED_AUTHOR_INQUIRY_MAILTO = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
-  'Free Indie Author Spotlight Inquiry — unbrokenpress.com'
-)}&body=${encodeURIComponent(
-  'Hi CJ,\n\nI saw the Featured Authors section on unbrokenpress.com/vault and would love to be considered for a free Indie Author Spotlight!\n\nAuthor Name:\nBook / Series Title:\nGenre:\nWebsite / Reader Magnet Link:\n'
+const FEATURED_AUTHOR_INQUIRY_SUBJECT = 'Free Indie Author Spotlight Inquiry — unbrokenpress.com';
+const FEATURED_AUTHOR_INQUIRY_BODY =
+  'Hi CJ,\n\nI saw the Featured Authors section on unbrokenpress.com/vault and would love to be considered for a free Indie Author Spotlight!\n\nAuthor Name:\nBook / Series Title:\nGenre:\nWebsite / Reader Magnet Link:\n';
+
+const FEATURED_AUTHOR_INQUIRY_GMAIL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+  STUDIO_INFO.email
+)}&su=${encodeURIComponent(FEATURED_AUTHOR_INQUIRY_SUBJECT)}&body=${encodeURIComponent(
+  FEATURED_AUTHOR_INQUIRY_BODY
 )}`;
+
+const FEATURED_AUTHOR_INQUIRY_MAILTO = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
+  FEATURED_AUTHOR_INQUIRY_SUBJECT
+)}&body=${encodeURIComponent(FEATURED_AUTHOR_INQUIRY_BODY)}`;
 
 export const VaultView: React.FC<VaultViewProps> = ({
   initialCode = '',
@@ -542,13 +550,25 @@ export const VaultView: React.FC<VaultViewProps> = ({
               </p>
             </div>
 
-            <a
-              href={FEATURED_AUTHOR_INQUIRY_MAILTO}
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-[#C99E4C]/40 bg-[#C99E4C]/10 px-3.5 py-2 text-xs font-medium text-[#E5C274] transition-colors hover:border-[#F5C451] hover:bg-[#C99E4C]/20 hover:text-[#FAF6EE] sm:self-end"
-            >
-              <Mail className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
-              <span>Want to be featured free? Contact CJ Green</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-end">
+              <a
+                href={FEATURED_AUTHOR_INQUIRY_GMAIL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#C99E4C]/40 bg-[#C99E4C]/10 px-3.5 py-2 text-xs font-medium text-[#E5C274] transition-colors hover:border-[#F5C451] hover:bg-[#C99E4C]/20 hover:text-[#FAF6EE]"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+                <span>Want to be featured free? Contact CJ (Gmail)</span>
+              </a>
+              <a
+                href={FEATURED_AUTHOR_INQUIRY_MAILTO}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 py-2 text-[11px] font-medium text-zinc-300 transition-colors hover:border-[#F5C451]/60 hover:text-white"
+                title="Open in default desktop mail app"
+              >
+                <Mail className="h-3 w-3 text-[#F5C451]" aria-hidden="true" />
+                <span>Mail App</span>
+              </a>
+            </div>
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -633,13 +653,23 @@ export const VaultView: React.FC<VaultViewProps> = ({
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-white/10 pt-4">
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+                <a
+                  href={FEATURED_AUTHOR_INQUIRY_GMAIL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-md border border-[#C99E4C]/50 bg-[#C99E4C]/15 px-4 py-2.5 text-xs font-semibold text-[#FAF6EE] transition-colors hover:border-[#F5C451] hover:bg-[#C99E4C]/25"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+                  <span>Want to be featured free? Contact CJ (Gmail)</span>
+                </a>
                 <a
                   href={FEATURED_AUTHOR_INQUIRY_MAILTO}
-                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-[#C99E4C]/50 bg-[#C99E4C]/15 px-4 py-2.5 text-xs font-semibold text-[#FAF6EE] transition-colors hover:border-[#F5C451] hover:bg-[#C99E4C]/25"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-[#F5C451]/60 hover:text-white"
+                  title="Open in default desktop mail app"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
-                  <span>Want to be featured free? Contact CJ Green</span>
+                  <span>Mail App</span>
                 </a>
               </div>
             </aside>

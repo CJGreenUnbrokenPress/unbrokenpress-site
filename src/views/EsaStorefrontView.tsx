@@ -3,8 +3,11 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
+  ExternalLink,
   FileCheck2,
   FileText,
   Mail,
@@ -463,7 +466,9 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
     }
   };
 
-  const emailOrderHref = useMemo(() => {
+  const [copiedOrder, setCopiedOrder] = useState(false);
+
+  const orderEmailPayload = useMemo(() => {
     const lines = computedRows.map((r, i) => {
       const gradeLabel = r.grade === '6-8' ? 'Grades 6–8' : `${r.grade}th Grade`;
       return `${i + 1}. ${r.bundle.name} (${r.stateCode} · ${gradeLabel}) x${r.qty} — $${r.lineTotal.toFixed(2)}\n   ${r.isbnText}`;
@@ -486,8 +491,25 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
       '',
       'Thank you!',
     ].join('\n');
-    return `mailto:cjgreen@unbrokenpress.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return {
+      subject,
+      body,
+      mailtoHref: `mailto:cjgreen@unbrokenpress.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      gmailHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent('cjgreen@unbrokenpress.com')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    };
   }, [computedRows, invoiceNumber, invoiceDate, subtotal, shippingTotal, grandTotal, parentName, parentEmail, shippingAddress]);
+
+  const handleCopyOrderDetails = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `To: cjgreen@unbrokenpress.com\nSubject: ${orderEmailPayload.subject}\n\n${orderEmailPayload.body}`
+      );
+      setCopiedOrder(true);
+      window.setTimeout(() => setCopiedOrder(false), 2600);
+    } catch {
+      setCopiedOrder(false);
+    }
+  };
 
   return (
     <div className="bg-slate-50 text-slate-900">
@@ -681,6 +703,7 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
       </section>
 
       {/* Section 3: Instant 10-Second Self-Serve ClassWallet Invoice Generator */}
+      <div id="invoice-generator" className="scroll-mt-24" />
       <section
         id="esa-invoice-generator"
         className="scroll-mt-24 border-b border-slate-200 bg-white py-12 sm:py-16"
@@ -899,11 +922,37 @@ export const EsaStorefrontView: React.FC<EsaStorefrontViewProps> = ({ onNavigate
                   <span>Generate &amp; Print / Save ESA Invoice (PDF)</span>
                 </button>
                 <a
-                  href={emailOrderHref}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1E3A] transition-colors hover:border-emerald-600 hover:text-emerald-800"
+                  href={orderEmailPayload.gmailHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-emerald-600/50 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
                 >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>Email Order Copy to Unbroken Press</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <span>Open Order in Gmail</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyOrderDetails}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0F1E3A] transition-colors hover:border-emerald-600 hover:text-emerald-800 cursor-pointer"
+                >
+                  {copiedOrder ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      <span className="text-emerald-800">Copied Order &amp; Email!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      <span>Copy Order Details</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={orderEmailPayload.mailtoHref}
+                  className="inline-flex min-h-[46px] items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Default Mail App</span>
                 </a>
               </div>
             </div>

@@ -97,6 +97,25 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     savedQuote.purchaseType === 'esa-classwallet' ? 'esa-classwallet' : 'school-po'
   );
   const [copiedQuote, setCopiedQuote] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(STUDIO_INFO.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2400);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
+  const handleGoToEsaGenerator = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate('esa', 'invoice-generator');
+    }
+  };
   const [copiedAzTemplate, setCopiedAzTemplate] = useState(false);
   const [copiedTptEssay, setCopiedTptEssay] = useState(false);
   const [activeQuoteTarget, setActiveQuoteTarget] = useState<QuoteFieldKey>('sci6');
@@ -283,13 +302,6 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     });
   }, [isArizonaSelected, selectedJurisdiction, selectedJurisdictionTier, teacherGuides]);
 
-  const buildDirectOrderMailto = (wb: WorkbookTitle) =>
-    `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
-      `Direct Publisher / School PO & ESA Order — ${wb.title} (${selectedJurisdiction.code})`
-    )}&body=${encodeURIComponent(
-      `Hello UNBROKEN LEARNING (CJ GREEN & SANDRA GREEN),\n\nI would like to order directly at publisher price (IngramSpark Share & Sell / School PO / ESA Invoice) for:\n- Title: ${wb.title}\n- Jurisdiction & Exam: ${selectedJurisdiction.name} (${selectedJurisdiction.examName} · ${selectedJurisdiction.standardsName})\n- List Price: $${wb.price.toFixed(2)}\n\nOrder Type (Single Direct Copy / ESA / Classroom Set PO):\nEstimated Quantity:\nName & School/Family:\n`
-    )}`;
-
   const jumpToDonorsChoose = () => {
     setDonorsWalkthroughSignal((n) => n + 1);
     document.getElementById('donorschoose-funding')?.scrollIntoView({ behavior: 'smooth' });
@@ -448,9 +460,19 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
     return lines.join('\n');
   }, [buyerName, schoolName, purchaseType, counts, quoteMath, dynamicQuoteItems, selectedJurisdiction]);
 
+  const quoteSubject = `Unbroken Learning Quote Request (${selectedJurisdiction.code}) — ${quoteMath.totalCopies} Copies${schoolName ? ` (${schoolName})` : ''}`;
+
   const mailtoHref = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
-    `Unbroken Learning Quote Request (${selectedJurisdiction.code}) — ${quoteMath.totalCopies} Copies${schoolName ? ` (${schoolName})` : ''}`
+    quoteSubject
   )}&body=${encodeURIComponent(quoteSummaryText)}`;
+
+  const gmailQuoteHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    STUDIO_INFO.email
+  )}&su=${encodeURIComponent(quoteSubject)}&body=${encodeURIComponent(quoteSummaryText)}`;
+
+  const classwalletGmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    STUDIO_INFO.email
+  )}&su=${encodeURIComponent('ClassWallet Direct Pay Invoice Request')}`;
 
   const handleCopySummary = async () => {
     try {
@@ -774,10 +796,11 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
 
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <a
-                      href={buildDirectOrderMailto(wb)}
+                      href="/esa#invoice-generator"
+                      onClick={handleGoToEsaGenerator}
                       className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0F1E3A] px-3 py-2 text-center text-[11px] font-bold text-white hover:bg-[#192F59] transition-colors"
                     >
-                      <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Buy Direct / ESA</span>
                     </a>
 
@@ -968,10 +991,11 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     </button>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <a
-                        href={buildDirectOrderMailto(tg)}
+                        href="/esa#invoice-generator"
+                        onClick={handleGoToEsaGenerator}
                         className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0F1E3A] px-3 py-2 text-center text-[11px] font-bold text-white hover:bg-[#192F59] transition-colors"
                       >
-                        <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Buy Direct / ESA</span>
                       </a>
                       <button
@@ -1681,12 +1705,30 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   <span>Download 2027 ESA &amp; Homeschool Catalog (PDF)</span>
                 </a>
                 <a
-                  href="mailto:cjgreen@unbrokenpress.com?subject=ClassWallet%20Direct%20Pay%20Invoice%20Request"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#F5C451]/55 bg-slate-950/75 px-5 py-2.5 text-xs font-bold text-[#F5C451] transition-colors hover:border-[#F5C451] hover:bg-[#F5C451]/15 whitespace-nowrap"
+                  href="/esa#invoice-generator"
+                  onClick={handleGoToEsaGenerator}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#F5C451]/75 bg-emerald-600/20 px-5 py-2.5 text-xs font-bold text-[#F5C451] transition-colors hover:border-[#F5C451] hover:bg-[#F5C451]/20 whitespace-nowrap"
                 >
-                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Request ClassWallet Invoice</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Request ClassWallet Invoice (10-Sec PDF)</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-white/20 bg-slate-950/75 px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-[#F5C451]/60 hover:text-white whitespace-nowrap cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                      <span className="text-emerald-300">Copied {STUDIO_INFO.email}!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                      <span>Copy Email ({STUDIO_INFO.email})</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -1800,17 +1842,35 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     2
                   </span>
                   <h3 className="mt-2.5 text-sm font-bold text-white">
-                    Email for Same-Day Itemized ESA Invoice
+                    Generate Instant ESA Invoice (10 Seconds)
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    Email{' '}
+                    Use our{' '}
                     <a
-                      href="mailto:cjgreen@unbrokenpress.com?subject=ClassWallet%20Direct%20Pay%20Invoice%20Request"
+                      href="/esa#invoice-generator"
+                      onClick={handleGoToEsaGenerator}
                       className="font-semibold text-[#F5C451] underline underline-offset-2 hover:text-amber-200"
                     >
-                      cjgreen@unbrokenpress.com
+                      self-serve ClassWallet Invoice Generator
                     </a>{' '}
-                    with your bundle, grade, state edition, and student name to receive a same-day itemized PDF invoice with verified Bowker ISBN-13s.
+                    for an instant itemized PDF with verified Bowker ISBN-13s, or message us via{' '}
+                    <a
+                      href={classwalletGmailHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200"
+                    >
+                      Gmail
+                    </a>{' '}
+                    /{' '}
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="font-semibold text-[#F5C451] underline underline-offset-2 hover:text-amber-200 cursor-pointer"
+                    >
+                      {copiedEmail ? 'Copied!' : STUDIO_INFO.email}
+                    </button>
+                    .
                   </p>
                 </div>
 
@@ -2158,11 +2218,20 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 {/* Action Buttons */}
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <a
-                    href={mailtoHref}
+                    href={gmailQuoteHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#047857] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap hover:bg-[#065F46] transition-colors"
                   >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>Open Quote in Gmail</span>
+                  </a>
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-emerald-700/40 bg-emerald-50 px-4 py-3 text-xs font-semibold text-[#047857] whitespace-nowrap hover:bg-emerald-100 transition-colors"
+                  >
                     <Mail className="h-4 w-4" aria-hidden="true" />
-                    <span>Email Quote &amp; PO Request to Unbroken Press</span>
+                    <span>Default Mail App</span>
                   </a>
                   <button
                     type="button"
@@ -2172,7 +2241,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                     {copiedQuote ? (
                       <>
                         <Check className="h-4 w-4 text-[#047857]" aria-hidden="true" />
-                        <span>Copied Summary</span>
+                        <span>Copied Summary!</span>
                       </>
                     ) : (
                       <>

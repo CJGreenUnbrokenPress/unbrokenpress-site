@@ -969,10 +969,7 @@ export default function App() {
       return;
     }
 
-    const hasExplicitAnchor =
-      rawHash.length > 1 &&
-      (isSanctumHash(rawHash) ||
-        Boolean(document.getElementById(rawHash.slice(1))));
+    const hasExplicitAnchor = rawHash.length > 1;
     if (
       hasExplicitAnchor ||
       gildedSection ||
@@ -988,7 +985,7 @@ export default function App() {
             anchorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             return;
           }
-          if (attempts < 10) {
+          if (attempts < 25) {
             attempts += 1;
             window.setTimeout(tryScroll, 80);
           }
@@ -1147,6 +1144,34 @@ export default function App() {
       if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
         window.history.pushState(null, '', targetUrl);
       }
+      return;
+    }
+
+    if (view === 'esa' && itemId) {
+      setGildedSection('');
+      setGamesScrollToPortal(false);
+      setFictionScrollToPrequels(false);
+      setFictionInitialPrequelId('');
+      setPortalFeedback('');
+      setPartnerSlug('');
+      const anchorId = itemId.replace(/^#/, '');
+      const targetUrl = `/esa#${anchorId}`;
+      if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+        window.history.pushState(null, '', targetUrl);
+      }
+      let attempts = 0;
+      const tryScrollEsa = () => {
+        const anchorEl = document.getElementById(anchorId);
+        if (anchorEl) {
+          anchorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (attempts < 25) {
+          attempts += 1;
+          window.setTimeout(tryScrollEsa, 80);
+        }
+      };
+      window.setTimeout(tryScrollEsa, 60);
       return;
     }
 
