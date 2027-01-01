@@ -208,7 +208,7 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
                     Home
                   </dt>
                   <dd className="mt-1 text-sm font-medium text-[#FAF6EE]">
-                    Sonoran Desert, Arizona
+                    Phoenix, Arizona
                   </dd>
                 </div>
                 <div>
