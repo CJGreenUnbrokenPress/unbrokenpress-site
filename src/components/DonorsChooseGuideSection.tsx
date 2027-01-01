@@ -273,7 +273,7 @@ export const DonorsChooseGuideSection: React.FC<DonorsChooseGuideSectionProps> =
                     ? 'Science 2-in-1 Flip-Books'
                     : group.id === 'stem-shelf'
                       ? 'AI Literacy & STEM'
-                      : 'Bilingual Library Pair';
+                      : 'English & Spanish Library Pair';
                 return (
                   <button
                     key={group.id}

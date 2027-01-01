@@ -186,7 +186,7 @@ export const PreOrderModal: React.FC<PreOrderModalProps> = ({ book, onClose }) =
                 title={book.title}
                 subtitle={book.subtitle}
                 kicker={book.bookNumber}
-                author="C.J. Green"
+                author="CJ GREEN"
                 imageUrl={book.imageUrl}
                 isFinishedCover={book.isFinishedCover}
                 variant={book.coverStyle}
@@ -216,7 +216,7 @@ export const PreOrderModal: React.FC<PreOrderModalProps> = ({ book, onClose }) =
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-200">
                   Your email client should open a pre-addressed order request to{' '}
-                  <span className="font-mono text-amber-300">{STUDIO_INFO.email}</span>. Once received, C.J. Green will reply directly with your secure credit card / PayPal invoice link for{' '}
+                  <span className="font-mono text-amber-300">{STUDIO_INFO.email}</span>. Once received, CJ GREEN will reply directly with your secure credit card / PayPal invoice link for{' '}
                   <strong className="font-mono tabular-nums text-white">
                     ${pricing.subtotal.toFixed(2)}
                   </strong>{' '}
@@ -401,7 +401,7 @@ export const PreOrderModal: React.FC<PreOrderModalProps> = ({ book, onClose }) =
                   type="text"
                   value={dedicationNote}
                   onChange={(e) => setDedicationNote(e.target.value)}
-                  placeholder="Optional personalization request for C.J. Green"
+                  placeholder="Optional personalization request for CJ GREEN"
                   className="mt-1.5 w-full rounded-md border border-white/15 bg-[#0C0D10] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
                 />
               </div>

@@ -113,8 +113,8 @@ const STONE_META_BY_ID: Record<string, ForgedStoneMeta> = {
   'gw-about': {
     visitorTitle: 'About & Wholesale',
     imprintBadge: 'Unbroken Press LLC',
-    hook: 'Meet founders CJ & Sandra Green, our 120+ live IngramSpark print catalog (EN/ES/DE/FR), and wholesale trade.',
-    pills: ['120+ Print Live', 'Bowker ISBN', 'IngramSpark'],
+    hook: 'Meet founders CJ & Sandra Green, our 158+ live IngramSpark print catalog (EN/ES/DE/FR), and wholesale trade.',
+    pills: ['158+ Print Live', 'Bowker ISBN', 'IngramSpark'],
     accentText: 'text-zinc-200',
     pillClass: 'border-zinc-400/30 bg-zinc-400/12 text-zinc-200',
     iconBg: 'border-zinc-400/30 bg-zinc-400/12 text-zinc-200',
@@ -512,7 +512,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/95">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]" />
-              <span>Unbroken Press LLC · 120+ Live Print Titles (EN · ES · DE · FR)</span>
+              <span>Unbroken Press LLC · 158+ Live Print Titles (EN · ES · DE · FR)</span>
             </p>
 
             <h1 className="mt-4 font-display text-[clamp(2.25rem,5.1vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]">

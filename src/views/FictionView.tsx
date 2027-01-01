@@ -1435,7 +1435,7 @@ export const FictionView: React.FC<FictionViewProps> = ({
                       Hey Clanker! Official Workshop &amp; Science Coloring Companion
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-3">
-                      126-page hands-on science coloring companion with 60 invention plates, 16-color guides, and Room C105 rubber duck builds.
+                      126-page hands-on science coloring companion with 60 invention plates, 16-color guides, and workshop rubber duck builds.
                     </p>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-white/8 pt-3.5">

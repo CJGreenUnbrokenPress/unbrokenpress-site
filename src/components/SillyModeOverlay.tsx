@@ -28,7 +28,7 @@ const CLICK_REACTIONS = [
 ];
 
 const DUCK_QUIPS = [
-  'SQUEAK! Room C105 approves!',
+  'SQUEAK! The science workshop approves!',
   'QUACK! Don’t blame the clanker—squeeze the duck!',
   'HONK! Holding the ceiling with tiny wings!',
   'BOING! +100 Certified Silly Points!',
@@ -185,7 +185,7 @@ export const SillyModeOverlay: React.FC<SillyModeOverlayProps> = ({
         ))}
       </div>
 
-      {/* Floating Room C105 Squeaky Rubber Duck Toy Buddy */}
+      {/* Floating Workshop Squeaky Rubber Duck Toy Buddy */}
       <div
         data-silly-buddy="true"
         className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5"
@@ -200,13 +200,13 @@ export const SillyModeOverlay: React.FC<SillyModeOverlayProps> = ({
           <button
             type="button"
             onClick={handleSqueezeDuck}
-            aria-label="Squeeze the Room C105 rubber duck squeaky toy"
+            aria-label="Squeeze the workshop rubber duck squeaky toy"
             title="Squeeze me!"
             className={`relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-slate-950 bg-yellow-300 transition-transform duration-150 hover:scale-105 cursor-pointer ${
               squished ? 'scale-x-125 scale-y-75' : 'scale-100'
             }`}
           >
-            {/* Cute Custom SVG Room C105 Goggle Rubber Duck */}
+            {/* Cute Custom SVG Workshop Goggle Rubber Duck */}
             <svg
               viewBox="0 0 48 48"
               className="h-9 w-9"

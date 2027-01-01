@@ -554,13 +554,13 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
             {/* Editorial Breakdown & Controls */}
             <div className="lg:col-span-8">
               <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#FCC224]">
-                ROOM C105 · 15-SECOND OFFICIAL VIDEO REEL
+                SCIENCE WORKSHOP · 15-SECOND OFFICIAL VIDEO REEL
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
                 Not Your Average Coloring Book — See Inside in 15 Seconds
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#FEF5DA]/90 sm:text-base">
-                Take a quick look through the mirrored Room C105 spreads: story and real-world
+                Take a quick look through the mirrored workshop spreads: story and real-world
                 science guides on the left, bold zero-shading coloring plates on the right, and a
                 classic 16-color crayon box built for kids, parents, and classrooms.
               </p>
@@ -633,7 +633,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
               INTERACTIVE EXCERPT &amp; 16-COLOR SAMPLE VIEWER
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
-              Peek Inside the Room C105 Workshop
+              Peek Inside the Science Workshop
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#FEF5DA]/90 sm:text-base">
               Inspect the Three Workshop Creeds from Page 3, test the classic 16-color crayon box strip, and flip through three full mirrored spreads straight from the print edition.
@@ -647,7 +647,7 @@ export const ClankerColoringView: React.FC<ClankerColoringViewProps> = ({
                 THE THREE WORKSHOP CREEDS OF UNBROKEN PRESS (INTERIOR PAGE 3)
               </h3>
               <span className="font-mono text-[11px] text-[#C8A987]">
-                ROOM C105 SHOP WALL
+                WORKSHOP WALL
               </span>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">

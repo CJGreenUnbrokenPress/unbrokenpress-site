@@ -201,7 +201,7 @@ export const BookCoverArt: React.FC<BookCoverArtProps> = ({
   title,
   subtitle,
   kicker,
-  author = 'C.J. Green',
+  author = 'CJ GREEN',
   imageUrl,
   webpUrl,
   altText,

@@ -111,7 +111,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     spoilerFreeCanon:
       'Seven-foot half-orc heavy timber-hauler and survivor of the High Council\'s Third Unbonded Sump-Camp, marked by faded overseer whip-scars and a left lower tusk sheared off at the gumline for refusing to crawl for scraps. Across one massive shoulder rides an eighteen-inch steel butcher\'s cleaver; tucked dry inside his boiled-leather vest sits a mutton-stained scrap of grease-paper recording the twelve silver coins and two sacks of salt pork Rehan\'s clerk wiped off the Crown Cut tally-board with a wet sponge. Though terrifying in close-quarters combat, he calms panicked mules with a gentle touch, guards children on narrow cliff-ledges, and harbors a deep dread of fluttering cave-bats in tight flues.',
     authorCommentary:
-      'Grok flips the tired fantasy cliché of the dim-witted half-orc brute on its head. In company camps where crooked clerks cheat laborers with rigged boards, keeping an exact count in your head and on hidden paper is an act of fierce human dignity. His quiet gentleness alongside raw pit-strength makes him the emotional anchor of the line.',
+      'Grok flips the tired fantasy cliché of the dim-witted half-orc brute on its head. In company camps where crooked clerks shortchange laborers with rigged boards, keeping an exact count in your head and on hidden paper is an act of fierce human dignity. His quiet gentleness alongside raw pit-strength makes him the emotional anchor of the line.',
   },
   {
     id: 'wiki-03',
@@ -161,7 +161,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     series: 'The Unbroken Mark',
     bookTag: 'Book 1: Unbroken, Uncrowned',
     spoilerFreeCanon:
-      'Ruthless outlaw syndicate boss feared across the Iron Ridge as "The Butcher of the Sump." Operating out of the fortified sorting-sheds and cavernous lower staging pit of the abandoned dwarven Crown Cut quarry, he commands forty hired highway cutthroats, sappers, and pit-fighters from a crude command-chair welded out of scrap rail-iron and broken miner\'s picks. He preys on unbonded mountain haulers, cheats camp workers out of winter rations with crossbows and a wet sponge, and takes quiet silver from high-terrace Veladhur patrons to execute abductions and deep-tunnel demolitions that city magistrates cannot put on public paper.',
+      'Ruthless outlaw syndicate boss feared across the Iron Ridge as "The Butcher of the Sump." Operating out of the fortified sorting-sheds and cavernous lower staging pit of the abandoned dwarven Crown Cut quarry, he commands forty hired highway cutthroats, sappers, and pit-fighters from a crude command-chair welded out of scrap rail-iron and broken miner\'s picks. He preys on unbonded mountain haulers, robs camp workers of winter rations with crossbows and a wet sponge, and takes quiet silver from high-terrace Veladhur patrons to execute abductions and deep-tunnel demolitions that city magistrates cannot put on public paper.',
     authorCommentary:
       'Rehan embodies the ugly partnership between street-level brutality and white-collar corruption. Polished councilmen in clean velvet cuffs love men like Rehan because they can hire an outlaw hammer to smash independent working families, then call him a common bandit if the smoke ever drifts back toward the capital.',
   },
@@ -228,7 +228,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     spoilerFreeCanon:
       'Broad-shouldered, steady-voiced master of an independent forty-wagon Starview Basin timber and ore convoy, and devoted father of Milicent and Elisander. A seasoned mountain freight-driver who knows axle-caps, brake-heat, and legal toll-weights to the ounce, he publicly exposes Bailiff Malakar Hurn\'s rigged counterweight and flicks a cracked, lead-cored bribe coin back into the mud at High Divide Turnout. Inherited down his family line are rare survey charts—and memorized turns—mapping ancient First-Age drainage cuts beneath the Iron Ridge that Veladhur\'s syndicates are desperate to seize before winter locks the passes.',
     authorCommentary:
-      'I modeled Danek on the best veteran crew leaders I worked beside over decades in high-pressure kitchens and freight yards—the rare boss who never has to shout or puff out his chest because every worker in the line knows he will put his own boot on the scale before letting a bully cheat his people.',
+      'I modeled Danek on the best veteran crew leaders I worked beside over decades in high-pressure kitchens and freight yards—the rare boss who never has to shout or puff out his chest because every worker in the line knows he will put his own boot on the scale before letting a bully shortchange his people.',
   },
   {
     id: 'wiki-12',
@@ -384,7 +384,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     spoilerFreeCanon:
       'Canon Harod Pell, pale-eyed, dry-voiced senior cleric and temple archivist of Veladhur whose papery whisper sounds like wasp-wings rustling in an attic. Openly wearing the seven gold links of Torag\'s High-Seat arch over his white collar, Pell secretly wears beneath his robes the thin black iron cord of a clandestine six-generation lodge meeting in subterranean cellars beneath the capital. Using brass listening-cones, dividers, and shallow mercury dishes, he tracks deep geological counterweight shifts under Crown Cut and pressures Councilman Stonehand to seat ancient tapping-hooks into the mountain\'s balance-gates before equinox.',
     authorCommentary:
-      'Pell bridges grounded political corruption and deep First-Age mystery. While Bailiff Hurn cheats wagons for silver coins and Stonehand panics over bank loans, Pell operates on cold generational patience—treating the living mountain beneath thousands of working families as an engine waiting to be harnessed.',
+      'Pell bridges grounded political corruption and deep First-Age mystery. While Bailiff Hurn swindles wagons for silver coins and Stonehand panics over bank loans, Pell operates on cold generational patience—treating the living mountain beneath thousands of working families as an engine waiting to be harnessed.',
   },
   {
     id: 'wiki-24',

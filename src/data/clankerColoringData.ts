@@ -53,9 +53,9 @@ export const CLANKER_COLORING_META = {
   asin: 'B0HVZGKSJ1',
   priceDisplay: '$15.99 USD',
   shortHook:
-    'Step inside Room C105 with Clanker, Mr. Green, Mrs. Green, Maya, Leo, and twenty costumed rubber ducks across 60 hands-on science and workshop coloring adventures built for a classic 16-color box of crayons!',
+    'Step inside the science workshop with Clanker, Mr. Green, Mrs. Green, Maya, Leo, and twenty costumed rubber ducks across 60 hands-on science and workshop coloring adventures built for a classic 16-color box of crayons!',
   leadCallout:
-    'Grab your crayons, pop the hood, and step inside the Room C105 workshop!',
+    'Grab your crayons, pop the hood, and step inside the science workshop!',
   descriptionParagraphs: [
     'What happens when a friendly riveted tin robot teams up with an eighth-grade Arizona science teacher, a sixth-grade math teacher, two curious student makers, and a squadron of twenty costumed rubber ducks? You get sixty unforgettable, screen-free adventures into how everyday machines, real-world science, and modern AI actually work.',
     "Bringing to life the favorite analogies, classroom experiments, road-trip memories, and working-class wisdom of Don't Blame the Clanker and Hey Clanker?, Hey Clanker! The Official Workshop & Science Coloring Companion turns big questions about technology into joyful, hands-on family and classroom conversations.",

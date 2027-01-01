@@ -68,7 +68,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
             <span className="block text-amber-400">Forged by Craftspeople.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-zinc-300 sm:text-base">
-            An independent Phoenix publishing house, sequential art studio, browser game developer, and K–12 educational publisher with <strong className="text-white">120+ live IngramSpark print titles</strong> across EN, ES, DE &amp; FR—including our first live French edition (<em>Les Héros de l’Arche Vivante</em>), 10 active K–12 state science editions, and the 3-Volume Bilingual PBIS Playbook Series.
+            An independent Phoenix publishing house, sequential art studio, browser game developer, and K–12 educational publisher with <strong className="text-white">158+ live IngramSpark print titles</strong> across EN, ES, DE &amp; FR—including our full 4-language commercial catalog, 10 active K–12 state science editions, and the 3-Volume Bilingual PBIS Playbook Series.
           </p>
         </div>
       </section>

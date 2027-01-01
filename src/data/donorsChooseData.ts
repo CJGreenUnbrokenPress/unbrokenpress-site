@@ -72,12 +72,12 @@ export const DONORS_CHOOSE_GROUPS: DonorsChooseCatalogGroup[] = [
   {
     id: 'stem-shelf',
     heading: 'AI Literacy, STEM & Classroom Library Titles',
-    subheading: 'Socratic Room C105 pop-science, workshop coloring & critical thinking print editions',
+    subheading: 'Socratic pop-science, workshop coloring & critical thinking print editions',
   },
   {
     id: 'bilingual-pair',
-    heading: 'Bilingual Upper-Grade Classroom Library Pair (English & Spanish)',
-    subheading: 'Side-by-side English and Spanish editions for dual-language & ELD shelves',
+    heading: 'English & Spanish Upper-Grade Classroom Library Pair',
+    subheading: 'Matching single-language English and Spanish editions for multilingual & ELD shelves',
   },
 ];
 
