@@ -321,6 +321,16 @@ function resolveRouteString(
       fromLegacyHash,
     };
   }
+  if (normalizedRoute === 'coloring' || normalizedRoute === 'coloring-books') {
+    return {
+      view: 'comics',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/comics',
+      fromLegacyHash,
+    };
+  }
   if (normalizedRoute === 'clanker-coloring') {
     return {
       view: 'clanker-coloring',

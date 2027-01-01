@@ -61,9 +61,9 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   comics: {
     path: '/comics',
-    title: 'Comics, Graphic Novels & Companions | Unbroken Press',
+    title: 'Coloring Books, Comics & Illustrated Companions (EN · ES · DE · FR) | Unbroken Press',
     description:
-      'Browse sequential art, graphic novel previews, and illustrated workshop companions from Unbroken Press LLC in Phoenix, Arizona.',
+      'Browse all 4 official 8.5" × 11" single-sided Coloring Book series across English, Español, Deutsch, and Français — with real interior Look Inside sample coloring plates, verified Bowker ISBNs, and graphic novel previews from Unbroken Press LLC.',
     indexable: true,
     ogImage: '/src/assets/images/cover_heroes_living_arch_mockup_1795892254000.jpg',
   },
@@ -212,4 +212,6 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
+  { path: '/coloring', targetKey: 'comics' },
+  { path: '/coloring-books', targetKey: 'comics' },
 ];
