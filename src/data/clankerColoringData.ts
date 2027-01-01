@@ -6,7 +6,7 @@ export const CLANKER_COLORING_SAMPLE_PDF_URL =
   '/assets/aistudio/Hey_Clanker_Coloring_Companion_Website_Sample_Excerpt-v3_8a0193db.pdf';
 
 export const CLANKER_COLORING_COVER_URL =
-  '/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg';
+  '/src/assets/images/cover_en_hey_clanker_coloring.jpg';
 
 export const CLANKER_COLORING_BLUEPRINT_IMG_URL =
   '/images/clanker-coloring/bonus-blueprint.jpg';

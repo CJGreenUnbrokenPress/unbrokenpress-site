@@ -11,14 +11,14 @@ import {
   WHITEBOARD_EPISODES,
 } from '../data/catalogData';
 import {
-  CLANKER_COLORING_BUY_URL,
-  CLANKER_COLORING_COVER_URL,
-  CLANKER_COLORING_META,
   CLANKER_COLORING_SAMPLE_PDF_URL,
 } from '../data/clankerColoringData';
 import { BookCoverArt } from '../components/BookCoverArt';
 import { DisclosurePanel } from '../components/DisclosurePanel';
-import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
+import {
+  SeriesColoringCompanionsRow,
+  SeriesLanguageRowsSection,
+} from '../components/SeriesLanguageRows';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
 import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -40,13 +40,7 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
     showEnglish,
     uiCopy,
     localizeAmazonUrl,
-    formatLocalPrice,
-    currency,
   } = useLanguageFilter();
-  const clankerColoringBnUrl = getBarnesAndNobleUrl({
-    amazonUrl: CLANKER_COLORING_BUY_URL,
-    isbn: CLANKER_COLORING_META.isbn13,
-  });
 
   return (
     <div className="bg-[#0E1014] text-zinc-100">
@@ -94,63 +88,32 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
         </div>
       </section>
 
-      {/* Spotlight ES / DE Edition when Non-English Filter Active */}
-      {!showEnglish && (
-        <>
-          <InternationalEditionsShelf
-            variant="clanker"
-            bookIds={[
-              'trans-es-clanker-1',
-              'trans-es-clanker-2',
-              'trans-es-clanker-3',
-              'trans-es-clanker-4',
-              'trans-es-clanker-coloring',
-              'trans-de-clanker-1',
-              'trans-de-clanker-2',
-              'trans-de-clanker-3',
-              'trans-de-clanker-4',
-              'trans-de-clanker-coloring',
-              'trans-fr-clanker-1',
-              'trans-fr-clanker-2',
-              'trans-fr-clanker-3',
-              'trans-fr-clanker-4',
-              'trans-fr-clanker-coloring',
-            ]}
-            eyebrow="International Editions · Español, Deutsch & Français"
-            heading="Hey Clanker! Around the World"
-            description="Official Spanish, German, and French editions of Hey Clanker! Books 1–4 and the Official Workshop & Science Coloring Companion by CJ GREEN & GEMINI."
-            esHeading="Serie ¡Hey Clanker! — Ediciones Oficiales en Español"
-            esDescription="Explora los cuatro libros de ¡Hey Clanker! y el Cuaderno Oficial de Colorear en español por CJ GREEN & GEMINI: No Culpes al Clanker (Libro 1), ¿Oye, Clanker? (Libro 2), ¿Cuántas Bellotas...? (Libro 3), ¿Qué Pasa Cuando el Marcador Deja de Llevar la Cuenta? (Libro 4) y el Cuaderno del Taller y la Ciencia."
-            deHeading="Hey Clanker! Reihe — Offizielle Deutsche Ausgaben"
-            deDescription="Entdecke alle vier deutschen Bände und das Offizielle Werkstatt- & Wissenschafts-Malbuch von CJ GREEN & GEMINI: Gib nicht dem Clanker die Schuld (Band 1), Hey Clanker? (Band 2), Wie viele Eicheln...? (Band 3) und Wenn die Anzeigetafel nicht mehr zählt? (Band 4)."
-            frHeading="La Série Clanker — Éditions Françaises Officielles"
-            frDescription="Découvrez les quatre livres de La Série Clanker et le Cahier de Coloriage Officiel de l’Atelier et des Sciences par CJ GREEN & GEMINI : Ne blâmez pas le Clanker (Livre 1), Hé, Clanker ? (Livre 2), De combien de glands... (Livre 3) et Quand le tableau d’affichage cesse de compter ? (Livre 4)."
-            onNavigate={onNavigate}
-            onInspectBook={(book) =>
-              onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
-            }
-          />
-          <section className="border-b border-white/10 bg-[#121620] py-8">
-            <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-              <p className="max-w-2xl text-sm text-zinc-300">
-                {uiCopy.labels.englishSeriesNoticeBody}
-              </p>
-              <button
-                type="button"
-                onClick={() => setLanguageFilter('all')}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-yellow-200 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span>{uiCopy.actions.switchToAllLanguages}</span>
-              </button>
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* 3-Book Clanker Series Showcase (English) */}
+      {/* ===================================================================
+          ROW 1: ENGLISH — THE CLANKER SERIES (BOOKS 1–3)
+      =================================================================== */}
       {showEnglish && (
       <section className="border-b border-white/10 py-12">
-        <div className="mx-auto max-w-[1240px] space-y-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2 border-b border-white/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-amber-200">
+                  ENGLISH
+                </span>
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-yellow-300">
+                  Read in Order · Books 1–3
+                </p>
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-white sm:text-3xl">
+                The Clanker Series — English Editions
+              </h2>
+            </div>
+            <p className="max-w-md text-xs text-zinc-400 sm:text-sm">
+              By CJ GREEN &amp; GEMINI · Registered Bowker ISBN-13 editions across Kindle, Paperback, Hardcover, and Audiobook.
+            </p>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {NONFICTION_CATALOG.map((book) => {
             const accentText =
               book.accent === 'yellow'
@@ -169,9 +132,9 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
             return (
               <article
                 key={book.id}
-                className="grid grid-cols-1 gap-6 rounded-lg border border-white/10 bg-[#15181F] p-5 sm:p-7 lg:grid-cols-12 lg:items-center"
+                className="flex flex-col justify-between rounded-lg border border-white/10 bg-[#15181F] p-5 transition-colors hover:border-yellow-300/50"
               >
-                <div className="mx-auto w-full max-w-[230px] lg:col-span-3 lg:mx-0 lg:max-w-none">
+                <div>
                   <button
                     type="button"
                     onClick={() => onInspectBook(book)}
@@ -188,284 +151,235 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                       variant={coverVariant}
                     />
                   </button>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold ${accentText}`}>
+                      {book.bookNumber}
+                    </span>
+                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-200">
+                      {book.status}
+                    </span>
+                    {book.accolade && (
+                      <span className="rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
+                        ★ {book.accolade}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-2.5 font-display text-xl font-semibold text-white">
+                    {book.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300 line-clamp-3">
+                    {book.subtitle}
+                  </p>
+
+                  {/* Progressive Disclosure: Synopsis, Key Takeaways & ISBNs */}
+                  <DisclosurePanel
+                    label="Synopsis, Takeaways & ISBNs"
+                    variant="dark"
+                    className="mt-4"
+                    triggerClassName="w-full"
+                  >
+                    <div className="space-y-3 rounded-md border border-white/10 bg-[#0D1016] p-3.5">
+                      <p className="text-xs leading-relaxed text-zinc-300">
+                        {book.synopsis}
+                      </p>
+                      <div className="space-y-2 border-t border-white/10 pt-3">
+                        {book.keyTakeaways.map((point, idx) => (
+                          <div key={idx} className="text-xs leading-relaxed text-zinc-300">
+                            <span className={`font-mono font-semibold ${accentText}`}>
+                              0{idx + 1}.{' '}
+                            </span>
+                            {point}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="border-t border-white/10 pt-2.5 text-[11px] text-zinc-400">
+                        <p>By {book.author} · {book.formats.join(' · ')}</p>
+                        {book.isbn && (
+                          <p className="mt-1 font-mono tabular-nums text-amber-200">
+                            PB ISBN {book.isbn}
+                            {book.asin ? ` · ASIN ${book.asin}` : ''}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </DisclosurePanel>
                 </div>
 
-                <div className="flex flex-col gap-5 lg:col-span-9">
-                  <div>
-                    {/* Max 3 Compact Chips */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold ${accentText}`}>
-                        {book.bookNumber}
-                      </span>
-                      <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-zinc-200">
-                        {book.status}
-                      </span>
-                      {book.accolade ? (
-                        <span className="rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
-                          ★ {book.accolade}
-                        </span>
-                      ) : (
-                        <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 text-[11px] text-zinc-300">
-                          By {book.author}
-                        </span>
-                      )}
-                    </div>
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+                  <a
+                    href={localizeAmazonUrl(book.amazonUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md bg-yellow-300 px-3 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors"
+                  >
+                    <span>Amazon</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
 
-                    <h2 className="mt-2.5 font-display text-2xl font-semibold text-white sm:text-3xl">
-                      {book.title}
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-300">
-                      {book.subtitle}
-                    </p>
+                  {(() => {
+                    const bnUrl = getBarnesAndNobleUrl(book);
+                    if (!bnUrl) return null;
+                    return (
+                      <a
+                        href={bnUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-md border border-emerald-400/50 bg-emerald-500/12 px-3 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
+                      >
+                        <span>B&amp;N</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    );
+                  })()}
 
-                    {/* Progressive Disclosure: Synopsis, Key Takeaways & ISBNs */}
-                    <DisclosurePanel
-                      label="Synopsis, Key Takeaways & ISBNs"
-                      variant="dark"
-                      className="mt-4"
+                  <button
+                    type="button"
+                    onClick={() => onInspectBook(book)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-100 whitespace-nowrap hover:border-yellow-300/60 hover:text-yellow-200 transition-colors cursor-pointer"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Excerpt</span>
+                  </button>
+
+                  {book.audiobookUrl && (
+                    <a
+                      href={book.audiobookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-[#F5C451]/60 bg-[#F5C451]/15 px-3 py-1.5 text-xs font-bold text-[#F5C451] whitespace-nowrap hover:bg-[#F5C451]/25 transition-colors"
                     >
-                      <div className="space-y-4 rounded-md border border-white/10 bg-[#0D1016] p-4">
-                        <p className="text-sm leading-relaxed text-zinc-300">
-                          {book.synopsis}
-                        </p>
-                        <div className="grid grid-cols-1 gap-3 border-t border-white/10 pt-3.5 sm:grid-cols-3">
-                          {book.keyTakeaways.map((point, idx) => (
-                            <div key={idx} className="text-xs leading-relaxed text-zinc-300">
-                              <span className={`font-mono font-semibold ${accentText}`}>
-                                0{idx + 1}.{' '}
-                              </span>
-                              {point}
-                            </div>
-                          ))}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-3 text-xs text-zinc-400">
-                          <span>By {book.author}</span>
-                          <span>{book.formats.join(' · ')}</span>
-                          {book.formatLinks && book.formatLinks.length > 0 ? (
-                            <span className="font-mono tabular-nums text-amber-200">
-                              {book.formatLinks
-                                .map((fl) =>
-                                  `${fl.label}: ${fl.asin || ''}${fl.isbn ? ` (ISBN ${fl.isbn})` : ''}`
-                                )
-                                .join(' · ')}
-                            </span>
-                          ) : (
-                            book.isbn && (
-                              <span className="font-mono tabular-nums text-amber-200">
-                                PB ISBN {book.isbn}
-                                {book.asin ? ` · ASIN ${book.asin}` : ''}
-                              </span>
-                            )
-                          )}
-                        </div>
-                      </div>
-                    </DisclosurePanel>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-4">
-                    {book.formatLinks && book.formatLinks.length > 0 ? (
-                      book.formatLinks.map((fl, idx) => (
-                        <a
-                          key={fl.label}
-                          href={localizeAmazonUrl(fl.url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={
-                            idx === 0
-                              ? 'inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-yellow-300 px-3.5 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors'
-                              : 'inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-yellow-300/40 bg-yellow-300/10 px-3.5 py-2 text-xs font-semibold text-yellow-100 whitespace-nowrap hover:bg-yellow-300/20 transition-colors'
-                          }
-                        >
-                          <span>{fl.label}</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      ))
-                    ) : (
-                      <a
-                        href={localizeAmazonUrl(book.amazonUrl)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 whitespace-nowrap hover:bg-yellow-200 transition-colors"
-                      >
-                        <span>Order on Amazon</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-
-                    {(() => {
-                      const bnUrl = getBarnesAndNobleUrl(book);
-                      if (!bnUrl) return null;
-                      return (
-                        <a
-                          href={bnUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-emerald-400/50 bg-emerald-500/12 px-3.5 py-2 text-xs font-semibold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/22 transition-colors"
-                        >
-                          <span>{uiCopy.actions.barnesAndNoble}</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      );
-                    })()}
-
-                    {book.audiobookUrl && (
-                      <a
-                        href={book.audiobookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#F5C451]/60 bg-[#F5C451]/15 px-3.5 py-2 text-xs font-bold text-[#F5C451] whitespace-nowrap hover:bg-[#F5C451]/25 transition-colors"
-                      >
-                        <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{book.audiobookLabel || 'Stream 2-Voice Audiobook on ElevenReader'}</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-
-                    {book.universalUrl && (
-                      <a
-                        href={book.universalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-yellow-300/60 hover:text-yellow-200 transition-colors"
-                      >
-                        <span>All Stores (Universal Link)</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => onInspectBook(book)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-100 whitespace-nowrap hover:border-yellow-300/60 hover:text-yellow-200 transition-colors cursor-pointer"
-                    >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Read Excerpt</span>
-                    </button>
-                  </div>
+                      <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{book.audiobookLabel || '2-Voice Audiobook (ElevenReader)'}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </article>
             );
           })}
+          </div>
+        </div>
+      </section>
+      )}
 
-          {/* Official Companion: Hey Clanker! Workshop & Science Coloring Companion */}
-          <article className="grid grid-cols-1 gap-6 rounded-lg border-2 border-[#FCC224]/45 bg-gradient-to-br from-[#0E224A] via-[#153166] to-[#0E224A] p-5 sm:p-7 lg:grid-cols-12 lg:items-center">
-            <div className="mx-auto w-full max-w-[230px] lg:col-span-3 lg:mx-0 lg:max-w-none">
-              <button
-                type="button"
-                onClick={() => onNavigate('clanker-coloring')}
-                className="group block w-full overflow-hidden rounded-sm border border-[#FCC224]/50 bg-[#0B1A3A] p-1.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FCC224]"
-                aria-label="Open Hey Clanker! The Official Workshop & Science Coloring Companion showcase"
+      {/* ===================================================================
+          ROWS 2–4: INTERNATIONAL EDITIONS (ESPAÑOL → DEUTSCH → FRANÇAIS)
+      =================================================================== */}
+      <SeriesLanguageRowsSection
+        variant="clanker"
+        eyebrow="International Editions · Español → Deutsch → Français"
+        heading="Hey Clanker! Around the World (Books 1–4)"
+        description="Read Books 1–4 in strict reading order across Spanish, German, and French editions by CJ GREEN & GEMINI with registered Bowker ISBN-13s."
+        rows={[
+          {
+            lang: 'es',
+            label: 'Serie ¡Hey Clanker! — Español',
+            subLabel: 'Libros 1–4',
+            bookIds: [
+              'trans-es-clanker-1',
+              'trans-es-clanker-2',
+              'trans-es-clanker-3',
+              'trans-es-clanker-4',
+            ],
+            columns: 4,
+          },
+          {
+            lang: 'de',
+            label: 'Hey Clanker! Reihe — Deutsch',
+            subLabel: 'Bände 1–4',
+            bookIds: [
+              'trans-de-clanker-1',
+              'trans-de-clanker-2',
+              'trans-de-clanker-3',
+              'trans-de-clanker-4',
+            ],
+            columns: 4,
+          },
+          {
+            lang: 'fr',
+            label: 'La Série Clanker — Français',
+            subLabel: 'Livres 1–4',
+            bookIds: [
+              'trans-fr-clanker-1',
+              'trans-fr-clanker-2',
+              'trans-fr-clanker-3',
+              'trans-fr-clanker-4',
+            ],
+            columns: 4,
+          },
+        ]}
+        onNavigate={onNavigate}
+        onInspectBook={(book) =>
+          onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
+        }
+      />
+
+      {/* ===================================================================
+          ROW 5: OFFICIAL COLORING COMPANIONS (EN → ES → DE → FR)
+      =================================================================== */}
+      <SeriesColoringCompanionsRow
+        variant="clanker"
+        eyebrow="Official Coloring Companions · EN → ES → DE → FR"
+        heading="Hey Clanker! Official Workshop & Science Coloring Companion — All 4 Languages"
+        description="60 hands-on sunlit STEM workshop coloring spreads with 16-color crayon guides, Clanker, Mr. & Mrs. Green, Maya, Leo, and costumed rubber ducks — available in English, Spanish, German, and French."
+        companions={[
+          { lang: 'en', comicId: 'comp-clanker' },
+          { lang: 'es', comicId: 'comp-clanker-es', fictionId: 'trans-es-clanker-coloring' },
+          { lang: 'de', comicId: 'comp-clanker-de', fictionId: 'trans-de-clanker-coloring' },
+          { lang: 'fr', comicId: 'comp-clanker-fr', fictionId: 'trans-fr-clanker-coloring' },
+        ]}
+        onNavigate={onNavigate}
+        onInspectFiction={(book) =>
+          onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
+        }
+        extraAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('clanker-coloring')}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-yellow-300/50 bg-yellow-300/15 px-3.5 py-1.5 text-xs font-bold text-yellow-200 hover:bg-yellow-300/25 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>Explore Spreads &amp; 15s Reel</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            {CLANKER_COLORING_SAMPLE_PDF_URL && (
+              <a
+                href={CLANKER_COLORING_SAMPLE_PDF_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 hover:border-yellow-300/60 hover:text-white transition-colors whitespace-nowrap"
               >
-                <div className="aspect-[17/22] w-full bg-[#0E224A]">
-                  <img
-                    src={CLANKER_COLORING_COVER_URL}
-                    alt="Hey Clanker! The Official Workshop & Science Coloring Companion Front Cover"
-                    loading="eager"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-              </button>
-            </div>
+                <Download className="h-3.5 w-3.5 text-yellow-300" aria-hidden="true" />
+                <span>Free 10-Page PDF</span>
+              </a>
+            )}
+          </div>
+        }
+      />
 
-            <div className="flex flex-col gap-5 lg:col-span-9">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#FCC224]/40 bg-[#FCC224]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#FCC224]">
-                    Coloring Companion
-                  </span>
-                  <span className="rounded-full border border-[#C8A987]/35 bg-[#0B1A3A]/70 px-2.5 py-0.5 text-[11px] font-medium text-[#FEF5DA]">
-                    126 Pages · 60 Spreads
-                  </span>
-                  <span className="rounded-full border border-[#FCC224]/35 bg-[#0B1A3A]/70 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FCC224]">
-                    {formatLocalPrice('$15.99')} {currency}
-                  </span>
-                </div>
+      {!showEnglish && (
+        <section className="border-b border-white/10 bg-[#121620] py-8">
+          <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+            <p className="max-w-2xl text-sm text-zinc-300">
+              {uiCopy.labels.englishSeriesNoticeBody}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLanguageFilter('all')}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md bg-yellow-300 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-yellow-200 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>{uiCopy.actions.switchToAllLanguages}</span>
+            </button>
+          </div>
+        </section>
+      )}
 
-                <h2 className="mt-2.5 font-display text-2xl font-bold text-[#FCC224] sm:text-3xl">
-                  {CLANKER_COLORING_META.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#FEF5DA]/90">
-                  {CLANKER_COLORING_META.subtitle}
-                </p>
-
-                <DisclosurePanel
-                  label="Inside Features, Specs & ISBN"
-                  variant="blueprint"
-                  className="mt-4"
-                >
-                  <div className="space-y-3 rounded-sm border border-[#C8A987]/30 bg-[#0B1A3A]/85 p-4 text-xs text-[#FEF5DA]">
-                    <p className="leading-relaxed">{CLANKER_COLORING_META.shortHook}</p>
-                    <div className="grid grid-cols-1 gap-2.5 border-t border-[#C8A987]/20 pt-3 sm:grid-cols-3">
-                      <div>
-                        <span className="font-mono font-bold text-[#FCC224]">01. </span>
-                        60 mirrored story guides and crisp coloring plates on 70lb paper.
-                      </div>
-                      <div>
-                        <span className="font-mono font-bold text-[#FCC224]">02. </span>
-                        Engineered around a classic 16-color box of crayons with palette chips.
-                      </div>
-                      <div>
-                        <span className="font-mono font-bold text-[#FCC224]">03. </span>
-                        Includes family, homeschool, and classroom photocopy permission.
-                      </div>
-                    </div>
-                    <p className="border-t border-[#C8A987]/20 pt-2.5 font-mono text-[11px] text-[#C8A987]">
-                      Ages 4–17 · Print ISBN-13: {CLANKER_COLORING_META.isbn13} · ASIN: {CLANKER_COLORING_META.asin}
-                    </p>
-                  </div>
-                </DisclosurePanel>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#C8A987]/25 pt-4">
-                <a
-                  href={localizeAmazonUrl(CLANKER_COLORING_BUY_URL)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm bg-[#FCC224] px-4 py-2 text-xs font-bold text-[#0E224A] whitespace-nowrap hover:bg-[#FDE047] transition-colors"
-                >
-                  <span>Order on Amazon ({formatLocalPrice('$15.99')})</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-
-                {clankerColoringBnUrl && (
-                  <a
-                    href={clankerColoringBnUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-emerald-400/55 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 whitespace-nowrap hover:bg-emerald-500/25 transition-colors"
-                  >
-                    <span>{uiCopy.actions.barnesAndNoble}</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('clanker-coloring')}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-[#FCC224]/60 bg-[#1E427E] px-4 py-2 text-xs font-bold text-white whitespace-nowrap hover:bg-[#26529A] transition-colors cursor-pointer"
-                >
-                  <span>Watch 15s Reel &amp; Explore Spreads</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#FCC224]" aria-hidden="true" />
-                </button>
-
-                {CLANKER_COLORING_SAMPLE_PDF_URL && (
-                  <a
-                    href={CLANKER_COLORING_SAMPLE_PDF_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-[#C8A987]/55 bg-[#0B1A3A] px-4 py-2 text-xs font-semibold text-[#FEF5DA] whitespace-nowrap hover:border-[#FCC224] hover:text-white transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5 text-[#FCC224]" aria-hidden="true" />
-                    <span>Free 10-Page Sample PDF</span>
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-
-          {/* Companion Field Guides — Free Downloadable EPUB Trio */}
+      {/* Companion Field Guides — Free Downloadable EPUB Trio (English) */}
+      {showEnglish && (
+      <section className="border-b border-white/10 py-12">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div id="clanker-field-guides" className="scroll-mt-24 rounded-lg border border-amber-400/25 bg-[#121620] p-5 sm:p-7">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -550,32 +464,6 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
           </div>
         </div>
       </section>
-      )}
-
-      {/* International Editions of Hey Clanker! (Español & Deutsch) */}
-      {showEnglish && (
-      <InternationalEditionsShelf
-        variant="clanker"
-        bookIds={[
-          'trans-es-clanker-1',
-          'trans-es-clanker-2',
-          'trans-es-clanker-3',
-          'trans-es-clanker-4',
-          'trans-es-clanker-coloring',
-          'trans-de-clanker-1',
-          'trans-de-clanker-2',
-          'trans-de-clanker-3',
-          'trans-de-clanker-4',
-          'trans-de-clanker-coloring',
-        ]}
-        eyebrow="International Editions · Español & Deutsch"
-        heading="Hey Clanker! Around the World"
-        description="Explore Hey Clanker! Books 1–4 and the Official Workshop & Science Coloring Companion in official Spanish and German editions by CJ GREEN & GEMINI."
-        onNavigate={onNavigate}
-        onInspectBook={(book) =>
-          onInspectFiction ? onInspectFiction(book) : onNavigate('fiction', book.id)
-        }
-      />
       )}
 
       {/* The Clanker Files — YouTube Whiteboard Series */}

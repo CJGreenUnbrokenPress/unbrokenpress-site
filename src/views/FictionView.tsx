@@ -26,6 +26,7 @@ import { AudioSamplePlayer } from '../components/AudioSamplePlayer';
 import { EcHartLink, renderTextWithEcHartLinks } from '../components/EcHartLink';
 import { DisclosurePanel } from '../components/DisclosurePanel';
 import { PrequelChroniclesVault } from '../components/PrequelChroniclesVault';
+import { SeriesColoringCompanionsRow } from '../components/SeriesLanguageRows';
 import { COOKIE_NAMES, getJsonCookie, setJsonCookie } from '../utils/cookies';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
 import { getBarnesAndNobleUrl } from '../utils/regionalStore';
@@ -102,6 +103,107 @@ const PORT_EYLISIA_ANCHOR_BY_ID: Record<string, string> = {
   'pe-book-2': 'complimentary-upgrade',
   'pe-book-3': 'sovereign-class',
 };
+
+/**
+ * Strict reading-order ID sequences for every series & language in EN -> ES -> DE -> FR order.
+ */
+const UNBROKEN_MARK_ORDER_BY_LANG = {
+  en: [
+    'um-book-1',
+    'um-book-2',
+    'um-book-3',
+    'um-book-4',
+    'um-book-5',
+    'um-book-6',
+    'um-book-7',
+    'um-book-8',
+    'um-book-9',
+    'um-book-10',
+    'um-omnibus-1',
+    'um-omnibus-2',
+    'um-omnibus-3',
+    'um-foundation-stones-1',
+    'um-foundation-stones-2',
+  ],
+  es: [
+    'trans-es-1',
+    'trans-es-2',
+    'trans-es-3',
+    'trans-es-4',
+    'trans-es-5',
+    'trans-es-6',
+    'trans-es-7',
+    'trans-es-8',
+    'trans-es-9',
+    'trans-es-10',
+    'trans-es-omnibus-1',
+    'trans-es-piedras-1',
+    'trans-es-piedras-2',
+  ],
+  de: [
+    'trans-de-1',
+    'trans-de-2',
+    'trans-de-3',
+    'trans-de-4',
+    'trans-de-5',
+    'trans-de-6',
+    'trans-de-7',
+    'trans-de-8',
+    'trans-de-9',
+    'trans-de-10',
+    'trans-de-omnibus-1',
+    'trans-de-grundsteine-1',
+    'trans-de-grundsteine-2',
+  ],
+  fr: [
+    'trans-fr-1',
+    'trans-fr-2',
+    'trans-fr-3',
+    'trans-fr-4',
+    'trans-fr-5',
+    'trans-fr-6',
+    'trans-fr-omnibus-1',
+    'trans-fr-omnibus-2',
+    'trans-fr-fs-1',
+    'trans-fr-fs-2',
+  ],
+} as const;
+
+const PORT_EYLISIA_ORDER_BY_LANG = {
+  en: ['pe-book-1', 'pe-book-2', 'pe-book-3'],
+  es: ['trans-es-pe-1', 'trans-es-pe-2', 'trans-es-pe-3'],
+  de: ['trans-de-pe-1', 'trans-de-pe-2', 'trans-de-pe-3'],
+  fr: ['trans-fr-pe-1', 'trans-fr-pe-2', 'trans-fr-pe-3'],
+} as const;
+
+const GILDED_LEDGER_ORDER_BY_LANG = {
+  en: ['gl-book-1', 'gl-book-2', 'gl-book-3'],
+  es: ['trans-es-gl-1', 'trans-es-gl-2', 'trans-es-gl-3'],
+  de: ['trans-de-gl-1', 'trans-de-gl-2', 'trans-de-gl-3'],
+  fr: ['trans-fr-gl-1'],
+} as const;
+
+const CLANKER_ORDER_BY_LANG = {
+  es: ['trans-es-clanker-1', 'trans-es-clanker-2', 'trans-es-clanker-3', 'trans-es-clanker-4'],
+  de: ['trans-de-clanker-1', 'trans-de-clanker-2', 'trans-de-clanker-3', 'trans-de-clanker-4'],
+  fr: ['trans-fr-clanker-1', 'trans-fr-clanker-2', 'trans-fr-clanker-3', 'trans-fr-clanker-4'],
+} as const;
+
+const COLORING_ORDER_BY_LANG = {
+  es: ['trans-es-um-coloring', 'trans-es-pe-coloring', 'trans-es-gl-coloring', 'trans-es-clanker-coloring'],
+  de: ['trans-de-um-coloring', 'trans-de-pe-coloring', 'trans-de-gl-coloring', 'trans-de-clanker-coloring'],
+  fr: ['trans-fr-um-coloring', 'trans-fr-pe-coloring', 'trans-fr-gl-coloring', 'trans-fr-clanker-coloring'],
+} as const;
+
+interface BookRowGroup {
+  key: string;
+  lang: 'en' | 'es' | 'de' | 'fr';
+  badge: string;
+  pillClass: string;
+  heading: string;
+  subLabel: string;
+  books: FictionTitle[];
+}
 
 export const FictionView: React.FC<FictionViewProps> = ({
   onNavigate,
@@ -302,10 +404,20 @@ export const FictionView: React.FC<FictionViewProps> = ({
       return baseCatalog.filter((b) => b.series === 'translations' && b.id.startsWith('trans-fr-'));
     }
     if (genreFilter === 'techno-thriller') {
-      return baseCatalog.filter((b) => b.series === 'port-eylisia');
+      return baseCatalog.filter(
+        (b) =>
+          b.series === 'port-eylisia' ||
+          (b.series === 'translations' && b.id.includes('-pe-') && !b.id.endsWith('-coloring'))
+      );
     }
     if (genreFilter === 'dark-fantasy') {
-      const fantasyBooks = baseCatalog.filter((b) => b.series !== 'port-eylisia');
+      const fantasyBooks = baseCatalog.filter(
+        (b) =>
+          b.series !== 'port-eylisia' &&
+          !b.id.includes('-pe-') &&
+          !b.id.includes('-clanker-') &&
+          !b.id.endsWith('-coloring')
+      );
       if (seriesFilter === 'all') return fantasyBooks;
       if (seriesFilter === 'translations-es') {
         return fantasyBooks.filter((b) => b.series === 'translations' && b.id.startsWith('trans-es-'));
@@ -316,9 +428,12 @@ export const FictionView: React.FC<FictionViewProps> = ({
       if (seriesFilter === 'translations-fr') {
         return fantasyBooks.filter((b) => b.series === 'translations' && b.id.startsWith('trans-fr-'));
       }
+      if (seriesFilter === 'sister-sagas') {
+        return fantasyBooks.filter((b) => b.series === 'sister-sagas' || b.id.includes('-gl-'));
+      }
       return fantasyBooks.filter((b) => b.series === seriesFilter);
     }
-    return baseCatalog;
+    return baseCatalog.filter((b) => !b.id.endsWith('-coloring') && !b.id.includes('-clanker-'));
   }, [genreFilter, seriesFilter, languageFilter]);
 
   const availabilityCounts = useMemo(() => {
@@ -336,6 +451,116 @@ export const FictionView: React.FC<FictionViewProps> = ({
     }
     return seriesScopedBooks;
   }, [seriesScopedBooks, availabilityFilter, now]);
+
+  const orderedRowGroups = useMemo<BookRowGroup[]>(() => {
+    const byId = new Map(filteredBooks.map((b) => [b.id, b]));
+    const pick = (ids: readonly string[]) =>
+      ids.map((id) => byId.get(id)).filter((b): b is FictionTitle => Boolean(b));
+
+    const langPill: Record<'en' | 'es' | 'de' | 'fr', { badge: string; pillClass: string }> = {
+      en: { badge: 'ENGLISH', pillClass: 'border-amber-400/45 bg-amber-500/15 text-amber-200' },
+      es: { badge: 'ESPAÑOL', pillClass: 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200' },
+      de: { badge: 'DEUTSCH', pillClass: 'border-sky-400/45 bg-sky-500/15 text-sky-200' },
+      fr: { badge: 'FRANÇAIS', pillClass: 'border-indigo-400/45 bg-indigo-500/15 text-indigo-200' },
+    };
+
+    const groups: BookRowGroup[] = [];
+    const pushGroup = (
+      key: string,
+      lang: 'en' | 'es' | 'de' | 'fr',
+      heading: string,
+      subLabel: string,
+      ids: readonly string[]
+    ) => {
+      const books = pick(ids);
+      if (books.length > 0) {
+        groups.push({ key, lang, ...langPill[lang], heading, subLabel, books });
+      }
+    };
+
+    // Single-language catalog tabs (ES / DE / FR): organized by series in strict reading order
+    if (genreFilter === 'es' || genreFilter === 'de' || genreFilter === 'fr') {
+      const lang = genreFilter;
+      const umLabel =
+        lang === 'es'
+          ? 'La Marca Firme y Piedras Angulares'
+          : lang === 'de'
+            ? 'Das Ungebrochene Mal & Grundsteine'
+            : "La Marque Indélébile & Les Pierres d'Assise";
+      const peLabel =
+        lang === 'es'
+          ? 'La Trilogía de Port Eylisia'
+          : lang === 'de'
+            ? 'Die Port-Eylisia-Trilogie'
+            : 'La Trilogie de Port-Eylisia';
+      const glLabel =
+        lang === 'es'
+          ? 'El Libro Mayor Dorado'
+          : lang === 'de'
+            ? 'Das Vergoldete Hauptbuch'
+            : 'Le Grand Livre Doré';
+      const clankerLabel =
+        lang === 'es'
+          ? 'Serie ¡Hey Clanker!'
+          : lang === 'de'
+            ? 'Hey Clanker! Reihe'
+            : 'La Série Clanker';
+      const coloringLabel =
+        lang === 'es'
+          ? 'Cuadernos Oficiales de Colorear'
+          : lang === 'de'
+            ? 'Offizielle Malbücher'
+            : 'Cahiers de Coloriage Officiels';
+
+      pushGroup(`${lang}-um`, lang, umLabel, 'Reading Order', UNBROKEN_MARK_ORDER_BY_LANG[lang]);
+      pushGroup(`${lang}-pe`, lang, peLabel, 'Books 1–3', PORT_EYLISIA_ORDER_BY_LANG[lang]);
+      pushGroup(`${lang}-gl`, lang, glLabel, lang === 'fr' ? 'Livre 1' : 'Books 1–3', GILDED_LEDGER_ORDER_BY_LANG[lang]);
+      pushGroup(`${lang}-clanker`, lang, clankerLabel, 'Books 1–4', CLANKER_ORDER_BY_LANG[lang]);
+      pushGroup(`${lang}-coloring`, lang, coloringLabel, '4 Series', COLORING_ORDER_BY_LANG[lang]);
+      return groups;
+    }
+
+    // Techno-Thriller tab: Port Eylisia in strict EN -> ES -> DE -> FR rows
+    if (genreFilter === 'techno-thriller') {
+      pushGroup('pe-en', 'en', 'The Port Eylisia Trilogy — English', 'Books 1–3', PORT_EYLISIA_ORDER_BY_LANG.en);
+      pushGroup('pe-es', 'es', 'La Trilogía de Port Eylisia — Español', 'Libros 1–3', PORT_EYLISIA_ORDER_BY_LANG.es);
+      pushGroup('pe-de', 'de', 'Die Port-Eylisia-Trilogie — Deutsch', 'Bände 1–3', PORT_EYLISIA_ORDER_BY_LANG.de);
+      pushGroup('pe-fr', 'fr', 'La Trilogie de Port-Eylisia — Français', 'Livres 1–3', PORT_EYLISIA_ORDER_BY_LANG.fr);
+      return groups;
+    }
+
+    // Gilded Ledger sub-tab: strict EN -> ES -> DE -> FR rows
+    if (genreFilter === 'dark-fantasy' && seriesFilter === 'sister-sagas') {
+      pushGroup('gl-en', 'en', 'The Gilded Ledger — English', 'Books 1–3', GILDED_LEDGER_ORDER_BY_LANG.en);
+      pushGroup('gl-es', 'es', 'El Libro Mayor Dorado — Español', 'Libros 1–3', GILDED_LEDGER_ORDER_BY_LANG.es);
+      pushGroup('gl-de', 'de', 'Das Vergoldete Hauptbuch — Deutsch', 'Bände 1–3', GILDED_LEDGER_ORDER_BY_LANG.de);
+      pushGroup('gl-fr', 'fr', 'Le Grand Livre Doré — Français', 'Livre 1', GILDED_LEDGER_ORDER_BY_LANG.fr);
+      return groups;
+    }
+
+    // Default (All Books & Dark Fantasy): The Unbroken Mark & Foundation Stones in strict EN -> ES -> DE -> FR rows,
+    // followed by Port Eylisia (EN -> ES -> DE -> FR) and Gilded Ledger (EN -> ES -> DE -> FR) when included.
+    pushGroup('um-en', 'en', 'The Unbroken Mark & Foundation Stones — English', 'Books 1–10 · Omnibuses · Foundation Stones', UNBROKEN_MARK_ORDER_BY_LANG.en);
+    pushGroup('um-es', 'es', 'La Marca Firme y Piedras Angulares — Español', 'Libros 1–10 · Ómnibus · Piedras Angulares', UNBROKEN_MARK_ORDER_BY_LANG.es);
+    pushGroup('um-de', 'de', 'Das Ungebrochene Mal & Grundsteine — Deutsch', 'Bücher 1–10 · Sammelband · Grundsteine', UNBROKEN_MARK_ORDER_BY_LANG.de);
+    pushGroup('um-fr', 'fr', "La Marque Indélébile & Les Pierres d'Assise — Français", 'Livres 1–6 · Intégrales 1–2 · Tomes 1–2', UNBROKEN_MARK_ORDER_BY_LANG.fr);
+
+    if (genreFilter === 'all') {
+      pushGroup('pe-en', 'en', 'The Port Eylisia Trilogy — English', 'Books 1–3', PORT_EYLISIA_ORDER_BY_LANG.en);
+      pushGroup('pe-es', 'es', 'La Trilogía de Port Eylisia — Español', 'Libros 1–3', PORT_EYLISIA_ORDER_BY_LANG.es);
+      pushGroup('pe-de', 'de', 'Die Port-Eylisia-Trilogie — Deutsch', 'Bände 1–3', PORT_EYLISIA_ORDER_BY_LANG.de);
+      pushGroup('pe-fr', 'fr', 'La Trilogie de Port-Eylisia — Français', 'Livres 1–3', PORT_EYLISIA_ORDER_BY_LANG.fr);
+    }
+
+    if (genreFilter === 'all' || (genreFilter === 'dark-fantasy' && seriesFilter === 'all')) {
+      pushGroup('gl-en', 'en', 'The Gilded Ledger — English', 'Books 1–3', GILDED_LEDGER_ORDER_BY_LANG.en);
+      pushGroup('gl-es', 'es', 'El Libro Mayor Dorado — Español', 'Libros 1–3', GILDED_LEDGER_ORDER_BY_LANG.es);
+      pushGroup('gl-de', 'de', 'Das Vergoldete Hauptbuch — Deutsch', 'Bände 1–3', GILDED_LEDGER_ORDER_BY_LANG.de);
+      pushGroup('gl-fr', 'fr', 'Le Grand Livre Doré — Français', 'Livre 1', GILDED_LEDGER_ORDER_BY_LANG.fr);
+    }
+
+    return groups;
+  }, [filteredBooks, genreFilter, seriesFilter]);
 
   const activeRoadmap =
     UNBROKEN_ROADMAP.find((r) => r.number === selectedRoadmapNum) ||
@@ -745,10 +970,30 @@ export const FictionView: React.FC<FictionViewProps> = ({
             </div>
           )}
 
-          {/* Fiction & Techno-Thriller Book Grid */}
+          {/* Fiction & Techno-Thriller Book Rows (Strict EN → ES → DE → FR Reading Order) */}
           {genreFilter !== 'nonfiction' && (
-          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredBooks.map((book, index) => {
+          <div className="space-y-12">
+            {orderedRowGroups.map((group) => (
+              <div key={group.key}>
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider ${group.pillClass}`}
+                    >
+                      {group.badge}
+                    </span>
+                    <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
+                      {group.heading}
+                    </h2>
+                    <span className="text-xs text-zinc-400">· {group.subLabel}</span>
+                  </div>
+                  <span className="font-mono text-xs text-zinc-400 tabular-nums">
+                    {group.books.length} {group.books.length === 1 ? 'title' : 'titles'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {group.books.map((book, index) => {
               const isGildedLedgerBook = book.series === 'sister-sagas';
               const isPortEylisiaBook = book.series === 'port-eylisia';
               const langSuffix = book.id.startsWith('trans-de-')
@@ -1004,8 +1249,69 @@ export const FictionView: React.FC<FictionViewProps> = ({
                 </div>
               </article>
               );
-            })}
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
+          )}
+
+          {/* Official Coloring Companions Row (Strict EN → ES → DE → FR) */}
+          {(genreFilter === 'all' || genreFilter === 'dark-fantasy') && seriesFilter !== 'sister-sagas' && (
+            <div className="mt-12 -mx-4 sm:-mx-6 lg:-mx-8">
+              <SeriesColoringCompanionsRow
+                variant="fantasy"
+                eyebrow="Official Coloring Companions · EN → ES → DE → FR"
+                heading="Heroes of the Living Arch — All 4 Language Editions"
+                description="60 mirrored story guides and crisp single-sided coloring plates from The Unbroken Mark, available in English, Spanish, German, and French."
+                companions={[
+                  { lang: 'en', comicId: 'comp-living-arch' },
+                  { lang: 'es', comicId: 'comp-living-arch-es', fictionId: 'trans-es-um-coloring' },
+                  { lang: 'de', comicId: 'comp-living-arch-de', fictionId: 'trans-de-um-coloring' },
+                  { lang: 'fr', comicId: 'comp-living-arch-fr', fictionId: 'trans-fr-um-coloring' },
+                ]}
+                onNavigate={onNavigate}
+                onInspectFiction={onInspectBook}
+              />
+            </div>
+          )}
+
+          {genreFilter === 'techno-thriller' && (
+            <div className="mt-12 -mx-4 sm:-mx-6 lg:-mx-8">
+              <SeriesColoringCompanionsRow
+                variant="maritime"
+                eyebrow="Official Coloring Companions · EN → ES → DE → FR"
+                heading="Voyages of Port Eylisia — All 4 Language Editions"
+                description="24 single-sided 300-DPI maritime and architectural coloring plates from The Port Eylisia Trilogy in English, Spanish, German, and French."
+                companions={[
+                  { lang: 'en', comicId: 'comp-port-eylisia' },
+                  { lang: 'es', comicId: 'comp-port-eylisia-es', fictionId: 'trans-es-pe-coloring' },
+                  { lang: 'de', comicId: 'comp-port-eylisia-de', fictionId: 'trans-de-pe-coloring' },
+                  { lang: 'fr', comicId: 'comp-port-eylisia-fr', fictionId: 'trans-fr-pe-coloring' },
+                ]}
+                onNavigate={onNavigate}
+                onInspectFiction={onInspectBook}
+              />
+            </div>
+          )}
+
+          {genreFilter === 'dark-fantasy' && seriesFilter === 'sister-sagas' && (
+            <div className="mt-12 -mx-4 sm:-mx-6 lg:-mx-8">
+              <SeriesColoringCompanionsRow
+                variant="ledger"
+                eyebrow="Official Coloring Companions · EN → ES → DE → FR"
+                heading="Vaults of the Gilded Ledger — All 4 Language Editions"
+                description="24 single-sided 300-DPI gaslamp fantasy and clockwork vault coloring plates from The Gilded Ledger Trilogy in English, Spanish, German, and French."
+                companions={[
+                  { lang: 'en', comicId: 'comp-gilded-ledger' },
+                  { lang: 'es', comicId: 'comp-gilded-ledger-es', fictionId: 'trans-es-gl-coloring' },
+                  { lang: 'de', comicId: 'comp-gilded-ledger-de', fictionId: 'trans-de-gl-coloring' },
+                  { lang: 'fr', comicId: 'comp-gilded-ledger-fr', fictionId: 'trans-fr-gl-coloring' },
+                ]}
+                onNavigate={onNavigate}
+                onInspectFiction={onInspectBook}
+              />
+            </div>
           )}
 
           {/* Nonfiction & Companions Catalog Block (Shown under All and Nonfiction tabs) */}
@@ -1113,8 +1419,8 @@ export const FictionView: React.FC<FictionViewProps> = ({
                         title="Hey Clanker! Coloring Companion"
                         subtitle="60 Hands-On Scenes & 16-Color Guides"
                         kicker="Coloring Companion"
-                        author="CJ Green"
-                        imageUrl="/assets/aistudio/Hey_Clanker_Coloring_Companion_Front_Cover_Web.jpg"
+                        author="CJ GREEN & GEMINI"
+                        imageUrl="/src/assets/images/cover_en_hey_clanker_coloring.jpg"
                         isFinishedCover
                         variant="companion-cyan"
                         compact

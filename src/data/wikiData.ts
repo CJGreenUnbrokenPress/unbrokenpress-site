@@ -2,16 +2,81 @@
 
 export type WikiCategory = 'Characters' | 'Locations & Factions' | 'Terms & Craft';
 
+export type WikiProperty =
+  | 'unbroken-mark'
+  | 'port-eylisia'
+  | 'gilded-ledger'
+  | 'clanker-series';
+
+export interface WikiPropertyMeta {
+  id: WikiProperty;
+  label: string;
+  shortLabel: string;
+  tagline: string;
+  badgeClasses: string;
+  accentText: string;
+  targetView: 'fiction' | 'port-eylisia' | 'gilded-ledger' | 'nonfiction';
+}
+
+export const WIKI_PROPERTIES: WikiPropertyMeta[] = [
+  {
+    id: 'unbroken-mark',
+    label: 'The Unbroken Mark & Foundation Stones',
+    shortLabel: 'The Unbroken Mark',
+    tagline: 'Working-class dark fantasy · Iron Ridge, Veladhur & the Living Arch',
+    badgeClasses: 'border-amber-400/45 bg-amber-500/15 text-amber-200',
+    accentText: 'text-amber-300',
+    targetView: 'fiction',
+  },
+  {
+    id: 'port-eylisia',
+    label: 'The Port Eylisia Trilogy',
+    shortLabel: 'Port Eylisia',
+    tagline: 'Contemporary maritime techno-thriller · Five-mile floating city at sea',
+    badgeClasses: 'border-sky-400/45 bg-sky-500/15 text-sky-200',
+    accentText: 'text-sky-300',
+    targetView: 'port-eylisia',
+  },
+  {
+    id: 'gilded-ledger',
+    label: 'The Gilded Ledger Trilogy',
+    shortLabel: 'The Gilded Ledger',
+    tagline: 'Gaslamp industrial LitRPG · Vertical mesa-metropolis of Minu-Grund',
+    badgeClasses: 'border-[#C99E4C]/55 bg-[#C99E4C]/15 text-[#F5DDA0]',
+    accentText: 'text-[#E8C97E]',
+    targetView: 'gilded-ledger',
+  },
+  {
+    id: 'clanker-series',
+    label: 'The Clanker Series (Hey Clanker!)',
+    shortLabel: 'The Clanker Series',
+    tagline: 'Pop-science & AI literacy workshop · Clanker, Mr. & Mrs. Green, Maya, Leo & rubber ducks',
+    badgeClasses: 'border-yellow-300/45 bg-yellow-300/15 text-yellow-200',
+    accentText: 'text-yellow-300',
+    targetView: 'nonfiction',
+  },
+];
+
 export interface WikiEntry {
   id: string;
   slug: string;
   name: string;
   aliases: string[];
   category: WikiCategory;
+  property?: WikiProperty;
   series: string;
   bookTag: string;
   spoilerFreeCanon: string;
   authorCommentary: string;
+}
+
+export function getEntryProperty(entry: WikiEntry): WikiProperty {
+  if (entry.property) return entry.property;
+  const s = entry.series.toLowerCase();
+  if (s.includes('port eylisia')) return 'port-eylisia';
+  if (s.includes('gilded ledger')) return 'gilded-ledger';
+  if (s.includes('clanker')) return 'clanker-series';
+  return 'unbroken-mark';
 }
 
 export const WIKI_CATEGORIES: ('All' | WikiCategory)[] = [
@@ -788,5 +853,322 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
       'Ancient, cathedral-sized cut crystal suspended forty fathoms beneath the Iron Ridge and Veladhur over a churning sea of orange-white magma by four colossal chains of dull gray First-Age star-iron. Every two seconds, its steady, resonant double-beat (thump-thump... thump-thump) vibrates up through living bedrock into the boots of teamsters, masons, and Conduit-healers—holding the geological crust of the basin in balance while secret high-city lodges and desperate councilmen scheme to breach its outer counterweight seals for power.',
     authorCommentary:
       'Throughout Book One, readers feel that mysterious two-second pulse through mud, blackthorn canes, and bedroom pillows long before anyone sees what lies beneath the mountain. Keeping its First-Age nature grounded in tactile stone, iron chains, and shared weight turns the planet\'s literal foundation into a promise worth defending.',
+  },
+  // =========================================================================
+  // THE PORT EYLISIA TRILOGY — MARITIME TECHNO-THRILLER CANON
+  // =========================================================================
+  {
+    id: 'wiki-pe-01',
+    slug: 'port-eylisia-floating-city',
+    name: 'Port Eylisia',
+    aliases: ['The Floating Ring', 'The Five-Mile Floating City'],
+    category: 'Locations & Factions',
+    property: 'port-eylisia',
+    series: 'The Port Eylisia Trilogy',
+    bookTag: 'Books 1–3: Port Eylisia Trilogy',
+    spoilerFreeCanon:
+      'An audacious five-mile-scale, eight-wing floating luxury casino, medical, and wellness mega-resort moored in international waters 201 miles offshore. Ringed by exterior deep-water cruise piers and enclosing a calm central Caribbean sand lagoon beneath sweeping skywalks, Port Eylisia operates beyond any single nation\'s jurisdiction—turning frictionless ocean hospitality into an inescapable pressure vessel when crisis strikes.',
+    authorCommentary:
+      'Port Eylisia grew out of a simple engineering question: what happens if you build a floating metropolis outside national borders and something breaks in the dark? When 45,000 people have nowhere to walk, every bulkhead, backup generator, and maritime treaty becomes a matter of life and death.',
+  },
+  {
+    id: 'wiki-pe-02',
+    slug: 'cole-mercer',
+    name: 'Cole Mercer',
+    aliases: [],
+    category: 'Characters',
+    property: 'port-eylisia',
+    series: 'The Port Eylisia Trilogy',
+    bookTag: 'Book 1: First Class Treatment',
+    spoilerFreeCanon:
+      'Seasoned maritime security specialist aboard Port Eylisia when a silent operational lockdown seals 45,000 passengers and crew inside the floating ring. Trained to read deck manifests, ballast gauges, and human panic beneath polished VIP hospitality, Cole pushes past corporate talking points to uncover what lies under the resort\'s champagne promenade—and who is willing to sacrifice the platform to bury the evidence.',
+    authorCommentary:
+      'In a techno-thriller set on a luxury mega-resort, the hero shouldn\'t be a glossy secret agent—he should be the veteran security hand who knows where the service corridors, fire doors, and manual overrides actually live when the automated screens go black.',
+  },
+  {
+    id: 'wiki-pe-03',
+    slug: 'callum-reid',
+    name: 'Callum Reid',
+    aliases: [],
+    category: 'Characters',
+    property: 'port-eylisia',
+    series: 'The Port Eylisia Trilogy',
+    bookTag: 'Book 2: Complimentary Upgrade',
+    spoilerFreeCanon:
+      'Relentless maritime strategist and architect of the unprecedented multi-line cruise consortium formed in the aftermath of Book One to rebuild and reopen Port Eylisia. Forced to broker uneasy truces between fierce corporate rivals, Callum faces the ultimate operational test when seismic tremors fracture the dormant seamount below and corrosive biofilms begin eating through the platform\'s tension-leg anchors.',
+    authorCommentary:
+      'Book Two shifts from sealed-room mystery to large-scale crisis logistics. Callum shows how hard it is to keep rival executives, captains, and marine engineers rowing in the same direction when the seafloor itself starts moving.',
+  },
+  {
+    id: 'wiki-pe-04',
+    slug: 'the-eight-wings-and-central-lagoon',
+    name: 'The Eight Wings & Central Lagoon',
+    aliases: ['Grand Atrium', 'Exterior Cruise Piers'],
+    category: 'Locations & Factions',
+    property: 'port-eylisia',
+    series: 'The Port Eylisia Trilogy',
+    bookTag: 'Books 1–3: Port Eylisia Trilogy',
+    spoilerFreeCanon:
+      'Port Eylisia\'s octagonal architecture links eight specialized superstructure wings—housing luxury casinos, private medical suites, wellness sanctuaries, residential promenades, and engineering hubs—around a sheltered central sand lagoon. Beneath the geodesic glass dome of the Grand Atrium, curved Art Deco staircases connect public decks to the deep ballast corridors and exterior piers where mega-liners dock.',
+    authorCommentary:
+      'The contrast between sunlit palm promenades up top and humming steel ballast tunnels fifty feet below drives the visual DNA of the entire trilogy—and inspired the architectural plates in Voyages of Port Eylisia.',
+  },
+  {
+    id: 'wiki-pe-05',
+    slug: 'tension-leg-anchors-and-seamount',
+    name: 'Tension-Leg Anchors & Dormant Seamount',
+    aliases: ['Deep Mooring Tendons', 'Mineral Biofilms'],
+    category: 'Terms & Craft',
+    property: 'port-eylisia',
+    series: 'The Port Eylisia Trilogy',
+    bookTag: 'Book 2: Complimentary Upgrade',
+    spoilerFreeCanon:
+      'Colossal high-tensile steel tendons anchoring Port Eylisia\'s buoyant hull to a submerged volcanic seamount thousands of feet below the waterline. Designed to cancel ocean swell and keep the eight wings rock-steady, the tendons become a ticking structural hazard when a distant subsea quake cracks the seamount and vents mineral-rich thermal plumes that fuel rapid corrosive biofilm growth.',
+    authorCommentary:
+      'Every major escalation in Port Eylisia is grounded in real offshore ocean engineering. Tension-leg platforms are marvels of physics—until the geology underneath decides to wake up.',
+  },
+  {
+    id: 'wiki-pe-06',
+    slug: 'law-of-salvage-and-sovereign-class',
+    name: 'Law of Salvage & Emerging Volcanic Land',
+    aliases: ['Sovereign Class Charter', 'International NGO Salvage'],
+    category: 'Terms & Craft',
+    property: 'port-eylisia',
+    series: 'The Port Eylisia Trilogy',
+    bookTag: 'Book 3: Sovereign Class',
+    spoilerFreeCanon:
+      'Under international maritime law, an abandoned artificial structure drifting on the high seas cannot claim sovereign territory—yet an international humanitarian NGO claims Port Eylisia under the Law of Salvage, converting its casino wings into clinics, labs, and egalitarian housing. Everything changes when cooled volcanic rock breaches the ocean surface beside the ring, creating genuine natural land and igniting a global diplomatic standoff.',
+    authorCommentary:
+      'International maritime law draws a razor-sharp line between artificial platforms and natural islands. Turning a luxury floating resort into a contested humanitarian nation over a brand-new volcanic peak gives Book Three its geopolitical punch.',
+  },
+  // =========================================================================
+  // THE GILDED LEDGER TRILOGY — GASLAMP INDUSTRIAL LITRPG CANON
+  // =========================================================================
+  {
+    id: 'wiki-gl-01',
+    slug: 'minu-grund',
+    name: 'Minu-Grund',
+    aliases: ['The Vertical Mesa-Metropolis'],
+    category: 'Locations & Factions',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'A towering, vertically stratified gaslamp industrial city carved into sheer basalt cliffs and home to humans, Dragonborn, Dwarves, Gnomes, Halflings, and Tieflings. From the soot-choked Lower Ditch and brass steam aqueducts at the canyon floor up through the Mid-Ring trade terraces to the marble High Assembly on the mesa rim, every rung of elevation reflects who holds credit—and who carries debt.',
+    authorCommentary:
+      'Minu-Grund is built on honest physics and vertical class geography. Clean air and marble deeds sit on the mesa rim while steam runoff, foundry smoke, and compound penalties pour down into the Lower Ditch.',
+  },
+  {
+    id: 'wiki-gl-02',
+    slug: 'zevira-caelum',
+    name: 'Zevira Caelum',
+    aliases: ['Seamstress of the Lower Ditch', 'Grand Cadastral Sovereign'],
+    category: 'Characters',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'Brilliant Lower Ditch seamstress and founder of Caelum Enterprises. Four winters after her surveyor father Julian vanished in the Sump Sabotage, House Vance serves Zevira with a fraudulent foreclosure warrant for 52,418.82 Gold Sovereign Marks. Binding herself to her father\'s iron-clasped volcanic-glass ledger, she awakens a Pre-Collapse cadastral auditing System and turns a glowing star-iron needle into both craft tool and legal crowbar.',
+    authorCommentary:
+      'Zevira never receives a free magic windfall. She treats an ancient auditing System the way a sharp tailor treats a bolt of star-iron silk—measuring every seam, auditing every rigged penalty, and refusing to be erased.',
+  },
+  {
+    id: 'wiki-gl-03',
+    slug: 'landon-iron-clad',
+    name: 'Landon Iron-Clad',
+    aliases: [],
+    category: 'Characters',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'Scarred, steel-plated undercity protector and working-class crew captain in the Lower Ditch. Fiercely loyal to the multi-race laborers who keep Minu-Grund\'s aqueducts and furnaces running, Landon meets bailiff muscle with steady steel and plain-spoken solidarity—standing beside Zevira from the flooded viaducts of the Siphon War to the marble floor of the High Assembly.',
+    authorCommentary:
+      'Landon represents hands-on solidarity on the ground floor. He doesn\'t speak in velvet legal clauses—he stands in waist-deep storm runoff so the crew pumps stay running.',
+  },
+  {
+    id: 'wiki-gl-04',
+    slug: 'lord-nolan-vance',
+    name: 'Lord Nolan Vance',
+    aliases: ['Nolan Vance'],
+    category: 'Characters',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'Sharp-minded scion of aristocratic House Vance, trained in High Assembly contract law, Pre-Collapse architectural blueprints, and velvet courtroom maneuver. Drawn into Zevira\'s orbit across a razor-edged rivalry and partnership, Nolan risks his house crest and standing to stand beside the furnaces when Minu-Grund\'s ruling creditors tighten the screws.',
+    authorCommentary:
+      'Nolan gives readers a window inside the High Assembly\'s ledgers. Watching an aristocrat learn what his family\'s signatures actually cost down in the soot makes his choices across all three books genuinely earned.',
+  },
+  {
+    id: 'wiki-gl-05',
+    slug: 'grunna-the-brass-and-rian-the-lark',
+    name: 'Grunna the Brass & Rian the Lark',
+    aliases: ['Caelum Enterprises Crew'],
+    category: 'Characters',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'Key undercity allies in Zevira\'s multi-race coalition. Grunna the Brass is a powerhouse Dragonborn foundry smith who masters Minu-Grund\'s deep geothermal turbines and ancient bronze water siphons; Rian the Lark is a nimble aerial courier who threads the canyon updrafts between basalt terraces to deliver audited deeds and warning flares before bailiff cordons can close.',
+    authorCommentary:
+      'Caelum Enterprises only works because no one climbs Minu-Grund alone. Grunna\'s foundry heat and Rian\'s sky-routes turn a single seamstress\'s audit into a citywide movement.',
+  },
+  {
+    id: 'wiki-gl-06',
+    slug: 'cadastral-auditing-system',
+    name: 'The Cadastral Auditing System',
+    aliases: ['Volcanic-Glass Ledger', 'Level 7 Mortal Zenith'],
+    category: 'Terms & Craft',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'An ancient Pre-Collapse thermodynamic and economic auditing System bound to an iron-clasped volcanic-glass ledger. Tracking every Silver Mark, Gold Sovereign Mark, and kilojoule of structural load to the hundredth, it enforces hard-physics progression across a strict Level 1 to Level 7 mortal ceiling—zero free mana handouts, zero overpowered shortcuts.',
+    authorCommentary:
+      'In hard-cost LitRPG, numbers should mean real weight and real energy. Every spark Zevira weaves through star-iron thread has to balance on the ledger column.',
+  },
+  {
+    id: 'wiki-gl-07',
+    slug: 'star-iron-thread-and-bone-needle',
+    name: 'Star-Iron Thread & Bone Needle',
+    aliases: ['Cadastral Threadcraft'],
+    category: 'Terms & Craft',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 1–3: The Gilded Ledger',
+    spoilerFreeCanon:
+      'Zevira\'s signature trade tools: a luminous bone needle paired with conductive star-iron wire spun fine enough to reinforce silk gowns or bind bursting bronze pressure conduits. Guided by the auditing System, star-iron thread channels thermal and kinetic vectors—turning a humble tailor\'s craft into industrial-grade structural engineering.',
+    authorCommentary:
+      'Turning sewing tools into high-voltage engineering instruments anchors the series creed: "Lords wear the velvet. We hold the seams."',
+  },
+  {
+    id: 'wiki-gl-08',
+    slug: 'first-keystone-consortium-and-cinder-seam',
+    name: 'First Keystone Consortium & The Cinder Seam',
+    aliases: ['High Assembly Creditors', 'Bronze Siphon Viaduct'],
+    category: 'Locations & Factions',
+    property: 'gilded-ledger',
+    series: 'The Gilded Ledger',
+    bookTag: 'Books 2–3: The Siphon War & The Sovereign Ledger',
+    spoilerFreeCanon:
+      'The First Keystone Consortium is the cartel of High-Terrace banking houses and guild creditors that governs Minu-Grund\'s debt markets and locks the foundry gates when Caelum Enterprises claims audited title to the Cinder Seam—the richest geothermal mineral vein beneath the mesa, powered by ancient bronze water siphons and deep mountain conduits.',
+    authorCommentary:
+      'The Cinder Seam ties The Gilded Ledger directly into the wider thermodynamic worldbuilding of Unbroken Press—where deep stone pressure and honest accounting decide whether a city stands or shears apart.',
+  },
+  // =========================================================================
+  // THE CLANKER SERIES (HEY CLANKER!) — WORKSHOP & STEM LITERACY WIKI
+  // =========================================================================
+  {
+    id: 'wiki-cl-01',
+    slug: 'clanker-the-tin-robot',
+    name: 'Clanker',
+    aliases: ['The Friendly Riveted Tin Robot'],
+    category: 'Characters',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Books 1–4 & Official Coloring Companion',
+    spoilerFreeCanon:
+      'A friendly, riveted tin workshop robot with exposed brass chest gears, glowing yellow eyes, and a curious streak—armed with a magnifying glass and wrench at the sunlit workbench. Named with affectionate humor after the playful nickname teens toss at AI, Clanker represents artificial intelligence stripped of sci-fi hype: a helpful, odds-guessing math machine that still needs human eyes, honest questions, and steady hands.',
+    authorCommentary:
+      'Across all four books by CJ GREEN & GEMINI, putting a friendly tin robot right on the workbench takes the fear and mystery out of AI. A tool isn\'t a supervillain—it\'s a machine you pop the hood on and learn to guide.',
+  },
+  {
+    id: 'wiki-cl-02',
+    slug: 'mr-and-mrs-green',
+    name: 'Mr. Green & Mrs. Green',
+    aliases: ['CJ GREEN & Sandra Green'],
+    category: 'Characters',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Books 1–4 & Official Coloring Companion',
+    spoilerFreeCanon:
+      'The real-life husband-and-wife educators, makers, and Unbroken Press founders anchoring the Clanker Workshop. Mr. Green brings 25 years of commercial kitchen and repair grit alongside hands-on science demonstrations; Mrs. Green brings clear mathematical precision, wooden drafting triangles, and calm pattern-spotting across every workshop build and family road-trip story.',
+    authorCommentary:
+      'Blending kitchen-line common sense with science and math clarity is the heartbeat of The Clanker Series. Real learning happens when adults stay curious right alongside kids.',
+  },
+  {
+    id: 'wiki-cl-03',
+    slug: 'maya-and-leo',
+    name: 'Maya & Leo',
+    aliases: ['The Workshop Makers'],
+    category: 'Characters',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Hey Clanker! Official Coloring Companion',
+    spoilerFreeCanon:
+      'Two curious young makers who join Clanker, Mr. Green, and Mrs. Green at the sunlit STEM workbench. Maya wears her green hoodie and safety goggles pushed up on her forehead ready to test hypotheses; Leo sketches blueprints and tracks data in his open notebook in his red hoodie—modeling hands-on curiosity, observation, and teamwork across 60 workshop adventures.',
+    authorCommentary:
+      'Maya and Leo show young readers that science and AI literacy aren\'t spectator sports. Grab a notebook, put on your goggles, and test the claim yourself.',
+  },
+  {
+    id: 'wiki-cl-04',
+    slug: 'the-costumed-rubber-ducks',
+    name: 'The Costumed Rubber Ducks',
+    aliases: ['Pirate Duck, Wizard Duck & Astronaut Duck', 'Workshop Duck Squadron'],
+    category: 'Characters',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Books 1–4 & Official Coloring Companion',
+    spoilerFreeCanon:
+      'A cheerful squadron of twenty costumed yellow rubber ducks—led on the workbench by Pirate Duck, Wizard Duck, and Astronaut Duck—who supervise experiments, parachute beside doubling staircases, and remind makers of classic "rubber-duck debugging": explaining a tricky problem out loud step-by-step until the logic clicks.',
+    authorCommentary:
+      'Software engineers have used rubber ducks for decades to spot bugs by talking problems through out loud. Adding costumed ducks to the workshop makes critical thinking playful for ages 4 to 99.',
+  },
+  {
+    id: 'wiki-cl-05',
+    slug: 'the-strawberry-test',
+    name: 'The Strawberry Test',
+    aliases: ['Token Blind-Spot Check'],
+    category: 'Terms & Craft',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: "Book 1: Don't Blame the Clanker",
+    spoilerFreeCanon:
+      'A famous hands-on literacy check from Book One: asking an AI to count the letter "R" in the word "strawberry." Because large language models process text in statistical token chunks rather than reading letter-by-letter like a human eye, they can stumble on simple spelling counts—proving why every user must verify outputs instead of blindly trusting a confident screen.',
+    authorCommentary:
+      'You don\'t need a computer science degree to understand how AI works under the hood. One bowl of strawberries on the workbench teaches kids and adults more about token prediction than a hundred pages of jargon.',
+  },
+  {
+    id: 'wiki-cl-06',
+    slug: 'mistake-stickers',
+    name: 'Matching Mistake Stickers',
+    aliases: ['The Silica-Gel Warning Label'],
+    category: 'Terms & Craft',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Books 1–4: The Clanker Series',
+    spoilerFreeCanon:
+      'Inspired by the permanent disclaimer at the bottom of AI chat windows ("Gemini is an AI and can make mistakes"), CJ GREEN tapes a matching honest label across his own forehead: "CJ GREEN is a human and can make mistakes." Putting both stickers face-up on the table establishes intellectual humility as the starting rule of every Socratic dialogue in the series.',
+    authorCommentary:
+      'Good science—and good citizenship—starts by admitting neither the human nor the machine is infallible. That\'s why we double-check the math, test the evidence, and welcome honest corrections.',
+  },
+  {
+    id: 'wiki-cl-07',
+    slug: 'the-four-pillar-playbook',
+    name: 'The Four-Pillar Playbook & Honest Scoreboard',
+    aliases: ['Kitchen-Table Napkin Method', 'Enough & The Acorn Riddle'],
+    category: 'Terms & Craft',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Books 2–4: Hey Clanker!, Acorns & Scoreboard',
+    spoilerFreeCanon:
+      'Practical critical-thinking frameworks running across Books Two, Three, and Four: separating real material chemistry from viral hype (Book 2), asking how many winter acorns one squirrel truly needs before hoarding breaks the forest (Book 3), and keeping an honest scoreboard grounded in measurable reality, craft, and shared community trust (Book 4).',
+    authorCommentary:
+      'Every book in The Clanker Series ends with tools you can actually use at the kitchen table: check the materials, check the incentives, measure what matters, and never let an algorithm do your thinking for you.',
+  },
+  {
+    id: 'wiki-cl-08',
+    slug: 'kintsugi-resilience-and-real-tools',
+    name: 'Kintsugi Resilience & Real Tools',
+    aliases: ['The Three Workshop Creeds'],
+    category: 'Terms & Craft',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Books 1–4 & Official Coloring Companion',
+    spoilerFreeCanon:
+      'The unifying philosophy of the Clanker Workshop and Unbroken Press LLC: inspired by the Japanese art of Kintsugi (repairing broken pottery with gold lacquer), "Unbroken" does not mean never cracked—it means repaired stronger, honest about its seams, and guided by real tools in honest hands.',
+    authorCommentary:
+      'Our Three Workshop Creeds sum up the whole series in three lines: Don\'t blame the tool—guide it with honest hands; Unbroken means repaired with gold; and real tools with edges beat the algorithm every time.',
   },
 ];

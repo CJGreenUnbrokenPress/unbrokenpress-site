@@ -30,7 +30,10 @@ import {
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
 import { SERIES_READER_MAGNETS } from '../data/prequelVaultData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
-import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
+import {
+  SeriesColoringCompanionsRow,
+  SeriesLanguageRowsSection,
+} from '../components/SeriesLanguageRows';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
 import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -317,7 +320,9 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 ? 'EL LIBRO MAYOR DORADO · EDICIÓN EN ESPAÑOL · UNBROKEN PRESS'
                 : languageFilter === 'de'
                   ? 'DAS VERGOLDETE HAUPTBUCH · DEUTSCHE AUSGABE · UNBROKEN PRESS'
-                  : GILDED_LEDGER_HERO.eyebrow}
+                  : languageFilter === 'fr'
+                    ? 'LE GRAND LIVRE DORÉ · ÉDITIONS FRANÇAISES · UNBROKEN PRESS'
+                    : GILDED_LEDGER_HERO.eyebrow}
             </p>
             <button
               type="button"
@@ -335,7 +340,9 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 ? 'EL LIBRO MAYOR DORADO'
                 : languageFilter === 'de'
                   ? 'DAS VERGOLDETE HAUPTBUCH'
-                  : GILDED_LEDGER_HERO.title}
+                  : languageFilter === 'fr'
+                    ? 'LE GRAND LIVRE DORÉ'
+                    : GILDED_LEDGER_HERO.title}
             </h1>
 
             <p className="mx-auto mt-3 font-display text-lg italic text-[#38BDF8] sm:text-xl">
@@ -343,7 +350,9 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 ? '«Los señores visten el terciopelo. Nosotros sostenemos las costuras.»'
                 : languageFilter === 'de'
                   ? '«Die Fürsten tragen den Samt. Wir halten die Nähte.»'
-                  : GILDED_LEDGER_HERO.seriesTagline}
+                  : languageFilter === 'fr'
+                    ? '« Les seigneurs portent le velours. Nous tenons les coutures. »'
+                    : GILDED_LEDGER_HERO.seriesTagline}
             </p>
 
             <p className="mx-auto mt-3.5 max-w-3xl text-balance text-sm leading-relaxed text-[#F4F1EA]/90 sm:text-base">
@@ -352,7 +361,9 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
                 ? 'Una saga gaslamp industrial LitRPG en Minu-Grund donde el hilo de hierro estelar y la contabilidad catastral deciden quién sobrevive.'
                 : languageFilter === 'de'
                   ? 'Eine Gaslamp-Industrial-LitRPG-Saga in Minu-Grund, in der Sterneneisengarn und uralte Kataster-Bücher über das Überleben entscheiden.'
-                  : GILDED_LEDGER_HERO.elevatorPitchLead}
+                  : languageFilter === 'fr'
+                    ? 'Une saga de dark fantasy industrielle gaslamp à Minu-Grund, où le fil de fer-étoile et les grands livres cadastraux décident qui survit.'
+                    : GILDED_LEDGER_HERO.elevatorPitchLead}
             </p>
 
             {/* Quick Book Jump & Launch Alert Bar */}
@@ -423,64 +434,21 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
       </section>
 
       {/* ===================================================================
-          SECTION 2 (LANGUAGE-FILTERED): SPOTLIGHT ES/DE EDITION FIRST
-      =================================================================== */}
-      {!showEnglish && (
-        <>
-          <InternationalEditionsShelf
-            variant="ledger"
-            bookIds={[
-              'trans-es-gl-1',
-              'trans-es-gl-2',
-              'trans-es-gl-3',
-              'trans-es-gl-coloring',
-              'trans-de-gl-1',
-              'trans-de-gl-2',
-              'trans-de-gl-3',
-              'trans-de-gl-coloring',
-              'trans-fr-gl-1',
-              'trans-fr-gl-coloring',
-            ]}
-            eyebrow="International Editions · Español, Deutsch & Français"
-            heading="The Gilded Ledger Around the World"
-            description="Explore The Gilded Ledger and its Official Coloring Companion in Spanish (El Libro Mayor Dorado), German (Das Vergoldete Hauptbuch), and French (Le Grand Livre Doré) by CJ GREEN."
-            esHeading="El Libro Mayor Dorado — Trilogía y Cuaderno de Colorear en Español"
-            esDescription="Descubre los tres volúmenes y el Cuaderno Oficial de Colorear en español de CJ GREEN: Terciopelo y Hierro (Libro 1), La Guerra del Sifón (Libro 2), El Libro Mayor Soberano (Libro 3) y Bóvedas del Libro Mayor Dorado."
-            deHeading="Das Vergoldete Hauptbuch — Deutsche Trilogie & Offizielles Malbuch"
-            deDescription="Entdecke alle drei deutschen Bände und das Offizielle Malbuch von CJ GREEN: Samt und Eisen (Band 1), Der Siphonkrieg (Band 2), Das Souveräne Hauptbuch (Band 3) und Gewölbe des Vergoldeten Hauptbuchs."
-            frHeading="Le Grand Livre Doré — Éditions Françaises Officielles"
-            frDescription="Découvrez Velours et Fer (Livre 1) et Les Voûtes du Grand Livre Doré : Le Cahier de Coloriage Officiel en français par CJ GREEN."
-            onNavigate={onNavigate}
-            onInspectBook={onInspectBook}
-          />
-          <section className="border-b border-[#2B3440] bg-[#10151D] py-8">
-            <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-              <p className="max-w-2xl text-sm text-[#F4F1EA]/85">
-                {uiCopy.labels.englishSeriesNoticeBody}
-              </p>
-              <button
-                type="button"
-                onClick={() => setLanguageFilter('all')}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm bg-[#C99E4C] px-4 py-2 text-xs font-bold text-[#0D1117] hover:bg-[#DFB968] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span>{uiCopy.actions.switchToAllLanguages}</span>
-              </button>
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* ===================================================================
-          SECTION 2: THE TRILOGY SHOWCASE (3-CARD BOOK GRID — ENGLISH)
+          SECTION 2 (ROW 1): ENGLISH TRILOGY SHOWCASE (BOOKS 1–3)
       =================================================================== */}
       {showEnglish && (
-      <section className="border-b border-[#2B3440] py-16 lg:py-20">
+      <section className="border-b border-[#2B3440] py-14 lg:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#C99E4C]">
-                COMPLETE TRILOGY SHOWCASE
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-amber-200">
+                  ENGLISH
+                </span>
+                <p className="font-mono text-xs font-semibold tracking-[0.14em] text-[#C99E4C]">
+                  COMPLETE TRILOGY SHOWCASE · BOOKS 1–3
+                </p>
+              </div>
               <h2 className="mt-1.5 font-display text-3xl font-bold text-[#F4F1EA] sm:text-4xl">
                 Three Volumes of Velvet, Iron &amp; Sovereign Debt
               </h2>
@@ -738,6 +706,76 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
       )}
 
       {/* ===================================================================
+          ROWS 2–4: INTERNATIONAL EDITIONS (ESPAÑOL → DEUTSCH → FRANÇAIS)
+      =================================================================== */}
+      <SeriesLanguageRowsSection
+        variant="ledger"
+        eyebrow="International Editions · Español → Deutsch → Français"
+        heading="The Gilded Ledger Around the World"
+        description="Read The Gilded Ledger in strict reading order across Spanish, German, and French editions with official registered Bowker ISBN-13s."
+        rows={[
+          {
+            lang: 'es',
+            label: 'El Libro Mayor Dorado — Español',
+            subLabel: 'Libros 1–3',
+            bookIds: ['trans-es-gl-1', 'trans-es-gl-2', 'trans-es-gl-3'],
+            columns: 3,
+          },
+          {
+            lang: 'de',
+            label: 'Das Vergoldete Hauptbuch — Deutsch',
+            subLabel: 'Bände 1–3',
+            bookIds: ['trans-de-gl-1', 'trans-de-gl-2', 'trans-de-gl-3'],
+            columns: 3,
+          },
+          {
+            lang: 'fr',
+            label: 'Le Grand Livre Doré — Français',
+            subLabel: 'Livre 1 disponible · Livres 2–3 en préparation',
+            bookIds: ['trans-fr-gl-1'],
+            columns: 3,
+          },
+        ]}
+        onNavigate={onNavigate}
+        onInspectBook={onInspectBook}
+      />
+
+      {/* ===================================================================
+          ROW 5: OFFICIAL COLORING COMPANIONS (EN → ES → DE → FR)
+      =================================================================== */}
+      <SeriesColoringCompanionsRow
+        variant="ledger"
+        eyebrow="Official Coloring Companions · EN → ES → DE → FR"
+        heading="Vaults of the Gilded Ledger — All 4 Language Editions"
+        description="24 single-sided 300-DPI gaslamp fantasy and clockwork vault coloring plates spanning all three novels, available in English, Spanish, German, and French."
+        companions={[
+          { lang: 'en', comicId: 'comp-gilded-ledger' },
+          { lang: 'es', comicId: 'comp-gilded-ledger-es', fictionId: 'trans-es-gl-coloring' },
+          { lang: 'de', comicId: 'comp-gilded-ledger-de', fictionId: 'trans-de-gl-coloring' },
+          { lang: 'fr', comicId: 'comp-gilded-ledger-fr', fictionId: 'trans-fr-gl-coloring' },
+        ]}
+        onNavigate={onNavigate}
+        onInspectFiction={onInspectBook}
+      />
+
+      {!showEnglish && (
+        <section className="border-b border-[#2B3440] bg-[#10151D] py-8">
+          <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+            <p className="max-w-2xl text-sm text-[#F4F1EA]/85">
+              {uiCopy.labels.englishSeriesNoticeBody}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLanguageFilter('all')}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm bg-[#C99E4C] px-4 py-2 text-xs font-bold text-[#0D1117] hover:bg-[#DFB968] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>{uiCopy.actions.switchToAllLanguages}</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ===================================================================
           SECTION 2B: FREE STANDALONE PREQUEL (BOOK 0.01 — IRON ON THE DITCH ROAD)
       =================================================================== */}
       {showEnglish && (() => {
@@ -816,30 +854,6 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
           </section>
         );
       })()}
-
-      {/* ===================================================================
-          SECTION 2C: INTERNATIONAL EDITIONS (ESPAÑOL & DEUTSCH)
-      =================================================================== */}
-      {showEnglish && (
-      <InternationalEditionsShelf
-        variant="ledger"
-        bookIds={[
-          'trans-es-gl-1',
-          'trans-es-gl-2',
-          'trans-es-gl-3',
-          'trans-es-gl-coloring',
-          'trans-de-gl-1',
-          'trans-de-gl-2',
-          'trans-de-gl-3',
-          'trans-de-gl-coloring',
-        ]}
-        eyebrow="International Editions · Español & Deutsch"
-        heading="The Gilded Ledger Around the World"
-        description="Explore all three volumes and the Official Coloring Companion in Spanish (Terciopelo y Hierro, La Guerra del Sifón, El Libro Mayor Soberano, Bóvedas del Libro Mayor Dorado) and German (Samt und Eisen, Der Siphonkrieg, Das Souveräne Hauptbuch, Gewölbe des Vergoldeten Hauptbuchs) by CJ GREEN."
-        onNavigate={onNavigate}
-        onInspectBook={onInspectBook}
-      />
-      )}
 
       {/* ===================================================================
           SECTION 3: SERIES PILLARS — WORLD, MECHANICS & THE CINDER SYNDICATE

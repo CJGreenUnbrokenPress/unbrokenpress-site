@@ -18,10 +18,13 @@ import { ViewId } from '../data/catalogData';
 import { SITE_ORIGIN } from '../data/routeMeta';
 import { EcHartLink } from '../components/EcHartLink';
 import {
+  getEntryProperty,
   WIKI_CANON_ENTRIES,
   WIKI_CATEGORIES,
+  WIKI_PROPERTIES,
   WikiCategory,
   WikiEntry,
+  WikiProperty,
 } from '../data/wikiData';
 
 interface WikiViewProps {
@@ -51,39 +54,65 @@ const CATEGORY_META: Record<
 
 export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeProperty, setActiveProperty] = useState<'all' | WikiProperty>('all');
   const [activeCategory, setActiveCategory] = useState<'All' | WikiCategory>('All');
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [allExpanded, setAllExpanded] = useState(false);
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<'All' | WikiCategory, number> = {
-      All: WIKI_CANON_ENTRIES.length,
-      Characters: 0,
-      'Locations & Factions': 0,
-      'Terms & Craft': 0,
+  const propertyCounts = useMemo(() => {
+    const counts: Record<'all' | WikiProperty, number> = {
+      all: WIKI_CANON_ENTRIES.length,
+      'unbroken-mark': 0,
+      'port-eylisia': 0,
+      'gilded-ledger': 0,
+      'clanker-series': 0,
     };
     for (const entry of WIKI_CANON_ENTRIES) {
-      counts[entry.category] += 1;
+      counts[getEntryProperty(entry)] += 1;
     }
     return counts;
   }, []);
 
+  const propertyScopedEntries = useMemo(() => {
+    if (activeProperty === 'all') return WIKI_CANON_ENTRIES;
+    return WIKI_CANON_ENTRIES.filter((entry) => getEntryProperty(entry) === activeProperty);
+  }, [activeProperty]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<'All' | WikiCategory, number> = {
+      All: propertyScopedEntries.length,
+      Characters: 0,
+      'Locations & Factions': 0,
+      'Terms & Craft': 0,
+    };
+    for (const entry of propertyScopedEntries) {
+      counts[entry.category] += 1;
+    }
+    return counts;
+  }, [propertyScopedEntries]);
+
   const filteredEntries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return WIKI_CANON_ENTRIES.filter((entry) => {
+    return propertyScopedEntries.filter((entry) => {
       if (activeCategory !== 'All' && entry.category !== activeCategory) {
         return false;
       }
       if (!q) return true;
       return (
         entry.name.toLowerCase().includes(q) ||
+        entry.series.toLowerCase().includes(q) ||
         entry.aliases.some((alias) => alias.toLowerCase().includes(q)) ||
         entry.category.toLowerCase().includes(q) ||
         entry.spoilerFreeCanon.toLowerCase().includes(q) ||
         entry.authorCommentary.toLowerCase().includes(q)
       );
     });
-  }, [activeCategory, searchQuery]);
+  }, [propertyScopedEntries, activeCategory, searchQuery]);
+
+  const activePropertyMeta =
+    activeProperty === 'all'
+      ? null
+      : WIKI_PROPERTIES.find((p) => p.id === activeProperty) || null;
 
   const toggleEntry = (id: string) => {
     setExpandedIds((prev) => ({
@@ -109,7 +138,7 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
       '@id': `${SITE_ORIGIN}/wiki#codex`,
       name: 'The Unbroken Press Universe Lore Wiki & Canon Codex',
       description:
-        'Official spoiler-free Universe Lore Wiki for The Unbroken Mark by CJ Green — 59 verified characters, locations, factions, and worldbuilding terms from Book One: Unbroken, Uncrowned.',
+        `Official spoiler-free multi-property Universe Lore Wiki for Unbroken Press LLC by CJ GREEN — ${WIKI_CANON_ENTRIES.length} verified entries across The Unbroken Mark & Foundation Stones, The Port Eylisia Trilogy, The Gilded Ledger Trilogy, and The Clanker Series.`,
       url: `${SITE_ORIGIN}/wiki`,
       inLanguage: 'en',
       creator: {
@@ -136,6 +165,7 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
     const meta = CATEGORY_META[entry.category];
     const CategoryIcon = meta.icon;
     const isExpanded = expandedIds[entry.id] ?? allExpanded;
+    const propMeta = WIKI_PROPERTIES.find((p) => p.id === getEntryProperty(entry));
 
     return (
       <article
@@ -146,12 +176,21 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
         <div>
           {/* Top Metadata Row */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${meta.badgeClasses}`}
-            >
-              <CategoryIcon className="h-3 w-3" aria-hidden={true} />
-              <span>{entry.category}</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {propMeta && (
+                <span
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${propMeta.badgeClasses}`}
+                >
+                  {propMeta.shortLabel}
+                </span>
+              )}
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${meta.badgeClasses}`}
+              >
+                <CategoryIcon className="h-3 w-3" aria-hidden={true} />
+                <span>{entry.category}</span>
+              </span>
+            </div>
             <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
               {entry.bookTag}
             </span>
@@ -197,7 +236,7 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
           >
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Author&apos;s Commentary · CJ Green</span>
+              <span>Author&apos;s Commentary · CJ GREEN</span>
             </span>
             {isExpanded ? (
               <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -233,56 +272,117 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
           </p>
 
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            The Unbroken Press Universe Lore Wiki
+            The Unbroken Press Universe Lore Wiki Hub
           </h1>
 
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Explore the official, spoiler-free encyclopedic codex for{' '}
-            <strong className="text-white">The Unbroken Mark</strong> — seeded directly from CJ
-            Green&apos;s locked <em className="text-amber-200">Book One: Unbroken, Uncrowned</em>{' '}
-            X-Ray Canon Guide. Every character, location, faction, and working-class trade term
-            includes behind-the-scenes Author&apos;s Commentary with zero late-book or sequel
-            spoilers.
+            Explore the official, spoiler-free encyclopedic codex spanning{' '}
+            <strong className="text-white">all four Unbroken Press properties</strong> by{' '}
+            <strong className="text-amber-200">CJ GREEN</strong> —{' '}
+            <em>The Unbroken Mark &amp; Foundation Stones</em>,{' '}
+            <em>The Port Eylisia Trilogy</em>,{' '}
+            <em>The Gilded Ledger Trilogy</em>, and{' '}
+            <em>The Clanker Series (Hey Clanker!)</em>. Every entry pairs spoiler-safe world canon
+            with expandable Author&apos;s Commentary.
           </p>
 
-          {/* Key Canon Badges & Primary Links */}
+          {/* Key Canon Badges */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-xs font-semibold text-amber-200">
               {WIKI_CANON_ENTRIES.length} Verified Canon Entries
             </span>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
-              100% Spoiler-Free (Book 1 Safe)
+            <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 font-mono text-xs font-semibold text-sky-200">
+              4 Unbroken Press Worlds
             </span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs text-zinc-300">
-              Includes Author&apos;s Commentary
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+              100% Spoiler-Free
             </span>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="https://www.amazon.com/dp/B0HKGK33L7"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-sm font-bold text-zinc-950 transition-colors hover:bg-amber-400"
-            >
-              <span>Read Book 1: Unbroken, Uncrowned on Amazon</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('vault')}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:border-amber-300 hover:bg-amber-500/20 cursor-pointer"
-            >
-              <span>Explore Free Prequel Vault</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+          {/* 4-Property Jump Cards */}
+          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {WIKI_PROPERTIES.map((prop) => {
+              const isSelected = activeProperty === prop.id;
+              return (
+                <button
+                  key={prop.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveProperty(prop.id);
+                    setActiveCategory('All');
+                  }}
+                  className={`flex flex-col items-start justify-between rounded-lg border p-4 text-left transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-amber-400 bg-amber-500/15 shadow-[0_0_0_1px_rgba(245,196,81,0.35)]'
+                      : 'border-white/10 bg-[#12151C] hover:border-white/25'
+                  }`}
+                >
+                  <div>
+                    <span
+                      className={`inline-block rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${prop.badgeClasses}`}
+                    >
+                      {propertyCounts[prop.id]} entries
+                    </span>
+                    <h2 className="mt-2 font-display text-base font-bold text-white">
+                      {prop.label}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                      {prop.tagline}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Sticky Search & Category Filter Controls */}
-      <section className="sticky top-0 z-20 border-b border-white/10 bg-[#0C0D10]/95 backdrop-blur-md">
+      {/* Sticky World Tabs, Search & Category Filter Controls */}
+      <section className="sticky top-16 z-20 border-b border-white/10 bg-[#0C0D10]/95 backdrop-blur-md">
         <div className="mx-auto max-w-[1240px] px-4 py-4 sm:px-6 lg:px-8">
+          {/* 4-Property World Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter Lore Wiki by Unbroken Press world"
+            className="mb-3 flex flex-wrap items-center gap-1.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeProperty === 'all'}
+              onClick={() => setActiveProperty('all')}
+              className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                activeProperty === 'all'
+                  ? 'border-amber-400 bg-amber-500 text-zinc-950'
+                  : 'border-white/15 bg-[#12151C] text-zinc-300 hover:border-white/30 hover:text-white'
+              }`}
+            >
+              All 4 Worlds ({propertyCounts.all})
+            </button>
+            {WIKI_PROPERTIES.map((prop) => {
+              const isActive = activeProperty === prop.id;
+              return (
+                <button
+                  key={prop.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveProperty(prop.id)}
+                  className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                      : 'border-white/15 bg-[#12151C] text-zinc-300 hover:border-white/30 hover:text-white'
+                  }`}
+                >
+                  {prop.shortLabel}{' '}
+                  <span className="font-mono text-[11px] opacity-75">
+                    ({propertyCounts[prop.id]})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Search Box */}
             <div className="relative flex-1 max-w-xl">
@@ -294,7 +394,7 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search characters, aliases (e.g. Izzy, Brother Grim), places, or craft terms..."
+                placeholder="Search across all 4 worlds (e.g. Grimslam, Cole Mercer, Zevira, Clanker, Minu-Grund)..."
                 aria-label="Search Universe Lore Wiki"
                 className="min-h-[42px] w-full rounded-md border border-white/15 bg-[#12151C] pl-10 pr-9 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
               />
@@ -345,7 +445,8 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
 
           <p className="mt-2.5 font-mono text-[11px] text-zinc-400">
             Showing <span className="text-amber-300">{filteredEntries.length}</span> of{' '}
-            {WIKI_CANON_ENTRIES.length} canon entries
+            {propertyScopedEntries.length} canon entries
+            {activePropertyMeta ? ` in ${activePropertyMeta.label}` : ' across all 4 worlds'}
             {searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ''}
           </p>
         </div>
@@ -367,12 +468,52 @@ export const WikiView: React.FC<WikiViewProps> = ({ onNavigate }) => {
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
+                  setActiveProperty('all');
                   setActiveCategory('All');
                 }}
                 className="mt-4 inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-400 cursor-pointer"
               >
                 Reset Search &amp; Filters
               </button>
+            </div>
+          ) : activeProperty === 'all' && !searchQuery.trim() ? (
+            <div className="space-y-14">
+              {WIKI_PROPERTIES.map((prop) => {
+                const propEntries = filteredEntries.filter(
+                  (e) => getEntryProperty(e) === prop.id
+                );
+                if (propEntries.length === 0) return null;
+                return (
+                  <div key={prop.id} id={`wiki-${prop.id}`} className="scroll-mt-36">
+                    <div className="mb-6 flex flex-col gap-2 border-b border-white/10 pb-3.5 sm:flex-row sm:items-end sm:justify-between">
+                      <div>
+                        <span
+                          className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${prop.badgeClasses}`}
+                        >
+                          {propEntries.length} Canon Entries
+                        </span>
+                        <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                          {prop.label}
+                        </h2>
+                        <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+                          {prop.tagline}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(prop.targetView)}
+                        className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer whitespace-nowrap sm:self-auto"
+                      >
+                        <span>Explore {prop.shortLabel} Series</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                      {propEntries.map(renderEntryCard)}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

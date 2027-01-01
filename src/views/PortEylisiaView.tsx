@@ -23,7 +23,10 @@ import {
 import { FICTION_CATALOG, FictionTitle, STUDIO_INFO, ViewId } from '../data/catalogData';
 import { SERIES_READER_MAGNETS } from '../data/prequelVaultData';
 import { DisclosurePanel } from '../components/DisclosurePanel';
-import { InternationalEditionsShelf } from '../components/InternationalEditionsShelf';
+import {
+  SeriesColoringCompanionsRow,
+  SeriesLanguageRowsSection,
+} from '../components/SeriesLanguageRows';
 import { useLanguageFilter } from '../context/LanguageFilterContext';
 import { getBarnesAndNobleUrl } from '../utils/regionalStore';
 import { resolveAssetUrl } from '../utils/resolveAssetUrl';
@@ -171,7 +174,9 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
                   ? 'La Trilogía de Port Eylisia · Ediciones en Español · Unbroken Press'
                   : languageFilter === 'de'
                     ? 'Die Port-Eylisia-Trilogie · Deutsche Ausgaben · Unbroken Press'
-                    : PORT_EYLISIA_HERO.eyebrow}
+                    : languageFilter === 'fr'
+                      ? 'La Trilogie de Port-Eylisia · Éditions Françaises · Unbroken Press'
+                      : PORT_EYLISIA_HERO.eyebrow}
               </span>
             </div>
             <button
@@ -190,7 +195,9 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
                 ? 'La Trilogía de Port Eylisia'
                 : languageFilter === 'de'
                   ? 'Die Port-Eylisia-Trilogie'
-                  : PORT_EYLISIA_HERO.title}
+                  : languageFilter === 'fr'
+                    ? 'La Trilogie de Port-Eylisia'
+                    : PORT_EYLISIA_HERO.title}
             </h1>
 
             <p className="mx-auto mt-3 text-sm font-medium text-[#9DB7CE] sm:text-base">
@@ -203,7 +210,9 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
                   ? 'Tecno-Thriller Marítimo Contemporáneo'
                   : languageFilter === 'de'
                     ? 'Zeitgenössischer Maritimer Techno-Thriller'
-                    : 'Contemporary Techno-Thriller'}
+                    : languageFilter === 'fr'
+                      ? 'Techno-Thriller Maritime Contemporain'
+                      : 'Contemporary Techno-Thriller'}
               </span>
             </p>
 
@@ -212,7 +221,9 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
                 ? 'Una crisis silenciosa sella a 45.000 pasajeros en un mega-complejo flotante de ocho alas en el Caribe sin salida segura.'
                 : languageFilter === 'de'
                   ? 'Eine lautlose Krise riegelt 45.000 Menschen auf einem schwimmenden Acht-Flügel-Megaresort in der Karibik ab.'
-                  : PORT_EYLISIA_HERO.hook}
+                  : languageFilter === 'fr'
+                    ? 'Une crise silencieuse scelle 45 000 passagers sur un méga-complexe flottant à huit ailes dans les Caraïbes sans issue sûre.'
+                    : PORT_EYLISIA_HERO.hook}
             </p>
 
             {/* Read-in-Order Jump Bar & Release Alert CTA */}
@@ -246,66 +257,21 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
       </section>
 
       {/* ===================================================================
-          SECTION 2 (LANGUAGE-FILTERED): ES / DE TRILOGY FIRST
-      =================================================================== */}
-      {!showEnglish && (
-        <>
-          <InternationalEditionsShelf
-            variant="maritime"
-            bookIds={[
-              'trans-es-pe-1',
-              'trans-es-pe-2',
-              'trans-es-pe-3',
-              'trans-es-pe-coloring',
-              'trans-de-pe-1',
-              'trans-de-pe-2',
-              'trans-de-pe-3',
-              'trans-de-pe-coloring',
-              'trans-fr-pe-1',
-              'trans-fr-pe-2',
-              'trans-fr-pe-3',
-              'trans-fr-pe-coloring',
-            ]}
-            eyebrow="International Editions · Español, Deutsch & Français"
-            heading="The Port Eylisia Trilogy Around the World"
-            description="Read The Port Eylisia Trilogy and its Official Coloring Companion in Spanish, German, and French editions with registered Bowker ISBNs."
-            esHeading="La Trilogía de Port Eylisia — Ediciones Oficiales en Español"
-            esDescription="Explora los tres volúmenes y el Cuaderno Oficial de Colorear en español de CJ GREEN: Trato de Primera Clase (Libro 1), Ascenso de Cortesía (Libro 2), Clase Soberana (Libro 3) y Travesías de Puerto Eylisia."
-            deHeading="Die Port-Eylisia-Trilogie — Offizielle Deutsche Ausgaben"
-            deDescription="Entdecke alle drei deutschen Bände und das Offizielle Malbuch von CJ GREEN: Erstklassige Behandlung (Band 1), Kostenloses Upgrade (Band 2), Souveräne Klasse (Band 3) und Fahrten von Port Eylisia."
-            frHeading="La Trilogie de Port-Eylisia — Éditions Françaises Officielles"
-            frDescription="Découvrez les trois romans et le Cahier de Coloriage Officiel en français par CJ GREEN : Traitement de Première Classe (Livre 1), Surclassement Offert (Livre 2), Classe Souveraine (Livre 3) et Les Traversées de Port-Eylisia."
-            onNavigate={onNavigate}
-            onInspectBook={onInspectBook}
-          />
-          <section className="border-b border-[#22364A] bg-[#0A1520] py-8">
-            <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-              <p className="max-w-2xl text-sm text-[#D2DFE9]">
-                {uiCopy.labels.englishSeriesNoticeBody}
-              </p>
-              <button
-                type="button"
-                onClick={() => setLanguageFilter('all')}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm bg-[#E59A38] px-4 py-2 text-xs font-bold text-[#071019] hover:bg-[#F5B759] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <span>{uiCopy.actions.switchToAllLanguages}</span>
-              </button>
-            </div>
-          </section>
-        </>
-      )}
-
-      {/* ===================================================================
-          SECTION 2: READ-IN-ORDER TRILOGY SHOWCASE (BOOKS 1–3 — ENGLISH)
+          SECTION 2 (ROW 1): ENGLISH TRILOGY SHOWCASE (BOOKS 1–3)
       =================================================================== */}
       {showEnglish && (
-      <section className="border-b border-[#22364A] py-14 lg:py-18">
+      <section className="border-b border-[#22364A] py-14 lg:py-16">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-wide text-[#E59A38]">
-                Read in Order · Books 1–3
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-amber-200">
+                  ENGLISH
+                </span>
+                <p className="text-xs font-semibold tracking-wide text-[#E59A38]">
+                  Read in Order · Books 1–3
+                </p>
+              </div>
               <h2 className="mt-1.5 text-balance font-display text-3xl font-bold text-[#F1F6FA] sm:text-4xl">
                 Three Escalating Volumes at Sea
               </h2>
@@ -489,6 +455,76 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
       )}
 
       {/* ===================================================================
+          ROWS 2–4: INTERNATIONAL EDITIONS (ESPAÑOL → DEUTSCH → FRANÇAIS)
+      =================================================================== */}
+      <SeriesLanguageRowsSection
+        variant="maritime"
+        eyebrow="International Editions · Español → Deutsch → Français"
+        heading="The Port Eylisia Trilogy Around the World"
+        description="Read Books 1–3 in strict reading order across Spanish, German, and French editions with official registered Bowker ISBN-13s."
+        rows={[
+          {
+            lang: 'es',
+            label: 'La Trilogía de Port Eylisia — Español',
+            subLabel: 'Libros 1–3',
+            bookIds: ['trans-es-pe-1', 'trans-es-pe-2', 'trans-es-pe-3'],
+            columns: 3,
+          },
+          {
+            lang: 'de',
+            label: 'Die Port-Eylisia-Trilogie — Deutsch',
+            subLabel: 'Bände 1–3',
+            bookIds: ['trans-de-pe-1', 'trans-de-pe-2', 'trans-de-pe-3'],
+            columns: 3,
+          },
+          {
+            lang: 'fr',
+            label: 'La Trilogie de Port-Eylisia — Français',
+            subLabel: 'Livres 1–3',
+            bookIds: ['trans-fr-pe-1', 'trans-fr-pe-2', 'trans-fr-pe-3'],
+            columns: 3,
+          },
+        ]}
+        onNavigate={onNavigate}
+        onInspectBook={onInspectBook}
+      />
+
+      {/* ===================================================================
+          ROW 5: OFFICIAL COLORING COMPANIONS (EN → ES → DE → FR)
+      =================================================================== */}
+      <SeriesColoringCompanionsRow
+        variant="maritime"
+        eyebrow="Official Coloring Companions · EN → ES → DE → FR"
+        heading="Voyages of Port Eylisia — All 4 Language Editions"
+        description="24 single-sided 300-DPI maritime and architectural coloring plates spanning all three novels, available in English, Spanish, German, and French."
+        companions={[
+          { lang: 'en', comicId: 'comp-port-eylisia' },
+          { lang: 'es', comicId: 'comp-port-eylisia-es', fictionId: 'trans-es-pe-coloring' },
+          { lang: 'de', comicId: 'comp-port-eylisia-de', fictionId: 'trans-de-pe-coloring' },
+          { lang: 'fr', comicId: 'comp-port-eylisia-fr', fictionId: 'trans-fr-pe-coloring' },
+        ]}
+        onNavigate={onNavigate}
+        onInspectFiction={onInspectBook}
+      />
+
+      {!showEnglish && (
+        <section className="border-b border-[#22364A] bg-[#0A1520] py-8">
+          <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+            <p className="max-w-2xl text-sm text-[#D2DFE9]">
+              {uiCopy.labels.englishSeriesNoticeBody}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLanguageFilter('all')}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-sm bg-[#E59A38] px-4 py-2 text-xs font-bold text-[#071019] hover:bg-[#F5B759] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>{uiCopy.actions.switchToAllLanguages}</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ===================================================================
           SECTION 2B: FREE FOUNDING PREQUEL (BOOK 0.01 — EIGHT LEGS ON A DEAD VOLCANO)
       =================================================================== */}
       {showEnglish && (() => {
@@ -567,30 +603,6 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
           </section>
         );
       })()}
-
-      {/* ===================================================================
-          SECTION 2C: INTERNATIONAL EDITIONS (ESPAÑOL & DEUTSCH)
-      =================================================================== */}
-      {showEnglish && (
-      <InternationalEditionsShelf
-        variant="maritime"
-        bookIds={[
-          'trans-es-pe-1',
-          'trans-es-pe-2',
-          'trans-es-pe-3',
-          'trans-es-pe-coloring',
-          'trans-de-pe-1',
-          'trans-de-pe-2',
-          'trans-de-pe-3',
-          'trans-de-pe-coloring',
-        ]}
-        eyebrow="International Editions · Español & Deutsch"
-        heading="The Port Eylisia Trilogy Around the World"
-        description="Explore all three volumes and the Official Coloring Companion in Spanish (Trato de Primera Clase, Ascenso de Cortesía, Clase Soberana, Travesías de Puerto Eylisia) and German (Erstklassige Behandlung, Kostenloses Upgrade, Souveräne Klasse, Fahrten von Port Eylisia) by CJ GREEN."
-        onNavigate={onNavigate}
-        onInspectBook={onInspectBook}
-      />
-      )}
 
       {/* ===================================================================
           SECTION 3: MARITIME WORLD & TRILOGY ARCHITECTURE
