@@ -69,6 +69,42 @@ export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
 
   // === LIVE NOW: JANUARY 2027 NEW YEAR SFF & DARK FANTASY VAULTS ===
   {
+    id: 'free-adventures-sff-jan-2027',
+    title: 'FREE Adventures in Sci-Fi & Fantasy — January 2027',
+    category: 'fantasy',
+    badge: 'Sci-Fi & Fantasy Adventure',
+    featuredUnbrokenTitle: 'Featuring The Spill at the High Seam',
+    description:
+      'High-stakes quests, bold new worlds, and action-packed speculative fiction adventures ready for free 1-click e-reader delivery ($0.00).',
+    url: 'https://books.bookfunnel.com/freeadventures/lfhbx3hbzw',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
+  {
+    id: 'epic-sff-jan-2027',
+    title: 'Free Epic Sci-Fi & Fantasy — January 2027',
+    category: 'fantasy',
+    badge: 'Epic Sci-Fi & Fantasy',
+    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
+    description:
+      'Sweeping epic fantasy realms, star-spanning science fiction, and independent series starters unlocked free all January ($0.00).',
+    url: 'https://books.bookfunnel.com/jansff2222/gyh2lvfrvj',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
+  {
+    id: 'epic-sff-romance-jan-2027',
+    title: 'Free Epic Sci-Fi & Fantasy Romance — January 2027',
+    category: 'fantasy',
+    badge: 'Epic SFF & Fantasy',
+    featuredUnbrokenTitle: 'Featuring The Law of the Haul',
+    description:
+      'Character-driven epic fantasy and speculative fiction adventures with unforgettable bonds, loyalty, and secondary-world stakes ($0.00).',
+    url: 'https://books.bookfunnel.com/jansffr1111/m1sbjl686h',
+    liveFrom: '2027-01-01T00:01:00Z',
+    expiresAt: '2027-02-01T07:59:59Z',
+  },
+  {
     id: 'free-fantasy-scifi-jan-2027',
     title: 'Free Fantasy & Science Fiction for January 2027',
     category: 'fantasy',
