@@ -46,7 +46,7 @@ const LIFE_TIMELINE = [
     stage: '04',
     era: 'Certified Teacher, Giving Back & Unbroken Press',
     summary:
-      'Navigating personal loss, returning to school after attending the University of Arizona to earn his teaching certification and a second bachelor’s degree with a perfect 4.0 GPA, finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of being a middle school teacher, and building stories and practical resources meant to help people and lift up communities—always taking care of family along the way.',
+      'Navigating personal loss, returning to school after earlier studies at the University of Arizona to earn his teaching certification and a second bachelor’s degree—graduating summa cum laude with a 4.0 GPA—finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of being a middle school teacher, and building stories and practical resources meant to help people and lift up communities—always taking care of family along the way.',
     takeaway: 'Bringing every lesson from a life of serving people to the classroom, the page, and the neighbors right in front of him.',
   },
 ] as const;
@@ -289,10 +289,11 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
                   <strong className="font-semibold text-white">give back</strong>.
                 </p>
                 <p>
-                  After attending the University of Arizona, he went back to school to earn his{' '}
+                  Having attended the University of Arizona earlier in life, he later went back to
+                  school to earn his{' '}
                   <strong className="font-semibold text-white">
-                    teaching certification and a second bachelor&rsquo;s degree—graduating with a
-                    perfect 4.0 GPA
+                    teaching certification and a second bachelor&rsquo;s degree—graduating{' '}
+                    <em>summa cum laude</em> with a 4.0 GPA
                   </strong>
                   . Stepping into the classroom and taking on coaching and mentoring roles supporting
                   young people reshaped how he saw community and responsibility. He intentionally
