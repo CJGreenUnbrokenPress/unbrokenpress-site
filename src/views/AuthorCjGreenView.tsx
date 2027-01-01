@@ -62,7 +62,7 @@ const PERSONAL_VIRTUES = [
   {
     numeral: '02',
     icon: Compass,
-    virtue: 'Control only what you can control.',
+    virtue: 'Control only that which you can control.',
     reflection:
       'Focus your energy on your own effort, choices, and kindness—showing up honestly with the resources you have, and letting go of what lies outside your hands.',
   },
@@ -174,10 +174,11 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
 
               <p className="mt-6 max-w-2xl text-base leading-[1.85] text-[#DDD5C7] sm:text-lg">
                 Writing under the pen name <strong className="font-semibold text-white">CJ GREEN</strong>,
-                Cameron is an Arizona educator, husband, coach, and the founder of Unbroken Press.
-                Whether he is in a classroom, on the sidelines, or at the keyboard late in the
-                evening, his goal stays simple: to give back, to build things that genuinely help
-                people, and to do the very best he can with the resources he has.
+                Cameron is an Arizona certified teacher, coach, husband, proud father and
+                grandfather, and the founder of Unbroken Press. Whether he is in a classroom, on
+                the sidelines, or at the keyboard late in the evening, his goal stays simple: to
+                give back, to build things that genuinely help people, and to do the very best he
+                can with the resources he has.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
