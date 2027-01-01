@@ -46,7 +46,7 @@ const LIFE_TIMELINE = [
     stage: '04',
     era: 'Certified Teacher, Giving Back & Unbroken Press',
     summary:
-      'Navigating personal loss, driven by a lifelong thirst for knowledge—attending Pacific Christian College and the University of Arizona, working professionally for many years, and later returning to school to graduate summa cum laude with a 4.0 GPA from Southern New Hampshire University for his fully certified teaching position—while finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of middle school teaching.',
+      'Navigating personal loss, driven by an insatiable thirst for knowledge and always looking to learn new things—attending Pacific Christian College and the University of Arizona, working professionally for many years, and later returning to school to graduate summa cum laude with a 4.0 GPA from Southern New Hampshire University for his fully certified teaching position—while finding writing as a meaningful form of escapism from the nonstop emotional and mental demands of middle school teaching.',
     takeaway: 'Bringing every lesson from a life of serving people to the classroom, the page, and the neighbors right in front of him.',
   },
 ] as const;
@@ -289,10 +289,13 @@ export const AuthorCjGreenView: React.FC<AuthorCjGreenViewProps> = ({ onNavigate
                   <strong className="font-semibold text-white">give back</strong>.
                 </p>
                 <p>
-                  Driven by a lifelong thirst for knowledge, he attended Pacific Christian College
-                  after high school, then the University of Arizona, worked professionally for many
-                  years, and later returned to school to earn a second bachelor&rsquo;s
-                  degree—graduating{' '}
+                  Driven by an{' '}
+                  <strong className="font-semibold text-white">
+                    insatiable thirst for knowledge—always looking to learn new things
+                  </strong>
+                  —he attended Pacific Christian College after high school, then the University of
+                  Arizona, worked professionally for many years, and later returned to school to
+                  earn a second bachelor&rsquo;s degree—graduating{' '}
                   <strong className="font-semibold text-white">
                     <em>summa cum laude</em> with a 4.0 GPA from Southern New Hampshire University
                   </strong>
