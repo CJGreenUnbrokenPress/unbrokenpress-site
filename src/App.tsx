@@ -116,6 +116,11 @@ const SpotlightCalebWachterView = lazyWithRetry(() =>
     default: m.SpotlightCalebWachterView,
   }))
 );
+const SpotlightStuartThamanView = lazyWithRetry(() =>
+  import('./views/SpotlightStuartThamanView').then((m) => ({
+    default: m.SpotlightStuartThamanView,
+  }))
+);
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
 
@@ -164,6 +169,7 @@ const VALID_VIEWS: ViewId[] = [
   'narrator-ec-hart',
   'spotlight-scott-ellis',
   'spotlight-caleb-wachter',
+  'spotlight-stuart-thaman',
   'about',
   'ducks',
   'duck-pond',
@@ -196,6 +202,7 @@ function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): str
   if (view === 'narrator-ec-hart') return '/narrator/ec-hart';
   if (view === 'spotlight-scott-ellis') return '/spotlight/scott-ellis';
   if (view === 'spotlight-caleb-wachter') return '/spotlight/caleb-wachter';
+  if (view === 'spotlight-stuart-thaman') return '/spotlight/stuart-thaman';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -405,6 +412,20 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/spotlight/caleb-wachter',
+      fromLegacyHash,
+    };
+  }
+  if (
+    normalizedRoute === 'spotlight/stuart-thaman' ||
+    normalizedRoute === 'spotlight-stuart-thaman' ||
+    normalizedRoute === 'stuart-thaman'
+  ) {
+    return {
+      view: 'spotlight-stuart-thaman',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/spotlight/stuart-thaman',
       fromLegacyHash,
     };
   }
@@ -1262,6 +1283,9 @@ export default function App() {
             )}
             {activeView === 'spotlight-caleb-wachter' && (
               <SpotlightCalebWachterView onNavigate={navigateTo} />
+            )}
+            {activeView === 'spotlight-stuart-thaman' && (
+              <SpotlightStuartThamanView onNavigate={navigateTo} />
             )}
             {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
           </Suspense>

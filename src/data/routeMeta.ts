@@ -136,6 +136,22 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: '/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg',
   },
+  'spotlight-caleb-wachter': {
+    path: '/spotlight/caleb-wachter',
+    title: 'Caleb Wachter — Indie Author Spotlight · No Middle Ground | Unbroken Press',
+    description:
+      'Read our Friends of the Forge Indie Author Spotlight on Caleb Wachter — lumberman, nurse, solo Pacific sailor, and indie author of No Middle Ground writing from the Philippines.',
+    indexable: true,
+    ogImage: '/images/spotlight/no-middle-ground.jpg',
+  },
+  'spotlight-stuart-thaman': {
+    path: '/spotlight/stuart-thaman',
+    title: 'Stuart Thaman — Indie Author Spotlight · Forsaken Talents: A Dark Path | Unbroken Press',
+    description:
+      'Read our Friends of the Forge Indie Author Spotlight on international best-selling grimdark LitRPG, epic fantasy, and horror author Stuart Thaman — owner of Nef House Publishing — and claim Forsaken Talents: A Dark Path free via BookFunnel.',
+    indexable: true,
+    ogImage: '/images/spotlight/stuart-thaman-a-dark-path.jpg',
+  },
   about: {
     path: '/about',
     title: 'About Unbroken Press · Wholesale, ISBNs & Media Kit',
@@ -196,6 +212,8 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
+  { path: '/caleb-wachter', targetKey: 'spotlight-caleb-wachter' },
+  { path: '/stuart-thaman', targetKey: 'spotlight-stuart-thaman' },
   { path: '/comics', targetKey: 'fiction' },
   { path: '/coloring', targetKey: 'fiction' },
   { path: '/coloring-books', targetKey: 'fiction' },

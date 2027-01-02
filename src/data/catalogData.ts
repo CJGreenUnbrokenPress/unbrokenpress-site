@@ -20,6 +20,7 @@ export type ViewId =
   | 'narrator-ec-hart'
   | 'spotlight-scott-ellis'
   | 'spotlight-caleb-wachter'
+  | 'spotlight-stuart-thaman'
   | 'about'
   | 'ducks'
   | 'duck-pond';
