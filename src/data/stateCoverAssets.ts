@@ -5,10 +5,34 @@ export interface StateRealCoverSet {
   teacher: Record<6 | 7 | 8, string>;
 }
 
+function buildPublicStateCoverSet(code: string): StateRealCoverSet {
+  const cc = code.toLowerCase();
+  return {
+    student: {
+      6: `/images/state-covers/state_cover_${cc}_g6_student.jpg`,
+      7: `/images/state-covers/state_cover_${cc}_g7_student.jpg`,
+      8: `/images/state-covers/state_cover_${cc}_g8_student.jpg`,
+    },
+    teacher: {
+      6: `/images/state-covers/state_cover_${cc}_g6_teacher.jpg`,
+      7: `/images/state-covers/state_cover_${cc}_g7_teacher.jpg`,
+      8: `/images/state-covers/state_cover_${cc}_g8_teacher.jpg`,
+    },
+  };
+}
+
+const PUBLIC_STATE_COVER_CODES = [
+  'AK', 'AL', 'AR', 'AS', 'CO', 'CT', 'DC', 'DE', 'GA', 'GU',
+  'HI', 'IA', 'ID', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME',
+  'MI', 'MN', 'MO', 'MP', 'MS', 'MT', 'NC', 'ND', 'NE', 'NH',
+  'NJ', 'NM', 'NV', 'OH', 'OK', 'OR', 'PR', 'RI', 'SC', 'SD',
+  'TN', 'UT', 'VA', 'VI', 'VT', 'WA', 'WI', 'WV', 'WY',
+] as const;
+
 /**
  * Verified real rendered front covers (cropped strictly to 8.5"x11" trim area
- * from official print CMYK cover wraps) for Arizona + all 6 Wave 1 Top States
- * (CA, FL, IL, NY, PA, TX) = 42 real codified print covers live.
+ * from official print CMYK cover wraps) for ALL 56 US jurisdictions
+ * (all 50 states + DC + 5 US Territories) = 336 real codified print covers live.
  */
 export const REAL_STATE_COVERS_BY_CODE: Record<string, StateRealCoverSet> = {
   AZ: {
@@ -95,6 +119,9 @@ export const REAL_STATE_COVERS_BY_CODE: Record<string, StateRealCoverSet> = {
       8: '/src/assets/images/state_cover_tx_g8_teacher.jpg',
     },
   },
+  ...Object.fromEntries(
+    PUBLIC_STATE_COVER_CODES.map((code) => [code, buildPublicStateCoverSet(code)])
+  ),
 };
 
 export function getRealStateCoverUrl(
