@@ -832,12 +832,14 @@ export const GildedLedgerView: React.FC<GildedLedgerViewProps> = ({
 
                   <div className="flex flex-wrap items-center gap-3 border-t border-[#2B3440] pt-4">
                     <a
-                      href={resolveAssetUrl(glPrequel.downloadUrl)}
-                      download
+                      href={glPrequel.downloadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[#C99E4C] px-5 py-2.5 text-xs font-bold tracking-wide text-[#0D1117] transition-colors hover:bg-[#DFB968] whitespace-nowrap"
                     >
                       <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Download Free EPUB ($0.00)</span>
+                      <span>{glPrequel.ctaLabel || 'Get Free Ebook via BookFunnel'}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </a>
                     <button
                       type="button"

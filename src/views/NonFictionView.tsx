@@ -442,10 +442,13 @@ export const NonFictionView: React.FC<NonFictionViewProps> = ({
                     {guide.downloadUrl && (
                       <a
                         href={guide.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md bg-yellow-300 px-3.5 py-2 text-xs font-bold text-zinc-950 transition-colors hover:bg-yellow-200 whitespace-nowrap"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Request Free BookFunnel Copy</span>
+                        <span>Get Free Ebook via BookFunnel</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                       </a>
                     )}
                     <a

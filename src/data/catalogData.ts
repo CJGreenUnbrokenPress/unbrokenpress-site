@@ -3616,7 +3616,7 @@ export const CLANKER_COMPANION_GUIDES: ClankerCompanionGuide[] = [
       'Pop the hood on AI jargon, a 60-Second Warm-Up Quiz, 10 Everyday Brain Glitches paired with 10-Second Fixes, and a 1-Page Printable Checklist ("Pause Before You Blame the Bot")—built by CJ GREEN for everyday families and classrooms.',
     wordCount: '5,299 Words · Free via BookFunnel',
     downloadUrl:
-      'mailto:cjgreen@unbrokenpress.com?subject=Free%20BookFunnel%20Copy%20Request%3A%20The%20Clanker%20Decoder&body=Hi%20CJ%2C%0A%0AI%20would%20love%20a%20free%20BookFunnel%20ebook%20delivery%20link%20for%20%22The%20Clanker%20Decoder%22%20(Hey%20Clanker!%20Field%20Guide%2001).%0A%0AThank%20you!',
+      'https://dl.bookfunnel.com/4yaze9y9e3',
     ctaLabel: 'Explore Book 1 on Amazon',
     ctaUrl: 'https://www.amazon.com/dp/B0HP795DLG',
   },
@@ -3631,7 +3631,7 @@ export const CLANKER_COMPANION_GUIDES: ClankerCompanionGuide[] = [
       'Twenty-five plain-English copy-paste prompts for household life, parents, classrooms, and small businesses—plus the BONUS Printable 3-Step Hallucination Spot-Check Card.',
     wordCount: '4,821 Words · Free via BookFunnel',
     downloadUrl:
-      'mailto:cjgreen@unbrokenpress.com?subject=Free%20BookFunnel%20Copy%20Request%3A%2025%20Questions%20That%20Make%20AI%20Actually%20Useful&body=Hi%20CJ%2C%0A%0AI%20would%20love%20a%20free%20BookFunnel%20ebook%20delivery%20link%20for%20%2225%20Questions%20That%20Make%20AI%20Actually%20Useful%22%20(Hey%20Clanker!%20Field%20Guide%2002).%0A%0AThank%20you!',
+      'https://dl.bookfunnel.com/ge8cm4hbhy',
     ctaLabel: 'Explore Book 2 on Amazon',
     ctaUrl: 'https://www.amazon.com/dp/B0HPYS9FY8',
   },
@@ -3646,7 +3646,7 @@ export const CLANKER_COMPANION_GUIDES: ClankerCompanionGuide[] = [
       'Test your bull detector with the 4-Step Kitchen-Table Napkin Method, 7 hilarious estimation puzzles where common sense beats a supercomputer, and full plain-English answer keys & scoreboard.',
     wordCount: '4,802 Words · Free via BookFunnel',
     downloadUrl:
-      'mailto:cjgreen@unbrokenpress.com?subject=Free%20BookFunnel%20Copy%20Request%3A%20The%20Squirrel-Brain%20Field%20Guide&body=Hi%20CJ%2C%0A%0AI%20would%20love%20a%20free%20BookFunnel%20ebook%20delivery%20link%20for%20%22The%20Squirrel-Brain%20Field%20Guide%22%20(Hey%20Clanker!%20Field%20Guide%2003).%0A%0AThank%20you!',
+      'https://dl.bookfunnel.com/31mks4htaf',
     ctaLabel: 'Explore Book 3 on Amazon',
     ctaUrl: 'https://www.amazon.com/dp/B0HSKPXZR6',
   },

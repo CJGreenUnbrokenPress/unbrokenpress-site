@@ -581,12 +581,14 @@ export const PortEylisiaView: React.FC<PortEylisiaViewProps> = ({
 
                   <div className="flex flex-wrap items-center gap-3 border-t border-[#22364A] pt-4">
                     <a
-                      href={resolveAssetUrl(pePrequel.downloadUrl)}
-                      download
+                      href={pePrequel.downloadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-sm bg-[#E59A38] px-5 py-2.5 text-xs font-bold text-[#071019] transition-colors hover:bg-[#F5B759] whitespace-nowrap"
                     >
                       <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Download Free EPUB ($0.00)</span>
+                      <span>{pePrequel.ctaLabel || 'Get Free Ebook via BookFunnel'}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </a>
                     <button
                       type="button"
