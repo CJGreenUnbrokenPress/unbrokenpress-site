@@ -238,6 +238,18 @@ export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
     liveFrom: '2027-01-16T00:01:00Z',
     expiresAt: '2027-03-16T07:59:59Z',
   },
+  {
+    id: 'nonfiction-curious-minds-2027',
+    title: 'Non-fiction for curious minds 2027',
+    category: 'nonfiction',
+    badge: 'Curious Minds · AI & Non-Fiction',
+    featuredUnbrokenTitle: 'Featuring Hey Clanker Companion 02 — 25 Questions That Make AI Actually Useful',
+    description:
+      'Curated 2027 nonfiction, pop-science, and practical AI literacy guides for curious minds ready to ask sharper questions ($0.00).',
+    url: 'https://books.bookfunnel.com/uoolicorn_fitness/gfsnfinihq',
+    liveFrom: '2027-01-17T00:01:00Z',
+    expiresAt: '2027-02-18T07:59:59Z',
+  },
 
   // === UPCOMING EVENTS: MID-JANUARY & FEBRUARY 2027 AUTO-UNLOCK BOOKFUNNEL PROMOS ===
   {

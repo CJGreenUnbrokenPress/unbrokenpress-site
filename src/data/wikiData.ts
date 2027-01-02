@@ -6,30 +6,36 @@ export type WikiProperty =
   | 'unbroken-mark'
   | 'port-eylisia'
   | 'gilded-ledger'
-  | 'clanker-series';
+  | 'clanker-series'
+  | 'unbroken-learning';
+
+export type WikiHubTab = 'universe' | 'clanker' | 'classroom';
 
 export interface WikiPropertyMeta {
   id: WikiProperty;
+  hubTab: WikiHubTab;
   label: string;
   shortLabel: string;
   tagline: string;
   badgeClasses: string;
   accentText: string;
-  targetView: 'fiction' | 'port-eylisia' | 'gilded-ledger' | 'nonfiction';
+  targetView: 'fiction' | 'port-eylisia' | 'gilded-ledger' | 'nonfiction' | 'learning';
 }
 
 export const WIKI_PROPERTIES: WikiPropertyMeta[] = [
   {
     id: 'unbroken-mark',
+    hubTab: 'universe',
     label: 'The Unbroken Mark & Foundation Stones',
     shortLabel: 'The Unbroken Mark',
-    tagline: 'Working-class dark fantasy · Iron Ridge, Veladhur & the Living Arch',
+    tagline: 'Working-class dark fantasy · Iron Ridge, Stone Zero, Star-Iron Span & the Living Arch',
     badgeClasses: 'border-amber-400/45 bg-amber-500/15 text-amber-200',
     accentText: 'text-amber-300',
     targetView: 'fiction',
   },
   {
     id: 'port-eylisia',
+    hubTab: 'universe',
     label: 'The Port Eylisia Trilogy',
     shortLabel: 'Port Eylisia',
     tagline: 'Contemporary maritime techno-thriller · Five-mile floating city at sea',
@@ -39,6 +45,7 @@ export const WIKI_PROPERTIES: WikiPropertyMeta[] = [
   },
   {
     id: 'gilded-ledger',
+    hubTab: 'universe',
     label: 'The Gilded Ledger Trilogy',
     shortLabel: 'The Gilded Ledger',
     tagline: 'Gaslamp industrial LitRPG · Vertical mesa-metropolis of Minu-Grund',
@@ -48,12 +55,23 @@ export const WIKI_PROPERTIES: WikiPropertyMeta[] = [
   },
   {
     id: 'clanker-series',
-    label: 'The Clanker Series (Hey Clanker!)',
-    shortLabel: 'The Clanker Series',
-    tagline: 'Pop-science & AI literacy workshop · Clanker, Mr. & Mrs. Green, Maya, Leo & rubber ducks',
+    hubTab: 'clanker',
+    label: 'Hey Clanker! AI & Tech Wiki',
+    shortLabel: 'Hey Clanker! AI',
+    tagline: 'Pop-science & AI literacy · Strawberry Test, Martingale Cliff, Prompt Engineering & Companions',
     badgeClasses: 'border-yellow-300/45 bg-yellow-300/15 text-yellow-200',
     accentText: 'text-yellow-300',
     targetView: 'nonfiction',
+  },
+  {
+    id: 'unbroken-learning',
+    hubTab: 'classroom',
+    label: 'Unbroken Learning · Nonfiction & Classroom Wiki',
+    shortLabel: 'Unbroken Learning',
+    tagline: 'Pedagogy, CER science inquiry, 4-language ELL scaffolding, 180-Day Math Fluency & IEP/504 advocacy',
+    badgeClasses: 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200',
+    accentText: 'text-emerald-300',
+    targetView: 'learning',
   },
 ];
 
@@ -76,7 +94,15 @@ export function getEntryProperty(entry: WikiEntry): WikiProperty {
   if (s.includes('port eylisia')) return 'port-eylisia';
   if (s.includes('gilded ledger')) return 'gilded-ledger';
   if (s.includes('clanker')) return 'clanker-series';
+  if (s.includes('unbroken learning')) return 'unbroken-learning';
   return 'unbroken-mark';
+}
+
+export function getEntryHubTab(entry: WikiEntry): WikiHubTab {
+  const prop = getEntryProperty(entry);
+  if (prop === 'clanker-series') return 'clanker';
+  if (prop === 'unbroken-learning') return 'classroom';
+  return 'universe';
 }
 
 export const WIKI_CATEGORIES: ('All' | WikiCategory)[] = [
@@ -111,7 +137,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     spoilerFreeCanon:
       'Seven-foot half-orc heavy timber-hauler and survivor of the High Council\'s Third Unbonded Sump-Camp, marked by faded overseer whip-scars and a left lower tusk sheared off at the gumline for refusing to crawl for scraps. Across one massive shoulder rides an eighteen-inch steel butcher\'s cleaver; tucked dry inside his boiled-leather vest sits a mutton-stained scrap of grease-paper recording the twelve silver coins and two sacks of salt pork Rehan\'s clerk wiped off the Crown Cut tally-board with a wet sponge. Though terrifying in close-quarters combat, he calms panicked mules with a gentle touch, guards children on narrow cliff-ledges, and harbors a deep dread of fluttering cave-bats in tight flues.',
     authorCommentary:
-      'Grok flips the tired fantasy cliché of the dim-witted half-orc brute on its head. In company camps where crooked clerks shortchange laborers with rigged boards, keeping an exact count in your head and on hidden paper is an act of fierce human dignity. His quiet gentleness alongside raw pit-strength makes him the emotional anchor of the line.',
+      'Grok flips the tired fantasy cliché of the dim-witted half-orc brute on its head. In company camps where crooked clerks cheat laborers with rigged boards, keeping an exact count in your head and on hidden paper is an act of fierce human dignity. His quiet gentleness alongside raw pit-strength makes him the emotional anchor of the line.',
   },
   {
     id: 'wiki-03',
@@ -161,7 +187,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     series: 'The Unbroken Mark',
     bookTag: 'Book 1: Unbroken, Uncrowned',
     spoilerFreeCanon:
-      'Ruthless outlaw syndicate boss feared across the Iron Ridge as "The Butcher of the Sump." Operating out of the fortified sorting-sheds and cavernous lower staging pit of the abandoned dwarven Crown Cut quarry, he commands forty hired highway cutthroats, sappers, and pit-fighters from a crude command-chair welded out of scrap rail-iron and broken miner\'s picks. He preys on unbonded mountain haulers, robs camp workers of winter rations with crossbows and a wet sponge, and takes quiet silver from high-terrace Veladhur patrons to execute abductions and deep-tunnel demolitions that city magistrates cannot put on public paper.',
+      'Ruthless outlaw syndicate boss feared across the Iron Ridge as "The Butcher of the Sump." Operating out of the fortified sorting-sheds and cavernous lower staging pit of the abandoned dwarven Crown Cut quarry, he commands forty hired highway cutthroats, sappers, and pit-fighters from a crude command-chair welded out of scrap rail-iron and broken miner\'s picks. He preys on unbonded mountain haulers, cheats camp workers out of winter rations with crossbows and a wet sponge, and takes quiet silver from high-terrace Veladhur patrons to execute abductions and deep-tunnel demolitions that city magistrates cannot put on public paper.',
     authorCommentary:
       'Rehan embodies the ugly partnership between street-level brutality and white-collar corruption. Polished councilmen in clean velvet cuffs love men like Rehan because they can hire an outlaw hammer to smash independent working families, then call him a common bandit if the smoke ever drifts back toward the capital.',
   },
@@ -228,7 +254,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     spoilerFreeCanon:
       'Broad-shouldered, steady-voiced master of an independent forty-wagon Starview Basin timber and ore convoy, and devoted father of Milicent and Elisander. A seasoned mountain freight-driver who knows axle-caps, brake-heat, and legal toll-weights to the ounce, he publicly exposes Bailiff Malakar Hurn\'s rigged counterweight and flicks a cracked, lead-cored bribe coin back into the mud at High Divide Turnout. Inherited down his family line are rare survey charts—and memorized turns—mapping ancient First-Age drainage cuts beneath the Iron Ridge that Veladhur\'s syndicates are desperate to seize before winter locks the passes.',
     authorCommentary:
-      'I modeled Danek on the best veteran crew leaders I worked beside over decades in high-pressure kitchens and freight yards—the rare boss who never has to shout or puff out his chest because every worker in the line knows he will put his own boot on the scale before letting a bully shortchange his people.',
+      'I modeled Danek on the best veteran crew leaders I worked beside over decades in high-pressure kitchens and freight yards—the rare boss who never has to shout or puff out his chest because every worker in the line knows he will put his own boot on the scale before letting a bully cheat his people.',
   },
   {
     id: 'wiki-12',
@@ -384,7 +410,7 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
     spoilerFreeCanon:
       'Canon Harod Pell, pale-eyed, dry-voiced senior cleric and temple archivist of Veladhur whose papery whisper sounds like wasp-wings rustling in an attic. Openly wearing the seven gold links of Torag\'s High-Seat arch over his white collar, Pell secretly wears beneath his robes the thin black iron cord of a clandestine six-generation lodge meeting in subterranean cellars beneath the capital. Using brass listening-cones, dividers, and shallow mercury dishes, he tracks deep geological counterweight shifts under Crown Cut and pressures Councilman Stonehand to seat ancient tapping-hooks into the mountain\'s balance-gates before equinox.',
     authorCommentary:
-      'Pell bridges grounded political corruption and deep First-Age mystery. While Bailiff Hurn swindles wagons for silver coins and Stonehand panics over bank loans, Pell operates on cold generational patience—treating the living mountain beneath thousands of working families as an engine waiting to be harnessed.',
+      'Pell bridges grounded political corruption and deep First-Age mystery. While Bailiff Hurn cheats wagons for silver coins and Stonehand panics over bank loans, Pell operates on cold generational patience—treating the living mountain beneath thousands of working families as an engine waiting to be harnessed.',
   },
   {
     id: 'wiki-24',
@@ -1170,5 +1196,182 @@ export const WIKI_CANON_ENTRIES: WikiEntry[] = [
       'The unifying philosophy of the Clanker Workshop and Unbroken Press LLC: inspired by the Japanese art of Kintsugi (repairing broken pottery with gold lacquer), "Unbroken" does not mean never cracked—it means repaired stronger, honest about its seams, and guided by real tools in honest hands.',
     authorCommentary:
       'Our Three Workshop Creeds sum up the whole series in three lines: Don\'t blame the tool—guide it with honest hands; Unbroken means repaired with gold; and real tools with edges beat the algorithm every time.',
+  },
+  // =========================================================================
+  // UNBROKEN PRESS UNIVERSE — READING ORDER, STONE ZERO & STAR-IRON SPAN
+  // =========================================================================
+  {
+    id: 'wiki-um-stone-zero',
+    slug: 'stone-zero',
+    name: 'Stone Zero & The Foundation Stones',
+    aliases: ['First-Age Foundation Lore', 'The Deep Anchor'],
+    category: 'Locations & Factions',
+    property: 'unbroken-mark',
+    series: 'The Unbroken Mark & Foundation Stones',
+    bookTag: 'Foundation Stones · Series Arc',
+    spoilerFreeCanon:
+      'The oldest load-bearing survey markers and deep-earth anchor pillars laid down by First-Age builders across Veladhur and the Iron Ridge. Stone Zero represents the original plumb-line from which honest arches, drainage drifts, and mountain foundations were measured—long before merchant houses began shaving timber grades and fudging tally-boards.',
+    authorCommentary:
+      'Every world I build starts with civil engineering and honest weight. The Foundation Stones give readers a spoiler-free lens into how the ancient stonework beneath the Iron Ridge connects the prequel chronicles to the wider 10-book roadmap.',
+  },
+  {
+    id: 'wiki-um-star-iron-span',
+    slug: 'the-star-iron-span',
+    name: 'The Star-Iron Span',
+    aliases: ['High-Load Span', 'Cold-Iron Bridgecraft'],
+    category: 'Terms & Craft',
+    property: 'unbroken-mark',
+    series: 'The Unbroken Mark & Foundation Stones',
+    bookTag: 'The Unbroken Mark · Worldbuilding',
+    spoilerFreeCanon:
+      'A masterwork structural principle uniting forged star-iron tension ties with compression-locked mountain granite. Unlike ornamental palace metal, star-iron is tempered to carry shock, ground thermal stress, and bridge wide chasms without shearing when the mountain shifts.',
+    authorCommentary:
+      'Star-iron isn\'t invincible movie metal—it obeys real stress, heat transfer, and fatigue limits. Knowing what holds under load and what snaps is the difference between a living arch and a collapse.',
+  },
+  {
+    id: 'wiki-um-reading-order',
+    slug: 'unbroken-press-reading-order',
+    name: 'Official Unbroken Press Reading Order',
+    aliases: ['10-Book Roadmap', 'Where to Start'],
+    category: 'Terms & Craft',
+    property: 'unbroken-mark',
+    series: 'The Unbroken Mark & Foundation Stones',
+    bookTag: 'Spoiler-Free Reading Guide',
+    spoilerFreeCanon:
+      'New readers can step straight into The Unbroken Mark with Book 1: Unbroken, Uncrowned (followed by Book 2: Chainbreak, Book 3: The Honest Mark, and Book 4: Cold Iron Road), or sample the world free with standalone prequels The Spill at the High Seam and The Law of the Haul. The Port Eylisia Trilogy (maritime techno-thriller) and The Gilded Ledger Trilogy (gaslamp industrial LitRPG) are completely standalone entry points that can be read in any order.',
+    authorCommentary:
+      'No homework required! Pick the shelf that calls to you—working-class dark fantasy on the Iron Ridge, a five-mile floating mega-resort at sea, or gaslamp ledger-craft in Minu-Grund—and jump right in.',
+  },
+  // =========================================================================
+  // HEY CLANKER! AI & TECH WIKI — ADDITIONAL CONCEPTS & COMPANIONS
+  // =========================================================================
+  {
+    id: 'wiki-cl-09',
+    slug: 'the-martingale-cliff',
+    name: 'The Martingale Cliff',
+    aliases: ['Doubling-Down Trap', 'Exponential Ruin'],
+    category: 'Terms & Craft',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Hey Clanker! · Probability & Risk',
+    spoilerFreeCanon:
+      'A classic probability trap explored in The Clanker Series: doubling your wager after every loss looks foolproof on paper until a short losing streak hits the table limit or empties your wallet. Exponential doubling climbs faster than human intuition expects—whether at a casino table, in runaway algorithmic feedback loops, or in unchecked financial leverage.',
+    authorCommentary:
+      'One of my favorite whiteboard demonstrations! People underestimate powers of two until they watch a simple staircase turn into a vertical cliff in ten steps. Once you see the Martingale Cliff, you spot rigged incentives everywhere.',
+  },
+  {
+    id: 'wiki-cl-10',
+    slug: 'prompt-engineering-25-questions',
+    name: 'Prompt Engineering & The 25 Questions',
+    aliases: ['Hey Clanker Companion 02', '25 Questions That Make AI Actually Useful'],
+    category: 'Terms & Craft',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Companion 02 · Practical AI Literacy',
+    spoilerFreeCanon:
+      'Practical prompt engineering stripped of buzzwords: instead of treating an AI like a magic oracle, treat it like a fast, literal apprentice. Companion 02 lays out 25 field-tested questions—asking for assumptions, edge cases, counterarguments, plain-English bill audits, and step-by-step verification—so humans stay firmly in the driver\'s seat.',
+    authorCommentary:
+      'Good prompting is really just good questioning—the same Socratic habit teachers use in a science lab. Give clear context, ask the machine to show its work, and verify every claim against reality.',
+  },
+  {
+    id: 'wiki-cl-11',
+    slug: 'clanker-companions-and-episodes',
+    name: 'Hey Clanker! Companion Guides & Whiteboard Episodes',
+    aliases: ['The Clanker Decoder', 'The Squirrel\'s Guide', 'Whiteboard Podcast'],
+    category: 'Locations & Factions',
+    property: 'clanker-series',
+    series: 'The Clanker Series',
+    bookTag: 'Companions 01–03 & Audio/Video Episodes',
+    spoilerFreeCanon:
+      'The companion ecosystem extending Books 1–4 of The Clanker Series into everyday kitchens, workshops, and classrooms: Companion 01 (The Clanker Decoder), Companion 02 (25 Questions That Make AI Actually Useful), Companion 03 (The Squirrel\'s Guide to Enough), the 60-page Official Science Coloring Companion, and bite-sized whiteboard podcast episodes unpacking AI literacy with zero hype.',
+    authorCommentary:
+      'Not everyone has time to read a 300-page tech manual after work. Short companion guides and whiteboard episodes let families, teachers, and small-business owners test one real concept in five minutes flat.',
+  },
+  // =========================================================================
+  // UNBROKEN LEARNING — NONFICTION & CLASSROOM WIKI
+  // =========================================================================
+  {
+    id: 'wiki-ul-01',
+    slug: 'unbroken-learning-pedagogy',
+    name: 'Unbroken Learning Pedagogy',
+    aliases: ['Classroom-Tested Craft', 'UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN'],
+    category: 'Terms & Craft',
+    property: 'unbroken-learning',
+    series: 'Unbroken Learning',
+    bookTag: 'Core Educational Philosophy',
+    spoilerFreeCanon:
+      'Built by practicing educators CJ GREEN & SANDRA GREEN, Unbroken Learning designs 100% secular, standards-aligned print workbooks and classroom toolkits that strip away bloated busywork. Every resource prioritizes clean visual hierarchy, immediate student usability, and zero-prep structure for public classrooms, microschools, and ESA homeschool families across all 50 states and territories.',
+    authorCommentary:
+      'We build the exact tools we wish existed on a Tuesday morning when twenty-eight students walk through the door—clear directions, honest rigor, and zero wasted ink.',
+  },
+  {
+    id: 'wiki-ul-02',
+    slug: 'cer-science-inquiry',
+    name: 'CER Science Inquiry (Claim–Evidence–Reasoning)',
+    aliases: ['Phenomenon-Based Inquiry', '2-in-1 Science Flip-Books'],
+    category: 'Terms & Craft',
+    property: 'unbroken-learning',
+    series: 'Unbroken Learning',
+    bookTag: 'Grades 6–8 State Science Series (336 Books)',
+    spoilerFreeCanon:
+      'The three-part scientific argumentation backbone woven through every Unbroken Learning 2-in-1 Science Flip-Book: students make a testable Claim, anchor it with observable Evidence from real data or phenomena, and connect the two with scientific Reasoning. Pairing structured CER frames with graphic organizers turns intimidating state science standards into repeatable student habits.',
+    authorCommentary:
+      'Once a student learns how to back up a claim with real evidence and explain the science linking them, they aren\'t just memorizing vocabulary for a test—they are thinking like a scientist.',
+  },
+  {
+    id: 'wiki-ul-03',
+    slug: 'four-language-ell-scaffolding',
+    name: '4-Language ELL Scaffolding',
+    aliases: ['Multilingual Science Glossary', 'EN · ES · DE · FR Support'],
+    category: 'Terms & Craft',
+    property: 'unbroken-learning',
+    series: 'Unbroken Learning',
+    bookTag: 'Inclusive Classroom Design',
+    spoilerFreeCanon:
+      'Unbroken Learning pairs high-clarity visual diagrams, cognate anchors, and a built-in 4-language science glossary so multilingual learners and English Language Learners (ELLs) can access grade-level rigor without language barriers hiding their scientific understanding. Reproducible bilingual English/Spanish family forms also bridge home-to-school communication.',
+    authorCommentary:
+      'A student who understands energy transfer or cell systems in their home language already has the science—they just need a fair bridge to the English academic terms.',
+  },
+  {
+    id: 'wiki-ul-04',
+    slug: '180-day-math-fluency-philosophy',
+    name: '180-Day Math Fluency Stress-Free Philosophy',
+    aliases: ['Beat My Personal Best', 'Zero-Stress Daily Fluency'],
+    category: 'Terms & Craft',
+    property: 'unbroken-learning',
+    series: 'Unbroken Learning',
+    bookTag: '180 Days of Daily Math Fluency (Books 1–6)',
+    spoilerFreeCanon:
+      'Math anxiety grows when speed drills pit children against a ticking clock before concepts feel safe. The 180 Days of Daily Math Fluency series (spanning Pre-K/K Tracing through Fractions/Decimals/Percents and Large-Print Adult Brain-Fitness) uses 30 focused problems a day, worked visual strategy guides before each unit, optional "Beat My Personal Best" tracking, coloring progress grids, and 7 cut-and-color fridge certificates.',
+    authorCommentary:
+      'Five calm minutes a day beats a stressful Friday drill every single time. When students compete only against yesterday\'s personal best, confidence compounds all 180 days.',
+  },
+  {
+    id: 'wiki-ul-05',
+    slug: 'iep-504-caregiver-advocacy',
+    name: 'IEP & 504 Caregiver Advocacy',
+    aliases: ['The Complete IEP & 504 Support Workbook', 'Oxygen Mask Self-Care'],
+    category: 'Locations & Factions',
+    property: 'unbroken-learning',
+    series: 'Unbroken Learning',
+    bookTag: 'ISBN 979-8-94602-420-4 · 240 Pages',
+    spoilerFreeCanon:
+      'Practical, zero-fluff neurodivergent support for parents, caregivers, and educators navigating IEP and 504 plans. Combines a 5-Second Crisis-to-Solution Visual Flowchart, a 12-Behavior Pre-Referral Matrix, 16 expressive comic-style cue cards, a Visual Schedule Flip-Book, Executive Function planners, word-for-word IEP/504 meeting prep scripts, and Oxygen Mask caregiver reset protocols.',
+    authorCommentary:
+      'Parents shouldn\'t need a law degree just to advocate calmly for their child, and burned-out caregivers need realistic reset tools right beside the meeting checklists.',
+  },
+  {
+    id: 'wiki-ul-06',
+    slug: 'pbis-and-family-keepsake-learning',
+    name: 'Turnkey K–8 PBIS & Family Keepsake Learning',
+    aliases: ['Small-School PBIS Playbooks', 'Grandparent, Aunt & Uncle Keepsake Series'],
+    category: 'Locations & Factions',
+    property: 'unbroken-learning',
+    series: 'Unbroken Learning',
+    bookTag: 'PBIS Vols. I–III & 9 Keepsake Gift Editions',
+    spoilerFreeCanon:
+      'Positive school culture and family mentorship work best when expectations are concrete and warm. Our 3-volume Turnkey Small-School PBIS Playbooks give K–8 campuses ready-to-photocopy Tier 1 & Tier 2 matrices and bilingual family forms, while our 9-book Family Keepsake Gift Series (Grandma & Grandpa, Favorite Aunt, and Favorite Uncle editions) pairs Classic Cursive, Old-School Real-World Life Skills, and 50 States Heritage with intergenerational interview pages.',
+    authorCommentary:
+      'Learning sticks deepest when a child feels connected—to a fair, predictable classroom and to the grandparents, aunts, and uncles who cheer them on.',
   },
 ];

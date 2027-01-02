@@ -214,6 +214,7 @@ const VAULT_BOARD_META: Record<
   'ongoing-best-free-fantasy-2027': { organizer: 'Morgan A. Drake', rawEntryCount: 105, ownBooksIncluded: 2 },
   'gockel-sff-jan15-feb15-2027': { organizer: 'C. Gockel', rawEntryCount: 105, ownBooksIncluded: 1 },
   'front-porch-fireside-finds-2027': { organizer: 'Front Porch Book Fair', rawEntryCount: 34, ownBooksIncluded: 1 },
+  'nonfiction-curious-minds-2027': { organizer: 'Curious Minds Non-Fiction Collective', rawEntryCount: 38, ownBooksIncluded: 1 },
   'epic-sff-jan15-feb15-2027': { organizer: 'Jay Toney', rawEntryCount: 50, ownBooksIncluded: 1 },
   'free-adventures-sff-feb-2027': { organizer: 'Adrian Murphy', rawEntryCount: 54, ownBooksIncluded: 1 },
   'free-fantasy-scifi-feb-2027': { organizer: 'H.C. Southwark', rawEntryCount: 52, ownBooksIncluded: 1 },

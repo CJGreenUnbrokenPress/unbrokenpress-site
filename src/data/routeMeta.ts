@@ -85,9 +85,9 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
   },
   wiki: {
     path: '/wiki',
-    title: 'Universe Lore Wiki & Canon Codex · The Unbroken Mark | Unbroken Press',
+    title: 'Unbroken Press Lore & Knowledge Wiki · Universe, Hey Clanker! & Learning',
     description:
-      'Official spoiler-free Universe Lore Wiki and Canon Codex for The Unbroken Mark by CJ Green — 59 verified characters, locations, factions, trade terms, and Author’s Commentary from Book One: Unbroken, Uncrowned.',
+      'Official 100% spoiler-free Unbroken Press Lore & Knowledge Wiki — explore the Unbroken Press Universe (Unbroken Mark, Stone Zero, Foundation Stones, Star-Iron Span, Port Eylisia, Gilded Ledger), the Hey Clanker! AI & Tech Wiki, and the Unbroken Learning Nonfiction & Classroom Wiki.',
     indexable: true,
     ogImage: DEFAULT_OG_IMAGE,
   },
@@ -135,14 +135,6 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
       'Read our Friends of the Forge Indie Author Spotlight on Scott Ellis — family physician by day, Christian space opera author by night — featuring Shadows Over Earth, 10 free prequels (5 in cinematic audio), and 130+ hidden Easter eggs.',
     indexable: true,
     ogImage: '/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg',
-  },
-  'spotlight-caleb-wachter': {
-    path: '/spotlight/caleb-wachter',
-    title: 'Caleb Wachter — Indie Author Spotlight · No Middle Ground | Unbroken Press',
-    description:
-      'Read our Friends of the Forge Indie Author Spotlight on Caleb Wachter — author of No Middle Ground, former lumberman and nurse who solo-sailed the Pacific Ocean and writes today from the Philippines.',
-    indexable: true,
-    ogImage: '/images/spotlight/no-middle-ground.jpg',
   },
   about: {
     path: '/about',
@@ -204,7 +196,6 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
-  { path: '/caleb-wachter', targetKey: 'spotlight-caleb-wachter' },
   { path: '/comics', targetKey: 'fiction' },
   { path: '/coloring', targetKey: 'fiction' },
   { path: '/coloring-books', targetKey: 'fiction' },

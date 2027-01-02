@@ -24,6 +24,7 @@ interface NavItem {
     | 'nonfiction'
     | 'learning'
     | 'games'
+    | 'wiki'
     | 'vault'
     | 'authorSpotlight'
     | 'featuredNarrator'
@@ -37,6 +38,7 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
   { id: 'nonfiction', labelKey: 'nonfiction' },
   { id: 'learning', labelKey: 'learning' },
   { id: 'games', labelKey: 'games' },
+  { id: 'wiki', labelKey: 'wiki' },
   { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
 ];
 
@@ -52,6 +54,7 @@ const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'nonfiction', labelKey: 'nonfiction' },
   { id: 'learning', labelKey: 'learning' },
   { id: 'games', labelKey: 'games' },
+  { id: 'wiki', labelKey: 'wiki' },
   { id: 'vault', labelKey: 'vault', hasVaultBadge: true },
   { id: 'author', labelKey: 'authorSpotlight' },
   { id: 'narrator-ec-hart', labelKey: 'featuredNarrator' },

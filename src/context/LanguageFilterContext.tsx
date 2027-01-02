@@ -34,6 +34,7 @@ export interface UiCopyDictionary {
     nonfiction: string;
     learning: string;
     games: string;
+    wiki: string;
     vault: string;
     vaultBadge: string;
     moreWings: string;
@@ -110,6 +111,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       nonfiction: 'Non-Fiction',
       learning: 'Learning',
       games: 'Games',
+      wiki: 'Lore Wiki',
       vault: 'Free Vault',
       vaultBadge: 'FREE',
       moreWings: 'More Wings',
@@ -195,6 +197,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       nonfiction: 'No Ficción',
       learning: 'Educación',
       games: 'Juegos',
+      wiki: 'Wiki',
       vault: 'Bóveda Gratis',
       vaultBadge: 'GRATIS',
       moreWings: 'Más Secciones',
@@ -281,6 +284,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       nonfiction: 'Sachbuch',
       learning: 'Bildung',
       games: 'Spiele',
+      wiki: 'Lore-Wiki',
       vault: 'Gratis-Tresor',
       vaultBadge: 'GRATIS',
       moreWings: 'Mehr Bereiche',
@@ -368,6 +372,7 @@ const UI_COPY_BY_LOCALE: Record<UiLocale, UiCopyDictionary> = {
       nonfiction: 'Essais & IA',
       learning: 'Éducation',
       games: 'Jeux',
+      wiki: 'Wiki',
       vault: 'Coffre Gratuit',
       vaultBadge: 'GRATUIT',
       moreWings: 'Plus de Sections',
