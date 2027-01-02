@@ -1,4 +1,4 @@
-import { UNBROKEN_GAMES } from './gamesData';
+﻿import { UNBROKEN_GAMES } from './gamesData';
 import { PREQUEL_VAULT_DATA, SERIES_READER_MAGNETS } from './prequelVaultData';
 
 export type ViewId =
@@ -21,6 +21,7 @@ export type ViewId =
   | 'spotlight-scott-ellis'
   | 'spotlight-caleb-wachter'
   | 'spotlight-stuart-thaman'
+  | 'spotlight-jory-lane'
   | 'about'
   | 'ducks'
   | 'duck-pond';
@@ -5276,3 +5277,4 @@ export function getAllSearchableItems(): SearchableItem[] {
     ...learning,
   ];
 }
+

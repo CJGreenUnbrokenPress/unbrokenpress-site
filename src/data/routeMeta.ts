@@ -1,4 +1,4 @@
-export interface RouteSeoEntry {
+﻿export interface RouteSeoEntry {
   path: string;
   title: string;
   description: string;
@@ -152,6 +152,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: '/images/spotlight/stuart-thaman-a-dark-path.jpg',
   },
+  'spotlight-jory-lane': {
+    path: '/spotlight/jory-lane',
+    title: "Jory Lane — Indie Author Spotlight · The Oakhaven Chronicles | Unbroken Press",
+    description:
+      "Read our Friends of the Forge Indie Author Spotlight on cozy fantasy author Jory Lane — publisher of Jory's Books and founder of Hearthquill — featuring The Herbalist's Sanctuary, The Amberfall Chronicles, and open craft transparency.",
+    indexable: false,
+    ogImage: '/images/spotlight/jory-lane-herbalists-sanctuary.jpg',
+  },
   about: {
     path: '/about',
     title: 'About Unbroken Press · Wholesale, ISBNs & Media Kit',
@@ -214,7 +222,9 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
   { path: '/caleb-wachter', targetKey: 'spotlight-caleb-wachter' },
   { path: '/stuart-thaman', targetKey: 'spotlight-stuart-thaman' },
+  { path: '/jory-lane', targetKey: 'spotlight-jory-lane' },
   { path: '/comics', targetKey: 'fiction' },
   { path: '/coloring', targetKey: 'fiction' },
   { path: '/coloring-books', targetKey: 'fiction' },
 ];
+

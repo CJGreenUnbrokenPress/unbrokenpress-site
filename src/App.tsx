@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
+﻿/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   FICTION_CATALOG,
@@ -121,6 +121,11 @@ const SpotlightStuartThamanView = lazyWithRetry(() =>
     default: m.SpotlightStuartThamanView,
   }))
 );
+const SpotlightJoryLaneView = lazyWithRetry(() =>
+  import('./views/SpotlightJoryLaneView').then((m) => ({
+    default: m.SpotlightJoryLaneView,
+  }))
+);
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
 
@@ -170,6 +175,7 @@ const VALID_VIEWS: ViewId[] = [
   'spotlight-scott-ellis',
   'spotlight-caleb-wachter',
   'spotlight-stuart-thaman',
+  'spotlight-jory-lane',
   'about',
   'ducks',
   'duck-pond',
@@ -203,6 +209,7 @@ function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): str
   if (view === 'spotlight-scott-ellis') return '/spotlight/scott-ellis';
   if (view === 'spotlight-caleb-wachter') return '/spotlight/caleb-wachter';
   if (view === 'spotlight-stuart-thaman') return '/spotlight/stuart-thaman';
+  if (view === 'spotlight-jory-lane') return '/spotlight/jory-lane';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -426,6 +433,20 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/spotlight/stuart-thaman',
+      fromLegacyHash,
+    };
+  }
+  if (
+    normalizedRoute === 'spotlight/jory-lane' ||
+    normalizedRoute === 'spotlight-jory-lane' ||
+    normalizedRoute === 'jory-lane'
+  ) {
+    return {
+      view: 'spotlight-jory-lane',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/spotlight/jory-lane',
       fromLegacyHash,
     };
   }
@@ -1287,6 +1308,9 @@ export default function App() {
             {activeView === 'spotlight-stuart-thaman' && (
               <SpotlightStuartThamanView onNavigate={navigateTo} />
             )}
+            {activeView === 'spotlight-jory-lane' && (
+              <SpotlightJoryLaneView onNavigate={navigateTo} />
+            )}
             {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
           </Suspense>
         </ViewErrorBoundary>
@@ -1384,3 +1408,4 @@ export default function App() {
     </LanguageFilterProvider>
   );
 }
+
