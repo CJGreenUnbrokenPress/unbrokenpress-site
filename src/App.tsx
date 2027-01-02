@@ -111,6 +111,11 @@ const SpotlightScottEllisView = lazyWithRetry(() =>
     default: m.SpotlightScottEllisView,
   }))
 );
+const SpotlightCalebWachterView = lazyWithRetry(() =>
+  import('./views/SpotlightCalebWachterView').then((m) => ({
+    default: m.SpotlightCalebWachterView,
+  }))
+);
 const DuckHouseView = lazyWithRetry(() => import('./views/DuckHouseView').then((m) => ({ default: m.DuckHouseView })));
 const DuckPondView = lazyWithRetry(() => import('./views/DuckPondView').then((m) => ({ default: m.DuckPondView })));
 
@@ -158,6 +163,7 @@ const VALID_VIEWS: ViewId[] = [
   'author',
   'narrator-ec-hart',
   'spotlight-scott-ellis',
+  'spotlight-caleb-wachter',
   'about',
   'ducks',
   'duck-pond',
@@ -189,6 +195,7 @@ function buildCanonicalPath(view: ViewId, sectionId = '', partnerSlug = ''): str
   if (view === 'duck-pond') return '/ducks/pond/';
   if (view === 'narrator-ec-hart') return '/narrator/ec-hart';
   if (view === 'spotlight-scott-ellis') return '/spotlight/scott-ellis';
+  if (view === 'spotlight-caleb-wachter') return '/spotlight/caleb-wachter';
   if (view === 'gilded-ledger' && sectionId && GILDED_BOOK_ANCHORS.has(sectionId)) {
     return `/${sectionId}`;
   }
@@ -384,6 +391,20 @@ function resolveRouteString(
       sectionId: '',
       partnerSlug: '',
       canonicalPath: '/spotlight/scott-ellis',
+      fromLegacyHash,
+    };
+  }
+  if (
+    normalizedRoute === 'spotlight/caleb-wachter' ||
+    normalizedRoute === 'spotlight-caleb-wachter' ||
+    normalizedRoute === 'caleb-wachter'
+  ) {
+    return {
+      view: 'spotlight-caleb-wachter',
+      code,
+      sectionId: '',
+      partnerSlug: '',
+      canonicalPath: '/spotlight/caleb-wachter',
       fromLegacyHash,
     };
   }
@@ -1238,6 +1259,9 @@ export default function App() {
             )}
             {activeView === 'spotlight-scott-ellis' && (
               <SpotlightScottEllisView onNavigate={navigateTo} />
+            )}
+            {activeView === 'spotlight-caleb-wachter' && (
+              <SpotlightCalebWachterView onNavigate={navigateTo} />
             )}
             {activeView === 'about' && <AboutView onNavigate={(v) => navigateTo(v)} />}
           </Suspense>

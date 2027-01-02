@@ -933,7 +933,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                   {selectedJurisdictionTier === 'live'
                     ? 'LIVE ON AMAZON PRIME & CLASSWALLET ESA'
                     : selectedJurisdictionTier === 'wave1'
-                      ? 'WAVE 1 BOWKER ISBNs ASSIGNED · DIRECT & ESA READY'
+                      ? 'BOWKER ISBNs ASSIGNED · PRINT-READY & ESA / PO READY'
                       : 'PRINT-READY (56/56 BUILT) · DIRECT / SCHOOL PO READY'}
                 </span>
                 <span>

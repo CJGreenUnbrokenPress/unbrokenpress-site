@@ -136,6 +136,14 @@ export const ROUTE_SEO_MAP: Record<string, RouteSeoEntry> = {
     indexable: true,
     ogImage: '/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg',
   },
+  'spotlight-caleb-wachter': {
+    path: '/spotlight/caleb-wachter',
+    title: 'Caleb Wachter — Indie Author Spotlight · No Middle Ground | Unbroken Press',
+    description:
+      'Read our Friends of the Forge Indie Author Spotlight on Caleb Wachter — author of No Middle Ground, former lumberman and nurse who solo-sailed the Pacific Ocean and writes today from the Philippines.',
+    indexable: true,
+    ogImage: '/images/spotlight/no-middle-ground.jpg',
+  },
   about: {
     path: '/about',
     title: 'About Unbroken Press · Wholesale, ISBNs & Media Kit',
@@ -196,6 +204,7 @@ export const EXTRA_STATIC_REDIRECT_PATHS: { path: string; targetKey: string }[] 
   { path: '/ec-hart', targetKey: 'narrator-ec-hart' },
   { path: '/narrator', targetKey: 'narrator-ec-hart' },
   { path: '/scott-ellis', targetKey: 'spotlight-scott-ellis' },
+  { path: '/caleb-wachter', targetKey: 'spotlight-caleb-wachter' },
   { path: '/comics', targetKey: 'fiction' },
   { path: '/coloring', targetKey: 'fiction' },
   { path: '/coloring-books', targetKey: 'fiction' },

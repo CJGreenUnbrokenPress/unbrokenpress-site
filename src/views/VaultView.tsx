@@ -588,9 +588,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
           <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Prominent Obsidian-and-Gold Scott Ellis Showcase */}
-            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-                <div className="w-32 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
+            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <div className="w-28 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
                   <img
                     src={resolveAssetUrl('/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg')}
                     alt="Shadows Over Earth by Scott Ellis"
@@ -642,8 +642,70 @@ export const VaultView: React.FC<VaultViewProps> = ({
               </div>
             </article>
 
+            {/* Prominent Obsidian-and-Gold Caleb Wachter Showcase */}
+            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <div className="w-28 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
+                  <img
+                    src="/images/spotlight/no-middle-ground.jpg"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallbackApplied) {
+                        img.dataset.fallbackApplied = '1';
+                        img.src = 'https://calebwachter.com/covers/no-middle-ground.jpg';
+                      }
+                    }}
+                    alt="No Middle Ground by Caleb Wachter"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[5/8] w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center rounded-full border border-[#F5C451]/45 bg-[#F5C451]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C451]">
+                    Featured Indie Author Spotlight
+                  </span>
+                  <h3 className="mt-2.5 font-display text-2xl font-bold text-[#FAF6EE] sm:text-3xl">
+                    Caleb Wachter
+                  </h3>
+                  <p className="mt-1 font-display text-sm italic text-[#E5C274] sm:text-base">
+                    Lumberman, nurse, solo Pacific sailor, and indie author in the Philippines.
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                    Author of <em className="text-white">No Middle Ground</em>—from rural
+                    America&rsquo;s lumber business and nursing to nonstop solo-sailing the
+                    Pacific Ocean and writing with his family in the Philippines.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C99E4C]/25 pt-4">
+                <a
+                  href="/spotlight/caleb-wachter"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate?.('spotlight-caleb-wachter');
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-[#090A0D] transition-colors hover:bg-[#FAD67A]"
+                >
+                  <span>Read Editorial Spotlight</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://calebwachter.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 transition-colors hover:text-[#F5C451]"
+                >
+                  <span>Visit calebwachter.com</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+
             {/* Subtle Fellow Indie Author Invitation + Narrator Spotlight Companion Card */}
-            <aside className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#12151D] p-6 lg:col-span-4">
+            <aside className="flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-[#12151D] p-6 lg:col-span-12 lg:flex-row lg:items-center">
               <div>
                 <span className="inline-flex items-center rounded-full border border-[#C99E4C]/35 bg-[#C99E4C]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E5C274]">
                   Open Indie Invite &middot; $0.00
