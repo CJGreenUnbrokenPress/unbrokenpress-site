@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   Copy,
@@ -12,6 +13,8 @@ import {
   RotateCw,
   ShieldCheck,
   Sparkles,
+  Star,
+  Users,
 } from 'lucide-react';
 import {
   STUDIO_INFO,
@@ -29,6 +32,7 @@ import { DisclosurePanel } from '../components/DisclosurePanel';
 import { WorkbookDetailModal } from '../components/WorkbookDetailModal';
 import { DonorsChooseGuideSection } from '../components/DonorsChooseGuideSection';
 import { SandraTptShowcase } from '../components/SandraTptShowcase';
+import { SANDRA_TPT_STORE } from '../data/sandraTptCatalog';
 import {
   SCIENCE_FLAGSHIP_TPT_PACKS,
   SCIENCE_FLAGSHIP_TPT_STORE_URL,
@@ -886,6 +890,7 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               { id: 'new-releases-2027', label: 'New Releases (15 Books)' },
               { id: 'student-editions', label: 'Student Flip-Books ($16.99)' },
               { id: 'teacher-guides', label: "Teacher's Editions ($39.99)" },
+              { id: 'sandra-cre8ed-2-teach', label: 'Cre-8-ed 2 Teach (5.0 ★)' },
               { id: 'pbis-playbooks', label: 'PBIS Playbooks (K–8)' },
               { id: 'educator-tpt-hub', label: 'TpT Stores (Science & 95 Math)' },
               { id: 'donorschoose-funding', label: 'DonorsChoose & ESA Funding', openWalkthrough: true },
@@ -1427,6 +1432,167 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 2.5 Featured Partner Storefront: Sandra Green — Cre-8-ed 2 Teach (Teachers Pay Teachers) */}
+      <section
+        id="sandra-cre8ed-2-teach"
+        className="scroll-mt-24 border-b border-amber-200/80 bg-gradient-to-b from-[#FFFDF7] via-[#FEF9EC]/60 to-white py-14"
+      >
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-xl border-2 border-amber-300/70 bg-white shadow-sm">
+            {/* Warm Navy-to-Emerald Top Accent Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#0F1E3A] via-[#17305A] to-[#047857] px-6 py-3 text-white">
+              <div className="flex items-center gap-2">
+                <Award className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                  Featured Educator Partner · Teachers Pay Teachers Storefront
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 px-3 py-0.5 font-mono text-[11px] font-bold text-amber-200">
+                <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />
+                <span>
+                  {SANDRA_TPT_STORE.ratingDisplay} / 5.0 · {SANDRA_TPT_STORE.reviewCount} Verified 5-Star Reviews
+                </span>
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8 lg:p-10">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                {/* Left Column: Profile, Experience & Story */}
+                <div className="lg:col-span-8">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-amber-400 bg-[#0F1E3A] shadow-sm">
+                      <img
+                        src={SANDRA_TPT_STORE.avatarUrl}
+                        alt="Sandra Green — Cre-8-ed 2 Teach on Teachers Pay Teachers"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#047857]">
+                        Veteran TpT Seller · Co-Author of Unbroken Learning Flip-Books
+                      </p>
+                      <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F1E3A] sm:text-3xl">
+                        {SANDRA_TPT_STORE.educatorName} —{' '}
+                        <span className="text-[#047857]">{SANDRA_TPT_STORE.storeName}</span>
+                      </h2>
+                      <p className="mt-1 text-xs font-medium text-slate-500">
+                        {SANDRA_TPT_STORE.educationLine}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-relaxed text-slate-700 sm:text-base">
+                    Backed by <strong className="font-semibold text-[#0F1E3A]">30+ years of classroom teaching</strong> and{' '}
+                    <strong className="font-semibold text-[#0F1E3A]">years of veteran experience on Teachers Pay Teachers</strong>,{' '}
+                    Sandra Green&rsquo;s <strong className="font-semibold text-[#047857]">{SANDRA_TPT_STORE.storeName}</strong>{' '}
+                    storefront has earned a perfect <strong className="font-semibold text-[#0F1E3A]">5.0-star rating across {SANDRA_TPT_STORE.reviewCount} educator reviews</strong>.
+                    Every download—from Engage NY &amp; Eureka Math full reviews and student tool kits to interactive notebooking and Flip-Book companion resources—is built, refined, and proven in real middle school classrooms.
+                  </p>
+
+                  {/* Trust Badges Strip */}
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-mono text-xs font-bold text-amber-950">
+                      <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+                      <span>5.0 ★ ({SANDRA_TPT_STORE.reviewCount} Educator Reviews)</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 font-mono text-xs font-semibold text-sky-950">
+                      <Award className="h-3.5 w-3.5 text-sky-700" aria-hidden="true" />
+                      <span>{SANDRA_TPT_STORE.experienceBadge}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-950">
+                      <BookOpen className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                      <span>{SANDRA_TPT_STORE.totalProducts} Classroom-Tested Resources</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs font-semibold text-[#0F1E3A]">
+                      <Users className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                      <span>{SANDRA_TPT_STORE.followersCount}+ Followers</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                      {SANDRA_TPT_STORE.honorBadge}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Right Column: High-Impact Stat Card + Direct TpT CTAs */}
+                <div className="lg:col-span-4">
+                  <div className="rounded-lg border border-amber-200/90 bg-gradient-to-b from-amber-50/70 to-slate-50 p-5">
+                    <div className="flex items-center justify-between border-b border-amber-200/70 pb-3">
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                        Verified TpT Reputation
+                      </span>
+                      <div className="flex items-center gap-0.5 text-amber-500" aria-label="5 out of 5 stars">
+                        <Star className="h-3.5 w-3.5 fill-amber-500" aria-hidden="true" />
+                        <Star className="h-3.5 w-3.5 fill-amber-500" aria-hidden="true" />
+                        <Star className="h-3.5 w-3.5 fill-amber-500" aria-hidden="true" />
+                        <Star className="h-3.5 w-3.5 fill-amber-500" aria-hidden="true" />
+                        <Star className="h-3.5 w-3.5 fill-amber-500" aria-hidden="true" />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-md border border-slate-200/80 bg-white px-2 py-2.5">
+                        <div className="font-display text-lg font-bold text-[#0F1E3A] tabular-nums">
+                          {SANDRA_TPT_STORE.ratingDisplay}★
+                        </div>
+                        <div className="font-mono text-[10px] font-semibold uppercase text-slate-500">
+                          Rating
+                        </div>
+                      </div>
+                      <div className="rounded-md border border-slate-200/80 bg-white px-2 py-2.5">
+                        <div className="font-display text-lg font-bold text-[#047857] tabular-nums">
+                          {SANDRA_TPT_STORE.reviewCount}
+                        </div>
+                        <div className="font-mono text-[10px] font-semibold uppercase text-slate-500">
+                          Reviews
+                        </div>
+                      </div>
+                      <div className="rounded-md border border-slate-200/80 bg-white px-2 py-2.5">
+                        <div className="font-display text-lg font-bold text-[#0F1E3A] tabular-nums">
+                          {SANDRA_TPT_STORE.totalProducts}
+                        </div>
+                        <div className="font-mono text-[10px] font-semibold uppercase text-slate-500">
+                          Resources
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-col gap-2.5">
+                      <a
+                        href={SANDRA_TPT_STORE.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#0F1E3A] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1B335E] transition-colors"
+                      >
+                        <span>Visit Cre-8-ed 2 Teach on TpT</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTptStoreTab('math');
+                          window.setTimeout(() => {
+                            document
+                              .getElementById('educator-tpt-hub')
+                              ?.scrollIntoView({ behavior: 'smooth' });
+                          }, 50);
+                        }}
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-[#047857]/40 bg-white px-4 py-2 text-xs font-bold text-[#047857] hover:bg-emerald-50 transition-colors cursor-pointer"
+                      >
+                        <span>Browse All {SANDRA_TPT_STORE.totalProducts} Resources &amp; {SANDRA_TPT_STORE.freebieCount} Freebies</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
