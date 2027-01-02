@@ -2278,6 +2278,158 @@ export const LearningView: React.FC<LearningViewProps> = ({ onNavigate }) => {
               </a>
             </div>
 
+            {/* Flagship New Release Print Spotlight — The Complete IEP & 504 Support Workbook ($29.99) */}
+            <div
+              id="iep-504-support-workbook"
+              className="mt-6 overflow-hidden rounded-xl border border-[#F5C451]/55 bg-gradient-to-br from-[#131E33] via-[#0E1729] to-[#0B1E26] p-5 shadow-[0_14px_40px_rgba(0,0,0,0.45)] sm:p-6 lg:p-7"
+            >
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+                {/* Left: High-Res 8.5x11 Front Cover */}
+                <div className="mx-auto w-full max-w-[240px] lg:col-span-3 lg:max-w-none">
+                  <div className="relative overflow-hidden rounded-lg border-2 border-[#F5C451]/60 bg-slate-950 shadow-[0_16px_36px_rgba(0,0,0,0.65)]">
+                    <img
+                      src="/images/iep-504-workbook-cover.jpg"
+                      alt="The Complete IEP & 504 Support Workbook — 240-Page Print Edition (ISBN 979-8-94602-420-4) by UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full object-cover"
+                    />
+                    <span className="absolute right-2.5 top-2.5 rounded-full border border-[#F5C451]/80 bg-slate-950/95 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F5C451] shadow">
+                      $29.99 · ESA READY
+                    </span>
+                  </div>
+                </div>
+
+                {/* Right: Full Spec, 8 Feature Pillars & ClassWallet Order CTAs */}
+                <div className="flex flex-col justify-between gap-4 lg:col-span-9">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C451]/55 bg-[#F5C451]/15 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F5C451]">
+                        <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>NEW 240-PAGE PRINT FLAGSHIP · ESA &amp; CLASSWALLET ELIGIBLE</span>
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-teal-400/45 bg-teal-500/15 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-200">
+                        ISBN 979-8-94602-420-4 · 8.5&quot; × 11&quot; · 240 Pages
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                      <div>
+                        <h3 className="font-display text-2xl font-bold tracking-tight text-white sm:text-[26px]">
+                          The Complete IEP &amp; 504 Support Workbook
+                        </h3>
+                        <p className="mt-0.5 font-mono text-xs font-semibold tracking-wide text-teal-300">
+                          UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN
+                        </p>
+                      </div>
+                      <div className="shrink-0 sm:text-right">
+                        <span className="font-display text-2xl font-extrabold text-[#F5C451] sm:text-3xl">
+                          $29.99
+                        </span>
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-slate-300">
+                          US Print · ESA Eligible
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
+                      Built for parents, IEP/504 families, and educators who need practical, zero-fluff visual tools ready the moment school stress hits—printed large-format (8.5&quot; × 11&quot;, 240 pages) with Bowker ISBN{' '}
+                      <span className="font-mono font-semibold text-[#F5C451]">979-8-94602-420-4</span> for clean ClassWallet &amp; state ESA approval as soon as funds populate.
+                    </p>
+
+                    <ul className="mt-4 grid grid-cols-1 gap-x-5 gap-y-2 text-xs text-slate-200 sm:grid-cols-2">
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">5-Second Crisis-to-Solution Visual Flowchart</strong> — instant de-escalation routing when a meltdown starts
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">12-Behavior Pre-Referral Matrix</strong> — clear, teacher-ready documentation &amp; intervention tracking
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">16 Expressive Comic-Style Cue Cards</strong> — with scissors-safe cut-out backing pages
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">Oxygen Mask Caregiver Self-Care</strong> — realistic reset protocols for burned-out parents &amp; teachers
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">Visual Schedule Flip-Book</strong> — micro-step home &amp; after-school transition routines
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">Executive Function (EF) Planner</strong> — visual time-blocking &amp; chunking for ADHD &amp; neurodivergent learners
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">CER Writing Scaffold</strong> — structured Claim-Evidence-Reasoning graphic organizers
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden="true" />
+                        <span>
+                          <strong className="font-semibold text-white">IEP / 504 Meeting Prep Scripts</strong> — word-for-word advocacy templates &amp; parent-input checklists
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
+                    <a
+                      href={`mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(
+                        'ClassWallet Direct Pay Invoice Request — The Complete IEP & 504 Support Workbook (ISBN 979-8-94602-420-4 · $29.99)'
+                      )}&body=${encodeURIComponent(
+                        [
+                          'Hello Unbroken Learning / Unbroken Press LLC,',
+                          '',
+                          'Please send a ClassWallet-ready itemized PDF invoice for:',
+                          '- Item: The Complete IEP & 504 Support Workbook (240-Page Print, 8.5" x 11")',
+                          '- ISBN-13: 979-8-94602-420-4',
+                          '- Publisher: UNBROKEN LEARNING • CJ GREEN & SANDRA GREEN (Unbroken Press LLC)',
+                          '- Unit Price: $29.99 US (ESA / ClassWallet Eligible)',
+                          '',
+                          'Quantity: 1',
+                          'Student Full Name (as listed in ClassWallet / ESA portal): ',
+                          'Parent / Guardian Name: ',
+                          'State ESA Program (e.g., AZ ESA Q3, AL CHOOSE Act, FL SUFS, NC ESA+, AR LEARNS): ',
+                          'Shipping Address: ',
+                          '',
+                          'Thank you!',
+                        ].join('\n')
+                      )}`}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold text-slate-950 shadow-[0_8px_24px_rgba(245,196,81,0.28)] transition-colors hover:bg-amber-300 whitespace-nowrap"
+                    >
+                      <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Order via ClassWallet / Request ESA Invoice ($29.99)</span>
+                    </a>
+                    <a
+                      href="/esa#invoice-generator"
+                      onClick={handleGoToEsaGenerator}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-teal-400/60 bg-teal-500/15 px-4 py-2.5 text-xs font-bold text-teal-200 transition-colors hover:border-teal-300 hover:bg-teal-500/25 whitespace-nowrap"
+                    >
+                      <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>10-Sec Self-Serve ESA PDF Invoice</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Tier Filter Tabs */}
             <div className="mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="ESA bundle tiers">
               {(
