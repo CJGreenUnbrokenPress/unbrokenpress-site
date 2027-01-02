@@ -4,19 +4,18 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
+  ChevronDown,
   Clock,
   Download,
   ExternalLink,
-  FileText,
   HelpCircle,
   KeyRound,
   Mail,
-  ShieldCheck,
   Sparkles,
   Tag,
   X,
 } from 'lucide-react';
-import { directFreeDownloads } from '../data/vaultData';
+import { BookFunnelGroupPromo, directFreeDownloads } from '../data/vaultData';
 import {
   ALL_FREE_READER_MAGNETS,
   FreeReaderMagnet,
@@ -98,6 +97,73 @@ const FEATURED_AUTHOR_INQUIRY_MAILTO = `mailto:${STUDIO_INFO.email}?subject=${en
   FEATURED_AUTHOR_INQUIRY_SUBJECT
 )}&body=${encodeURIComponent(FEATURED_AUTHOR_INQUIRY_BODY)}`;
 
+const PromoBannerStrip: React.FC<{
+  promo: BookFunnelGroupPromo;
+  surfaceBgClass?: string;
+}> = ({ promo, surfaceBgClass = 'from-[#13161E]/80' }) => {
+  const [bannerFailed, setBannerFailed] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const isNonFiction = promo.category === 'nonfiction';
+
+  if (promo.bannerImage && !bannerFailed) {
+    return (
+      <div className="relative h-24 w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#0B0D13]">
+        <img
+          src={promo.bannerImage}
+          alt={`${promo.title} — BookFunnel collection banner`}
+          loading="lazy"
+          decoding="async"
+          onError={() => setBannerFailed(true)}
+          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${surfaceBgClass} via-transparent to-black/15`}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative flex h-24 w-full shrink-0 items-center gap-3.5 overflow-hidden border-b border-white/10 px-4 ${
+        isNonFiction
+          ? 'bg-gradient-to-r from-[#1E170C] via-[#151822] to-[#0D1017]'
+          : 'bg-gradient-to-r from-[#101824] via-[#13161E] to-[#0D1017]'
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5C451]/40 to-transparent"
+      />
+      {promo.fallbackCoverImage && !coverFailed && (
+        <div className="h-[76px] w-[50px] shrink-0 overflow-hidden rounded border border-[#C99E4C]/45 bg-[#090B10] shadow-[0_6px_16px_rgba(0,0,0,0.55)]">
+          <img
+            src={promo.fallbackCoverImage}
+            alt={promo.featuredUnbrokenTitle}
+            loading="lazy"
+            decoding="async"
+            onError={() => setCoverFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+      <div className="min-w-0 flex-1">
+        <span
+          className={`block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
+            isNonFiction ? 'text-[#F5C451]' : 'text-emerald-300'
+          }`}
+        >
+          {isNonFiction ? 'Non-Fiction & Field Guides' : 'Speculative Fiction Vault'}
+        </span>
+        <p className="mt-0.5 line-clamp-2 font-display text-xs font-semibold leading-snug text-zinc-100">
+          {promo.featuredUnbrokenTitle}
+        </p>
+      </div>
+    </div>
+  );
+};
+
 export const VaultView: React.FC<VaultViewProps> = ({
   initialCode = '',
   onNavigate,
@@ -118,6 +184,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
     Array.isArray(savedVaultPrefs.recentCodes) ? savedVaultPrefs.recentCodes.slice(0, 3) : []
   );
   const [highlightedBoardId, setHighlightedBoardId] = useState<string | null>(null);
+  const [showUpcomingPromos, setShowUpcomingPromos] = useState(false);
 
   const filteredMagnets = useMemo(() => {
     if (magnetFilter === 'all') return ALL_FREE_READER_MAGNETS;
@@ -304,19 +371,6 @@ export const VaultView: React.FC<VaultViewProps> = ({
                   ? 'Parcourez les collections gratuites BookFunnel, découvrez des auteurs indépendants et accédez aux 25 préquelles et guides gratuits en anglais (0,00 $) via BookFunnel.'
                   : 'Browse live multi-author BookFunnel giveaways, discover fellow independent authors we love, redeem gift codes, and claim free Unbroken Press prequels & companion field guides ($0.00) delivered cleanly via BookFunnel.'}
           </p>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <a
-              href="/downloads/Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
-              download="Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-teal-400/50 bg-teal-500/15 px-4 py-1.5 text-xs font-bold text-teal-200 transition-colors hover:border-[#F5C451] hover:bg-teal-500/25 hover:text-white"
-            >
-              <Download className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
-              <span>NEW FREE PDF: IEP &amp; 504 Meeting Prep &amp; Email Scripts (4 Pages)</span>
-            </a>
-          </div>
         </div>
       </section>
 
@@ -448,7 +502,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
                     <article
                       key={promo.id}
                       id={`vault-board-${promo.id}`}
-                      className={`forge-card flex scroll-mt-36 flex-col justify-between rounded-xl border bg-[#13161E] p-5 ${
+                      className={`group forge-card flex scroll-mt-36 flex-col overflow-hidden rounded-xl border bg-[#13161E] ${
                         isHighlighted
                           ? 'border-[#F5C451] ring-2 ring-[#F5C451]/60 shadow-[0_0_24px_rgba(245,196,81,0.3)]'
                           : isUrgent
@@ -458,72 +512,76 @@ export const VaultView: React.FC<VaultViewProps> = ({
                               : 'border-white/10 hover:border-emerald-400/45'
                       }`}
                     >
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
-                              isNonFiction
-                                ? 'border-yellow-300/35 bg-yellow-400/10 text-yellow-200'
-                                : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
-                            }`}
+                      <PromoBannerStrip promo={promo} surfaceBgClass="from-[#13161E]/80" />
+
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                isNonFiction
+                                  ? 'border-yellow-300/35 bg-yellow-400/10 text-yellow-200'
+                                  : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+                              }`}
+                            >
+                              <Tag className="h-3 w-3" aria-hidden="true" />
+                              <span>{promo.badge}</span>
+                            </span>
+
+                            {isUrgent ? (
+                              <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                                <span>Open through {closeDateLabel} · Last Chance</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                                <Clock className="h-3 w-3" aria-hidden="true" />
+                                <span>Open through {closeDateLabel}</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-white">
+                            {promo.title}
+                          </h3>
+
+                          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+                            <span>
+                              {isNonFiction ? 'Non-Fiction & Memoir · ' : 'Epic & Dark Fantasy · '}
+                              <span className="text-zinc-200">{promo.organizer}</span>
+                            </span>
+                            <span className="rounded border border-white/10 bg-[#0D1017] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                              {partnerCount} partner books
+                            </span>
+                          </div>
+
+                          <p className="mt-3 rounded-md border border-white/10 bg-[#0D1017] px-3 py-2 text-xs font-medium text-amber-200">
+                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                              Unbroken Press Feature
+                            </span>
+                            {promo.featuredUnbrokenTitle}
+                          </p>
+
+                          <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
+                            <ForgedSparkIcon
+                              className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                                isNonFiction ? 'text-[#F5C451]' : 'text-emerald-400'
+                              }`}
+                            />
+                            <span>{promo.description}</span>
+                          </p>
+                        </div>
+
+                        <div className="mt-5 border-t border-white/10 pt-4">
+                          <a
+                            href={promo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="forge-cta inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-[#060709] whitespace-nowrap transition-colors hover:bg-[#F4B860]"
                           >
-                            <Tag className="h-3 w-3" aria-hidden="true" />
-                            <span>{promo.badge}</span>
-                          </span>
-
-                          {isUrgent ? (
-                            <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
-                              <span>Open through {closeDateLabel} · Last Chance</span>
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
-                              <Clock className="h-3 w-3" aria-hidden="true" />
-                              <span>Open through {closeDateLabel}</span>
-                            </span>
-                          )}
+                            <span>Browse Free BookFunnel Collection →</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
                         </div>
-
-                        <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-white">
-                          {promo.title}
-                        </h3>
-
-                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-                          <span>
-                            {isNonFiction ? 'Non-Fiction & Memoir · ' : 'Epic & Dark Fantasy · '}
-                            <span className="text-zinc-200">{promo.organizer}</span>
-                          </span>
-                          <span className="rounded border border-white/10 bg-[#0D1017] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
-                            {partnerCount} partner books
-                          </span>
-                        </div>
-
-                        <p className="mt-3 rounded-md border border-white/10 bg-[#0D1017] px-3 py-2 text-xs font-medium text-amber-200">
-                          <span className="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                            Unbroken Press Feature
-                          </span>
-                          {promo.featuredUnbrokenTitle}
-                        </p>
-
-                        <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
-                          <ForgedSparkIcon
-                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                              isNonFiction ? 'text-[#F5C451]' : 'text-emerald-400'
-                            }`}
-                          />
-                          <span>{promo.description}</span>
-                        </p>
-                      </div>
-
-                      <div className="mt-5 border-t border-white/10 pt-4">
-                        <a
-                          href={promo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="forge-cta inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold text-[#060709] whitespace-nowrap transition-colors hover:bg-[#F4B860]"
-                        >
-                          <span>Browse Free BookFunnel Collection →</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
                       </div>
                     </article>
                   );
@@ -588,9 +646,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
           <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Prominent Obsidian-and-Gold Scott Ellis Showcase */}
-            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-6">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <div className="w-28 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
+            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-8">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+                <div className="w-32 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
                   <img
                     src={resolveAssetUrl('/src/assets/images/spotlight_scott_ellis_shadows_over_earth.jpg')}
                     alt="Shadows Over Earth by Scott Ellis"
@@ -642,70 +700,8 @@ export const VaultView: React.FC<VaultViewProps> = ({
               </div>
             </article>
 
-            {/* Prominent Obsidian-and-Gold Caleb Wachter Showcase */}
-            <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#C99E4C]/55 bg-gradient-to-br from-[#1C170F] via-[#13161E] to-[#0B0D12] p-6 shadow-[0_18px_48px_rgba(0,0,0,0.5)] transition-all duration-200 hover:border-[#F5C451] lg:col-span-6">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <div className="w-28 shrink-0 overflow-hidden rounded-lg border border-[#C99E4C]/55 bg-[#090A0D] shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
-                  <img
-                    src="/images/spotlight/no-middle-ground.jpg"
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (!img.dataset.fallbackApplied) {
-                        img.dataset.fallbackApplied = '1';
-                        img.src = 'https://calebwachter.com/covers/no-middle-ground.jpg';
-                      }
-                    }}
-                    alt="No Middle Ground by Caleb Wachter"
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[5/8] w-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center rounded-full border border-[#F5C451]/45 bg-[#F5C451]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#F5C451]">
-                    Featured Indie Author Spotlight
-                  </span>
-                  <h3 className="mt-2.5 font-display text-2xl font-bold text-[#FAF6EE] sm:text-3xl">
-                    Caleb Wachter
-                  </h3>
-                  <p className="mt-1 font-display text-sm italic text-[#E5C274] sm:text-base">
-                    Lumberman, nurse, solo Pacific sailor, and indie author in the Philippines.
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-                    Author of <em className="text-white">No Middle Ground</em>—from rural
-                    America&rsquo;s lumber business and nursing to nonstop solo-sailing the
-                    Pacific Ocean and writing with his family in the Philippines.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#C99E4C]/25 pt-4">
-                <a
-                  href="/spotlight/caleb-wachter"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                    e.preventDefault();
-                    onNavigate?.('spotlight-caleb-wachter');
-                  }}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#F5C451] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-[#090A0D] transition-colors hover:bg-[#FAD67A]"
-                >
-                  <span>Read Editorial Spotlight</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://calebwachter.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 transition-colors hover:text-[#F5C451]"
-                >
-                  <span>Visit calebwachter.com</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-
             {/* Subtle Fellow Indie Author Invitation + Narrator Spotlight Companion Card */}
-            <aside className="flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-[#12151D] p-6 lg:col-span-12 lg:flex-row lg:items-center">
+            <aside className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#12151D] p-6 lg:col-span-4">
               <div>
                 <span className="inline-flex items-center rounded-full border border-[#C99E4C]/35 bg-[#C99E4C]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E5C274]">
                   Open Indie Invite &middot; $0.00
@@ -776,56 +772,105 @@ export const VaultView: React.FC<VaultViewProps> = ({
           </div>
 
           {upcomingGroupPromos.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {upcomingGroupPromos.map((promo) => (
-                <article
-                  key={promo.id}
-                  className="forge-card flex flex-col justify-between rounded-xl border border-white/10 bg-[#11141C] p-5 hover:border-sky-400/45"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
-                        Auto-unlocks {formatVaultOpenDate(promo.liveFrom)}
+            <div className="mt-6">
+              <button
+                type="button"
+                aria-expanded={showUpcomingPromos}
+                aria-controls="upcoming-collections-grid"
+                onClick={() => setShowUpcomingPromos((prev) => !prev)}
+                className="group flex w-full cursor-pointer flex-col items-start justify-between gap-4 rounded-xl border-2 border-[#C99E4C]/55 bg-gradient-to-r from-[#1A150E] via-[#131722] to-[#10141E] px-6 py-5 text-left shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-all duration-200 hover:border-[#F5C451] hover:shadow-[0_16px_40px_rgba(245,196,81,0.16)] sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C451]/45 bg-[#F5C451]/15 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#F5C451]">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {upcomingGroupPromos.length} Upcoming · Free Books Opening Jan–Mar 2027
                       </span>
-                      <span className="text-[11px] text-zinc-400">{promo.badge}</span>
-                    </div>
-
-                    <h3 className="mt-3 font-display text-base font-bold leading-snug text-white">
-                      {promo.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      Organizer: <span className="text-zinc-300">{promo.organizer}</span> · Runs
-                      through {formatVaultCloseDate(promo.expiresAt)}
-                    </p>
-
-                    <p className="mt-2.5 text-xs font-medium text-amber-200/90">
-                      {promo.featuredUnbrokenTitle}
-                    </p>
-                    <DisclosurePanel
-                      label="Bundle Preview"
-                      variant="dark"
-                      className="mt-2.5"
-                      triggerClassName="w-full"
-                    >
-                      <p className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
-                        {promo.description}
-                      </p>
-                    </DisclosurePanel>
+                    </span>
                   </div>
+                  <p className="mt-2 font-display text-lg font-bold text-[#FAF6EE] transition-colors group-hover:text-[#F5C451] sm:text-xl">
+                    {showUpcomingPromos
+                      ? `Hide ${upcomingGroupPromos.length} Upcoming Multi-Author Free Collections (Jan–Mar 2027)`
+                      : `Unlock What's Next: View ${upcomingGroupPromos.length} Upcoming Multi-Author Free Collections (Jan–Mar 2027)`}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Preview every scheduled BookFunnel collection, see exact 00:01 UTC auto-unlock
+                    dates, and bookmark your favorite boards early.
+                  </p>
+                </div>
 
-                  <div className="mt-4 border-t border-white/10 pt-3.5">
-                    <a
-                      href={promo.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="forge-cta-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-sky-400/50 hover:text-white"
+                <span className="inline-flex shrink-0 items-center gap-2 self-end rounded-md bg-[#F5C451] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-[#060709] transition-colors group-hover:bg-[#FAD67A] sm:self-center">
+                  <span>{showUpcomingPromos ? 'Collapse List' : 'Expand All'}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform duration-200 ${
+                      showUpcomingPromos ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+              {showUpcomingPromos && (
+                <div
+                  id="upcoming-collections-grid"
+                  className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+                >
+                  {upcomingGroupPromos.map((promo) => (
+                    <article
+                      key={promo.id}
+                      className="group forge-card flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#11141C] hover:border-sky-400/45"
                     >
-                      <span>Bookmark BookFunnel Page</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              ))}
+                      <PromoBannerStrip promo={promo} surfaceBgClass="from-[#11141C]/80" />
+
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+                              Auto-unlocks {formatVaultOpenDate(promo.liveFrom)}
+                            </span>
+                            <span className="text-[11px] text-zinc-400">{promo.badge}</span>
+                          </div>
+
+                          <h3 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                            {promo.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-zinc-400">
+                            Organizer: <span className="text-zinc-300">{promo.organizer}</span> ·
+                            Runs through {formatVaultCloseDate(promo.expiresAt)}
+                          </p>
+
+                          <p className="mt-2.5 text-xs font-medium text-amber-200/90">
+                            {promo.featuredUnbrokenTitle}
+                          </p>
+                          <DisclosurePanel
+                            label="Bundle Preview"
+                            variant="dark"
+                            className="mt-2.5"
+                            triggerClassName="w-full"
+                          >
+                            <p className="rounded-md border border-white/10 bg-[#0D1017] p-3 text-xs leading-relaxed text-zinc-300">
+                              {promo.description}
+                            </p>
+                          </DisclosurePanel>
+                        </div>
+
+                        <div className="mt-4 border-t border-white/10 pt-3.5">
+                          <a
+                            href={promo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="forge-cta-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-zinc-200 whitespace-nowrap hover:border-sky-400/50 hover:text-white"
+                          >
+                            <span>Bookmark BookFunnel Page</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="mt-6 rounded-xl border border-white/10 bg-[#11141C] p-6 text-center text-sm text-zinc-300">
@@ -846,83 +891,16 @@ export const VaultView: React.FC<VaultViewProps> = ({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold tracking-wide uppercase text-amber-400">
-                Direct BookFunnel Freebies, Gift Codes &amp; 1-Click PDFs
+                Direct BookFunnel Freebies &amp; Gift Codes
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl">
-                Direct Free Downloads &amp; BookFunnel Code Redeemer
+                Direct Free BookFunnel Download Code Redeemer
               </h2>
             </div>
             <p className="text-sm text-zinc-400">
-              Instant 1-click PDFs plus Kindle, Apple Books, Kobo, Nook &amp; browser delivery via BookFunnel.
+              Instant Kindle, Apple Books, Kobo, Nook &amp; browser delivery via BookFunnel.
             </p>
           </div>
-
-          {/* BRAND-NEW FEATURED 1-CLICK PDF LEAD MAGNET: IEP & 504 MEETING PREP & EMAIL SCRIPTS */}
-          <article
-            id="free-iep-504-guide"
-            className="mt-8 rounded-xl border-2 border-teal-400/50 bg-gradient-to-br from-[#0F242B] via-[#121926] to-[#1A150E] p-6 shadow-[0_18px_46px_rgba(0,0,0,0.5)] sm:p-7"
-          >
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-400 px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>NEW · FREE 4-PAGE PDF ($0.00)</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C451]/45 bg-[#F5C451]/12 px-3 py-1 font-mono text-[11px] font-bold tracking-wider text-[#F5C451]">
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>UNBROKEN LEARNING • CJ GREEN &amp; SANDRA GREEN</span>
-                  </span>
-                </div>
-
-                <h3 className="mt-3.5 font-display text-2xl font-bold leading-snug text-white sm:text-3xl">
-                  IEP &amp; 504 Meeting Prep &amp; Email Scripts{' '}
-                  <span className="text-teal-300">(4-Page Parent Toolkit)</span>
-                </h3>
-
-                <p className="mt-2.5 text-sm leading-relaxed text-zinc-200">
-                  Walk into your next IEP or 504 table calm, documented, and ready. Download this{' '}
-                  <strong className="font-semibold text-white">free 4-page printable PDF</strong> with copy-ready parent email scripts, a pre-meeting binder checklist, and accommodation questions — an early companion preview of{' '}
-                  <strong className="font-semibold text-[#F5C451]">CJ GREEN</strong>&rsquo;s upcoming bedside parent-advocacy guide,{' '}
-                  <em className="font-semibold text-white">You Are Not Failing</em>.
-                </p>
-
-                <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-teal-200/90">
-                  <span className="inline-flex items-center gap-1.5">
-                    <FileText className="h-3.5 w-3.5 text-teal-400 shrink-0" aria-hidden="true" />
-                    4 Print-Ready Pages · Instant 1-Click Download
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-amber-200/90">
-                    <BookOpen className="h-3.5 w-3.5 text-[#F5C451] shrink-0" aria-hidden="true" />
-                    Preview of <em>You Are Not Failing</em> by CJ GREEN
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
-                <a
-                  href="/downloads/Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
-                  download="Unbroken_Learning_FREE_IEP_504_Meeting_Prep_and_Scripts.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="forge-cta inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#F5C451] px-6 py-3 text-sm font-extrabold text-slate-950 shadow-[0_10px_28px_rgba(245,196,81,0.3)] transition-colors hover:bg-amber-300 whitespace-nowrap"
-                >
-                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Download Free 4-Page PDF</span>
-                </a>
-                {onNavigate && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('learning')}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-teal-400/50 bg-teal-500/15 px-4 py-2 text-xs font-bold text-teal-200 transition-colors hover:bg-teal-500/25 whitespace-nowrap cursor-pointer"
-                  >
-                    <span>Explore IEP/504 ESA Toolkits</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </article>
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Interactive BookFunnel Download Code Redeemer Card */}

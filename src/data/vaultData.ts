@@ -37,6 +37,8 @@ export interface BookFunnelGroupPromo extends BookFunnelVault {
   endDate: string; // YYYY-MM-DD (PT closing date for compact ticker/table labels)
   rawEntryCount: number;
   ownBooksIncluded: number;
+  bannerImage?: string;
+  fallbackCoverImage?: string;
 }
 
 export type PartnerBadgeType =
@@ -244,6 +246,15 @@ const VAULT_BOARD_META: Record<
   'not-so-lucky-mar-2027': { organizer: 'Lynn M. Kristopher', rawEntryCount: 42, ownBooksIncluded: 1 },
 };
 
+// Promos whose BookFunnel pages do not expose a public organizer header banner.
+// These fall back gracefully to the featured Unbroken Press cover thumbnail.
+const FALLBACK_PROMO_COVERS: Record<string, string> = {
+  'unique-reader-magnets-nf':
+    '/assets/covers/magnets/hey_clanker_companion_01_the_clanker_decoder_cover.jpg',
+  'nonfiction-curious-minds-2027':
+    '/assets/covers/magnets/hey_clanker_companion_02_25_questions_ai_useful_cover.jpg',
+};
+
 function extractBookFunnelSlug(url: string): string {
   try {
     const parsed = new URL(url);
@@ -259,6 +270,10 @@ export const bookFunnelGroupPromos: BookFunnelGroupPromo[] = BOOKFUNNEL_VAULTS.m
     rawEntryCount: 40,
     ownBooksIncluded: 1,
   };
+  const fallbackCoverImage = FALLBACK_PROMO_COVERS[vault.id];
+  const bannerImage = fallbackCoverImage
+    ? undefined
+    : `/images/promo-banners/${vault.id}.jpg`;
   return {
     ...vault,
     slug: extractBookFunnelSlug(vault.url),
@@ -266,6 +281,8 @@ export const bookFunnelGroupPromos: BookFunnelGroupPromo[] = BOOKFUNNEL_VAULTS.m
     endDate: getVaultCloseDateIsoPt(vault.expiresAt),
     rawEntryCount: meta.rawEntryCount,
     ownBooksIncluded: meta.ownBooksIncluded,
+    bannerImage,
+    fallbackCoverImage,
   };
 });
 
