@@ -238,6 +238,128 @@ export const BOOKFUNNEL_VAULTS: BookFunnelVault[] = [
     liveFrom: '2027-01-16T00:01:00Z',
     expiresAt: '2027-03-16T07:59:59Z',
   },
+
+  // === UPCOMING EVENTS: MID-JANUARY & FEBRUARY 2027 AUTO-UNLOCK BOOKFUNNEL PROMOS ===
+  {
+    id: 'epic-sff-jan15-feb15-2027',
+    title: 'Free Epic Sci-Fi & Fantasy — Mid-Winter Showcase',
+    category: 'fantasy',
+    badge: 'Epic Sci-Fi & Fantasy',
+    featuredUnbrokenTitle: 'Featuring The Slag-Chapel',
+    description:
+      'Mid-January through mid-February epic fantasy and science fiction showcase packed with free indie novels and origin novellas ($0.00).',
+    url: 'https://books.bookfunnel.com/jansff4444/985n7qi5t1',
+    liveFrom: '2027-01-15T00:01:00Z',
+    expiresAt: '2027-02-16T07:59:59Z',
+  },
+  {
+    id: 'free-adventures-sff-feb-2027',
+    title: 'FREE Adventures in Sci-Fi & Fantasy — Feb 2027',
+    category: 'fantasy',
+    badge: 'Sci-Fi & Fantasy Adventure',
+    featuredUnbrokenTitle: 'Featuring The Tenth-Night Scale',
+    description:
+      'Bold speculative fiction adventures, high-stakes quests, and standalone prequels unlocked free for February 2027 readers ($0.00).',
+    url: 'https://books.bookfunnel.com/freeadventures/f2lsemfj6r',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'free-fantasy-scifi-feb-2027',
+    title: 'Free Fantasy & Science Fiction Ebooks for February',
+    category: 'fantasy',
+    badge: 'February Indie SFF',
+    featuredUnbrokenTitle: 'Featuring Iron on the Ditch Road',
+    description:
+      'Fresh February collection of free indie fantasy and science fiction novels, prequels, and series starters ready for 1-click e-reader delivery ($0.00).',
+    url: 'https://books.bookfunnel.com/febfantasy/xqlje0smnk',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'fantasy-scifi-mania-feb-2027',
+    title: 'Fantasy & Sci-Fi Mania — Feb 2027',
+    category: 'fantasy',
+    badge: 'Epic Fantasy & Sci-Fi',
+    featuredUnbrokenTitle: 'Featuring The Quiet Arithmetic of Stone',
+    description:
+      'Action-packed February SFF event featuring sprawling fantasy realms, gritty heroes, and free series entry points ($0.00).',
+    url: 'https://books.bookfunnel.com/2027-feb-fantasy-mania/v4vrb4yucl',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'whispers-other-worlds-feb-2027',
+    title: 'Whispers of Other Worlds — Feb 2027',
+    category: 'fantasy',
+    badge: 'Speculative Worlds',
+    featuredUnbrokenTitle: "Featuring The Keystone's Measure",
+    description:
+      'Immersive secondary-world fantasy, mysterious architecture, and speculative fiction freebies curated for February 2027 ($0.00).',
+    url: 'https://books.bookfunnel.com/woow-february-2027/6au56qfg36',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'epic-sff-feb-2027',
+    title: 'Free Epic Sci-Fi & Fantasy — Feb 2027',
+    category: 'fantasy',
+    badge: 'Epic Sci-Fi & Fantasy',
+    featuredUnbrokenTitle: 'Featuring Two Spoons of Salt',
+    description:
+      'Sweeping epic fantasy and speculative fiction series starters unlocked free all February via BookFunnel ($0.00).',
+    url: 'https://books.bookfunnel.com/sffjan1111/izpbmtvsmb',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'not-so-sweet-feb-2027',
+    title: 'Not-So-Sweet February Reads',
+    category: 'fantasy',
+    badge: 'Dark & Gritty Reads',
+    featuredUnbrokenTitle: 'Featuring The Red Vest in the Peat',
+    description:
+      'Sharp edges, gritty survivors, and darker speculative tales for readers skipping the sugary Valentine clichés ($0.00).',
+    url: 'https://books.bookfunnel.com/notsosweetreads/g1gm7zie3c',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'dystopia-ever-after-feb-2027',
+    title: 'Dystopia Ever After — Feb 2027',
+    category: 'fantasy',
+    badge: 'Sci-Fi & Dystopian Thriller',
+    featuredUnbrokenTitle: 'Featuring Eight Legs on a Dead Volcano',
+    description:
+      'High-stakes dystopian, techno-thriller, and near-future sci-fi worlds unlocked free for February 2027 readers ($0.00).',
+    url: 'https://books.bookfunnel.com/dystopia-ever-after-free-2027-2/fs581q77gt',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'freebooksfriday-feb-2027',
+    title: 'FREE Sci-Fi & Fantasy List Builder — Feb 2027',
+    category: 'fantasy',
+    badge: 'Pure Zero-Romance SFF',
+    featuredUnbrokenTitle: 'Featuring The First Loaf',
+    description:
+      'Zero-romance epic fantasy, grimdark, LitRPG, and hard sci-fi curated for pure speculative fiction fans all February ($0.00).',
+    url: 'https://books.bookfunnel.com/freebooksfriday-2027-02-01/r348n1zeyu',
+    liveFrom: '2027-02-01T00:01:00Z',
+    expiresAt: '2027-03-01T07:59:59Z',
+  },
+  {
+    id: 'tools-for-creatives-feb-mar-2027',
+    title: 'Tools For Creatives — Feb/Mar 2027',
+    category: 'nonfiction',
+    badge: 'Non-Fiction & Creative Tools',
+    featuredUnbrokenTitle: 'Featuring The Clanker Decoder',
+    description:
+      'Practical field guides, creative toolkits, and plain-English AI & productivity playbooks for independent makers and thinkers ($0.00).',
+    url: 'https://books.bookfunnel.com/toolsforcreatives00/2zgwcmk45j',
+    liveFrom: '2027-02-08T00:01:00Z',
+    expiresAt: '2027-03-09T07:59:59Z',
+  },
 ];
 
 export function getActiveBookVaults(now: Date = new Date()): BookFunnelVault[] {

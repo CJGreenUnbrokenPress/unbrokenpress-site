@@ -214,6 +214,16 @@ const VAULT_BOARD_META: Record<
   'ongoing-best-free-fantasy-2027': { organizer: 'Morgan A. Drake', rawEntryCount: 105, ownBooksIncluded: 2 },
   'gockel-sff-jan15-feb15-2027': { organizer: 'C. Gockel', rawEntryCount: 105, ownBooksIncluded: 1 },
   'front-porch-fireside-finds-2027': { organizer: 'Front Porch Book Fair', rawEntryCount: 34, ownBooksIncluded: 1 },
+  'epic-sff-jan15-feb15-2027': { organizer: 'Jay Toney', rawEntryCount: 50, ownBooksIncluded: 1 },
+  'free-adventures-sff-feb-2027': { organizer: 'Adrian Murphy', rawEntryCount: 54, ownBooksIncluded: 1 },
+  'free-fantasy-scifi-feb-2027': { organizer: 'H.C. Southwark', rawEntryCount: 52, ownBooksIncluded: 1 },
+  'fantasy-scifi-mania-feb-2027': { organizer: 'SFF Mania Collective', rawEntryCount: 48, ownBooksIncluded: 1 },
+  'whispers-other-worlds-feb-2027': { organizer: 'Whispers of Other Worlds', rawEntryCount: 44, ownBooksIncluded: 1 },
+  'epic-sff-feb-2027': { organizer: 'Jay Toney', rawEntryCount: 52, ownBooksIncluded: 1 },
+  'not-so-sweet-feb-2027': { organizer: 'Lynn M. Kristopher', rawEntryCount: 42, ownBooksIncluded: 1 },
+  'dystopia-ever-after-feb-2027': { organizer: 'Dystopia Ever After Collective', rawEntryCount: 40, ownBooksIncluded: 1 },
+  'freebooksfriday-feb-2027': { organizer: 'Jack Shilkaitis', rawEntryCount: 65, ownBooksIncluded: 1 },
+  'tools-for-creatives-feb-mar-2027': { organizer: 'Tools For Creatives Collective', rawEntryCount: 36, ownBooksIncluded: 1 },
 };
 
 function extractBookFunnelSlug(url: string): string {
