@@ -225,6 +225,23 @@ const VAULT_BOARD_META: Record<
   'dystopia-ever-after-feb-2027': { organizer: 'Dystopia Ever After Collective', rawEntryCount: 40, ownBooksIncluded: 1 },
   'freebooksfriday-feb-2027': { organizer: 'Jack Shilkaitis', rawEntryCount: 65, ownBooksIncluded: 1 },
   'tools-for-creatives-feb-mar-2027': { organizer: 'Tools For Creatives Collective', rawEntryCount: 36, ownBooksIncluded: 1 },
+  'free-scifi-fantasy-jan-18-2027': { organizer: 'Indie SFF Collective', rawEntryCount: 44, ownBooksIncluded: 1 },
+  'pages-of-possibility-nf-2027': { organizer: 'Pages of Possibility Collective', rawEntryCount: 36, ownBooksIncluded: 1 },
+  'love-for-books-feb-2027': { organizer: 'February Reading Collective', rawEntryCount: 38, ownBooksIncluded: 1 },
+  'wizard-did-it-mystery-sff-feb-2027': { organizer: 'H.C. Southwark', rawEntryCount: 40, ownBooksIncluded: 1 },
+  'february-free-fantasy-scifi-2027': { organizer: 'Monthly Indie SFF Collective', rawEntryCount: 48, ownBooksIncluded: 1 },
+  'february-fantastical-escapes-2027': { organizer: 'Fantastical Escapes Collective', rawEntryCount: 42, ownBooksIncluded: 1 },
+  'freaky-february-tales-2027': { organizer: 'Freaky Reads Collective', rawEntryCount: 40, ownBooksIncluded: 1 },
+  'gockel-sff-mid-feb-2027': { organizer: 'C. Gockel', rawEntryCount: 105, ownBooksIncluded: 1 },
+  'epic-sff-feb15-mar15-2027': { organizer: 'Jay Toney', rawEntryCount: 50, ownBooksIncluded: 1 },
+  'freebooksfriday-feb15-mar14-2027': { organizer: 'Jack Shilkaitis', rawEntryCount: 65, ownBooksIncluded: 1 },
+  'treasures-of-darkness-2027-02': { organizer: 'Treasures of Darkness Collective', rawEntryCount: 42, ownBooksIncluded: 1 },
+  'free-adventures-sff-mar-2027': { organizer: 'Adrian Murphy', rawEntryCount: 54, ownBooksIncluded: 1 },
+  'march-free-fantasy-scifi-2027': { organizer: 'Monthly Indie SFF Collective', rawEntryCount: 48, ownBooksIncluded: 1 },
+  'dystopia-ever-after-mar-2027': { organizer: 'Dystopia Ever After Collective', rawEntryCount: 40, ownBooksIncluded: 1 },
+  'freebooksfriday-mar-2027': { organizer: 'Jack Shilkaitis', rawEntryCount: 65, ownBooksIncluded: 1 },
+  'dark-tales-ill-fortune-mar-2027': { organizer: 'Dark Tales Collective', rawEntryCount: 42, ownBooksIncluded: 1 },
+  'not-so-lucky-mar-2027': { organizer: 'Lynn M. Kristopher', rawEntryCount: 42, ownBooksIncluded: 1 },
 };
 
 function extractBookFunnelSlug(url: string): string {
